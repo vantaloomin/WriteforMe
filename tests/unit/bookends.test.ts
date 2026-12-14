@@ -10,8 +10,8 @@ import {
     storyBookends,
     type StoryBookends
 } from '@/domain/story';
-import { DEFAULT_STORY_FORM } from '@/config';
-import { clearBookends, planDestination, planSpine } from '@/pipeline/bookends';
+import { DEFAULT_STORY_FORM } from '@/config/storyForms';
+import { clearBookends, planDestination, planSpine } from '@/pipeline/bookendPipeline';
 import type { PipelineRuntimeContext } from '@/pipeline/context';
 import { listEditablePrompts } from '@/prompts/overrides';
 import { ModelStopError } from '@/services/llm';
@@ -196,7 +196,10 @@ describe('what the planners are told', () => {
         expect(early).toContain('name="the midpoint"');
         expect(early).toContain('<closes>closes 2</closes>');
         expect(early).toContain('Do not stage the midpoint');
-        expect(early.indexOf('<exit_anchor>')).toBeLessThan(early.indexOf('<entry_anchor>'));
+        expect(early).not.toContain('<sequence_anchors>');
+        expect(early.indexOf("final scene's ending event")).toBeLessThan(
+            early.indexOf("first scene's opening event")
+        );
         // The value shift keeps the arrow the scene parser splits on.
         expect(early).toContain('"Start State -> End State"');
 

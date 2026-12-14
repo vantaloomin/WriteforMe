@@ -347,3 +347,50 @@ ${actDef.prompt}
 ${seqDef.prompt}
 </active_sequence_craft>`;
 }
+
+/**
+ * Concise structural `<active_act_function>` and `<active_sequence_craft>` blocks for the
+ * Scene Agent (omits prose-level essays and negative pitfall framing).
+ */
+export function formatScenePlannerActAndSequenceXml(
+    actDef: NarrativeActDefinition,
+    seqDef: NarrativeSequenceDefinition
+): string {
+    return `<active_act_function>
+Act ${actDef.actNumber}: ${actDef.title} (${actDef.sequenceScope})
+Primary Job: ${actDef.primaryJob}
+Pacing & Stakes Rule: ${actDef.pacingStakesRule}
+Overview: ${actDef.context}
+</active_act_function>
+
+<active_sequence_craft>
+Sequence Craft (${seqDef.title})
+Focus: ${seqDef.context}
+Key Craft Elevation: ${seqDef.keyCraftElevation}
+</active_sequence_craft>`;
+}
+
+/**
+ * Concise 3-4 line `<story_position>` condensation for the Writer and Style Polish passes
+ * (<= 750 chars), keeping full act/sequence essays reserved for upstream Planners.
+ */
+export function formatWriterStoryPositionXml(
+    actDef: NarrativeActDefinition,
+    seqDef: NarrativeSequenceDefinition,
+    scenePos?: { sceneIndex: number; totalScenes: number; totalSequences?: number; formLabel?: string }
+): string {
+    const hasPos = Boolean(scenePos && scenePos.totalScenes > 0);
+    const sceneLabel = hasPos
+        ? ` — Scene ${scenePos!.sceneIndex + 1} of ${scenePos!.totalScenes}`
+        : '';
+    const seqTotalLabel = scenePos?.totalSequences ? ` of ${scenePos.totalSequences}` : '';
+    const formPrefix = scenePos?.formLabel ? `${scenePos.formLabel} · ` : '';
+
+    const lines = [
+        `${formPrefix}Act ${actDef.actNumber} (${actDef.title}) · Sequence ${seqDef.sequenceNumber}${seqTotalLabel} (${seqDef.title})${sceneLabel}`,
+        `Act Purpose: ${actDef.primaryJob}`,
+        `Sequence Focus: ${seqDef.context}`,
+        `Pacing Cue: ${actDef.pacingStakesRule}`
+    ];
+    return `<story_position>\n${lines.join('\n')}\n</story_position>`;
+}

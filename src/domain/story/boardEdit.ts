@@ -6,7 +6,8 @@
  */
 import type { SceneBlueprint } from '@/types';
 import type { BoardLaneMode } from './board';
-import { insertSceneAt, removeSceneAt, type SceneEditableStory } from './sceneEditing';
+import { insertSceneAt, removeSceneAt } from './sceneEditing';
+import type { SceneEditableStory } from './beatEditing';
 
 export interface BoardCell {
     seqIdx: number;

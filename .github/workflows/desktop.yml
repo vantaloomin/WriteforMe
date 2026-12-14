@@ -20,14 +20,18 @@ on:
     paths:
       - 'desktop/**'
       - 'server.js'
+      - 'server-lib/**'
       - 'audio-studio-bridge.js'
+      - 'audio-studio-bridge/**'
       - 'audiocpp/**'
       - '.github/workflows/desktop.yml'
   pull_request:
     paths:
       - 'desktop/**'
       - 'server.js'
+      - 'server-lib/**'
       - 'audio-studio-bridge.js'
+      - 'audio-studio-bridge/**'
       - 'audiocpp/**'
       - '.github/workflows/desktop.yml'
   workflow_dispatch:

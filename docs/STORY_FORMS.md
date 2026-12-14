@@ -61,8 +61,11 @@ The act planner, the sequence planner and their critics no longer name a shape. 
 | --- | --- | --- |
 | `<story_form>` | `formatStoryFormXml(form)` | Every act, the sequences it holds, each sequence's function, guidance and pinned text |
 | `<act_function_craft_guide>` | `formatActFunctionGuideXml(form)` | The four act functions, each scoped to the sequences of this form it covers |
-| `<sequence_craft_elevation_guide>` | `formatSequenceCraftGuideXml(form)` | One craft entry per sequence, numbered by the form |
+| `<sequence_form_guide>` | `formatSequenceFormGuideXml(form, batch)` | Dedicated per-form author craft guidance for all 15 bank forms (with role/position fallback for `blank_board` and custom/saved forms), scoped to the active sequence batch |
+| `<sequence_craft_elevation_guide>` | `formatSequenceCraftGuideXml(form)` | Legacy craft entry per sequence (retained for scene-craft resolution and backward compatibility) |
 | `<output_format_description>` | `src/pipeline/plannerFormats.ts` | The acts or sequences to return, counted and listed from the form |
+
+The per-form sequence guides live in `src/config/storyFormSequenceGuides.ts` (`storyFormGuidesClassic.ts` and `storyFormGuidesGenre.ts`). When active secrets exist in `secret_vault`, `planSequenceBatches` in `src/domain/story/sequencePromptContext.ts` also splits batches before each secret's reveal sequence so pre-reveal planning stays blind to the hidden truth.
 
 The first three are in `src/domain/story/formPrompt.ts`. The system prompts (`actAgent`, `actReview`, `sequenceAgent`, `sequenceReview` in `src/prompts/tiers/structure.ts`) tell the model to follow `<story_form>` and hold no counts.
 
@@ -114,15 +117,15 @@ Roles are how the rest of the app finds its way in a form it has never seen, so 
 
 ### Picking a form
 
-New Story has one field, `Story Form: <name>` (`StoryFormField` in `src/views/setup/StoryFormPicker.tsx`). It opens a dialog: the bank on the left, the acts and beats of the form in hand on the right, and one button that uses it. On a phone the list is a menu above the form. Closing the dialog changes nothing.
+New Story has one field, `Story Form: <name>` (`StoryFormField` in `src/views/setup/StoryFormPicker.tsx`), which defaults to `Automatic` (`'auto'`). It opens a dialog: the bank on the left, the acts and beats of the form in hand on the right, and one button that uses it. On a phone the list is a menu above the form. Closing the dialog changes nothing.
 
-The picked id is kept in the setup draft (`inputStoryForm`, `''` for the default) and `createStoryEntityFromSetup` copies the form onto the new story. A story on the default form stores none.
+The picked id is kept in the setup draft (`inputStoryForm`, `'auto'` by default) and `createStoryEntityFromSetup` copies the chosen form onto the new story with `chosen_by: 'writer'` when the writer picks a specific form (including `Eight Sequences`), or sets `form_choice: 'auto'` when left on `Automatic`.
 
 ### Automatic
 
-The first row of the picker is `Automatic`. It stores `inputStoryForm: 'auto'`, and the new story gets `form_choice: 'auto'` and no form.
+The first row of the picker is `Automatic`, and it is the default for new stories. It stores `inputStoryForm: 'auto'`, and the new story gets `form_choice: 'auto'` and no form until initialization.
 
-Before the acts are planned, `chooseStoryForm` (`src/pipeline/storyFormChoice.ts`) makes one short call, logged as "Story Form Chooser". The model is shown the concept, the story arc, the target length and the whole bank (`formatFormBankXml`), and returns a form id and a one-sentence reason (`parseFormChoice`). The form is copied onto the story with `chosen_by: 'model'` and the reason, and a toast names it.
+During `initStory`, right after Tier 0.1 Conceptual Development finishes (and before Tier 0.2 interviews, Series Architect, and Tier 1.1 Story Arc), `chooseStoryForm` (`src/pipeline/storyFormChoice.ts`) makes one short call, logged as "Story Form Chooser". `generateActsAndSequences` also calls `chooseStoryForm` as an idempotent fallback for older stories that still carry `form_choice: 'auto'` with no form. The model is shown the concept, central dilemma, status quo, genre classification, tone and atmosphere, writing style, authorial persona, cast overview, story scale, author direction, optional story arc, and the whole bank (`formatFormBankXml` with `<form_note>`), and returns a form id and a one-sentence reason (`parseFormChoice`). The form is copied onto the story with `chosen_by: 'model'` and the reason, and a toast names it.
 
 - The writer's pick wins: a story that has a form is never asked about.
 - It is asked once. Re-planning the acts keeps the form the story has.

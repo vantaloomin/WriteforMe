@@ -208,14 +208,18 @@ export function sequencePlannerBookendsBlock(story: unknown): string {
     const statusQuoRange = sequenceRangeLabel(1, shape.first - 1);
     return `${formatDestinationXml(bookends.destination)}
 ${spine ? `\n${spine}\n` : ''}
+<bookends_directive>
 BOOKENDS DIRECTIVE: The story's ends were planned before its middle and are fixed.${
         spine
-            ? ` For every sequence in <sequence_spine>, <starting_state> MUST begin from its <opens> and <ending_hook> MUST land on its <closes>. Do not move, soften or reorder these events; plan what happens between them.`
+            ? ` For every sequence in <sequence_spine>, <starting_state> MUST begin from its <opens> and <ending_hook> MUST land on its <closes>. Plan what happens between them without moving, softening, or reordering these anchors.`
             : ''
-    } Sequence ${shape.first} opens on <first_turn>, Sequence ${shape.midpoint} ends on <midpoint>, and Sequence ${shape.count} ends on <closing_scene>. From Sequence ${shape.first} on, no sequence may leave the stakes where the one before it left them: each must raise what can be lost or close off a way back.${
+    } Sequence ${shape.first} opens on <first_turn>, Sequence ${shape.midpoint} ends on <midpoint>, and Sequence ${shape.count} ends on <closing_scene>. From Sequence ${shape.first} on, each sequence raises what can be lost or closes off a way back.
+</bookends_directive>${
         shape.first > 1
             ? `
-STATUS QUO DIRECTIVE: ${statusQuoRange} ${shape.first > 2 ? 'are' : 'is'} not anchored and ${shape.first > 2 ? 'are' : 'is'} not in a hurry. Give ${shape.first > 2 ? 'them' : 'it'} to the world before it breaks: the place, the work, the routines, the relationships, and what the protagonist has to lose. Nothing from <first_turn> onward happens there. The <ending_hook> of Sequence ${shape.first - 1} stops on the threshold of <first_turn> without staging it.`
+<status_quo_directive>
+STATUS QUO DIRECTIVE: ${statusQuoRange} ${shape.first > 2 ? 'are' : 'is'} not anchored—unhurried ordinary life before <first_turn> that takes precedence over any default disruption cue in <story_form> or <sequence_form_guide>: devote ${statusQuoRange} to the world, work, routines, relationships, and what the lead has to lose. Reserve everything from <first_turn> onward for Sequence ${shape.first}; the <ending_hook> of Sequence ${shape.first - 1} stops right on the threshold of <first_turn> without staging it.
+</status_quo_directive>`
             : ''
     }
 
@@ -270,13 +274,9 @@ export function scenePlannerBookendsBlock(story: unknown, sequenceNumber: number
 </story_heading>
 
 BOOKENDS DIRECTIVE:
-1. Plan the ends of this sequence first. Before the first scene, write:
-<sequence_anchors>
-  <exit_anchor>One sentence: the event the final scene of this sequence ends on${own ? ', which must be <this_sequence><closes>' : ''}.</exit_anchor>
-  <entry_anchor>One sentence: the event the first scene of this sequence opens on${own ? ', which must be <this_sequence><opens>' : ''}.</entry_anchor>
-</sequence_anchors>
-2. Then write the scenes in story order, each one a step from <entry_anchor> toward <exit_anchor>. A scene that could be removed without making <exit_anchor> harder to reach does not belong.
-3. End every scene's <goal> with one clause that names how the scene moves the story toward ${nextName}. Keep <value_shift> in its usual "Start State -> End State" form, and make the End State name what can now be lost that could not be lost before the scene.
+1. Plan from the exit back to the entry before writing the scenes: fix the final scene's ending event first${own ? ' (which must land on <this_sequence><closes>)' : ''}, then fix the first scene's opening event${own ? ' (which must open on <this_sequence><opens>)' : ''}. Do NOT emit extra wrapper tags outside <scenes>.
+2. Write the scenes inside <scenes> in story order, each one a necessary causal step from the sequence's opening event toward its exit event. A scene that could be removed without making the exit harder to reach does not belong.
+3. End every scene's <goal> with one clause that names how the scene moves the story toward ${nextName}. Keep <stakes_shift> in its usual "Start State -> End State" form, and make the End State name what can now be lost that could not be lost before the scene.
 4. ${
         landsOnNext
             ? `This sequence ends on ${nextName}: its final scene stages that event in full.`

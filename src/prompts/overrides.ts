@@ -11,17 +11,17 @@
  */
 
 import { PROMPTS } from './index';
-import { BOOKENDS_PROMPTS } from './tiers/bookends';
+import { BOOKENDS_PROMPTS } from './tiers/bookendPrompts';
 import { STORY_BOARD_PROMPTS } from './tiers/storyBoard';
 import { STORY_FORM_PROMPTS } from './tiers/storyForm';
 import { CONCEPT_PROMPTS } from './tiers/concept';
 import { CONTINUITY_PROMPTS } from './tiers/continuity';
 import { EDITORIAL_PROMPTS } from './tiers/editorial';
-import { PROSE_PROMPTS } from './tiers/prose';
+import { PROSE_PROMPTS } from './tiers/prosePrompts';
 import { SAFEGUARD_PROMPTS } from './tiers/safeguards';
-import { SERIAL_PROMPTS } from './tiers/serial';
-import { SERIES_PROMPTS } from './tiers/series';
-import { STRUCTURE_PROMPTS } from './tiers/structure';
+import { SERIAL_PROMPTS } from './tiers/serialPrompts';
+import { SERIES_PROMPTS } from './tiers/seriesPrompts';
+import { STRUCTURE_PROMPTS } from './tiers/structurePrompts';
 
 export interface PromptOverride {
     text: string;
@@ -87,7 +87,8 @@ const ALIASES: Record<string, string[]> = {
     storyArc: ['storyArcPlanner'],
     actAgent: ['actDivisionPlanner'],
     sequenceAgent: ['sequencePlanner'],
-    scenePlannerAgent: ['sceneRosterPlanner']
+    scenePlannerAgent: ['sceneRosterPlanner', 'sceneRosterAgent', 'sceneExpanderAgent'],
+    sceneReview: ['sceneRosterReview', 'sceneExpanderReview']
 };
 
 const DESCRIPTIONS: Record<string, [string, string]> = {
@@ -97,6 +98,7 @@ const DESCRIPTIONS: Record<string, [string, string]> = {
     actAgent: ['Act planner', 'Divides the arc into acts.'],
     sequenceAgent: ['Sequence planner', 'Breaks each act into its sequences.'],
     scenePlannerAgent: ['Scene planner', 'Plans the scenes of a sequence.'],
+    sceneReview: ['Scene reviewer', 'Reviews planned scenes for continuity, pacing, secret keeping, and writer readiness before prose drafting.'],
     sceneExpanderAgent: ['Scene blueprint writer', 'Expands a planned scene into the beat-by-beat blueprint the Writer follows.'],
     writingAgent: ['The Writer', 'The system prompt for every scene of prose. Audio Drama uses its own.'],
     writingReview: ['Prose reviewer', 'Reviews a drafted scene and decides whether it passes.'],

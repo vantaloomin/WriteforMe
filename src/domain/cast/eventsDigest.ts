@@ -14,7 +14,7 @@ import {
     extractBaselineText,
     isBaselineOrUserCoord,
     renderCastTimelineText
-} from './canonicalCast';
+} from './castTimeline';
 
 /** Scene-written story events the digest does not cover yet, oldest first. */
 export function undigestedEvents(details: CastDetails | undefined | null): CastTimelineEntry[] {

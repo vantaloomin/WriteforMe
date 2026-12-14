@@ -5,7 +5,7 @@
 
 import type { CastMember, ProseEntry, SceneBlueprint, Sequence } from '@/types';
 import { formOf, formSequenceCount } from './form';
-import { actForSequence } from './structure';
+import { actForSequence } from './storySequenceReindex';
 
 export interface SequenceStatusItem {
     index: number;

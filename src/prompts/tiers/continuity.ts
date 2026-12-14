@@ -148,7 +148,7 @@ You will receive the following context blocks:
 - <scene_text>: The final prose written for the scene.
 
 CRITICAL CONTINUITY DIRECTIVE:
-Extract helpful, concrete hard facts established in the narrative prose that future scenes must remember (e.g. hair color, eye color, scars, attire, items placed in pockets/hidden/given, room layout or architectural features, and bargains/deadlines — record character opinions/beliefs strictly in "epistemic_transitions", not "continuity_facts"). Do NOT redundantly re-log immutable baseline appearance traits already established under [Physical Canon] in <canonical_world_facts> unless an explicit, on-page in-story change occurred (in which case set "is_intentional_change": true), and check <known_character_backstory> so "append_history" only adds genuinely new pre-story backstory without paraphrasing already-recorded facts. Reuse exact keys from <canonical_world_facts> or <active_transient_facts> when updating existing objects or places. Do NOT record abstract emotional valence shifts or plot summaries inside "continuity_facts"; place the concise causal plot summary strictly in "scene_synopsis".
+Extract helpful, concrete hard facts established in the narrative prose that future scenes must remember (e.g. hair color, eye color, scars, attire, items placed in pockets/hidden/given, room layout or architectural features, and bargains/deadlines — record character opinions/beliefs strictly in "epistemic_transitions", not "continuity_facts"). Propositions labeled [Root Lie — Owner-only: X] or [Needs Truth — Owner-only: X] in <active_epistemic_propositions> belong strictly to character X — NEVER emit epistemic_transitions assigning them to other characters. Do NOT redundantly re-log immutable baseline appearance traits already established under [Physical Canon] in <canonical_world_facts> unless an explicit, on-page in-story change occurred (in which case set "is_intentional_change": true), and check <known_character_backstory> so "append_history" only adds genuinely new pre-story backstory without paraphrasing already-recorded facts. Reuse exact keys from <canonical_world_facts> or <active_transient_facts> when updating existing objects or places. Do NOT record abstract emotional valence shifts or plot summaries inside "continuity_facts"; place the concise causal plot summary strictly in "scene_synopsis".
 
 Output format must be JSON. Do NOT wrap your output in markdown code blocks, do NOT write any preamble, and do NOT write any post-JSON explanations. Start directly with the character '{' and end with '}'.
 
@@ -240,10 +240,11 @@ You will receive the following context blocks:
 - <newly_generated_payload>: The new text to extract facts from.
 
 INSTRUCTIONS:
-1. **Filter for Permanence:** Ignore plot events, character emotions, or temporary physical states (e.g., "The building is on fire"). Extract ONLY permanent, systemic additions to the universe (e.g., histories, magical mechanics, sociopolitical rules, geographical layouts, cultural traditions).
+1. **Filter for Permanence:** Ignore plot events, character emotions, or temporary physical states (e.g., "The building is on fire"). Extract ONLY permanent, systemic additions to the universe (e.g., histories, magical mechanics, sociopolitical rules, geographical layouts, cultural traditions). Never extract concealed plot secrets/twists or character-specific backstory micro-details.
 2. **Deduplication:** Check the current_status_quo and existing lore topics. If the fact is already known, ignore it.
 3. **Formatting:** Synthesize the extracted lore into concise, objective, encyclopedic entries.
 4. **Output Tag:** Return ONLY valid XML tags. If absolutely no new permanent lore was generated, output <extracted_lore>NONE</extracted_lore>.
+5. **Quantity Limit:** Extract at most 5 genuinely new, permanent worldbuilding entries per payload. Skip character micro-habits, scene actions, and anything already covered by an existing topic.
 
 ## Output Schema
 <extracted_lore>

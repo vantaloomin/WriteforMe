@@ -4,9 +4,11 @@
  */
 
 import { DEFAULT_STORY_FORM } from '@/config/storyForms';
+import { findCastMember, type CastEntityLike } from '@/domain/continuity/castMemberMatching';
 import type { SecretEntry, SeriesSecretFields, Story, StoryForm } from '@/types';
 import { formActForSequence, formOf, formSecretDefaults, formSequenceCount } from './form';
 import { fairPlayLedgerForVaultSecret, isRevealDueThisBook } from '@/domain/series/secrets';
+export { matchesSecretReference, sceneStagesSecretReveal } from './secretMatching';
 
 export interface ClueScheduleItem {
     sequence_number: number;
@@ -21,6 +23,7 @@ export interface NormalizedSecretEntry extends SecretEntry {
     title: string;
     category: 'plot_mystery' | 'dramatic_irony' | 'character_concealment' | 'red_herring';
     truth: string;
+    climax_impact?: string;
     cover_story: {
         public_belief: string;
         character_masks: Record<string, Record<string, string>>;
@@ -45,6 +48,8 @@ export interface NormalizeSecretVaultOptions {
     incitingIncident?: string;
     /** The story's form: where a reveal and its clues fall when the plan does not say. */
     form?: StoryForm;
+    /** Optional cast list for canonicalizing secret knower/concealed names. */
+    cast?: readonly CastEntityLike[];
 }
 
 export interface ActiveClueDirective {
@@ -62,15 +67,38 @@ export interface SecretRevealDirective {
     trigger_condition: string;
 }
 
-function splitStringList(val: unknown): string[] {
-    if (Array.isArray(val)) return val.map((x) => String(x));
-    if (typeof val === 'string') {
-        return val
-            .split(/[,;\n]+/)
-            .map((x) => x.trim())
-            .filter(Boolean);
+const CHARACTER_LIST_NOISE = new Set(['none', 'n/a', 'nobody', 'no one', 'unknown', 'everyone']);
+
+/**
+ * Splits a character-name list (e.g. `<known_by>` / `<concealed_from>`) safely:
+ * strips parenthetical commentary like `"(and, from Sequence 5 onward, Greta)"`
+ * before splitting on commas, semicolons, newlines, or `" and "`, and optionally
+ * canonicalizes names against `cast`.
+ */
+export function splitCharacterNameList(
+    val: unknown,
+    cast?: readonly CastEntityLike[]
+): string[] {
+    const rawItems = Array.isArray(val) ? val.map((x) => String(x || '')) : [String(val || '')];
+    const seen = new Set<string>();
+    const out: string[] = [];
+    for (const raw of rawItems) {
+        const withoutParens = raw.replace(/\([^)]*\)/g, ' ');
+        const parts = withoutParens
+            .split(/[,;\n]+|\s+\band\b\s+/i)
+            .map((x) => x.trim().replace(/^[-*]\s*/, '').replace(/[.,;:]+$/, '').trim())
+            .filter((x) => x.length > 0 && !CHARACTER_LIST_NOISE.has(x.toLowerCase()));
+        for (const part of parts) {
+            const matched = cast && cast.length > 0 ? findCastMember(part, cast) : undefined;
+            const canonical = (matched && typeof matched.name === 'string' ? matched.name.trim() : '') || part;
+            const key = canonical.toLowerCase();
+            if (!seen.has(key)) {
+                seen.add(key);
+                out.push(canonical);
+            }
+        }
     }
-    return [];
+    return out;
 }
 
 /** Series fields survive normalization; a secret without them stays a plain book-level secret. */
@@ -92,7 +120,8 @@ export function normalizeSecretVault(
     {
         majorSurprisesAndTwists = '',
         characterArcs = [],
-        form = DEFAULT_STORY_FORM
+        form = DEFAULT_STORY_FORM,
+        cast
     }: NormalizeSecretVaultOptions = {}
 ): NormalizedSecretEntry[] {
     const defaults = formSecretDefaults(form);
@@ -114,6 +143,7 @@ export function normalizeSecretVault(
                 (typeof s.truth === 'string' && s.truth) ||
                 (typeof s.description === 'string' && s.description) ||
                 title;
+            const climaxImpact = typeof s.climax_impact === 'string' ? s.climax_impact.trim() : '';
 
             const rawCover = s.cover_story && typeof s.cover_story === 'object'
                 ? (s.cover_story as Record<string, unknown>)
@@ -129,8 +159,11 @@ export function normalizeSecretVault(
                         ? (rawCover.character_masks as Record<string, Record<string, string>>)
                         : {}
             };
-            const knownBy = splitStringList(s.known_by_characters ?? s.known_by);
-            const concealedFrom = splitStringList(s.concealed_from_characters ?? s.concealed_from);
+            const knownBy = splitCharacterNameList(s.known_by_characters ?? s.known_by, cast);
+            const concealedFrom = splitCharacterNameList(
+                s.concealed_from_characters ?? s.concealed_from,
+                cast
+            );
             const readerStatus: 'aware' | 'blind' = s.reader_status === 'aware' ? 'aware' : 'blind';
 
             const rawAnchor =
@@ -204,6 +237,7 @@ export function normalizeSecretVault(
                 title,
                 category,
                 truth,
+                ...(climaxImpact ? { climax_impact: climaxImpact } : {}),
                 cover_story: coverStory,
                 known_by_characters: knownBy,
                 concealed_from_characters: concealedFrom,
@@ -299,7 +333,7 @@ export function isSecretRevealScene(
     totalScenesInSeq = 0,
     form: StoryForm = DEFAULT_STORY_FORM
 ): boolean {
-    if (!sec || sec.status === 'revealed') return false;
+    if (!sec || String(sec.status || '').toLowerCase() === 'revealed') return false;
     const anchor = (
         sec.reveal_anchor && typeof sec.reveal_anchor === 'object' ? sec.reveal_anchor : {}
     ) as Record<string, unknown>;
