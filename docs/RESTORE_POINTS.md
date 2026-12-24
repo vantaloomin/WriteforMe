@@ -1,7 +1,7 @@
 # Restore points and daily backups
 
 A model can rewrite a scene worse than it was, and a reset throws work away on purpose. Until now
-the only ways back were the directive workspace's single Undo and the rolling files the local disk
+the only ways back were the Revert button of Request Change and the rolling files the local disk
 vault keeps, which the app has no screen for. Restore points give every story a way back that
 works in the browser alone.
 
@@ -11,7 +11,7 @@ A restore point is a whole copy of the story.
 
 - **Undo points** are taken just before something rewrites the story:
   rewriting a scene that already has prose, patching a scene's prose, re-planning the scenes of
-  a sequence, an editorial pass, applying a directive plan, a manual slop clean, resetting a
+  a sequence, an editorial pass, applying or reverting a requested change, a manual slop clean, resetting a
   stage, and restoring an earlier version. The newest 10 are kept.
 - **Daily backups.** The first save of each day keeps the story as it stood before that save.
   One a day is kept for the last seven days that have one, then one a week for the four weeks

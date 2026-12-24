@@ -47,5 +47,4 @@ from the same scene next time.
 
 ## Limits
 
-- Planning a change on the Request Change page is not a step in the header and has no Stop button.
 - Tokens a hosted API produced before the stop are still billed by that provider.

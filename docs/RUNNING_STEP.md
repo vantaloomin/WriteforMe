@@ -7,7 +7,7 @@ While anything runs, the header shows it: what is being made ("Writing scene 1.3
 - **Stop** ends an Autopilot run, or the one step that runs. It cancels the model call in flight and shows Stopping, in the header and on the scene that was being written, until the step has let go. See `docs/STOP_REALLY_STOPS.md`.
 - **One step at a time.** While something runs, the buttons that start another run are off. `handleAutopilot` refuses too.
 - **Screen readers** hear the title, Stopping and Stopped from one hidden status in the header. The clock is kept from them.
-- **The end** of a step the author started is one notice: `reportStepDone` (with a link when they are on another page by then) or `reportStepFailure` (stays until dismissed, and says nothing after a Stop). Autopilot steps give no notice of their own.
+- **The end** of a step the author started is one notice: `reportStepDone` (with a link when they are on another page by then) or `reportStepFailure` (stays until dismissed, and says nothing after a Stop). A page that shows the result by itself uses `reportStepDoneElsewhere`, which is silent while the author is on it. Autopilot steps give no notice of their own.
 
 ## Code
 

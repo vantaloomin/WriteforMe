@@ -6,7 +6,7 @@ import {
 } from '@/domain/cast';
 import { stripLeadingSceneHeader } from '@/domain/validation';
 import { executeDirectivePlan } from '@/pipeline/directiveExecutor';
-import { resolveDirectiveSceneIndex } from '@/pipeline/directiveSceneTarget';
+import { resolveDirectiveSceneIndex } from '@/domain/story';
 import { sanitizeDuplicateNeighborAddress } from '@/pipeline/initStoryConceptAudit';
 import { runTier01ConceptCall } from '@/pipeline/initStoryConceptPrompt';
 import { buildProseContext } from '@/pipeline/proseContext';

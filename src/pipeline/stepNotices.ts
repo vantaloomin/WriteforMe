@@ -12,6 +12,11 @@ export function reportStepDone(ctx: PipelineRuntimeContext, message: string, goT
     ctx.showToast(message, 'success', { goTo });
 }
 
+/** For a page that shows the result by itself: a notice only when the author is somewhere else. */
+export function reportStepDoneElsewhere(ctx: PipelineRuntimeContext, message: string, goTo: string): void {
+    if (ctx.getView?.() !== goTo) reportStepDone(ctx, message, goTo);
+}
+
 /** A Stop press is not a failure and is left to the Stop button to answer. */
 export function reportStepFailure(ctx: PipelineRuntimeContext, what: string, error: unknown): void {
     if (isModelStop(error)) return;

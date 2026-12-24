@@ -15,13 +15,19 @@ const withoutNumber = (title: unknown, part: 'Act' | 'Sequence'): string =>
         .trim();
 
 /** "Act 1: Salt & Ink", or "Act 1" when it has no title of its own. */
-export function actHeading(number: number, title?: unknown): string {
+export function actHeading(number: number | string, title?: unknown): string {
     const own = withoutNumber(title, 'Act');
     return own ? `Act ${number}: ${own}` : `Act ${number}`;
 }
 
 /** The title of a sequence without its number, or '' when the number is all it has. */
 export const sequenceTitle = (title: unknown): string => withoutNumber(title, 'Sequence');
+
+/** "Sequence 3: Tide", or "Sequence 3" when it has no title of its own. */
+export function sequenceHeading(number: number | string, title?: unknown): string {
+    const own = sequenceTitle(title);
+    return own ? `Sequence ${number}: ${own}` : `Sequence ${number}`;
+}
 
 /** "Seq 3: Tide 3" for a narrow place, or "Seq 3" when it has no title of its own. */
 export function shortSequenceName(number: number, title: unknown): string {

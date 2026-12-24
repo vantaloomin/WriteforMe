@@ -139,8 +139,8 @@ export function ToastNotification({
 }: ToastNotificationProps) {
     if (!toast && actionToasts.length === 0) return null;
     const bottom = toast?.bookCard
-        ? 'max(1.25rem, calc(1rem + env(safe-area-inset-bottom, 0px)))'
-        : 'max(1.5rem, calc(1rem + env(safe-area-inset-bottom, 0px)))';
+        ? 'calc(var(--bottom-bar) + max(1.25rem, calc(1rem + env(safe-area-inset-bottom, 0px))))'
+        : 'calc(var(--bottom-bar) + max(1.5rem, calc(1rem + env(safe-area-inset-bottom, 0px))))';
     return (
         <section
             aria-label="Notifications"

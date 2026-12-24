@@ -98,6 +98,7 @@ export function AppViewRouter(props: AppViewRouterProps) {
                     pipelineDomain={pipelineDomain}
                     shellDomain={shellDomain}
                     orchestrationDomain={orchestrationDomain}
+                    generation={generation}
                 />
             )}
 

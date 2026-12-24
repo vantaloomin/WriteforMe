@@ -27,7 +27,7 @@ import {
     runAudioDramaVoiceDirectorPass as orchestrateRunAudioDramaVoiceDirectorPass, writeSceneProse as orchestrateWriteSceneProse,
     handleAutoGenerateScene as orchestrateHandleAutoGenerateScene, handleDirectSceneVoices as orchestrateHandleDirectSceneVoices,
     handleFixDirectiveReview as orchestrateHandleFixDirectiveReview, runDirectivePlanner as orchestrateRunDirectivePlanner,
-    executeDirectivePlan as orchestrateExecuteDirectivePlan, runAutonomousEditorialHarness as orchestrateRunAutonomousEditorialHarness,
+    executeDirectivePlan as orchestrateExecuteDirectivePlan, revertDirectivePlan as orchestrateRevertDirectivePlan, runAutonomousEditorialHarness as orchestrateRunAutonomousEditorialHarness,
     executeSingleHarnessTransaction as orchestrateExecuteSingleHarnessTransaction, revertHarnessTransaction as orchestrateRevertHarnessTransaction,
     revertAllHarnessTransactions as orchestrateRevertAllHarnessTransactions, handleAutopilot as orchestrateHandleAutopilot,
     runContinuousAutopilotStep as orchestrateRunContinuousAutopilotStep, rebuildStorySoFar as orchestrateRebuildStorySoFar
@@ -84,11 +84,11 @@ export function useOrchestrationDomain(params: UseOrchestrationDomainParams) {
         vectorStore, embeddingService, ragIndexRevision,
         apiKey, openRouterKey, nanoGptKey, anthropicKey, koboldUrl, basaltUrl, codexUrl, claudeUrl, openRouterMaxTokens,
         directiveInput, directivePlan, setDirectivePlan, setDirectivePlanHistory,
-        isPlanningDirective, setIsPlanningDirective, setDirectivePlanPhase,
-        isExecutingDirective, setIsExecutingDirective, setDirectiveProgress,
-        setDirectiveExecutionLogs, setDirectiveUndoSnapshot, setDirectiveRefinement,
+        isPlanningDirective, setIsPlanningDirective,
+        isExecutingDirective, setIsExecutingDirective,
+        setDirectiveUndoSnapshot, setDirectiveRefinement,
         setExpandedDirectiveActions, protectWrittenProse, cascadeSceneChanges,
-        verifyDirectiveEdits, editorialScopeSceneId, editorialUseDeepLLM,
+        editorialScopeSceneId, editorialUseDeepLLM,
         enableEditorialHarnessAutopilot, setIsRunningEditorialHarness,
         setEditorialHarnessPhase, setEditorialHarnessProgress,
         getModelSettingsSnapshot, getEffectiveModelConfig, embeddingProvider
@@ -231,17 +231,13 @@ export function useOrchestrationDomain(params: UseOrchestrationDomainParams) {
         setDirectivePlanHistory,
         getIsPlanningDirective: () => isPlanningDirective,
         setIsPlanningDirective,
-        setDirectivePlanPhase,
         getIsExecutingDirective: () => isExecutingDirective,
         setIsExecutingDirective,
-        setDirectiveProgress,
-        setDirectiveExecutionLogs,
         setDirectiveUndoSnapshot,
         setDirectiveRefinement,
         setExpandedDirectiveActions,
         getProtectWrittenProse: () => protectWrittenProse,
         getCascadeSceneChanges: () => cascadeSceneChanges,
-        getVerifyDirectiveEdits: () => verifyDirectiveEdits,
         getEditorialScopeSceneId: () => editorialScopeSceneId,
         getEditorialUseDeepLLM: () => editorialUseDeepLLM,
         getEnableEditorialHarnessAutopilot: () => enableEditorialHarnessAutopilot,
@@ -281,6 +277,7 @@ export function useOrchestrationDomain(params: UseOrchestrationDomainParams) {
     const handleRewritePassage = (request: CtxArgs<typeof orchestrateRewritePassage>[0]) => orchestrateRewritePassage(getPipelineCtx(), request);
     const handleBuildWorld = (request: CtxArgs<typeof orchestrateBuildWorldFromPitch>[0]) => orchestrateBuildWorldFromPitch(getPipelineCtx(), request);
     const executeDirectivePlan = (planActions: CtxArgs<typeof orchestrateExecuteDirectivePlan>[0]) => orchestrateExecuteDirectivePlan(getPipelineCtx(), planActions);
+    const revertDirectivePlan = (before: CtxArgs<typeof orchestrateRevertDirectivePlan>[0]) => orchestrateRevertDirectivePlan(getPipelineCtx(), before);
 
     // ============================================================================
     // TIER 6.1: DIRECTIVE PLANNER AGENT
@@ -456,7 +453,7 @@ export function useOrchestrationDomain(params: UseOrchestrationDomainParams) {
 
     return {
         distillLore, retroactivelyInjectClue, handleFixDirectiveReview, handleRunManualSlopClean,
-        handleRewritePassage, handleBuildWorld, executeDirectivePlan, runDirectivePlanner,
+        handleRewritePassage, handleBuildWorld, executeDirectivePlan, revertDirectivePlan, runDirectivePlanner,
         runAutonomousEditorialHarness, executeSingleHarnessTransaction, revertHarnessTransaction,
         revertAllHarnessTransactions, runAgentWithEscalation, initStory, startNextBook,
         generateStoryArc, fillEmptyScenes, generateActsAndSequences,

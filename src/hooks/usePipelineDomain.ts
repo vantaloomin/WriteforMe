@@ -15,7 +15,6 @@
 import { useEffect, useRef } from 'react';
 import type { MutableRefObject } from 'react';
 import { handOff } from '@/compat/shellBoundary';
-import { clearDirectivePlanResults } from '@/domain/story';
 import { migrateLegacyStoryToUnifiedMemory, type LegacyMigratableStory } from '@/domain/memory';
 import { EmbeddingService, VectorStore, hybridSearchCanon } from '@/services/rag';
 import { usePipelineStore, useUiStore } from '@/stores';
@@ -84,7 +83,7 @@ export function usePipelineDomain(params: UsePipelineDomainParams) {
     });
 
     // Directive Agent workspace state (Phase 7).
-    const directive = useDirectiveWorkspaceState();
+    const directive = useDirectiveWorkspaceState(String(story?.id || ''));
 
     // Autonomous Editorial Harness (Tier 6.0 Literary CI/CD) panel state (Phase 7).
     const editorial = useEditorialHarnessState();
@@ -179,22 +178,8 @@ export function usePipelineDomain(params: UsePipelineDomainParams) {
     // Manual edits to the directive plan (Phase 6E-3).
     const {
         directivePlan, setDirectivePlan, setExpandedDirectiveActions,
-        isPlanningDirective, isExecutingDirective, directivePlanHistory,
-        setDirectivePlanHistory, setDirectiveRefinement, setDirectiveExecutionLogs,
-        setDirectiveProgress, setDirectiveUndoSnapshot
+        isPlanningDirective, isExecutingDirective
     } = directive;
-
-    const restorePreviousDirectivePlan = () => {
-        if (isPlanningDirective || isExecutingDirective || !directivePlanHistory.length) return;
-        const restored = clearDirectivePlanResults(directivePlanHistory[directivePlanHistory.length - 1]);
-        setDirectivePlan(restored);
-        setExpandedDirectiveActions(restored?.actions?.length === 1 ? { 0: true } : {});
-        setDirectivePlanHistory(prev => prev.slice(0, -1));
-        setDirectiveRefinement('');
-        setDirectiveExecutionLogs([]);
-        setDirectiveProgress(0);
-        setDirectiveUndoSnapshot(null);
-    };
 
     const {
         handleUpdateActionField,
@@ -224,7 +209,6 @@ export function usePipelineDomain(params: UsePipelineDomainParams) {
         ragStatusRef,
         isRebuildingRagRef,
         handleRagTest,
-        restorePreviousDirectivePlan,
         handleUpdateActionField,
         handleUpdateActionDetail,
         handleUpdateAppliedEdit,

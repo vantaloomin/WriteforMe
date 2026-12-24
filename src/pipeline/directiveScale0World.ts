@@ -26,13 +26,10 @@ export async function runScale0WorldAction(
     const {
         ctx,
         action,
-        actionNum,
-        totalActions,
         actIdx,
         seqIdx,
         sceneIdx,
-        details,
-        logMessage
+        details
     } = params;
     let story: PipelineStory = params.currentStory;
     let resultMessage: string;
@@ -53,7 +50,7 @@ export async function runScale0WorldAction(
         if (action.action_type === 'ADD_THREAD') {
             const nextId = reqId || `T${threads.length + 1}`;
             if (!details.name && !details.description) {
-                throw new Error('ADD_THREAD requires name or description.');
+                throw new Error('The thread has no name or description');
             }
             const entry = {
                 id: nextId,
@@ -66,7 +63,7 @@ export async function runScale0WorldAction(
         } else if (action.action_type === 'MODIFY_THREAD') {
             if (matchIdx === -1) {
                 throw new Error(
-                    `Thread "${reqId || asString(details.name) || '(missing)'}" not found.`
+                    `There is no thread called ${asString(details.name) || reqId || 'that'}`
                 );
             }
             const updated = { ...threads[matchIdx] };
@@ -79,7 +76,7 @@ export async function runScale0WorldAction(
         } else {
             if (matchIdx === -1) {
                 throw new Error(
-                    `Thread "${reqId || asString(details.name) || '(missing)'}" not found to delete.`
+                    `There is no thread called ${asString(details.name) || reqId || 'that'}`
                 );
             }
             const removed = threads.splice(matchIdx, 1)[0];
@@ -87,10 +84,6 @@ export async function runScale0WorldAction(
         }
         story = { ...story, threads };
         ctx.setStory(story);
-        logMessage(
-            `[Action ${actionNum}/${totalActions}] Success: ${resultMessage}`,
-            'success'
-        );
     } else if (action.action_type === 'MODIFY_CHARACTER_ARC') {
         const arcs = [...asArray<Record<string, unknown>>(story.character_arcs)];
         const lookup = asString(
@@ -137,10 +130,6 @@ export async function runScale0WorldAction(
         story = { ...story, character_arcs: arcs };
         resultMessage = `Updated character arc for ${asString(baseArc.char_id)}.`;
         ctx.setStory(story);
-        logMessage(
-            `[Action ${actionNum}/${totalActions}] Success: ${resultMessage}`,
-            'success'
-        );
     } else if (
         action.action_type === 'ADD_SECRET' ||
         action.action_type === 'MODIFY_SECRET'
@@ -164,7 +153,7 @@ export async function runScale0WorldAction(
         );
         if (action.action_type === 'ADD_SECRET') {
             if (!title && !details.truth) {
-                throw new Error('ADD_SECRET requires title or truth.');
+                throw new Error('The secret has no title or truth');
             }
             const revAct = parseInt(asString(details.reveal_target_act) || '3', 10) || 3;
             const revSeq =
@@ -196,7 +185,7 @@ export async function runScale0WorldAction(
             resultMessage = `Added secret "${newSecret.title}".`;
         } else {
             if (idx === -1) {
-                throw new Error(`Secret "${secretId || title || '(missing)'}" not found.`);
+                throw new Error(`There is no secret called ${title || secretId || 'that'}`);
             }
             const sec: Record<string, unknown> = { ...vault[idx] };
             if (title) sec.title = title;
@@ -251,10 +240,6 @@ export async function runScale0WorldAction(
         }
         story = { ...story, secret_vault: vault };
         ctx.setStory(story);
-        logMessage(
-            `[Action ${actionNum}/${totalActions}] Success: ${resultMessage}`,
-            'success'
-        );
     } else if (
         action.action_type === 'ADD_LORE' ||
         action.action_type === 'MODIFY_LORE'
@@ -262,7 +247,7 @@ export async function runScale0WorldAction(
         const topic = asString(details.topic).trim();
         const detail = asString(details.detail).trim();
         if (!topic || details.detail === undefined) {
-            throw new Error('Lore requires topic and detail.');
+            throw new Error('It needs a topic and what is true about it');
         }
         const rawMem = story.memory as UnifiedStoryMemory | undefined;
         const nextMem: UnifiedStoryMemory =
@@ -297,7 +282,7 @@ export async function runScale0WorldAction(
                 };
             }
         } else {
-            if (matchIdx === -1) throw new Error(`Lore topic "${topic}" not found.`);
+            if (matchIdx === -1) throw new Error(`The world has nothing on ${topic} yet`);
             nextMem.canon_entries[matchIdx] = {
                 ...nextMem.canon_entries[matchIdx],
                 statement: detail,
@@ -317,14 +302,10 @@ export async function runScale0WorldAction(
             console.warn('[Directive] Canon updated; embedding sync skipped:', err);
         }
         resultMessage = `Updated lore topic "${topic}".`;
-        logMessage(
-            `[Action ${actionNum}/${totalActions}] Success: ${resultMessage}`,
-            'success'
-        );
     } else if (action.action_type === 'ADD_CONTINUITY_FACT') {
         const key = asString(details.key).trim();
         const value = asString(details.value ?? '').trim();
-        if (!key || !value) throw new Error('Continuity fact requires key and value.');
+        if (!key || !value) throw new Error('The fact is not filled in');
         const entityName = asString(details.entity_name).trim();
         const entity = entityName
             ? asArray<Record<string, unknown>>(story.cast).find(
@@ -332,10 +313,10 @@ export async function runScale0WorldAction(
               )
             : null;
         if (entityName && !entity) {
-            throw new Error(`Unknown continuity character: ${entityName}.`);
+            throw new Error(`${entityName} is not in the cast`);
         }
         if (![actIdx, seqIdx, sceneIdx].every((idx) => Number.isInteger(idx) && idx >= 0)) {
-            throw new Error('Continuity target indices must be non-negative integers.');
+            throw new Error('That scene is not in the outline');
         }
         const rawMem = story.memory as UnifiedStoryMemory | undefined;
         const nextMem: UnifiedStoryMemory =
@@ -355,10 +336,6 @@ export async function runScale0WorldAction(
         story = { ...story, memory: nextMem };
         resultMessage = `Recorded continuity fact "${key}".`;
         ctx.setStory(story);
-        logMessage(
-            `[Action ${actionNum}/${totalActions}] Success: ${resultMessage}`,
-            'success'
-        );
     } else {
         return { handled: false, story };
     }

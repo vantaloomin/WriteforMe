@@ -136,14 +136,10 @@ describe('ActArchitecturePanel & Structure view size budgets', () => {
         expect(host.textContent).not.toContain('undefined');
     });
 
-    it('keeps StructureActSection.tsx <= 182 lines and DirectiveFieldsStructure.tsx <= 356 lines', () => {
+    it('keeps StructureActSection.tsx <= 182 lines', () => {
         const secLines = fs
             .readFileSync(path.resolve(process.cwd(), 'src/views/structure/StructureActSection.tsx'), 'utf8')
             .split('\n').length;
-        const dirLines = fs
-            .readFileSync(path.resolve(process.cwd(), 'src/views/directive/DirectiveFieldsStructure.tsx'), 'utf8')
-            .split('\n').length;
         expect(secLines).toBeLessThanOrEqual(182);
-        expect(dirLines).toBeLessThanOrEqual(356);
     });
 });

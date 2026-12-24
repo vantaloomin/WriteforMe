@@ -57,7 +57,7 @@ export function BackToTop() {
                     onClick={scrollToTop}
                     aria-label="Back to top"
                     title="Back to top"
-                    className="fixed z-30 right-4 md:right-8 bottom-[calc(1rem+env(safe-area-inset-bottom))] md:bottom-8 w-11 h-11 rounded-full bg-surface/95 backdrop-blur border border-edge-strong text-ink-700 hover:text-ink-900 hover:border-gold/50 shadow-lg flex items-center justify-center transition-colors animate-fade-in cursor-pointer"
+                    className="fixed z-30 right-4 md:right-8 bottom-[calc(1rem+var(--bottom-bar)+env(safe-area-inset-bottom))] md:bottom-[calc(2rem+var(--bottom-bar))] w-11 h-11 rounded-full bg-surface/95 backdrop-blur border border-edge-strong text-ink-700 hover:text-ink-900 hover:border-gold/50 shadow-lg flex items-center justify-center transition-colors animate-fade-in cursor-pointer"
                 >
                     <ChevronUp size={20} aria-hidden="true" />
                 </button>

@@ -7,8 +7,18 @@
  * verification + cross-scene consistency audits.
  */
 
-import { type AppliedSurgicalEdit } from '@/domain/editing';
-import { isActionBlockedByProtection, type DirectiveActionInput } from '@/domain/story';
+import { LargeChangeError, type AppliedSurgicalEdit } from '@/domain/editing';
+import {
+    changesMadeText,
+    clearDirectivePlanResults,
+    directiveChangeTitle,
+    isActionBlockedByProtection,
+    resolveDirectiveSceneIndex,
+    type ChangeStory,
+    type DirectiveActionInput,
+    type SceneLayoutMutation
+} from '@/domain/story';
+import { isModelStop, throwIfModelStopped } from '@/services/llm';
 import type { Story } from '@/types';
 import {
     asArray,
@@ -19,17 +29,13 @@ import {
     type PipelineRuntimeContext,
     type PipelineStory
 } from './context';
-import {
-    resolveDirectiveSceneIndex,
-    type SceneLayoutMutation
-} from './directiveSceneTarget';
 import { markRestorePoint } from './restorePoint';
 import {
     reviewDirectiveConsistency,
     verifyAndArchiveDirectiveScene,
-    type DirectiveActionExecutionResult,
-    type DirectiveLogFn
+    type DirectiveActionExecutionResult
 } from './directiveConsistencyReview';
+import type { DirectiveReviewResult } from './directiveReview';
 import type { DirectiveActionHandlerResult, DirectiveActionParams } from './directiveExecutorTypes';
 import { type DirectiveActionItem } from './directivePlanner';
 import { runScale0EpistemicAction } from './directiveScale0Epistemic';
@@ -39,6 +45,7 @@ import { runScale1And2StructureAction } from './directiveScale1And2Structure';
 import { runScale3SceneEditAction } from './directiveScale3SceneEdit';
 import { runScale3SceneLayoutAction } from './directiveScale3SceneLayout';
 import { applySceneCascadeToProse, runScale4ProseAction } from './directiveScale4Prose';
+import { reportStepDone, reportStepDoneElsewhere, reportStepFailure } from './stepNotices';
 
 const SCALE_HANDLERS: Array<(params: DirectiveActionParams) => Promise<DirectiveActionHandlerResult>> = [
     runScale0StoryAction,
@@ -50,7 +57,31 @@ const SCALE_HANDLERS: Array<(params: DirectiveActionParams) => Promise<Directive
     runScale0EpistemicAction
 ];
 
-/** Executes a compiled list of Directive Agent actions sequentially with undo snapshot safety. */
+const LAYOUT_CHANGES: Record<string, SceneLayoutMutation['type'] | undefined> = {
+    ADD_SCENE: 'add',
+    DELETE_SCENE: 'delete',
+    MOVE_SCENE: 'move'
+};
+
+/** A position as the planner gives it: a number, a number as text, or nothing for the first. */
+const wholeNumber = (value: unknown): number => (value === undefined || value === null ? 0 : parseInt(String(value), 10));
+
+/** Puts the story back as it was before the plan was applied. The plan stays, to change and apply again. */
+export async function revertDirectivePlan(ctx: PipelineRuntimeContext, before: PipelineStory | null): Promise<void> {
+    if (!before || ctx.getIsPlanningDirective?.() || ctx.getIsExecutingDirective?.()) return;
+    if (before.id !== ctx.getStory().id) return;
+    await markRestorePoint(ctx, 'Before reverting a requested change');
+    ctx.setStory(() => before);
+    ctx.setDirectiveUndoSnapshot?.(null);
+    ctx.setDirectivePlan?.((prev) => (prev ? clearDirectivePlanResults(prev) : prev));
+    ctx.showToast('Put back as it was', 'success');
+}
+
+/**
+ * Makes the changes of a plan one after the other. A change already made is never made twice:
+ * called again after a failure or a Stop, it carries on with the rest, and Revert still goes
+ * back to before the first one.
+ */
 export async function executeDirectivePlan(
     ctx: PipelineRuntimeContext,
     planActions: DirectiveActionItem[]
@@ -58,19 +89,41 @@ export async function executeDirectivePlan(
     if (ctx.getIsPlanningDirective?.() || ctx.getIsExecutingDirective?.()) return;
     const initialStory = ctx.getStory();
     const snapshot = JSON.parse(JSON.stringify(initialStory)) as PipelineStory;
-    await markRestorePoint(ctx, 'Before applying a directive plan', snapshot);
+    const earlier = planActions.map((action) => action.result as DirectiveActionExecutionResult | undefined);
+    // A change stopped halfway has touched the story too.
+    const isResuming = earlier.some((result) => result?.status === 'applied' || result?.pendingCascade);
+    await markRestorePoint(ctx, 'Before a requested change', snapshot);
+
+    const toMake = planActions
+        .map((action, idx) => (action.skipped === true || earlier[idx]?.status === 'applied' ? -1 : idx))
+        .filter((idx) => idx !== -1);
+
+    /** Says in the header which change is being made, and claims the run back from a step it called. */
+    const showWork = (at: number): void => {
+        const title = directiveChangeTitle(
+            planActions[at] as DirectiveActionInput,
+            ctx.getStory() as unknown as ChangeStory
+        );
+        ctx.setActivePipelineWork?.({ elementType: 'change' });
+        ctx.setLoadingStep(toMake.length > 1 ? `${toMake.indexOf(at) + 1} of ${toMake.length}: ${title}` : title);
+        ctx.setLoading(true);
+    };
 
     try {
-        ctx.setDirectiveUndoSnapshot?.(snapshot);
         ctx.setIsExecutingDirective?.(true);
-        ctx.setDirectiveProgress?.(0);
-        ctx.setDirectiveExecutionLogs?.([]);
+        ctx.setLoading(true);
+        if (!isResuming) ctx.setDirectiveUndoSnapshot?.(snapshot);
 
         let currentStory = JSON.parse(JSON.stringify(snapshot)) as PipelineStory;
         const results: DirectiveActionExecutionResult[] = [];
+        let isStopped = false;
         const touchedProseScenes = new Set<string>();
         let lastProseActions = new Map<string, number>();
         const seqLayoutMutations = new Map<number, SceneLayoutMutation[]>();
+        const noteLayout = (action: DirectiveActionItem, seqIdx: number, at: number): void => {
+            const type = LAYOUT_CHANGES[action.action_type];
+            if (type) seqLayoutMutations.set(seqIdx, [...(seqLayoutMutations.get(seqIdx) || []), { type, at }]);
+        };
 
         // Keep prior edit undo targets attached to their scenes as later structural actions shift keys.
         const rekeyResultScenes = (mapKey: (key: string) => string | null): void => {
@@ -95,40 +148,30 @@ export async function executeDirectivePlan(
                 ? {
                       ...prev,
                       consistencyReview: undefined,
-                      actions: prev.actions.map((action) => ({ ...action, result: undefined }))
+                      actions: prev.actions.map((action, idx) => ({
+                          ...action,
+                          result: earlier[idx]?.status === 'applied' ? earlier[idx] : undefined
+                      }))
                   }
                 : prev
         );
 
-        const logMessage: DirectiveLogFn = (text, status = 'pending') => {
-            ctx.setDirectiveExecutionLogs?.((prev) => {
-                if (
-                    prev.length > 0 &&
-                    prev[prev.length - 1].status === 'running' &&
-                    (status === 'success' || status === 'error')
-                ) {
-                    const next = [...prev];
-                    next[next.length - 1] = {
-                        ...next[next.length - 1],
-                        status,
-                        text: text || next[next.length - 1].text
-                    };
-                    return next;
-                }
-                return [...prev, { id: Date.now() + Math.random(), text, status }];
-            });
+        /** Each change says that it is made as soon as it is, not when all of them are. */
+        const showResult = (at: number): void => {
+            ctx.setDirectivePlan?.((prev) =>
+                prev
+                    ? { ...prev, actions: prev.actions.map((action, idx) => (idx === at ? { ...action, result: results[at] } : action)) }
+                    : prev
+            );
         };
 
         const protectWrittenProse = ctx.getProtectWrittenProse?.() ?? true;
         const cascadeSceneChanges = ctx.getCascadeSceneChanges?.() ?? true;
-        const verifyDirectiveEdits = ctx.getVerifyDirectiveEdits?.() ?? true;
         const directiveInput = ctx.getDirectiveInput?.() || '';
         const slopConfig = ctx.getSlopConfig();
 
         for (let i = 0; i < planActions.length; i++) {
             const action = planActions[i];
-            const actionNum = i + 1;
-            const totalActions = planActions.length;
             let resultMessage = '';
             let appliedEditsForAction: AppliedSurgicalEdit[] | undefined;
             let cascadeInstructions = '';
@@ -140,47 +183,21 @@ export async function executeDirectivePlan(
                   }
                 | undefined;
 
+            const previous = earlier[i];
+            if (previous?.status === 'applied') {
+                results[i] = { ...previous };
+                noteLayout(action, wholeNumber(action.target_sequence_idx ?? action.target_seq_idx), wholeNumber(action.target_scene_idx));
+                continue;
+            }
             try {
                 if (action.skipped === true) {
-                    const message = 'Skipped by author before execution.';
-                    results[i] = { status: 'skipped', message };
-                    logMessage(
-                        `[Action ${actionNum}/${totalActions}] Skipped by author: ${action.description || action.action_type}`,
-                        'pending'
-                    );
+                    results[i] = { status: 'skipped', message: 'Left out' };
                     continue;
                 }
 
-                const blockedByProtection = isActionBlockedByProtection(
-                    action as DirectiveActionInput,
-                    currentStory as unknown as Partial<Story> & Record<string, unknown>,
-                    protectWrittenProse
-                );
-                if (blockedByProtection && action.allow_protected !== true) {
-                    const message = 'Protect Written Prose is enabled. Target is in a locked section.';
-                    results[i] = { status: 'skipped', message };
-                    logMessage(`[Action ${actionNum}/${totalActions}] Skipped: ${message}`, 'pending');
-                    continue;
-                }
-
-                logMessage(
-                    `[Action ${actionNum}/${totalActions}] Running: ${action.description}`,
-                    'running'
-                );
-
-                const actIdx =
-                    action.target_act_idx !== undefined && action.target_act_idx !== null
-                        ? parseInt(String(action.target_act_idx), 10)
-                        : 0;
-                const rawSeqTarget = action.target_sequence_idx ?? action.target_seq_idx;
-                const seqIdx =
-                    rawSeqTarget !== undefined && rawSeqTarget !== null
-                        ? parseInt(String(rawSeqTarget), 10)
-                        : 0;
-                const rawSceneIdx =
-                    action.target_scene_idx !== null && action.target_scene_idx !== undefined
-                        ? parseInt(String(action.target_scene_idx), 10)
-                        : 0;
+                const actIdx = wholeNumber(action.target_act_idx);
+                const seqIdx = wholeNumber(action.target_sequence_idx ?? action.target_seq_idx);
+                const rawSceneIdx = wholeNumber(action.target_scene_idx);
                 const sceneKey = `${seqIdx}`;
                 const details = asRecord(action.details);
                 const liveSeqScenes = asArray<Record<string, unknown>>(
@@ -194,14 +211,25 @@ export async function executeDirectivePlan(
                     seqLayoutMutations.get(seqIdx) || []
                 );
                 const sId = `${seqIdx}-${sceneIdx}`;
+                const isBlocked = isActionBlockedByProtection(
+                    { ...(action as DirectiveActionInput), target_scene_idx: sceneIdx },
+                    currentStory as unknown as Partial<Story> & Record<string, unknown>,
+                    { protectWrittenProse, cascadeSceneChanges }
+                );
+                if (isBlocked && action.allow_protected !== true) {
+                    results[i] = { status: 'skipped', message: 'This part is already written' };
+                    continue;
+                }
+
+                throwIfModelStopped();
+                showWork(i);
+
                 const proseEntry = asOptionalRecord(asRecord(currentStory.prose)[sId]);
                 const proseBeforeAction = asString(proseEntry?.final);
 
                 const handlerParams: DirectiveActionParams = {
                     ctx,
                     action,
-                    actionNum,
-                    totalActions,
                     currentStory,
                     actIdx,
                     seqIdx,
@@ -213,7 +241,6 @@ export async function executeDirectivePlan(
                     slopConfig,
                     planActions,
                     actionIndex: i,
-                    logMessage,
                     rekeyResultScenes
                 };
                 let outcome: DirectiveActionHandlerResult | null = null;
@@ -230,25 +257,10 @@ export async function executeDirectivePlan(
                 currentStory = outcome.story;
                 resultMessage = outcome.resultMessage || '';
                 appliedEditsForAction = outcome.appliedEditsForAction;
-                cascadeInstructions = outcome.cascadeInstructions || '';
+                // A Stop between the scene's plan and its text leaves the text still to do.
+                cascadeInstructions = outcome.cascadeInstructions || asString(previous?.pendingCascade);
 
-                if (
-                    action.action_type === 'ADD_SCENE' ||
-                    action.action_type === 'DELETE_SCENE' ||
-                    action.action_type === 'MOVE_SCENE'
-                ) {
-                    const list = seqLayoutMutations.get(seqIdx) || [];
-                    list.push({
-                        type:
-                            action.action_type === 'ADD_SCENE'
-                                ? 'add'
-                                : action.action_type === 'DELETE_SCENE'
-                                  ? 'delete'
-                                  : 'move',
-                        at: sceneIdx
-                    });
-                    seqLayoutMutations.set(seqIdx, list);
-                }
+                noteLayout(action, seqIdx, sceneIdx);
 
                 // Clear stale flag if prose actions completed directly on sId
                 const postProseMap = asRecord(currentStory.prose);
@@ -272,14 +284,11 @@ export async function executeDirectivePlan(
                     ctx,
                     story: currentStory,
                     action,
-                    actionNum,
-                    totalActions,
                     seqIdx,
                     sceneIdx,
                     sId,
                     cascadeInstructions,
-                    cascadeSceneChanges,
-                    logMessage
+                    cascadeSceneChanges
                 });
                 currentStory = cascadeOut.story;
                 cascadeResult = cascadeOut.cascadeResult;
@@ -309,15 +318,28 @@ export async function executeDirectivePlan(
                     lastProseActions.set(sId, i);
                 }
             } catch (err) {
+                if (isModelStop(err)) {
+                    isStopped = true;
+                    for (let rest = i; rest < planActions.length; rest++) {
+                        results[rest] =
+                            earlier[rest]?.status === 'applied'
+                                ? (earlier[rest] as DirectiveActionExecutionResult)
+                                : { status: 'stopped', message: 'Stopped' };
+                    }
+                    if (cascadeInstructions) results[i].pendingCascade = cascadeInstructions;
+                    break;
+                }
                 const message = extractErrorMessage(err);
-                console.error(`Directive action ${actionNum} failed:`, err);
-                results[i] = { status: 'failed', message };
-                logMessage(`[Action ${actionNum}/${totalActions}] Failed: ${message}`, 'error');
+                console.error(`Requested change ${i + 1} failed:`, err);
+                results[i] = {
+                    status: 'failed',
+                    message,
+                    ...(err instanceof LargeChangeError ? { isTooLarge: true } : {})
+                };
                 continue;
             } finally {
-                ctx.setDirectiveProgress?.(Math.round(((i + 1) / totalActions) * 100));
+                showResult(i);
             }
-            await new Promise((resolve) => setTimeout(resolve, 500));
         }
 
         const touchedInOrder = [...touchedProseScenes].sort((a, b) => {
@@ -326,34 +348,31 @@ export async function executeDirectivePlan(
             return aSeq - bSeq || aScene - bScene;
         });
 
-        if (verifyDirectiveEdits) {
-            for (const sId of touchedInOrder) {
-                const verified = await verifyAndArchiveDirectiveScene(
-                    ctx,
-                    currentStory,
-                    sId,
-                    logMessage
-                );
+        const currentPlan = ctx.getDirectivePlan?.() || null;
+        let consistencyReview: DirectiveReviewResult | undefined;
+        try {
+            for (const sId of isStopped ? [] : touchedInOrder) {
+                ctx.setLoadingStep(`Checking scene ${sId.split('-').map((n) => Number(n) + 1).join('.')}`);
+                const verified = await verifyAndArchiveDirectiveScene(ctx, currentStory, sId);
                 currentStory = verified.story;
                 const lastIdx = lastProseActions.get(sId);
-                if (lastIdx !== undefined && results[lastIdx]) {
-                    results[lastIdx].review = verified.review;
-                }
+                if (lastIdx !== undefined && results[lastIdx]) results[lastIdx].review = verified.review;
                 ctx.setStory(currentStory);
             }
+            if (!isStopped && currentPlan?.scope_kind === 'arc' && touchedInOrder.length >= 2) {
+                ctx.setLoadingStep('Checking that the scenes agree');
+                consistencyReview = await reviewDirectiveConsistency(
+                    ctx,
+                    currentStory,
+                    touchedInOrder,
+                    currentPlan.consistency_notes
+                );
+            }
+        } catch (err) {
+            // The changes are made; a Stop only leaves them unchecked.
+            if (!isModelStop(err)) throw err;
+            isStopped = true;
         }
-
-        const currentPlan = ctx.getDirectivePlan?.() || null;
-        const consistencyReview =
-            currentPlan?.scope_kind === 'arc' && touchedInOrder.length >= 2
-                ? await reviewDirectiveConsistency(
-                      ctx,
-                      currentStory,
-                      touchedInOrder,
-                      currentPlan.consistency_notes,
-                      logMessage
-                  )
-                : undefined;
 
         ctx.setDirectivePlan?.((prev) =>
             prev
@@ -367,22 +386,23 @@ export async function executeDirectivePlan(
                 : prev
         );
 
-        const counts = results.reduce(
-            (totals, result) => {
-                if (result) totals[result.status]++;
-                return totals;
-            },
-            { applied: 0, failed: 0, skipped: 0 }
-        );
+        const made = results.filter((result) => result?.status === 'applied').length;
+        const wanted = planActions.filter((action) => action.skipped !== true).length;
 
         const prefetchCache = ctx.getPrefetchCacheRef?.();
-        if (counts.applied > 0 && prefetchCache?.current) {
+        if (made > 0 && prefetchCache?.current) {
             prefetchCache.current.clear();
         }
-        const summary = `Directive complete: ${counts.applied} applied, ${counts.failed} failed, ${counts.skipped} skipped.`;
-        logMessage(summary, 'complete');
-        ctx.showToast(summary, counts.failed || counts.skipped ? 'info' : 'success');
+        if (isStopped) return;
+        // Each change on the page says that it is made; one that is not may be out of sight.
+        if (made === wanted) reportStepDoneElsewhere(ctx, changesMadeText(made, wanted), 'directive');
+        else if (made > 0) reportStepDone(ctx, changesMadeText(made, wanted), 'directive');
+        else ctx.showToast('No change was made', 'error', { goTo: 'directive' });
+    } catch (err) {
+        reportStepFailure(ctx, 'Changes not finished', err);
     } finally {
+        ctx.setActivePipelineWork?.(null);
+        ctx.setLoading(false);
         ctx.setIsExecutingDirective?.(false);
     }
 }

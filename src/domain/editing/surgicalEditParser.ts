@@ -65,6 +65,14 @@ export interface VoiceDirectorEditReport {
 
 export const SURGICAL_MAX_CHANGE_RATIO = 0.6;
 
+/** An edit held back because it would replace most of the scene. */
+export class LargeChangeError extends Error {
+    constructor(ratio: number) {
+        super(`This would change ${Math.round(ratio * 100)}% of the scene`);
+        this.name = 'LargeChangeError';
+    }
+}
+
 /** Locates a target substring across exact, trimmed, typography-normalized, whitespace-regex, and anchored tiers. */
 export function locateNeedle(
     haystack: string,

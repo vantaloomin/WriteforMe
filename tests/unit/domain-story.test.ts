@@ -3,7 +3,6 @@ import { DEFAULT_STORY_FORM } from '@/config/storyForms';
 import {
     actForSequence,
     buildCharacterArcsBlock,
-    buildDirectiveActionPreview,
     buildGenreToneBlocks,
     buildGenreToneStyleBlocks,
     buildLengthMandateBlock,
@@ -27,7 +26,6 @@ import {
     formatSceneSummary,
     getActiveClueDirectivesForScene,
     getAuthorNoteXml,
-    getDirectiveActionScopeMeta,
     getRecentStoryArtifacts,
     getSecretRevealDirectiveForScene,
     isActionBlockedByProtection,
@@ -52,7 +50,6 @@ import {
     reindexStoryForSequenceDelete,
     reindexStoryForSequenceInsert,
     resolveCharacter,
-    resolveDirectiveTargetLabel,
     sanitizeStoryContextForPosition
 } from '@/domain/story';
 
@@ -324,19 +321,12 @@ describe('Story Domain: directives and progress', () => {
             editorial_harness: { enabled: false }
         };
 
-        expect(isActionBlockedByProtection({ action_type: 'DELETE_SCENE', target_seq_idx: 0, target_scene_idx: 0 }, story, true)).toBe(true);
-        expect(isActionBlockedByProtection({ action_type: 'SURGICAL_PATCH_PROSE', target_seq_idx: 0, target_scene_idx: 0 }, story, true)).toBe(false);
-
-        const meta = getDirectiveActionScopeMeta({ action_type: 'MODIFY_SCENE' });
-        expect(meta.targetMode).toBe('scene');
+        expect(isActionBlockedByProtection({ action_type: 'DELETE_SCENE', target_seq_idx: 0, target_scene_idx: 0 }, story, { protectWrittenProse: true })).toBe(true);
+        expect(isActionBlockedByProtection({ action_type: 'SURGICAL_PATCH_PROSE', target_seq_idx: 0, target_scene_idx: 0 }, story, { protectWrittenProse: true })).toBe(false);
 
         const dStats = computeDirectiveStoryStats(story);
         expect(dStats.writtenSceneCount).toBe(1);
         expect(dStats.firstCastName).toBe('Elena');
-
-        expect(resolveDirectiveTargetLabel({ action_type: 'MODIFY_SCENE', target_seq_idx: 0, target_scene_idx: 0 }, story)).toContain('Opening');
-        const diff = buildDirectiveActionPreview({ action_type: 'MODIFY_STORY_METADATA', details: { title: 'New Title' } }, story);
-        expect(Array.isArray(diff)).toBe(true);
 
         expect(formatAudioDuration(0)).toBe('0s');
         expect(formatAudioDuration(125)).toBe('2m 05s');
