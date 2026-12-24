@@ -6,7 +6,7 @@
  */
 
 import { STORAGE_KEYS, TIMEOUTS_MS } from '@/config';
-import { countStoryWords } from '@/domain/story';
+import { countStoryWords, splitOlderCalls } from '@/domain/story';
 import { migrateStoryToSequences } from '@/domain/lifecycle';
 import { migrateLegacyStoryToUnifiedMemory, type LegacyMigratableStory } from '@/domain/memory';
 import { safeLocalStorageSet } from '@/utils';
@@ -444,7 +444,8 @@ export function createBridgeDispatcher(deps: BridgeDeps): BridgeDispatch {
 
             case 'getLogs': {
                 const limit = (params.limit as number | undefined) ?? 20;
-                const logs = (s.promptLog || []).slice(-limit);
+                // Newest first; the last entry can be the sum of older calls, which is not one of them.
+                const logs = splitOlderCalls(s.promptLog || []).listed.slice(0, limit);
                 return { count: logs.length, logs };
             }
 

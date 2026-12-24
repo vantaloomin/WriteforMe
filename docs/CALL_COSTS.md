@@ -7,7 +7,17 @@ as the totals line and the bar; a click on that line opens the legend and the ta
 choice is remembered. Each finished
 model call shows what it cost, and its cache read and cache write counts when it has any. `≈ $0.076` is an estimate (tokens times a list price); a bare `$0.0041` is
 the charge the provider reported. Local providers (KoboldCPP, the Claude Code and Codex
-bridges), free models and models nobody has a price for show nothing.
+bridges) and free models show nothing. A cloud model nobody has a price for says "no price" on
+its chip, and the totals line counts the calls that the cost leaves out ("+ 12 calls without
+a price").
+
+## The list keeps 250 entries, the totals keep everything
+
+A story's log holds its newest 250 entries. Older calls are added up, one row per step and
+model, in one last entry (`capLog` in `src/domain/story/logCap.ts`), so tokens, calls and cost
+still cover the whole story. Their prompts and answers are gone; the line under the list says how
+many calls that is. Clearing the log clears them too. Anything that lists log entries takes
+`splitOlderCalls(log).listed`.
 
 ## Models and filters
 
@@ -94,9 +104,9 @@ one step, "Audio", with the voice engine as its model ("Voice engine" when the e
 name one). The stages around it are not calls.
 
 A step whose calls all ran on this machine (KoboldCPP, ComfyUI, a local voice engine) says
-"Local" in the Cost column; a blank there means a cloud call nobody has a price for. Steps with
-no tokens leave Tokens and Share blank; the totals line counts every call, with or without
-tokens (`isUsageCall`, `isLocalCall` in `usageSummary.ts`).
+"Local" in the Cost column. "no price" there means a cloud call nobody has a price for, and a
+`+` after a cost means that some of the step's calls are missing from it. Steps with no tokens
+leave Tokens and Share blank; the totals line counts every call, with or without tokens (`isUsageCall`, `isLocalCall` in `usageSummary.ts`).
 
 ## Keeping the list current
 

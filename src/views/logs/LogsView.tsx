@@ -21,7 +21,15 @@ export function LogsView({
     showToast,
     storyTitle = 'EllipsisProse Project'
 }: LogsViewProps) {
-    const { entries: promptLog, usageFilter, setUsageFilter, inUsageFilter } = useLogUsage(loggedEntries);
+    const {
+        entries: promptLog,
+        usage,
+        olderCalls,
+        olderCallsInFilter,
+        usageFilter,
+        setUsageFilter,
+        inUsageFilter
+    } = useLogUsage(loggedEntries);
     const visibleLogs = promptLog.filter((entry) => inUsageFilter(entry) && inLogTab(entry, logFilter));
 
     const handleCopyAllVerbose = () => {
@@ -74,6 +82,7 @@ export function LogsView({
         <div className="max-w-6xl mx-auto space-y-6 animate-fade-in">
             <LogsHeader
                 entries={promptLog}
+                olderCalls={olderCalls}
                 visibleCount={visibleLogs.length}
                 logFilter={logFilter}
                 setLogFilter={setLogFilter}
@@ -83,7 +92,7 @@ export function LogsView({
                 onClear={() => setPromptLog([])}
             />
 
-            <LogUsage entries={promptLog} filter={usageFilter} onFilter={setUsageFilter} />
+            <LogUsage entries={usage} filter={usageFilter} onFilter={setUsageFilter} />
 
             <div className="space-y-4">
                 {promptLog.length === 0 ? (
@@ -96,7 +105,6 @@ export function LogsView({
                     </div>
                 ) : (
                     visibleLogs.map((entry, idx) => {
-
                         return (
                             <LogsEntryRow
                                 key={entry.id ?? idx}
@@ -107,6 +115,12 @@ export function LogsView({
                             />
                         );
                     })
+                )}
+                {olderCallsInFilter > 0 && (logFilter === 'all' || logFilter === 'calls') && (
+                    <p className="text-center text-sm text-ink-500 py-2" data-testid="log-older-calls">
+                        {olderCallsInFilter.toLocaleString()} older{' '}
+                        {olderCallsInFilter === 1 ? 'call is' : 'calls are'} counted but no longer listed
+                    </p>
                 )}
             </div>
         </div>

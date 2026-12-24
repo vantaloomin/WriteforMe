@@ -79,7 +79,7 @@ describe('bridge dispatcher: read actions', () => {
 
     it('getLogs returns the newest entries', async () => {
         const { dispatch } = setup();
-        expect(await dispatch('getLogs', { limit: 2 })).toEqual({ count: 2, logs: [{ n: 2 }, { n: 3 }] });
+        expect(await dispatch('getLogs', { limit: 2 })).toEqual({ count: 2, logs: [{ n: 1 }, { n: 2 }] });
         expect(((await dispatch('getLogs')) as { count: number }).count).toBe(3);
     });
 

@@ -19,7 +19,7 @@ import { publishAppGlobal } from '@/compat/windowBridge';
 import { layoutWidthPx } from '@/config';
 import { isAudioDramaScriptText } from '@/domain/audio';
 import { scanTextForSlop } from '@/domain/slop';
-import { PROMPT_LOG_CAP } from '@/pipeline';
+import { capLog, OLDER_CALLS_ID } from '@/domain/story';
 import { logStore } from '@/services/storage';
 import { usePipelineStore, useSceneWritingStore, useSettingsStore, useUiStore } from '@/stores';
 import type { PipelineLogEntry } from '@/stores';
@@ -209,7 +209,7 @@ export function useShellDomain(params: UseShellDomainParams) {
 
                 // Auto-recovery guard: If this story is missing early setup logs (Conceptual Development
                 // or Character Developer), check if they were left in 'story_default' during initialization.
-                if (targetId !== 'story_default' && Array.isArray(savedLogs) && savedLogs.length > 0 && !savedLogs.some(l => l && l.function && l.function.includes('Character Developer'))) {
+                if (targetId !== 'story_default' && Array.isArray(savedLogs) && savedLogs.length > 0 && !savedLogs.some(l => l && (l.id === OLDER_CALLS_ID || l.function?.includes('Character Developer')))) {
                     try {
                         const orphanLogs = (await logStore.loadLogs('story_default')) as PipelineLogEntry[];
                         if (Array.isArray(orphanLogs) && orphanLogs.length > 0) {
@@ -235,9 +235,9 @@ export function useShellDomain(params: UseShellDomainParams) {
                 if (currentState.promptLogStoryId === targetId && currentState.promptLog.length > 0) {
                     const existingIds = new Set(nextSaved.map(l => l.id));
                     const inFlight = currentState.promptLog.filter(l => l && l.id && !existingIds.has(l.id));
-                    hydratePromptLog(targetId, [...inFlight, ...nextSaved].slice(0, PROMPT_LOG_CAP));
+                    hydratePromptLog(targetId, capLog([...inFlight, ...nextSaved]));
                 } else {
-                    hydratePromptLog(targetId, nextSaved.slice(0, PROMPT_LOG_CAP));
+                    hydratePromptLog(targetId, capLog(nextSaved));
                 }
                 isLogHydrated.current = true;
             } catch (e) {

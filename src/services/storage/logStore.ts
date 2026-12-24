@@ -5,6 +5,7 @@
  */
 
 import { IDB_DATABASES, STORAGE_KEYS } from '@/config';
+import { capLog } from '@/domain/story/logCap';
 import { ResilientIdbStore, isQuotaExceededIdbError } from './idbBase';
 import { studioCacheStore } from './studioCacheStore';
 import { probeLocalVaultAvailability } from './vaultDetector';
@@ -48,7 +49,7 @@ export class LogStore extends ResilientIdbStore {
         maxFieldLen = 1500
     ): unknown[] {
         if (!Array.isArray(logsArray)) return [];
-        return logsArray.slice(0, maxEntries).map((entry) => {
+        return capLog(logsArray, maxEntries).map((entry) => {
             if (!entry || typeof entry !== 'object') return entry;
             const compact = { ...(entry as Record<string, unknown>) };
             for (const key of ['prompt', 'response', 'rawResponse', 'systemPrompt']) {

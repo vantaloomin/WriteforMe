@@ -7,6 +7,7 @@
 
 import React, { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { RefreshCw } from '@/components';
+import { formatUsd } from '@/domain/story';
 import {
     AUTOPILOT_PAUSE_CHOICES,
     cleanSpendCap,
@@ -18,10 +19,23 @@ import {
     formatBalanceItem,
     getUsageMeter,
     subscribeUsageMeter,
-    type ProviderBalance
+    type ProviderBalance,
+    type UsageMeter
 } from '@/services/llm';
 import { useFeatureOptionsStore, useSettingsStore } from '@/stores';
 import { PROVIDER_NAMES, type ProviderId } from '@/types';
+
+const calls = (n: number): string => `${n.toLocaleString()} ${n === 1 ? 'call' : 'calls'}`;
+
+/** "This run so far: 1,200 tokens in 3 calls, about $0.04 + 1 call without a price" */
+function describeMeter(meter: UsageMeter): string {
+    const money = [
+        meter.usd > 0 && `about ${formatUsd(meter.usd)}`,
+        meter.unpricedCalls > 0 && `${calls(meter.unpricedCalls)} without a price`
+    ].filter(Boolean);
+    const used = `${meter.tokens.toLocaleString()} tokens in ${calls(meter.calls)}`;
+    return `${meter.isOpen ? 'This run so far' : 'Last run'}: ${[used, money.join(' + ')].filter(Boolean).join(', ')}`;
+}
 
 export const SettingsAutopilotLimits: React.FC = () => {
     const options = useFeatureOptionsStore((s) => s.options);
@@ -65,9 +79,7 @@ export const SettingsAutopilotLimits: React.FC = () => {
                     Autopilot Limits
                 </span>
                 <p className="text-xs text-ink-500">
-                    Autopilot pauses by itself at the point you choose, or when one run has used this much. A cap is
-                    checked between steps, so the step in progress always finishes. Turning Autopilot on again
-                    starts a new run and a new count.
+                    Caps are checked between steps, so a run can go past one by up to a step.
                 </p>
             </div>
 
@@ -116,28 +128,23 @@ export const SettingsAutopilotLimits: React.FC = () => {
                     />
                 </label>
             </div>
-            <p className="text-xs text-ink-500">
-                The spend cap uses the provider&rsquo;s own account figures, so it works with OpenRouter and nano-GPT
-                only. For any other provider, set a token cap.
-            </p>
 
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-ink-700">
-                <span className="font-mono">
-                    This run so far: {meter.tokens.toLocaleString()} tokens in {meter.calls.toLocaleString()} call
-                    {meter.calls === 1 ? '' : 's'}
-                </span>
-                {hasBilledKey && (
-                    <button
-                        type="button"
-                        onClick={() => void readBalances(true)}
-                        disabled={reading}
-                        className="px-2.5 py-1 rounded-lg border border-edge-strong text-ink-700 hover:bg-wash flex items-center gap-1.5 self-start sm:self-auto cursor-pointer disabled:opacity-50"
-                    >
-                        <RefreshCw size={12} className={reading ? 'animate-spin' : ''} />
-                        Refresh Balance
-                    </button>
-                )}
-            </div>
+            {(meter.calls > 0 || hasBilledKey) && (
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-ink-700">
+                    {meter.calls > 0 && <span className="font-mono">{describeMeter(meter)}</span>}
+                    {hasBilledKey && (
+                        <button
+                            type="button"
+                            onClick={() => void readBalances(true)}
+                            disabled={reading}
+                            className="px-2.5 py-1 rounded-lg border border-edge-strong text-ink-700 hover:bg-wash flex items-center gap-1.5 self-start sm:self-auto cursor-pointer disabled:opacity-50"
+                        >
+                            <RefreshCw size={12} className={reading ? 'animate-spin' : ''} />
+                            Refresh Balance
+                        </button>
+                    )}
+                </div>
+            )}
             {balances.length > 0 && (
                 <ul className="text-xs text-ink-700 space-y-1" aria-label="Account balances">
                     {balances.map((balance) => (

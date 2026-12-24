@@ -6,10 +6,11 @@
  */
 
 import { describeAutopilotRun, type AutopilotRunFacts } from '@/domain/autopilot/runSummary';
-import { computeNovelProgressEstimate } from '@/domain/story';
+import { computeNovelProgressEstimate, LENGTH_CONTROL } from '@/domain/story';
 import { getEffectiveModelConfig, modelCallsStopped } from '@/services/llm';
 import { getFeatureOptions, useSettingsStore, useUiStore } from '@/stores';
 import { asString, type PipelineRuntimeContext } from './context';
+import { runSpending } from './autopilotForecast';
 import { nextAutopilotWork, plannedScenesLeft } from './autopilotNextWork';
 import { endFinishedRun, wantsLastCheck } from './autopilotStepRunner';
 import { createStoryEntityFromSetup } from './initStory';
@@ -17,6 +18,10 @@ import { serviceMissingKey } from './modelAccess';
 import { setupTargetWords } from './storySetupBuilder';
 
 export { runContinuousAutopilotStep } from './autopilotStepRunner';
+
+/** The form of a new story is often chosen later, so its outline is counted as the usual one. */
+const SETUP_SEQUENCES = 8;
+
 export interface AutopilotOptions {
     fromSetup?: boolean;
 }
@@ -29,21 +34,49 @@ function runFacts(ctx: PipelineRuntimeContext, isFromSetup: boolean): AutopilotR
         writingModel: getEffectiveModelConfig('prose', models).model,
         pauseAt: getFeatureOptions().autopilotPauseAt
     };
+    const hasPaidCheck = wantsLastCheck(ctx) && (ctx.getEditorialUseDeepLLM?.() ?? true);
     if (isFromSetup) {
         const draft = ctx.getSetupDraft?.() || {};
         const wordsLeft = setupTargetWords(draft);
         const title = asString(draft.inputTitle).trim() || 'My New Story';
-        return { ...shared, title, isStarted: false, scenesLeft: 1, plannedScenesLeft: 0, wordsLeft };
+        const scenesToWrite = Math.max(1, Math.round(wordsLeft / LENGTH_CONTROL.NOMINAL_SCENE_WORDS));
+        return {
+            ...shared,
+            spending: runSpending(
+                {
+                    needsFoundation: true,
+                    sequencesToPlan: Math.min(SETUP_SEQUENCES, Math.ceil(scenesToWrite / 2)),
+                    scenesToWrite
+                },
+                hasPaidCheck
+            ),
+            title,
+            isStarted: false,
+            scenesLeft: scenesToWrite,
+            plannedScenesLeft: 0,
+            wordsLeft
+        };
     }
     const story = ctx.getStory();
     const progress = computeNovelProgressEstimate(story);
     const isWritten = nextAutopilotWork(story, true).kind === 'check';
+    // The estimate is of the length asked for, which the outline need not match.
+    const scenesLeft = isWritten
+        ? 0
+        : Math.max(1, progress.estimatedTotalScenes - progress.completedScenes);
     return {
         ...shared,
+        spending: runSpending(
+            {
+                needsFoundation: progress.seqCount === 0,
+                sequencesToPlan: isWritten ? 0 : progress.formSeqCount - progress.wovenSeqCount,
+                scenesToWrite: scenesLeft
+            },
+            hasPaidCheck
+        ),
         title: asString(story.title) || 'Untitled Story',
         isStarted: progress.overallPct > 0,
-        // The estimate is of the length asked for, which the outline need not match.
-        scenesLeft: isWritten ? 0 : Math.max(1, progress.estimatedTotalScenes - progress.completedScenes),
+        scenesLeft,
         plannedScenesLeft: plannedScenesLeft(story),
         wordsLeft: progress.targetWords - progress.wordsWritten
     };

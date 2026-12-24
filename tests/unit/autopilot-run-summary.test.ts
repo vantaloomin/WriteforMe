@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { describeAutopilotRun, type AutopilotRunFacts } from '@/domain/autopilot/runSummary';
+import {
+    describeAutopilotRun,
+    type AutopilotRunFacts,
+    type AutopilotSpending
+} from '@/domain/autopilot/runSummary';
 
 const facts = (extra: Partial<AutopilotRunFacts> = {}): AutopilotRunFacts => ({
     title: 'The Last Lamp',
@@ -36,6 +40,53 @@ describe('describeAutopilotRun', () => {
         ).toBe(
             'Writes the rest of “The Last Lamp”: 22 more scenes, about 28,000 words, with gemini-3-pro for the plan and claude-sonnet-5-6 for the text. The scenes you planned are kept. Pauses after every sequence.'
         );
+    });
+
+    describe('what it takes, and what stops it', () => {
+        const told = (extra: Partial<AutopilotSpending>, other: Partial<AutopilotRunFacts> = {}) => {
+            const spending: AutopilotSpending = {
+                forecast: { usd: [8, 25], minutes: [120, 300] },
+                cap: 0,
+                capCounts: 'all',
+                unpricedModel: '',
+                hasPaidCheck: false,
+                ...extra
+            };
+            return describeAutopilotRun(facts({ spending, ...other })).split('\n\n')[1];
+        };
+        const nothing = { usd: null, minutes: null };
+
+        it('gives the forecast, and what is not in it', () => {
+            expect(told({})).toBe('Expect $8 to $25 and 2 to 5 hours.');
+            expect(told({}, { pauseAt: 'scene' })).toBe('Expect $8 to $25 and 2 to 5 hours in all.');
+            expect(told({ hasPaidCheck: true })).toBe('Expect $8 to $25 and 2 to 5 hours, plus the last check.');
+            expect(told({ forecast: nothing, hasPaidCheck: true })).toBe(
+                'What the last check takes is not known in advance.'
+            );
+            expect(told({ forecast: nothing })).toBeUndefined();
+        });
+
+        it('compares the cap with the forecast of a run that goes to the end', () => {
+            expect(told({ cap: 5 })).toContain(' Your $5 cap will likely pause it before the end.');
+            expect(told({ cap: 12.5 })).toContain(' Your $12.50 cap may pause it before the end.');
+            expect(told({ cap: 30 })).toContain(' Pauses when it has spent $30.');
+            expect(told({ cap: 5 }, { pauseAt: 'scene' })).toContain(' Pauses when it has spent $5.');
+        });
+
+        it('says what the cap cannot count', () => {
+            const unpricedModel = 'vendor/new-model';
+            const forecast = { usd: null, minutes: null };
+            expect(told({ forecast, unpricedModel })).toBe('The price of new-model is not known.');
+            expect(told({ forecast, unpricedModel, cap: 15, capCounts: 'none' })).toBe(
+                'Your $15 cap cannot stop it: the price of new-model is not known.'
+            );
+            expect(told({ forecast, unpricedModel, cap: 15, capCounts: 'some' })).toBe(
+                'Your $15 cap does not count new-model: its price is not known.'
+            );
+            expect(told({ forecast, unpricedModel, cap: 15 })).toBe(
+                'The price of new-model is not known. Pauses when it has spent $15.'
+            );
+        });
     });
 
     it('says when only the check is left', () => {

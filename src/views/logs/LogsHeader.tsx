@@ -48,6 +48,8 @@ const MENU_ITEM = 'w-full text-left px-3.5 py-2.5 font-bold text-ink-800 hover:b
 
 export interface LogsHeaderProps {
     entries: ReadonlyArray<LogTabEntry>;
+    /** Calls that are in the totals but no longer listed; clearing drops them too. */
+    olderCalls?: number;
     /** Entries the tab and the usage filters leave in view: what copy and export act on. */
     visibleCount: number;
     logFilter: string;
@@ -60,6 +62,7 @@ export interface LogsHeaderProps {
 
 export function LogsHeader({
     entries,
+    olderCalls = 0,
     visibleCount,
     logFilter,
     setLogFilter,
@@ -73,6 +76,7 @@ export function LogsHeader({
     const countIn = (tab: LogTab): number => entries.filter((entry) => inLogTab(entry, tab)).length;
     const tabs = LOG_TABS.filter((tab) => tab === 'all' || tab === 'calls' || tab === logFilter || countIn(tab) > 0);
     const errors = countIn('errors');
+    const allEntries = entries.length + olderCalls;
     const exportAs = (run: () => void) => () => {
         run();
         setExportOpen(false);
@@ -101,7 +105,7 @@ export function LogsHeader({
                         aria-label="Clear log"
                     >
                         {confirmingClear ? (
-                            `Clear all ${entries.length} ${entries.length === 1 ? 'entry' : 'entries'}?`
+                            `Clear all ${allEntries.toLocaleString()} ${allEntries === 1 ? 'entry' : 'entries'}?`
                         ) : (
                             <Trash2 size={15} />
                         )}
