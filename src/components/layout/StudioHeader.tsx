@@ -7,6 +7,7 @@
 import React from 'react';
 import { LiveCreationIsland, type LiveCreationIslandProps } from '@/components/common';
 import { ChevronRight, Feather, Menu, Moon, Square, Sun } from '@/components/icons';
+import { hasStoryStarted } from '@/domain/lifecycle';
 import type { Story } from '@/types';
 
 export interface StudioHeaderProps {
@@ -51,6 +52,7 @@ export const StudioHeader: React.FC<StudioHeaderProps> = ({
     setPipelineDisplayMode
 }) => {
     if (view === 'reader') return null;
+    const hasStory = hasStoryStarted(story);
 
     return (
         <header className="studio-top-header border-b border-edge backdrop-blur-md z-30 sticky top-0 shadow-2xs flex flex-col justify-center">
@@ -82,25 +84,29 @@ export const StudioHeader: React.FC<StudioHeaderProps> = ({
 
                     {/* Breadcrumbs */}
                     <div className="flex items-center gap-2 text-xs text-ink-500 min-w-0">
-                        <span
-                            onClick={() => {
-                                setView('library');
-                                refreshLibrary();
-                            }}
-                            className="hidden sm:inline hover:text-gold-ink cursor-pointer font-medium transition-colors whitespace-nowrap"
-                        >
-                            Bookshelf
-                        </span>
-                        <ChevronRight size={12} className="hidden sm:block text-ink-300 shrink-0" />
-                        <span
-                            onClick={() => setView('dashboard')}
-                            className={`font-serif font-bold text-ink-900 hover:text-gold-ink cursor-pointer min-w-0 max-w-[8.75rem] sm:max-w-[15rem] truncate transition-colors whitespace-nowrap ${
-                                // On a phone the running step takes the title's room.
-                                loading || continuousAutopilot || isAudioAutopilotRunning ? 'hidden sm:inline' : ''
-                            }`}
-                        >
-                            {story.title || 'Untitled Novel'}
-                        </span>
+                        {hasStory && (
+                            <>
+                                <span
+                                    onClick={() => {
+                                        setView('library');
+                                        refreshLibrary();
+                                    }}
+                                    className="hidden sm:inline hover:text-gold-ink cursor-pointer font-medium transition-colors whitespace-nowrap"
+                                >
+                                    Bookshelf
+                                </span>
+                                <ChevronRight size={12} className="hidden sm:block text-ink-300 shrink-0" />
+                                <span
+                                    onClick={() => setView('dashboard')}
+                                    className={`font-serif font-bold text-ink-900 hover:text-gold-ink cursor-pointer min-w-0 max-w-[8.75rem] sm:max-w-[15rem] truncate transition-colors whitespace-nowrap ${
+                                        // On a phone the running step takes the title's room.
+                                        loading || continuousAutopilot || isAudioAutopilotRunning ? 'hidden sm:inline' : ''
+                                    }`}
+                                >
+                                    {story.title || 'Untitled Novel'}
+                                </span>
+                            </>
+                        )}
                     </div>
 
                     <LiveCreationIsland
@@ -130,29 +136,31 @@ export const StudioHeader: React.FC<StudioHeaderProps> = ({
 
                 {/* Header Actions: Autopilot & Theme Switcher */}
                 <div className="flex items-center gap-2 shrink-0 ml-auto pl-2 pr-1">
-                    <button
-                        onClick={() => handleAutopilot({ fromSetup: view === 'setup' })}
-                        aria-label={continuousAutopilot ? 'Stop Autopilot' : 'Start Autopilot'}
-                        className={`px-3 py-1.5 min-h-11 md:min-h-0 rounded-full font-bold text-xs flex items-center gap-1.5 shadow-2xs transition-all active:scale-95 border shrink-0 ${
-                            continuousAutopilot
-                                ? 'bg-blush-tint border-blush-edge text-blush-800 hover:bg-blush-tint-strong'
-                                : 'bg-surface border-edge-strong hover:border-edge-300 text-ink-800 shadow-2xs'
-                        }`}
-                    >
-                        {continuousAutopilot ? (
-                            <>
-                                <Square className="text-blush-600 fill-current" size={11} />
-                                <span className="whitespace-nowrap">
-                                    Stop<span className="hidden sm:inline"> Autopilot</span>
-                                </span>
-                            </>
-                        ) : (
-                            <>
-                                <Feather size={13} className="text-ember-600" />
-                                <span className="whitespace-nowrap">Autopilot</span>
-                            </>
+                    {(hasStory || continuousAutopilot) && (
+                        <button
+                            onClick={() => handleAutopilot({ fromSetup: view === 'setup' })}
+                            aria-label={continuousAutopilot ? 'Stop Autopilot' : 'Start Autopilot'}
+                            className={`px-3 py-1.5 min-h-11 md:min-h-0 rounded-full font-bold text-xs flex items-center gap-1.5 shadow-2xs transition-all active:scale-95 border shrink-0 ${
+                                continuousAutopilot
+                                    ? 'bg-blush-tint border-blush-edge text-blush-800 hover:bg-blush-tint-strong'
+                                    : 'bg-surface border-edge-strong hover:border-edge-300 text-ink-800 shadow-2xs'
+                            }`}
+                        >
+                            {continuousAutopilot ? (
+                                <>
+                                    <Square className="text-blush-600 fill-current" size={11} />
+                                    <span className="whitespace-nowrap">
+                                        Stop<span className="hidden sm:inline"> Autopilot</span>
+                                    </span>
+                                </>
+                            ) : (
+                                <>
+                                    <Feather size={13} className="text-ember-600" />
+                                    <span className="whitespace-nowrap">Autopilot</span>
+                                </>
                         )}
                     </button>
+                    )}
 
                     {/* THEME SWITCH BUTTON */}
                     <button

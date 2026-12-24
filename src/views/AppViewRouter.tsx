@@ -11,7 +11,8 @@
  */
 
 import { BackToTop } from '@/components';
-import type { RefObject } from 'react';
+import { useOpensAtTop } from '@/hooks';
+import { useRef, type RefObject } from 'react';
 import type { UseAudioDomainResult, UseGenerationStatusResult, UseMcpBridgeResult, UseOrchestrationDomainResult, UsePipelineDomainResult, UseReaderDomainResult, UseShellDomainResult, UseStoryDomainResult } from '@/hooks';
 import { CatalogAreaView } from './areas/CatalogAreaView';
 import { DashboardAreaView } from './areas/DashboardAreaView';
@@ -46,10 +47,13 @@ export function AppViewRouter(props: AppViewRouterProps) {
         orchestrationDomain, generation, mcpBridge, coverUploadInputRef, clearImportedLore,
         handleRunHarnessInspectorTool, loreInputRef, requestSceneWeaving, requestSequenceWeaving
     } = props;
-    const { view } = shellDomain;
+    const { view, settingsTab, selectedSequence, selectedScene } = shellDomain;
+    const mainRef = useRef<HTMLElement>(null);
+    const part = view === 'settings' ? settingsTab : view === 'writer' ? `${selectedSequence}-${selectedScene}` : '';
+    useOpensAtTop(mainRef, `${view} ${part}`);
 
     return (
-        <main className={`flex-1 overflow-y-auto overflow-x-hidden ${view === 'reader' ? 'p-0 overflow-hidden' : 'p-4 md:p-8'}`}>
+        <main ref={mainRef} className={`flex-1 overflow-y-auto overflow-x-hidden ${view === 'reader' ? 'p-0 overflow-hidden' : 'p-4 md:p-8'}`}>
             <BackToTop />
             {view === 'reader' && (
                 <ReaderAreaView

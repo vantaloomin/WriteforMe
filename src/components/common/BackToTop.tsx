@@ -1,7 +1,8 @@
 /**
  * @module components/common/BackToTop
  * A floating button that returns a long page to its top. Place it once inside the element that
- * scrolls; it stays hidden until the reader is about a screen down, so short pages never show it.
+ * scrolls. It shows about a screen down and only on the way up, so it is there for someone going
+ * back and never lies on what someone reading on is about to press.
  */
 
 import { prefersReducedMotion } from '@/config';
@@ -30,7 +31,13 @@ export function BackToTop() {
         scrollerRef.current = scroller;
         if (!scroller) return undefined;
 
-        const update = () => setIsVisible(scroller.scrollTop > BACK_TO_TOP_AFTER_PX);
+        let last = scroller.scrollTop;
+        const update = () => {
+            const top = scroller.scrollTop;
+            if (top <= BACK_TO_TOP_AFTER_PX || top > last) setIsVisible(false);
+            else if (top < last) setIsVisible(true);
+            last = top;
+        };
         update();
         scroller.addEventListener('scroll', update, { passive: true });
         return () => scroller.removeEventListener('scroll', update);

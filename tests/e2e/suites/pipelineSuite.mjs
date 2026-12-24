@@ -125,9 +125,8 @@ export function startAutopilotFromSetupExpr(title, concept) {
             el.dispatchEvent(new Event('change', { bubbles: true }));
             el.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
         };
-        const field = (prefix) => Array.from(document.querySelectorAll('input,textarea'))
-            .find((e) => (e.getAttribute('placeholder') || '').startsWith(prefix));
-        const title = field('Story Title');
+        const field = (name) => document.querySelector('main [aria-label="' + name + '"]');
+        const title = field('Title');
         const concept = field('Concept');
         if (!title || !concept) return { ok: false, reason: 'setup fields not found' };
         setVal(title, ${JSON.stringify(title)});

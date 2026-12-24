@@ -1,6 +1,6 @@
 # Story Ideas
 
-New Story offers a **Story Ideas** modal (`Need Inspiration? Browse Story Ideas`) above the Concept field. Opening it deals 6 distinct premise cards built from guided genre, mood, theme, author-voice, and dramatic-hook matching.
+New Story offers a **Story Ideas** dialog under the Concept field. Opening it deals 6 distinct premise cards built from guided genre, mood, theme, author-voice, and dramatic-hook matching.
 
 ## How an idea is built
 
@@ -31,7 +31,7 @@ After adding or changing a sub-genre, hook or mood, run `OPENROUTER_API_KEY=... 
 
 ## What picking a card fills
 
-Selecting a card closes the dialog and populates three editable fields on New Story:
+Selecting a card closes the dialog and populates three editable fields on New Story. If any of them held text, a message with **Undo** brings it back (`src/hooks/useIdeaPick.ts`); Undo is refused once the fields have been changed since.
 
 - **Story Title:** Genre-framed title anchored to the premise's hook.
 - **Concept:** Mood, sub-genre, themes, and the dramatic situation hook.

@@ -3,12 +3,11 @@
  * Step 3: review/prose role routing and embedding service configuration.
  */
 
-import { AlertTriangle, ChevronDown, RotateCcw, UniversalModelSearch } from '@/components';
+import { AlertTriangle, ChevronDown, ProviderSelect, RotateCcw, UniversalModelSearch } from '@/components';
 import { useLocalEmbeddingAvailable } from '@/hooks';
 import { isCliBridgeProvider } from '@/types';
 import type { SettingsCliBridge, SettingsModelsTabProps } from './settingsTypes';
 import { BUILT_IN_EMBEDDING_TAB, EMBEDDING_PROVIDER_TABS, OVERRIDE_PROVIDER_TABS, readKoboldGlobalModel } from './settingsModelHelpers';
-import { ProviderSelect } from './ProviderSelect';
 import { SettingsLocalEmbedding } from './SettingsLocalEmbedding';
 
 type SettingsModelsRoleRoutingProps = Pick<

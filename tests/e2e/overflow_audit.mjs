@@ -66,6 +66,11 @@ function openFirstSequence() {
     });
 }
 
+/** Runs in the page: unfolds More Options on New Story. */
+function openMoreOptions() {
+    document.querySelector('main details summary')?.click();
+}
+
 /**
  * One entry per screen. `view` is the id `setView` takes. `before` runs in the page once the
  * screen is up. `each` names controls to click one at a time (tabs, mostly), auditing after each
@@ -74,7 +79,7 @@ function openFirstSequence() {
  */
 const SCREENS = [
     { view: 'library' },
-    { view: 'setup', open: ['[data-testid="story-form-trigger"]', '[data-testid="story-idea-trigger"]'] },
+    { view: 'setup', before: openMoreOptions, open: ['[data-testid="story-form-trigger"]', '[data-testid="story-idea-trigger"]'] },
     { view: 'dashboard', open: '[data-testid="export-menu-trigger"]' },
     { view: 'cast' },
     { view: 'relationships' },

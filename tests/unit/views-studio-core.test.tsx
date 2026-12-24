@@ -80,10 +80,10 @@ describe('Phase 5D: Extracted core Studio views', () => {
         );
 
         expect(container.textContent).toContain('New Story');
-        const selects = container.querySelectorAll('select');
+        const length = container.querySelector('select[aria-label="Length"]') as HTMLSelectElement;
         act(() => {
-            (selects[0] as HTMLSelectElement).value = 'novella';
-            selects[0].dispatchEvent(new Event('change', { bubbles: true }));
+            length.value = 'novella';
+            length.dispatchEvent(new Event('change', { bubbles: true }));
         });
         expect(setInputBookType).toHaveBeenCalledWith('novella');
         expect(setInputCustomWords).toHaveBeenCalled();
@@ -102,7 +102,7 @@ describe('Phase 5D: Extracted core Studio views', () => {
         expect(setInputAuthorNote).toHaveBeenCalledTimes(1);
 
         const initBtn = Array.from(container.querySelectorAll('button')).find((b) =>
-            b.textContent?.includes('Initialize Story')
+            b.textContent?.includes('Create Story')
         );
         const autopilotBtn = Array.from(container.querySelectorAll('button')).find((b) =>
             b.textContent?.includes('Start Autopilot')

@@ -8,10 +8,8 @@ import { useState } from 'react';
 import {
     ArrowRight,
     ChevronDown,
-    ChevronRight,
     ReaderDialog,
-    Shuffle,
-    Sparkles
+    Shuffle
 } from '@/components';
 import { STORY_IDEAS_TITLE, type PremiseGenreName } from '@/config';
 import {
@@ -53,13 +51,10 @@ export function StoryIdeaPicker({ writingMode, contentPreset, onPick }: StoryIde
                 data-testid="story-idea-trigger"
                 aria-haspopup="dialog"
                 onClick={handleOpen}
-                className="w-full mb-4 bg-surface border border-edge-strong rounded-xl p-3.5 text-xs max-xl:text-base text-ink-700 text-left focus:border-gold outline-none cursor-pointer hover:bg-lift transition-colors shadow-2xs font-medium flex items-center justify-between gap-3"
+                className="shrink-0 min-h-11 flex items-center gap-1.5 text-sm font-semibold text-gold-ink hover:underline cursor-pointer"
             >
-                <span className="min-w-0 flex items-center gap-2">
-                    <Sparkles size={15} className="shrink-0 text-gold-ink" />
-                    <span className="min-w-0 truncate">Need Inspiration? Browse Story Ideas</span>
-                </span>
-                <ChevronRight size={15} className="shrink-0 text-ink-400" />
+                <Shuffle size={15} aria-hidden="true" />
+                {STORY_IDEAS_TITLE}
             </button>
 
             {open && (

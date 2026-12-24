@@ -314,7 +314,7 @@ describe('Phase 5G: SettingsView across all 5 tabs', () => {
 
         // Tab 1: Model Options
         expect(container.textContent).toContain('Settings');
-        expect(container.textContent).toContain('1. Choose AI Provider');
+        expect(container.textContent).toContain('AI service');
         act(() => {
             findButton('Advanced: Multi-Model Pipeline Routing').click();
         });

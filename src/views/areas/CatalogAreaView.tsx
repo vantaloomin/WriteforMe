@@ -82,6 +82,7 @@ export function CatalogAreaView(props: CatalogAreaViewProps) {
         <>
             {view === 'setup' && (
                 <SetupView
+                    mainService={props.pipelineDomain}
                     inputTitle={inputTitle}
                     setInputTitle={setInputTitle}
                     inputConcept={inputConcept}

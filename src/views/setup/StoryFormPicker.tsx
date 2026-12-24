@@ -68,7 +68,7 @@ export function StoryFormField({ value, onChange }: StoryFormFieldProps) {
                 data-testid="story-form-trigger"
                 aria-haspopup="dialog"
                 onClick={() => setOpen(true)}
-                className="w-full mb-4 bg-surface border border-edge-strong rounded-xl p-3.5 text-xs max-xl:text-base text-ink-700 text-left focus:border-gold outline-none cursor-pointer hover:bg-lift transition-colors shadow-2xs font-medium flex items-center justify-between gap-3"
+                className="w-full min-h-11 bg-surface border border-edge-strong rounded-xl px-4 py-3 text-sm max-md:text-base text-ink-900 text-left focus:border-gold outline-none cursor-pointer hover:bg-lift transition-colors shadow-2xs flex items-center justify-between gap-3"
             >
                 <span className="min-w-0 truncate">
                     {STORY_FORM_TITLE}: {picked.name}

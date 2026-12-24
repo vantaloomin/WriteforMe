@@ -49,11 +49,13 @@ export interface DefaultStoryTemplate extends Record<string, unknown> {
     };
 }
 
+export const BLANK_STORY_TITLE = 'Untitled Story';
+
 /** Creates a blank canonical story object initialized with an empty GESM graph. */
 export function createDefaultStoryTemplate(id = 'story_default'): DefaultStoryTemplate {
     return {
         id: id || 'story_default',
-        title: 'Untitled Story',
+        title: BLANK_STORY_TITLE,
         world_primer: null,
         writing_mode: 'novel',
         book_type: 'popular',

@@ -1,6 +1,6 @@
 /**
  * @module views/settings/SettingsModelsPrimaryModel
- * Step 2: primary AI model selection with per-provider search and catalog refresh.
+ * The main model, with a search in the service's own list.
  */
 
 import { UniversalModelSearch } from '@/components';
@@ -74,23 +74,11 @@ export function SettingsModelsPrimaryModel({
 }: SettingsModelsPrimaryModelProps) {
     return (
             <div className="pt-5 border-t border-edge-strong space-y-4">
-                <div>
-                    <div className="flex items-center justify-between">
-                        <h3 className="text-sm font-bold text-ink-900 font-serif tracking-tight">
-                            2. Primary AI Model
-                        </h3>
-                    </div>
-                    <p className="text-xs text-ink-500 mt-1">
-                        Powers story concept, character creation, act architecture, sequence outlines, scene blueprints,
-                        and manuscript prose.
-                    </p>
-                </div>
-
                 {/* Primary Model Card */}
                 <div className="p-4 rounded-xl border border-edge-strong bg-surface space-y-3 shadow-2xs">
                     {!isCliBridgeProvider(devProvider) ? (
                         <UniversalModelSearch
-                            label="Primary Model Selection"
+                            label="Model"
                             apiProvider={devProvider}
                             activeModel={
                                 devModel ||
@@ -137,7 +125,7 @@ export function SettingsModelsPrimaryModel({
                                 htmlFor={`${devProvider}-dev-model`}
                                 className="block text-xs font-bold uppercase tracking-wider text-ink-600 font-mono"
                             >
-                                Primary Model ({devBridge.name})
+                                Model
                             </label>
                             <select
                                 id={`${devProvider}-dev-model`}
@@ -158,7 +146,6 @@ export function SettingsModelsPrimaryModel({
                                     </option>
                                 ))}
                             </select>
-                            <p className="text-[0.6875rem] text-ink-400">Uses your local {devBridge.cli} bridge session.</p>
                         </div>
                     )}
                 </div>
