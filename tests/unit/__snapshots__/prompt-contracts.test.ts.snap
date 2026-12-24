@@ -2890,10 +2890,12 @@ exports[`prompt contracts > keeps every tag, JSON field, token and marker the ap
     "markers": [],
     "mentionedTags": [
       "author_note",
+      "how_you_feel",
       "how_you_see_them",
       "line",
       "the_moment",
       "wants",
+      "what_you_know",
       "who_you_are",
     ],
     "requiredFields": [],

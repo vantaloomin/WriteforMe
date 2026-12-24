@@ -10,6 +10,9 @@ import { formOf, getRevealSeq } from '@/domain/story';
 import type { CastMember, SecretEntry, Story } from '@/types';
 import type { ProseContextCastMember, ProseContextStoryInput } from './proseContextTypes';
 
+/** Stands in a profile where an unrevealed truth was scrubbed. */
+export const PRIVATE_MOTIVATION_PLACEHOLDER = '[Private Personal Motivation]';
+
 /** Merges projected point-in-time cast fields into a scene's `activeCast` list without dropping Narrator. */
 export function mergeProjectedActiveCast(
     activeCast: ProseContextCastMember[] | null | undefined,
@@ -76,7 +79,7 @@ export function sanitizeActiveCast(
                 // The exact truth, and any sentence that tells it in another word order.
                 const scrub = (value: string): string =>
                     scrubSecretFromText(value, sec, {
-                        placeholder: '[Private Personal Motivation]',
+                        placeholder: PRIVATE_MOTIVATION_PLACEHOLDER,
                         ignoreWords: castNameWords
                     });
                 if (cloned.details.deep_profile) cloned.details.deep_profile = scrub(cloned.details.deep_profile);
