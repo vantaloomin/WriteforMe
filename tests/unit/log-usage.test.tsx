@@ -17,6 +17,7 @@ import {
     usagePartsOf,
     type UsageFilter
 } from '@/domain/story';
+import { STORAGE_KEYS } from '@/config';
 import { withLogCost } from '@/services/llm';
 import { LogCacheTokens } from '@/views/logs/LogCallFigures';
 import { LogUsage } from '@/views/logs/LogUsage';
@@ -241,6 +242,23 @@ describe('log usage views', () => {
         const target = container.querySelector(selector);
         act(() => target?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
     };
+
+    it('says which calls the cost leaves out, and nothing when it covers them all', () => {
+        localStorage.setItem(STORAGE_KEYS.logUsageOpen, '1');
+        const unknown = claude({ modelUsed: 'claude-unheard-of', status: 'success', costUsd: null });
+        act(() => root.render(<LogUsage entries={[claude(), unknown, unknown]} />));
+        expect(text('log-unpriced')).toBe('+ 2 calls without a price');
+        expect(text('log-usage-models')).toContain('no price');
+        // One step ran on both models: its cost leaves two calls out.
+        expect(container.querySelector('tbody')?.textContent).toContain('≈ $0.050 +');
+        act(() => root.render(<LogUsage entries={[unknown]} />));
+        expect(text('log-unpriced')).toBe('No price known');
+        act(() => root.render(<LogUsage entries={[claude(), { ...unknown, function: 'Archivist' }]} />));
+        expect(container.querySelector('tbody')?.textContent).toMatch(/Archivist.*no price/);
+        act(() => root.render(<LogUsage entries={[claude()]} />));
+        expect(text('log-unpriced')).toBeUndefined();
+        localStorage.clear();
+    });
 
     it('starts closed with the totals and the bar, opens on a click and remembers it', () => {
         localStorage.clear();

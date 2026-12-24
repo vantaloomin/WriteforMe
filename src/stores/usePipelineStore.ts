@@ -6,6 +6,7 @@
 
 import { create } from 'zustand';
 import { getPipelineStepInfo } from '@/config';
+import { capLog } from '@/domain/story/logCap';
 
 export const STORE_PROMPT_LOG_CAP = 250;
 
@@ -223,12 +224,12 @@ export const usePipelineStore = create<PipelineStore>((set, get) => ({
     hydratePromptLog: (storyId, logs) =>
         set({
             promptLogStoryId: storyId,
-            promptLog: Array.isArray(logs) ? logs.slice(0, STORE_PROMPT_LOG_CAP) : []
+            promptLog: Array.isArray(logs) ? capLog(logs, STORE_PROMPT_LOG_CAP) : []
         }),
 
     appendPromptLog: (entry) =>
         set((state) => ({
-            promptLog: [entry, ...state.promptLog].slice(0, STORE_PROMPT_LOG_CAP)
+            promptLog: capLog([entry, ...state.promptLog], STORE_PROMPT_LOG_CAP)
         })),
 
     setLogFilter: (filter) => set({ logFilter: filter }),

@@ -6,6 +6,7 @@
 
 import { takeCachePoint } from '@/domain/prompt/cacheLayout';
 import { sharedPrefixPoints } from '@/domain/prompt/sharedPrefix';
+import { capLog } from '@/domain/story/logCap';
 import { stepNameOf } from '@/domain/story/usageSummary';
 import {
     API_TIMEOUT_BOUNDS,
@@ -203,7 +204,7 @@ export async function dispatchAI(
         activeStepId,
         initialEstimatedPromptTokens
     });
-    callbacks.setPromptLog?.((prev) => [logEntry, ...prev].slice(0, PROMPT_LOG_CAP));
+    callbacks.setPromptLog?.((prev) => capLog([logEntry, ...prev], PROMPT_LOG_CAP));
 
     const maxRetries = RETRY_LIMITS.apiMaxRetries;
     let attempt = 0;
@@ -248,7 +249,7 @@ export async function dispatchAI(
             ? { messages: explicitMessages }
             : {}),
         onSuccess: (metadata: LlmSuccessMetadata) => {
-            noteModelUsageFrom(metadata);
+            noteModelUsageFrom(metadata, { provider: targetProvider, model: currentModelToUse });
             patchPromptLogOnSuccess({
                 metadata,
                 startTime,

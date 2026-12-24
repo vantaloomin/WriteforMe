@@ -11,6 +11,7 @@ import { useEffect, useRef } from 'react';
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
 import { DEFAULT_SERVICE_URLS, TIMEOUTS_MS } from '@/config';
 import {
+    closeUsageMeter,
     isLocalKoboldUrl,
     isModelStop,
     modelCallsStopped,
@@ -155,6 +156,7 @@ export function useAutopilotLoop({
                 );
                 setContinuousAutopilot(false);
                 continuousAutopilotRef.current = false;
+                closeUsageMeter();
                 return;
             }
 
@@ -190,6 +192,7 @@ export function useAutopilotLoop({
             }
 
             // Halted or completed: reset so the UI is never left showing a run in progress.
+            closeUsageMeter();
             setContinuousAutopilot(false);
             continuousAutopilotRef.current = false;
             isAutopilotStepRunningRef.current = false;

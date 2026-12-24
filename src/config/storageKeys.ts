@@ -56,6 +56,7 @@ export const STORAGE_KEYS = {
     draftSeriesTitle: 'ellipsisprose_draft_series_title',
     draftTitle: 'ellipsisprose_draft_title',
     draftWritingMode: 'ellipsisprose_draft_writing_mode',
+    autopilotPace: 'ellipsisprose_autopilot_pace',
     editorialAutopilot: 'ellipsisprose_editorial_autopilot',
     editorialDeepLlm: 'ellipsisprose_editorial_deep_llm',
     embeddingProvider: 'ellipsisprose_embedding_provider',

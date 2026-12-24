@@ -3,6 +3,7 @@ import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
+import { capLog } from '@/domain/story';
 import { logStore, recoverOrphanedLogs } from '@/services/storage';
 import {
     formatPlaybackTime,
@@ -206,4 +207,37 @@ describe('views/logs and reader metrics', () => {
         expect(consoleErrorSpy).not.toHaveBeenCalled();
     });
 
+    it('counts calls that no longer fit in the list, and says so under it', () => {
+        const calls: LogsViewEntry[] = Array.from({ length: 5 }, (_, n) => ({
+            id: `c${n}`,
+            timestamp: '10:00:01 AM',
+            function: `Scene ${n}`,
+            status: 'success',
+            provider: 'anthropic',
+            modelUsed: 'claude-sonnet-5-6',
+            promptTokens: 1000,
+            responseTokens: 100,
+            costUsd: 0.01
+        }));
+        const view = (logFilter: string) => (
+            <LogsView
+                promptLog={capLog(calls, 2)}
+                setPromptLog={vi.fn()}
+                logFilter={logFilter}
+                setLogFilter={vi.fn()}
+                openLogDetailModal={vi.fn()}
+            />
+        );
+        renderIntoRoot(view('all'));
+        const older = () => container.querySelector('[data-testid="log-older-calls"]')?.textContent;
+        expect(container.textContent).toContain('5.5K tokens in 5 calls');
+        expect(container.querySelector('[data-testid="log-total-cost"]')?.textContent).toBe('≈ $0.050');
+        expect(older()).toBe('3 older calls are counted but no longer listed');
+        expect(container.textContent).not.toContain('Older calls');
+        const clear = container.querySelector('button[title="Clear log"]') as HTMLButtonElement;
+        act(() => clear.click());
+        expect(clear.textContent).toBe('Clear all 5 entries?');
+        renderIntoRoot(view('errors'));
+        expect(older()).toBeUndefined();
+    });
 });

@@ -15,6 +15,7 @@ import { isModelStop } from '@/services/llm';
 import { storyStore } from '@/services/storage';
 import { type Sequence } from '@/types';
 import { generateActsAndSequences, generateSequences, generateStoryArc } from './arcAndActs';
+import { timeScene } from './autopilotForecast';
 import { autopilotCapPause, autopilotCheckpointPause } from './autopilotLimits';
 import { coolDown, endAutopilotRun, stopAutopilotOnError } from './autopilotPause';
 import { isStoryChecked, nextAutopilotWork, scenesOf } from './autopilotNextWork';
@@ -149,9 +150,11 @@ async function writeNextScene(
     const where = `at Sequence ${seqIdx + 1}, Scene ${sceneIdx + 1}`;
     ctx.setLoading(true);
     ctx.setLoadingStep(`Writing scene ${seqIdx + 1}.${sceneIdx + 1}`);
+    const noteScene = timeScene();
     try {
         const written = await writeSceneProse(ctx, seqIdx, sceneIdx, ctx.getStory(), true);
         if (!written) throw new Error('the scene came back empty');
+        noteScene();
     } catch (err) {
         if (isModelStop(err) || isStopped(ctx)) {
             ctx.setLoading(false);

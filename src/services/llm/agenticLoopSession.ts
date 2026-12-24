@@ -11,6 +11,7 @@ import {
 } from '@/config';
 import { takeCachePoint } from '@/domain/prompt/cacheLayout';
 import { sharedPrefixPoints } from '@/domain/prompt/sharedPrefix';
+import { capLog } from '@/domain/story/logCap';
 import { CLI_BRIDGE_DEFAULT_URLS, isCliBridgeProvider, isLocalProvider } from '@/types';
 import { costLogFields } from './llmCallCost';
 import {
@@ -205,11 +206,11 @@ OUTPUT PROTOCOL:
                 responseSnippet: '',
                 validationSummary: `Dispatched to ${model} [${effectiveProvider} / prose] (Turn ${turnNum}/${maxTurns}). Waiting for response...`
             };
-            logPromptFn((prev) => [entry, ...(prev || [])].slice(0, logCap));
+            logPromptFn((prev) => capLog([entry, ...(prev || [])], logCap));
         }
 
         const turnOnSuccess = (metadata: Partial<LlmSuccessMetadata> = {}): void => {
-            noteModelUsageFrom(metadata);
+            noteModelUsageFrom(metadata, { provider: effectiveProvider, model });
             if (!logPromptFn) return;
             const durationSec = ((performance.now() - startTime) / 1000).toFixed(2);
             const durationMs = Math.round(performance.now() - startTime);

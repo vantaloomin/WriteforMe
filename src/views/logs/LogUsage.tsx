@@ -70,6 +70,9 @@ function saveOpen(open: boolean): void {
 /** "vendor/model-id" without the vendor, so a narrow chip cuts the vendor and not the version. */
 const shortModel = (name: string): string => name.slice(name.lastIndexOf('/') + 1);
 
+const unpricedText = (calls: number): string =>
+    `+ ${calls.toLocaleString()} ${calls === 1 ? 'call' : 'calls'} without a price`;
+
 export interface LogUsageProps {
     entries: ReadonlyArray<UsageEntry>;
     filter?: UsageFilter;
@@ -155,6 +158,13 @@ export function LogUsage({ entries, filter = NO_USAGE_FILTER, onFilter }: LogUsa
                             {formatCallCost(shown.cost)}
                         </span>
                     )}
+                    {shown.unpricedCalls > 0 && (
+                        <span className="text-sm text-ink-500" data-testid="log-unpriced">
+                            {shown.cost
+                                ? unpricedText(shown.unpricedCalls)
+                                : 'No price known'}
+                        </span>
+                    )}
                     <ChevronDown
                         size={16}
                         className={`text-ink-500 transition-transform ${open ? 'rotate-180' : ''}`}
@@ -227,6 +237,7 @@ export function LogUsage({ entries, filter = NO_USAGE_FILTER, onFilter }: LogUsa
                                                 {formatCallCost(model.cost)}
                                             </span>
                                         )}
+                                        {model.unpricedCalls > 0 && !model.cost && <span className="font-sans">no price</span>}
                                     </button>
                                 </li>
                             );
@@ -285,7 +296,12 @@ export function LogUsage({ entries, filter = NO_USAGE_FILTER, onFilter }: LogUsa
                                         </td>
                                         {anyCost && (
                                             <td className="py-2 pl-1 pr-2 sm:px-2 text-right font-mono text-ink-700 whitespace-nowrap">
-                                                {step.cost ? formatCallCost(step.cost) : step.local ? <span className="font-sans text-ink-500">{COST_LOCAL}</span> : ''}
+                                                {step.cost ? (
+                                                    <span title={step.unpricedCalls > 0 ? unpricedText(step.unpricedCalls) : undefined}>
+                                                        {formatCallCost(step.cost)}
+                                                        {step.unpricedCalls > 0 && ' +'}
+                                                    </span>
+                                                ) : step.unpricedCalls > 0 ? <span className="font-sans text-ink-500">no price</span> : step.local ? <span className="font-sans text-ink-500">{COST_LOCAL}</span> : ''}
                                             </td>
                                         )}
                                         <td className="py-2 pl-1 pr-2 sm:px-2 text-right font-mono text-ink-700 hidden sm:table-cell">

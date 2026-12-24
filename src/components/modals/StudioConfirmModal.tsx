@@ -39,6 +39,7 @@ export function StudioConfirmModal({
 }: StudioConfirmModalProps) {
     const dialogRef = useDialogFocus<HTMLDivElement>(isOpen);
     const titleId = useId();
+    const messageId = useId();
     useEffect(() => {
         if (!isOpen) return;
         const handleKeyDown = (e: KeyboardEvent) => {
@@ -64,6 +65,7 @@ export function StudioConfirmModal({
             role="dialog"
             aria-modal="true"
             aria-labelledby={titleId}
+            aria-describedby={message ? messageId : undefined}
         >
             <div className="glass-modal w-full max-w-md rounded-2xl p-6 shadow-2xl border border-edge/60 bg-surface/98 flex flex-col space-y-4">
                 <div className="flex items-start justify-between gap-3">
@@ -77,7 +79,7 @@ export function StudioConfirmModal({
                             {title}
                         </h3>
                         {message && (
-                            <div className="text-xs text-ink-600 leading-relaxed font-sans whitespace-pre-line pt-1">
+                            <div id={messageId} className="text-xs text-ink-600 leading-relaxed font-sans whitespace-pre-line pt-1">
                                 {message}
                             </div>
                         )}
