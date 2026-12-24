@@ -54,7 +54,7 @@ export const PassageRewriteBar: React.FC<PassageRewriteBarProps> = ({
             setUndo({ before: draft, after: result.text });
             setDraft(result.text);
             setMessage(
-                `Rewrote ${countWords(result.original).toLocaleString()} words as ${countWords(result.rewrite).toLocaleString()}. Save Changes keeps it.`
+                `Rewrote ${countWords(result.original).toLocaleString()} words as ${countWords(result.rewrite).toLocaleString()}`
             );
             // Show what changed once the new text is in the box.
             setTimeout(() => {

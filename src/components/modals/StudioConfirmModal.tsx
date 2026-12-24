@@ -14,6 +14,8 @@ export interface StudioConfirmModalProps {
     confirmLabel?: string;
     cancelLabel?: string;
     secondaryLabel?: string | null;
+    /** The second action throws something away: it stands alone on the left. */
+    isSecondaryDestructive?: boolean;
     danger?: boolean;
     warning?: boolean;
     onConfirm?: () => void;
@@ -28,6 +30,7 @@ export function StudioConfirmModal({
     confirmLabel = 'Confirm',
     cancelLabel = 'Cancel',
     secondaryLabel = null,
+    isSecondaryDestructive = false,
     danger = false,
     warning = false,
     onConfirm,
@@ -89,6 +92,15 @@ export function StudioConfirmModal({
                     </button>
                 </div>
                 <div className="flex flex-wrap justify-end items-center gap-2 pt-2 border-t border-edge-subtle/50">
+                    {isSecondaryDestructive && secondaryLabel && onSecondary && (
+                        <button
+                            type="button"
+                            onClick={onSecondary}
+                            className="mr-auto px-3.5 py-2 rounded-xl text-xs font-semibold text-crimson-600 hover:bg-wash transition-colors"
+                        >
+                            {secondaryLabel}
+                        </button>
+                    )}
                     <button
                         type="button"
                         onClick={onCancel}
@@ -96,7 +108,7 @@ export function StudioConfirmModal({
                     >
                         {cancelLabel}
                     </button>
-                    {secondaryLabel && onSecondary && (
+                    {!isSecondaryDestructive && secondaryLabel && onSecondary && (
                         <button
                             type="button"
                             onClick={onSecondary}

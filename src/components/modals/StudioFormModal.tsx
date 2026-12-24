@@ -4,8 +4,9 @@
  */
 
 import type React from 'react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Plus, X } from '@/components/icons';
+import { UnsavedQuestion } from './UnsavedQuestion';
 
 export type StudioFormFieldOption = string | { value: string; label: string };
 
@@ -43,6 +44,10 @@ export function StudioFormModal({
     onCancel
 }: StudioFormModalProps) {
     const [values, setValues] = useState<Record<string, string>>({});
+    const [isAsking, setIsAsking] = useState(false);
+    const formRef = useRef<HTMLFormElement | null>(null);
+    const isChanged = fields.some((f) => (values[f.key] ?? '') !== (f.defaultValue ?? ''));
+    const close = () => (isChanged ? setIsAsking(true) : onCancel?.());
 
     useEffect(() => {
         if (!isOpen) return;
@@ -51,15 +56,16 @@ export function StudioFormModal({
             initial[f.key] = f.defaultValue !== undefined ? f.defaultValue : '';
         });
         setValues(initial);
+        setIsAsking(false);
     }, [isOpen, fields]);
 
     useEffect(() => {
-        if (!isOpen) return;
+        if (!isOpen || isAsking) return;
         const handleKeyDown = (e: KeyboardEvent) => {
             const targetTag = (e.target as HTMLElement | null)?.tagName;
             if (e.key === 'Escape') {
                 e.preventDefault();
-                if (onCancel) onCancel();
+                close();
             } else if (e.key === 'Enter' && (e.metaKey || e.ctrlKey || targetTag !== 'TEXTAREA')) {
                 e.preventDefault();
                 if (onSubmit) onSubmit(values);
@@ -67,7 +73,7 @@ export function StudioFormModal({
         };
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [isOpen, values, onSubmit, onCancel]);
+    }, [isOpen, isAsking, values, onSubmit, onCancel]);
 
     if (!isOpen) return null;
 
@@ -87,6 +93,7 @@ export function StudioFormModal({
             aria-modal="true"
         >
             <form
+                ref={formRef}
                 onSubmit={handleSubmit}
                 className="glass-modal w-full max-w-lg rounded-2xl overflow-hidden shadow-2xl border border-edge/60 bg-surface/98 flex flex-col max-h-[90vh]"
             >
@@ -99,7 +106,7 @@ export function StudioFormModal({
                     </div>
                     <button
                         type="button"
-                        onClick={onCancel}
+                        onClick={close}
                         className="text-ink-400 hover:text-ink-700 p-1.5 rounded-lg hover:bg-wash transition-colors"
                         aria-label="Close"
                     >
@@ -162,7 +169,7 @@ export function StudioFormModal({
                 <div className="p-4 border-t border-edge-subtle bg-inset/40 flex justify-end items-center gap-2.5">
                     <button
                         type="button"
-                        onClick={onCancel}
+                        onClick={close}
                         className="px-4 py-2 rounded-xl text-xs font-semibold text-ink-600 hover:text-ink-900 hover:bg-wash transition-colors"
                     >
                         {cancelLabel}
@@ -176,6 +183,16 @@ export function StudioFormModal({
                     </button>
                 </div>
             </form>
+            <UnsavedQuestion
+                isOpen={isAsking}
+                onSave={() => {
+                    setIsAsking(false);
+                    // Through the form, so an empty required field is still pointed out.
+                    formRef.current?.requestSubmit();
+                }}
+                onDiscard={() => onCancel?.()}
+                onKeepEditing={() => setIsAsking(false)}
+            />
         </div>
     );
 }

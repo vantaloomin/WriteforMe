@@ -10,7 +10,7 @@ import {
     type RestorePointMeta
 } from '@/domain/story';
 import { RestorePointStore, restorePointStore, storyStore } from '@/services/storage';
-import { SettingsRestorePoints } from '@/views/settings/SettingsRestorePoints';
+import { StoryHistoryButton } from '@/views/dashboard/StoryHistoryDialog';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -181,14 +181,11 @@ describe('the restore points panel', () => {
         roots.push(root);
         await act(async () => {
             root.render(
-                <SettingsRestorePoints story={current as never} setStory={setStory} showToast={showToast} loading={false} />
+                <StoryHistoryButton story={current as never} setStory={setStory} showToast={showToast} loading={false} />
             );
         });
-        await vi.waitFor(() => expect(host.textContent).toContain('Before rewriting Scene 1.1'));
-        expect(host.textContent).toContain('Undo point');
-
         const click = async (label: string): Promise<void> => {
-            const button = [...host.querySelectorAll('button')].find(
+            const button = [...document.body.querySelectorAll('button')].find(
                 (b) => b.textContent?.trim() === label || b.getAttribute('aria-label') === label
             );
             expect(button, label).toBeTruthy();
@@ -196,9 +193,11 @@ describe('the restore points panel', () => {
                 button!.click();
             });
         };
+        await click('History');
+        await vi.waitFor(() => expect(document.body.textContent).toContain('Before rewriting Scene 1.1'));
         await click('Restore Before rewriting Scene 1.1');
         expect(setStory).not.toHaveBeenCalled();
-        await click('Yes, Restore');
+        await click('Restore this version');
         await vi.waitFor(() => expect(setStory).toHaveBeenCalledTimes(1));
         expect(setStory.mock.calls[0][0]).toEqual(old);
         expect(await storyStore.loadStory('panel-1')).toEqual(old);

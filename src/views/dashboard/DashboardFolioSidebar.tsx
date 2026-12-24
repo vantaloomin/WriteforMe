@@ -28,6 +28,7 @@ import { useUiStore } from '@/stores';
 import { storyStore } from '@/services/storage';
 import { ExportMenu } from './ExportMenu';
 import { GeneratedWorldModal } from './GeneratedWorldModal';
+import { StoryHistoryButton } from './StoryHistoryDialog';
 import type { DashboardAudioSummary, DashboardStory } from './dashboardTypes';
 
 export interface DashboardFolioSidebarProps {
@@ -420,8 +421,8 @@ export function DashboardFolioSidebar({
                     />
                 </div>
 
-                {/* Stage-Level Story Reset Dropdown */}
-                <div className="pt-2 border-t border-edge-soft flex justify-start">
+                {/* Going back: a stage, on the far left, or the whole story */}
+                <div className="pt-2 border-t border-edge-soft flex flex-wrap items-center justify-between gap-2">
                     <StoryResetDropdown
                         story={story}
                         onResetStage={handleResetStoryStage}
@@ -430,6 +431,12 @@ export function DashboardFolioSidebar({
                         align="left"
                         fullWidth={false}
                         dropUp={true}
+                    />
+                    <StoryHistoryButton
+                        story={story}
+                        setStory={setStory}
+                        showToast={showToast}
+                        loading={loading}
                     />
                 </div>
             </div>

@@ -13,6 +13,7 @@ import {
     dismissStaleProse,
     insertBeatAfter,
     insertSceneAt,
+    markProseMoved,
     moveSceneBy,
     removeBeatAt,
     removeSceneAt,
@@ -37,7 +38,11 @@ export interface UseStoryEditorsParams<TStory extends EditorStory = EditorStory>
     selectedScene: number | null;
     setSelectedSequence: Dispatch<SetStateAction<number | null>>;
     setSelectedScene: Dispatch<SetStateAction<number | null>>;
-    showToast: (message: string, variant?: ToastVariant) => void;
+    showToast: (
+        message: string,
+        variant?: ToastVariant,
+        options?: { actionLabel?: string; onAction?: () => void }
+    ) => void;
     requestConfirm: (options: {
         title: string;
         message: string;
@@ -253,22 +258,36 @@ export function useStoryEditors<TStory extends EditorStory = EditorStory>({
         const sIdx = resolveSequence(seqIdx);
         const toIdx = fromIdx + direction;
         let movedTitle = '';
-        let didMove = false;
+        let before: TStory | null = null;
 
         const updatedStory = setStory((prev) => {
             const result = moveSceneBy(prev, sIdx, fromIdx, direction);
-            didMove = result.moved;
+            if (!result.moved) return prev;
+            before = prev;
             movedTitle = result.title;
-            return result.story;
+            return markProseMoved(result.story, [`${sIdx}-${fromIdx}`, `${sIdx}-${toIdx}`]);
         });
 
-        if (!didMove) return;
-        if (selectedSequence === sIdx) {
-            if (selectedScene === fromIdx) setSelectedScene(toIdx);
-            else if (selectedScene === toIdx) setSelectedScene(fromIdx);
-        }
+        if (!before) return;
+        const { scenes, beats, prose } = before as TStory;
+        // The open scene stays open, whichever of the two it is.
+        const follow = (from: number, to: number) => {
+            if (selectedSequence !== sIdx) return;
+            if (selectedScene === from) setSelectedScene(to);
+            else if (selectedScene === to) setSelectedScene(from);
+        };
+        follow(fromIdx, toIdx);
         persist(updatedStory, 'Failed saving scene reorder:');
-        showToast(`Moved "${movedTitle}" ${direction < 0 ? 'up' : 'down'}`, 'info');
+        showToast(`Moved \u201c${movedTitle}\u201d ${direction < 0 ? 'up' : 'down'}`, 'info', {
+            actionLabel: 'Undo',
+            onAction: () => {
+                persist(
+                    setStory((prev) => ({ ...prev, scenes, beats, prose })),
+                    'Failed saving scene reorder:'
+                );
+                if (selectedSequence === sIdx) setSelectedScene(selectedScene);
+            }
+        });
     };
 
     const handleAddStoryAllowlistItem = (term: unknown): void => {

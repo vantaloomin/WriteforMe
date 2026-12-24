@@ -237,6 +237,8 @@ interface Harness {
     story: () => EditorStory;
     selection: () => { seq: number | null; scene: number | null };
     toasts: Array<[string, string | undefined]>;
+    /** What the button on the last toast does. */
+    undo: () => void;
     confirms: Array<{ title: string; onConfirm: () => void | Promise<void> }>;
     saves: Array<[string, EditorStory]>;
     rerender: () => void;
@@ -256,6 +258,7 @@ function mount(initial: EditorStory, selected: { seq: number | null; scene: numb
     let story = initial;
     const selection = { ...selected };
     const toasts: Harness['toasts'] = [];
+    let undo: (() => void) | undefined;
     const confirms: Harness['confirms'] = [];
     const saves: Harness['saves'] = [];
     let api: UseStoryEditorsResult<EditorStory> | null = null;
@@ -275,7 +278,10 @@ function mount(initial: EditorStory, selected: { seq: number | null; scene: numb
             setSelectedScene: (value) => {
                 selection.scene = typeof value === 'function' ? value(selection.scene) : value;
             },
-            showToast: (message, variant) => toasts.push([message, variant]),
+            showToast: (message, variant, options) => {
+                toasts.push([message, variant]);
+                undo = options?.onAction;
+            },
             requestConfirm: (options) => confirms.push(options),
             storyStoreInstance: {
                 saveStory: vi.fn(async (id: string, data: EditorStory) => {
@@ -294,6 +300,7 @@ function mount(initial: EditorStory, selected: { seq: number | null; scene: numb
         story: () => story,
         selection: () => selection,
         toasts,
+        undo: () => undo?.(),
         confirms,
         saves,
         rerender
@@ -324,12 +331,25 @@ describe('useStoryEditors', () => {
         h.api().handleMoveScene(0, 1, 1);
         expect(titles(h.story())).toEqual(['Arrival', 'Storm', 'Bargain']);
         expect(h.selection().scene).toBe(2);
-        expect(h.toasts).toEqual([['Moved "Bargain" down', 'info']]);
+        expect(h.toasts).toMatchObject([['Moved “Bargain” down', 'info']]);
         expect(h.saves).toHaveLength(1);
 
         h.api().handleMoveScene(0, 0, -1);
         expect(h.saves).toHaveLength(1);
         expect(h.toasts).toHaveLength(1);
+    });
+
+    it('handleMoveScene marks the text it moved and can be undone', () => {
+        const h = mount(makeStory(), { seq: 0, scene: 1 });
+        const { scenes, prose } = h.story();
+        h.api().handleMoveScene(0, 2, -1);
+        expect((h.story().prose?.['0-1'] as { stale?: unknown }).stale).toMatchObject({
+            reason: 'Moved since it was written'
+        });
+        h.undo();
+        expect(h.story()).toMatchObject({ scenes, prose });
+        expect(h.selection().scene).toBe(1);
+        expect(h.saves).toHaveLength(2);
     });
 
     it('updateSceneBlueprint returns and saves the updated story, defaulting to the selection', () => {

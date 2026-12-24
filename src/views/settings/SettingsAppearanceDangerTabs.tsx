@@ -21,7 +21,6 @@ import {
 import { loadAtkinson, loadOpenDyslexic } from '@/services/fonts';
 import { useSettingsStore } from '@/stores';
 import { ColorSchemePicker } from './ColorSchemePicker';
-import { SettingsRestorePoints } from './SettingsRestorePoints';
 import type { SettingsAppearanceTabProps, SettingsDangerTabProps } from './settingsTypes';
 
 export const SettingsAppearanceTab: React.FC<SettingsAppearanceTabProps> = ({
@@ -233,8 +232,6 @@ export const SettingsAppearanceTab: React.FC<SettingsAppearanceTabProps> = ({
 
 export const SettingsDangerTab: React.FC<SettingsDangerTabProps> = ({
     story,
-    setStory,
-    showToast,
     availableSceneAudioMap,
     loading,
     handleExport,
@@ -267,7 +264,6 @@ export const SettingsDangerTab: React.FC<SettingsDangerTabProps> = ({
                         Export Database JSON
                     </button>
                 </div>
-                <SettingsRestorePoints story={story} setStory={setStory} showToast={showToast} loading={loading} />
                 <div className="bg-surface border border-edge rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
                         <h4 className="text-sm font-bold text-ink-900 font-serif">

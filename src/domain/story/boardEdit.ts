@@ -6,7 +6,7 @@
  */
 import type { SceneBlueprint } from '@/types';
 import type { BoardLaneMode } from './board';
-import { insertSceneAt, removeSceneAt } from './sceneEditing';
+import { insertSceneAt, markProseMoved, removeSceneAt } from './sceneEditing';
 import type { SceneEditableStory } from './beatEditing';
 
 export interface BoardCell {
@@ -101,7 +101,7 @@ export function moveBoardScene<T extends SceneEditableStory>(
     const newKey = `${at.seqIdx}-${at.sceneIdx}`;
     if (beats) next = { ...next, beats: { ...(next.beats || {}), [newKey]: beats } };
     if (prose !== undefined) next = { ...next, prose: { ...(next.prose || {}), [newKey]: prose } };
-    return { story: next, changed: true, at, title };
+    return { story: markProseMoved(next, [newKey]), changed: true, at, title };
 }
 
 /** Starts a scene at the end of a sequence, in the lane of the cell it was added to. */

@@ -112,6 +112,8 @@ export interface UiState {
     librarySortBy: string;
     librarySearchQuery: string;
     matrixView: 'grid' | 'list';
+    /** The Writer's Edits switch: changed text in a scene is marked. */
+    isShowingSceneEdits: boolean;
     toast: ToastState | null;
     /** Toasts that wait for the author, one per destination view, oldest first. */
     actionToasts: ToastState[];
@@ -140,6 +142,7 @@ export interface UiStoreActions {
     setLibrarySortBy: (sortBy: string) => void;
     setLibrarySearchQuery: (query: string) => void;
     setMatrixView: (mode: 'grid' | 'list') => void;
+    setShowingSceneEdits: (isShowing: boolean) => void;
     /**
      * Shows a toast and schedules its dismissal; a newer toast replaces the current one.
      * With `options.goTo` the toast waits in `actionToasts` instead and does not time out.

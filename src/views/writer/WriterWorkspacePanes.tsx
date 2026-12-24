@@ -4,7 +4,9 @@
  */
 
 import { buildSceneCharacterStates } from '@/domain/continuity/characterStates';
-import { getSceneActiveCast } from '@/domain/story';
+import { getSceneActiveCast, locateScene } from '@/domain/story';
+import { useOnLeave } from '@/hooks/useOnLeave';
+import { buildDraftFromScene, sceneFieldsFromDraft } from './sceneBlueprintDraft';
 import { WriterBlueprintPane } from './WriterBlueprintPane';
 import { WriterManuscriptPane } from './WriterManuscriptPane';
 import type { WriterActiveCharacterState, WriterBeatRecord, WriterBlueprintPaneProps, WriterCharacterStateFields, WriterSceneRecord, WriterViewProps } from './writerTypes';
@@ -23,10 +25,6 @@ type WriterWorkspacePanesProps = Pick<
     | 'setIsEditingSceneBlueprint'
     | 'sceneBlueprintDraft'
     | 'setSceneBlueprintDraft'
-    | 'isEditingProseInline'
-    | 'setIsEditingProseInline'
-    | 'inlineProseDraft'
-    | 'setInlineProseDraft'
     | 'collapsedBeats'
     | 'toggleBeats'
     | 'expandedBeatAnalysis'
@@ -82,10 +80,6 @@ export function WriterWorkspacePanes({
     setIsEditingSceneBlueprint,
     sceneBlueprintDraft,
     setSceneBlueprintDraft,
-    isEditingProseInline,
-    setIsEditingProseInline,
-    inlineProseDraft,
-    setInlineProseDraft,
     collapsedBeats,
     toggleBeats,
     expandedBeatAnalysis,
@@ -148,71 +142,22 @@ function parseLooseCharacterList(val: unknown): string[] {
     }
     return [];
 }
-    const handleSaveBlueprintDraft = () => {
+    const handleSaveBlueprintDraft = (sceneIdx = selectedScene) => {
         if (!sceneBlueprintDraft) return;
-        const d = sceneBlueprintDraft;
-        const parsedThreadIds = String(d.active_thread_ids_text || '')
-            .split(/[,;\n]+/)
-            .map((x) => x.trim())
-            .filter(Boolean);
-        const cleanedDeltas = (Array.isArray(d.target_epistemic_deltas) ? d.target_epistemic_deltas : [])
-            .map((item) => ({
-                holder: String(item.holder || '').trim(),
-                proposition_id: String(item.proposition_id || '').trim(),
-                operation: String(item.operation || 'ELEVATE_SUSPICION').trim(),
-                to_stance: String(item.to_stance || 'SUSPECTS_TRUE').trim(),
-                to_confidence: Number.isFinite(parseFloat(String(item.to_confidence)))
-                    ? parseFloat(String(item.to_confidence))
-                    : 0.45,
-                trigger_clue: String(item.trigger_clue || '').trim()
-            }))
-            .filter((item) => item.holder || item.proposition_id || item.trigger_clue);
-        const cleanedCommitments = (Array.isArray(d.plot_commitments) ? d.plot_commitments : [])
-            .map((pc) => (typeof pc === 'object' && pc !== null ? pc : String(pc || '').trim()))
-            .filter((pc) =>
-                typeof pc === 'object' ? Boolean(pc.description || pc.exact_terms || pc.consequence) : Boolean(pc)
-            );
-        const cleanedRels = (Array.isArray(d.relationship_changes) ? d.relationship_changes : []).filter(
-            (rc) => rc && (rc.from || rc.to || rc.feeling || rc.trigger)
-        );
-
-        updateSceneBlueprint(selectedSequence, selectedScene, {
-            title: d.title,
-            scene_type: d.scene_type,
-            pov_character: d.pov_character,
-            setting: d.setting,
-            transition_jump: d.transition_jump,
-            dominant_narrative_mode: d.dominant_narrative_mode,
-            characters_present: Array.isArray(d.characters_present) ? [...d.characters_present] : [],
-            objective: d.objective,
-            goal: d.objective,
-            scene_events: d.scene_events,
-            value_shift: { start_state: d.value_shift_start, end_state: d.value_shift_end },
-            exit_hook: d.exit_hook,
-            surface_activity: d.surface_activity,
-            the_hinge_moment: d.the_hinge_moment,
-            main_character_heart: d.main_character_heart,
-            other_character_heart: d.other_character_heart,
-            atmospheric_overview: d.atmospheric_overview,
-            modality_hand: d.modality_hand,
-            entrance_conditions: d.entrance_conditions,
-            exit_conditions: d.exit_conditions,
-            micro_conflict_and_tactic: d.micro_conflict_and_tactic,
-            sensory_palette: d.sensory_palette,
-            scene_pacing_tempo: d.scene_pacing_tempo,
-            character_voice_directives: d.character_voice_directives,
-            epistemic_friction_level: d.epistemic_friction_level,
-            target_epistemic_deltas: cleanedDeltas,
-            active_thread_ids: parsedThreadIds,
-            thread_weaving_notes: d.thread_weaving_notes,
-            plot_commitments: cleanedCommitments,
-            relationship_changes: cleanedRels,
-            relationship_shifts: cleanedRels
-        });
+        updateSceneBlueprint(selectedSequence, sceneIdx, sceneFieldsFromDraft(sceneBlueprintDraft));
         setIsEditingSceneBlueprint(false);
         setSceneBlueprintDraft(null);
-        showToast('Scene Blueprint saved.', 'success');
+        showToast(`Scene ${currentScene.number || `${selectedSequence + 1}.${selectedScene + 1}`} plan saved`, 'success');
     };
+    // Another scene or page was opened with the plan still in its editor: keep what was typed.
+    useOnLeave(`${story.id}/${selectedSequence}-${selectedScene}`, () => {
+        const now = storyRef.current;
+        const isChanged =
+            JSON.stringify(sceneBlueprintDraft) !== JSON.stringify(buildDraftFromScene(currentScene));
+        if (isEditingSceneBlueprint && isChanged && now.id === story.id) {
+            handleSaveBlueprintDraft(locateScene(now, selectedSequence, selectedScene, currentScene));
+        }
+    });
 
     const activeStates: WriterActiveCharacterState[] = (() => {
         const rawChars = [
@@ -258,7 +203,7 @@ function parseLooseCharacterList(val: unknown): string[] {
                         sceneBlueprintDraft={sceneBlueprintDraft}
                         setSceneBlueprintDraft={setSceneBlueprintDraft}
                         enterBlueprintEditMode={enterBlueprintEditMode}
-                        handleSaveBlueprintDraft={handleSaveBlueprintDraft}
+                        handleSaveBlueprintDraft={() => handleSaveBlueprintDraft()}
                         updateSceneBlueprint={updateSceneBlueprint}
                         updateCharacterStateForScene={updateCharacterStateForScene}
                         openEditModal={openEditModal}
@@ -287,10 +232,6 @@ function parseLooseCharacterList(val: unknown): string[] {
                         setSlopAuditFilter={setSlopAuditFilter}
                         slopAllowlistExpanded={slopAllowlistExpanded}
                         setSlopAllowlistExpanded={setSlopAllowlistExpanded}
-                        isEditingProseInline={isEditingProseInline}
-                        setIsEditingProseInline={setIsEditingProseInline}
-                        inlineProseDraft={inlineProseDraft}
-                        setInlineProseDraft={setInlineProseDraft}
                         handleAutoGenerateScene={handleAutoGenerateScene}
                         handleAddBeat={handleAddBeat}
                         handleBeatChange={handleBeatChange}

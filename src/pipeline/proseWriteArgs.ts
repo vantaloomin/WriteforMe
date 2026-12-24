@@ -3,8 +3,16 @@
  * Argument parser for writeSceneProse and blueprint-to-prose cascade handler.
  */
 
-import { formatSceneSummary } from '@/domain/story';
+import {
+    formatSceneSummary,
+    locateScene,
+    proseEntryText,
+    SCENE_MOVED_REASON,
+    withSceneProseEdited,
+    type SceneEditableStory
+} from '@/domain/story';
 import { storyStore } from '@/services/storage';
+import { useUiStore } from '@/stores';
 import type { SceneBlueprint } from '@/types';
 import {
     asArray,
@@ -15,6 +23,7 @@ import {
     type PipelineRuntimeContext,
     type PipelineStory
 } from './context';
+import { markRestorePoint } from './restorePoint';
 import { syncStorySoFarAfterScene } from './storySoFar';
 import { applySurgicalProsePatch } from './surgicalPatch';
 
@@ -146,6 +155,25 @@ export function parseWriteSceneArgs(
     return { seq, s, cStory, autoP, dInst, forceFullRewrite };
 }
 
+/** What to patch in a scene that was written for another place: how it begins and ends. */
+function movedSceneInstructions(
+    story: PipelineStory,
+    seqIdx: number,
+    sceneIdx: number,
+    sceneLabel: string
+): string {
+    const textAt = (idx: number): string => proseEntryText(asRecord(story.prose)[`${seqIdx}-${idx}`]);
+    const before = textAt(sceneIdx - 1).slice(-1500);
+    const after = textAt(sceneIdx + 1).slice(0, 1500);
+    return [
+        `Scene ${sceneLabel} was written for another place in the sequence and has been moved. Change only what no longer follows: how it picks up from the scene before it, references to events that have not happened yet or are already over, times of day, and how it hands over to the scene after it. Leave every other passage as it is.`,
+        before && `The end of the scene that now comes before it:\n${before}`,
+        after && `The start of the scene that now comes after it:\n${after}`
+    ]
+        .filter(Boolean)
+        .join('\n\n');
+}
+
 /** Cascades manual scene blueprint changes surgically into existing written prose. */
 export async function handleCascadeSceneToProse(
     ctx: PipelineRuntimeContext,
@@ -174,6 +202,8 @@ export async function handleCascadeSceneToProse(
         return;
     }
 
+    const before = proseEntryText(proseEntry);
+    const sceneLabel = asString(sceneObj.number) || `${sIdx + 1}.${scIdx + 1}`;
     const staleInfo = asOptionalRecord(proseEntry?.stale);
     const changedFields = asArray<string>(staleInfo?.changedFields);
     const fieldDetails =
@@ -190,13 +220,17 @@ export async function handleCascadeSceneToProse(
                   .join('\n')
             : formatSceneSummary(sceneObj as unknown as SceneBlueprint);
 
-    const instructions = `The user manually updated this Scene Blueprint. Surgically update the written prose so every edited blueprint detail below is faithfully dramatized with minimal disruption to unrelated passages:\n\nUpdated / Active Scene Blueprint (${asString(sceneObj.number) || `${sIdx + 1}.${scIdx + 1}`}: "${asString(sceneObj.title) || 'Scene'}"):\n${fieldDetails}\n\nPOV Character: ${asString(sceneObj.pov_character) || 'Unspecified'}\nSetting: ${asString(sceneObj.setting) || 'Unspecified'}\nObjective: ${asString(sceneObj.objective || sceneObj.goal)}\nScene Events:\n${asString(sceneObj.scene_events)}\nEntrance Conditions: ${asString(sceneObj.entrance_conditions)}\nExit Conditions: ${asString(sceneObj.exit_conditions)}\nExit Hook: ${asString(sceneObj.exit_hook)}`;
+    const instructions =
+        staleInfo?.reason === SCENE_MOVED_REASON
+            ? movedSceneInstructions(liveStory, sIdx, scIdx, sceneLabel)
+            : `The user manually updated this Scene Blueprint. Surgically update the written prose so every edited blueprint detail below is faithfully dramatized with minimal disruption to unrelated passages:\n\nUpdated / Active Scene Blueprint (${sceneLabel}: "${asString(sceneObj.title) || 'Scene'}"):\n${fieldDetails}\n\nPOV Character: ${asString(sceneObj.pov_character) || 'Unspecified'}\nSetting: ${asString(sceneObj.setting) || 'Unspecified'}\nObjective: ${asString(sceneObj.objective || sceneObj.goal)}\nScene Events:\n${asString(sceneObj.scene_events)}\nEntrance Conditions: ${asString(sceneObj.entrance_conditions)}\nExit Conditions: ${asString(sceneObj.exit_conditions)}\nExit Hook: ${asString(sceneObj.exit_hook)}`;
 
     ctx.setLoading(true);
     ctx.setLoadingStep(
-        `Surgical Editor: Cascading blueprint changes to Scene ${asString(sceneObj.number) || `${sIdx + 1}.${scIdx + 1}`} prose...`
+        `Surgical Editor: Cascading blueprint changes to Scene ${sceneLabel} prose...`
     );
     try {
+        await markRestorePoint(ctx, `Before patching Scene ${sceneLabel}`, liveStory);
         const patched = await applySurgicalProsePatch(ctx, {
             story: liveStory,
             sequenceIndex: sIdx,
@@ -205,28 +239,33 @@ export async function handleCascadeSceneToProse(
             allowLargeChange: Boolean(options.allowLargeChange),
             logName: 'Surgical Prose Editor (Scene Blueprint Cascade)'
         });
-        const patchedProseMap = asRecord(patched.story.prose);
-        const nextProseEntry: Record<string, unknown> = { ...asRecord(patchedProseMap[sId]) };
-        delete nextProseEntry.stale;
-        const finalStory: PipelineStory = {
-            ...patched.story,
-            prose: {
-                ...patchedProseMap,
-                [sId]: nextProseEntry
-            }
-        };
-        ctx.setStory(finalStory);
-        const syncedCascadeStory = await syncStorySoFarAfterScene(ctx, finalStory, sIdx, scIdx, {
-            isAutopilot: true
+        const text = asString(asRecord(asRecord(patched.story.prose)[sId]).final);
+        // The story as it is now, not as it was before the call: the author may have gone on.
+        const keyNow = (story: PipelineStory): string =>
+            `${sIdx}-${locateScene(story as SceneEditableStory, sIdx, scIdx, sceneObj)}`;
+        const withEntry = (story: PipelineStory, entry: Record<string, unknown>): PipelineStory => ({
+            ...story,
+            prose: { ...asRecord(story.prose), [keyNow(story)]: entry }
         });
-        const finalId = asString(syncedCascadeStory.id);
-        if (finalId) {
-            await storyStore.saveStory(finalId, syncedCascadeStory);
-        }
-        ctx.showToast(
-            patched.message || 'Scene prose updated to match blueprint changes!',
-            'success'
-        );
+        const updated = ctx.setStory((prev) => {
+            const edited = withSceneProseEdited(prev as SceneEditableStory, keyNow(prev), text) as PipelineStory;
+            // Edits marks what this patch changed, not what was edited before it.
+            const entry = asRecord(asRecord(edited.prose)[keyNow(prev)]);
+            return withEntry(edited, { ...entry, before_edits: before });
+        });
+        const synced = await syncStorySoFarAfterScene(ctx, updated, sIdx, scIdx, { isAutopilot: true });
+        const save = async (story: PipelineStory): Promise<void> => {
+            const id = asString(story.id);
+            if (id) await storyStore.saveStory(id, story);
+        };
+        await save(synced);
+        useUiStore.getState().setShowingSceneEdits(true);
+        const count = patched.appliedEdits.length;
+        ctx.showToast(`Scene ${sceneLabel} updated: ${count} ${count === 1 ? 'change' : 'changes'}`, 'success', {
+            durationMs: 0,
+            actionLabel: 'Undo',
+            onAction: () => void save(ctx.setStory((prev) => withEntry(prev, asRecord(proseEntry))))
+        });
     } catch (err) {
         console.error('Cascade scene-to-prose error:', err);
         ctx.showToast(

@@ -1,19 +1,16 @@
 /**
  * @module views/writer/ManuscriptProseArea
- * Manuscript prose area: utility bar, slop audit drawer, scene illustrations, and the inline serif editor canvas.
+ * Manuscript prose area: utility bar, slop audit drawer, scene illustrations, and the scene's text.
  */
 
-import { useRef } from 'react';
 import { AlertTriangle, Check, CheckCircle2, Edit3, Feather, Highlighter, Image, Loader2, PenTool, RefreshCw, Trash2 } from '@/components';
-import { withSceneProseEdited } from '@/domain/story';
+import { useProseEditor } from '@/hooks/useProseEditor';
 import { useSceneChanges } from '@/hooks/useSceneChanges';
-import { storyStore } from '@/services/storage';
 import { countWords, formatReaderProse, readingMinutes } from '@/utils';
 import { ManuscriptReviewDrawer } from './ManuscriptReviewDrawer';
-import { PassageRewriteBar } from './PassageRewriteBar';
 import { PassageSelectionPopover } from './PassageSelectionPopover';
+import { ProseEditorBox } from './ProseEditorBox';
 import { SecretLeakBanner } from './SecretLeakBanner';
-import { SelectionEcho } from './SelectionEcho';
 import type { WriterManuscriptPaneProps, WriterProseRecord } from './writerTypes';
 
 type ManuscriptProseAreaProps = Pick<
@@ -24,10 +21,6 @@ type ManuscriptProseAreaProps = Pick<
     | 'selectedScene'
     | 'setStory'
     | 'storyRef'
-    | 'isEditingProseInline'
-    | 'setIsEditingProseInline'
-    | 'inlineProseDraft'
-    | 'setInlineProseDraft'
     | 'loading'
     | 'loadingImages'
     | 'loadedImages'
@@ -50,10 +43,6 @@ type ManuscriptProseAreaProps = Pick<
     | 'showToast'
 >;
 
-/** The full editor's text box; SelectionEcho lies under it with the same box so their lines agree. */
-const INLINE_PROSE_BOX_CLASS =
-    'w-full font-serif text-[1.125rem] leading-[1.85] text-ink-900 bg-surface/90 border-l-2 border-gold-edge pl-6 pr-4 py-4 rounded-r-xl border-y border-r border-edge-soft shadow-inner';
-
 export function ManuscriptProseArea({
     story,
     writerBeatKey,
@@ -61,10 +50,6 @@ export function ManuscriptProseArea({
     selectedScene,
     setStory,
     storyRef,
-    isEditingProseInline,
-    setIsEditingProseInline,
-    inlineProseDraft,
-    setInlineProseDraft,
     loading,
     loadingImages,
     loadedImages,
@@ -86,7 +71,14 @@ export function ManuscriptProseArea({
     openCritiqueModal,
     showToast,
 }: ManuscriptProseAreaProps) {
-    const inlineProseBoxRef = useRef<HTMLTextAreaElement | null>(null);
+    const editor = useProseEditor({
+        story,
+        seqIdx: selectedSequence,
+        sceneIdx: selectedScene,
+        setStory,
+        storyRef,
+        showToast
+    });
     const rawSceneProse = story.prose?.[writerBeatKey];
     const sceneProseObj: WriterProseRecord | null =
         rawSceneProse && typeof rawSceneProse === 'object'
@@ -97,28 +89,14 @@ export function ManuscriptProseArea({
 
     const sceneChanges = useSceneChanges(
         (sceneProseObj as { before_edits?: unknown } | null)?.before_edits,
-        isEditingProseInline ? '' : String(sceneProseObj?.final || sceneProseObj?.draft || '')
+        editor.isEditing ? '' : String(sceneProseObj?.final || sceneProseObj?.draft || '')
     );
-
-    const saveSceneProse = (text: string) => {
-        setStory((prev) => {
-            const nextState = withSceneProseEdited(prev, writerBeatKey, text);
-            storyRef.current = nextState;
-            if (storyStore?.saveStory && prev.id) {
-                storyStore.saveStory(prev.id, nextState).catch(console.warn);
-            }
-            return nextState;
-        });
-        setIsEditingProseInline(false);
-        showToast('Scene prose updated and saved.', 'success');
-    };
-    const commitInlineProse = () => saveSceneProse(inlineProseDraft);
 
     return (
         <>
                 {/* Manuscript Prose Area */}
                 <div className="w-full min-w-0">
-                    {sceneProseObj && (sceneProseObj.final || sceneProseObj.draft) ? (
+                    {sceneProseObj && (sceneProseObj.final || sceneProseObj.draft || editor.isEditing) ? (
                         (() => {
                             const proseText = sceneProseObj.final || sceneProseObj.draft || '';
                             const wordCount = countWords(proseText);
@@ -198,16 +176,15 @@ export function ManuscriptProseArea({
                                             )}
                                             <button
                                                 type="button"
-                                                onClick={() => {
-                                                    setInlineProseDraft(proseText);
-                                                    setIsEditingProseInline(true);
-                                                }}
-                                                className="px-2.5 py-1 rounded-lg text-[0.6875rem] font-bold bg-surface hover:bg-lift border border-edge-strong hover:border-gold/50 text-ink-800 flex items-center gap-1.5 transition-all cursor-pointer active:scale-95 whitespace-nowrap"
-                                                title="Edit Prose inline"
+                                                onClick={() => (editor.isEditing ? editor.close() : editor.open(proseText))}
+                                                className={`px-2.5 py-1 rounded-lg text-[0.6875rem] font-bold border flex items-center gap-1.5 transition-all cursor-pointer active:scale-95 whitespace-nowrap ${editor.isEditing ? 'bg-btn hover:bg-btn-hover border-transparent text-btn-ink' : 'bg-surface hover:bg-lift border-edge-strong hover:border-gold/50 text-ink-800'}`}
                                             >
-                                                <Edit3 size={12} className="w-3 h-3 text-gold-ink shrink-0" />
-                                                <span className="sm:hidden">Edit</span>
-                                                <span className="hidden sm:inline">Edit Prose</span>
+                                                {editor.isEditing ? (
+                                                    <Check size={12} className="w-3 h-3 shrink-0" />
+                                                ) : (
+                                                    <Edit3 size={12} className="w-3 h-3 text-gold-ink shrink-0" />
+                                                )}
+                                                <span>{editor.isEditing ? 'Done' : 'Edit'}</span>
                                             </button>
                                             <button
                                                 type="button"
@@ -262,7 +239,7 @@ export function ManuscriptProseArea({
                                             storyRef={storyRef}
                                             setStory={setStory}
                                             handleRewritePassage={handleRewritePassage}
-                                            onSaveProse={saveSceneProse}
+                                            onSaveProse={editor.replace}
                                             showToast={showToast}
                                         />
                                         {sceneProseObj.failed && (
@@ -346,83 +323,25 @@ export function ManuscriptProseArea({
                                                 </div>
                                             )}
 
-                                        {/* Publication-Grade Manuscript Canvas & Inline Serif Editor */}
-                                        {isEditingProseInline ? (
-                                            <div className="space-y-4 max-w-3xl mx-auto animate-fade-in py-2">
-                                                <div className="flex items-center justify-between pb-2 border-b border-gold-edge/60 text-xs">
-                                                    <span className="font-mono text-gold-ink font-bold flex items-center gap-1.5">
-                                                        <Edit3 size={13} /> Inline Serif Editor &mdash; Manuscript Draft
-                                                    </span>
-                                                    <div className="flex items-center gap-2">
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => {
-                                                                setIsEditingProseInline(false);
-                                                                setInlineProseDraft('');
-                                                            }}
-                                                            className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-surface hover:bg-lift border border-edge-strong text-ink-600 cursor-pointer"
-                                                        >
-                                                            Cancel (Esc)
-                                                        </button>
-                                                        <button
-                                                            type="button"
-                                                            onClick={commitInlineProse}
-                                                            className="px-3 py-1 rounded-lg text-xs font-bold bg-btn hover:bg-btn-hover text-btn-ink shadow-2xs cursor-pointer flex items-center gap-1"
-                                                        >
-                                                            <Check size={12} /> Save Changes
-                                                        </button>
-                                                    </div>
-                                                </div>
-<div className="relative">
-                                                    <SelectionEcho boxRef={inlineProseBoxRef} text={inlineProseDraft} className={INLINE_PROSE_BOX_CLASS} />
-                                                    <textarea
-                                                        ref={inlineProseBoxRef}
-                                                        value={inlineProseDraft}
-                                                        onChange={(e) => setInlineProseDraft(e.target.value)}
-                                                        onKeyDown={(e) => {
-                                                            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-                                                                e.preventDefault();
-                                                                commitInlineProse();
-                                                            } else if (e.key === 'Escape') {
-                                                                setIsEditingProseInline(false);
-                                                            }
-                                                        }}
-                                                        rows={Math.max(16, (inlineProseDraft.split('\n').length || 1) + 2)}
-                                                        className={`${INLINE_PROSE_BOX_CLASS} relative block !bg-transparent outline-none focus:ring-1 focus:ring-gold-edge transition-all resize-y`}
-                                                        placeholder="Draft or polish prose directly in publication serif..."
-                                                        autoFocus
-                                                    />
-                                                </div>
-                                                {handleRewritePassage && (
-                                                    <PassageRewriteBar
-                                                        seqIdx={selectedSequence}
-                                                        sceneIdx={selectedScene}
-                                                        draft={inlineProseDraft}
-                                                        setDraft={setInlineProseDraft}
-                                                        textareaRef={inlineProseBoxRef}
-                                                        onRewrite={handleRewritePassage}
-                                                        disabled={loading}
-                                                    />
-                                                )}
-                                                <div className="flex justify-between items-center text-xs text-ink-400 font-mono">
-                                                    <span>{countWords(inlineProseDraft).toLocaleString()} words</span>
-                                                    <span>Ctrl + Enter to save &bull; Esc to cancel</span>
-                                                </div>
-                                            </div>
+                                        {editor.isEditing ? (
+                                            <ProseEditorBox
+                                                editor={editor}
+                                                selectedSequence={selectedSequence}
+                                                selectedScene={selectedScene}
+                                                handleRewritePassage={handleRewritePassage}
+                                                loading={loading}
+                                            />
                                         ) : (
                                             <PassageSelectionPopover
                                                 seqIdx={selectedSequence}
                                                 sceneIdx={selectedScene}
                                                 text={proseText}
                                                 html={formatReaderProse(proseText)}
-                                                onSave={saveSceneProse}
+                                                onSave={editor.replace}
                                                 onRewrite={handleRewritePassage}
                                                 rewriteDisabled={loading}
                                                 changes={sceneChanges.spans}
-                                                onDoubleClick={() => {
-                                                    setInlineProseDraft(proseText);
-                                                    setIsEditingProseInline(true);
-                                                }}
+                                                onDoubleClick={() => editor.open(proseText)}
                                             />
                                         )}
                                     </div>

@@ -128,6 +128,7 @@ function readInitialUiStorageSlice(): Pick<
     | 'libraryViewMode'
     | 'librarySortBy'
     | 'matrixView'
+    | 'isShowingSceneEdits'
 > {
     const seqSaved =
         readStorageNullableString(STORAGE_KEYS.selectedSequence) ||
@@ -144,7 +145,8 @@ function readInitialUiStorageSlice(): Pick<
         settingsTab: readStorageString(STORAGE_KEYS.settingsTab, 'models'),
         libraryViewMode: readStorageString(STORAGE_KEYS.libraryViewMode, 'grid'),
         librarySortBy: readStorageString(STORAGE_KEYS.librarySortBy, 'recent'),
-        matrixView: resolveDefaultMatrixView()
+        matrixView: resolveDefaultMatrixView(),
+        isShowingSceneEdits: readStorageBool(STORAGE_KEYS.showSceneEdits, false)
     };
 }
 
@@ -259,6 +261,11 @@ export const useUiStore = create<UiStore>((set, get) => ({
     setMatrixView: (mode) => {
         set({ matrixView: mode });
         writeStorageValue(STORAGE_KEYS.matrixView, mode);
+    },
+
+    setShowingSceneEdits: (isShowing) => {
+        set({ isShowingSceneEdits: isShowing });
+        writeStorageValue(STORAGE_KEYS.showSceneEdits, String(isShowing));
     },
 
     showToast: (message, type = 'success', options = null) => {

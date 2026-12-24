@@ -195,7 +195,7 @@ describe('the rewrite bar', () => {
         await act(async () => { h.button('Rewrite Selection')!.click(); });
         expect(onRewrite).toHaveBeenCalledWith({ seqIdx: 0, sceneIdx: 0, text: SCENE, start: START, end: END, instruction: '' });
         expect(h.draft()).toContain('Her pulse hammered. Outside,');
-        expect(h.host.textContent).toContain('Save Changes keeps it.');
+        expect(h.host.textContent).toContain('Rewrote ');
 
         await act(async () => { h.button('Undo Rewrite')!.click(); });
         expect(h.draft()).toBe(SCENE);

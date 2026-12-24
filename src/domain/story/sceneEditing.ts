@@ -16,6 +16,9 @@ import {
     type SceneEditableStory
 } from './beatEditing';
 
+/** Why a scene's text wants a look after the scene was moved. */
+export const SCENE_MOVED_REASON = 'Moved since it was written';
+
 // ───────────────────────────── Scenes ─────────────────────────────
 
 /**
@@ -382,10 +385,10 @@ export function dismissStaleProse<T extends SceneEditableStory>(story: T, sequen
 }
 
 /** The text a scene's prose entry holds, whichever shape it was stored in. */
-function proseEntryText(entry: unknown): string {
+export function proseEntryText(entry: unknown): string {
     if (typeof entry === 'string') return entry;
-    const final = (entry as { final?: unknown } | null | undefined)?.final;
-    return typeof final === 'string' ? final : '';
+    const { final, prose, draft } = (entry || {}) as Record<string, unknown>;
+    return [final, prose, draft].find((text): text is string => typeof text === 'string' && text !== '') ?? '';
 }
 
 /**
@@ -416,4 +419,46 @@ export function withSceneProseEdited<S extends { prose?: Record<string, unknown>
         delete entry.memory_stale;
     }
     return { ...story, prose: { ...(story.prose || {}), [sceneKey]: entry } };
+}
+
+/** A scene without the parts that only say where it stands. */
+function sceneContent(scene: unknown): string {
+    const content = { ...(scene as Record<string, unknown> | null) };
+    delete content.id;
+    delete content.number;
+    return JSON.stringify(content);
+}
+
+/**
+ * Where a scene stands now in its sequence. Autopilot can put new scenes before the one being
+ * edited, so an editor that saves late looks its scene up first. Answers `sceneIdx` when no other
+ * place holds it.
+ */
+export function locateScene(
+    story: SceneEditableStory,
+    seqIdx: number,
+    sceneIdx: number,
+    scene: unknown
+): number {
+    const scenes = story.scenes?.[`${seqIdx}`] || [];
+    if (!scene || scenes[sceneIdx] === scene) return sceneIdx;
+    const wanted = sceneContent(scene);
+    if (sceneContent(scenes[sceneIdx]) === wanted) return sceneIdx;
+    const found = scenes.findIndex((candidate) => sceneContent(candidate) === wanted);
+    return found >= 0 ? found : sceneIdx;
+}
+
+/** Says of a written scene that it stands somewhere else now, so its text may no longer follow. */
+export function markProseMoved<S extends { prose?: Record<string, unknown> }>(story: S, sceneKeys: string[]): S {
+    const moved = sceneKeys.filter((key) => proseEntryText(story.prose?.[key]));
+    if (moved.length === 0) return story;
+    const prose = { ...story.prose };
+    for (const key of moved) {
+        const entry = prose[key];
+        prose[key] = {
+            ...(entry && typeof entry === 'object' ? entry : { final: String(entry) }),
+            stale: { reason: SCENE_MOVED_REASON, changedFields: [], at: Date.now() }
+        };
+    }
+    return { ...story, prose };
 }

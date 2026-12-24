@@ -4,6 +4,7 @@
  */
 
 import { AlertTriangle, Compass, FileText, Layers, RefreshCw, Wand2, X } from '@/components';
+import { SCENE_MOVED_REASON } from '@/domain/story';
 import { countWords } from '@/utils';
 import type { WriterProseRecord, WriterViewProps } from './writerTypes';
 
@@ -142,7 +143,9 @@ export function WriterWorkspaceBar({
                                     proseStale.reason || 'Your blueprint edits are not yet reflected in the scene prose.'
                                 }
                             >
-                                Blueprint edited since draft
+                                {proseStale.reason === SCENE_MOVED_REASON
+                                    ? SCENE_MOVED_REASON
+                                    : 'Blueprint edited since draft'}
                                 {Array.isArray(proseStale.changedFields) && proseStale.changedFields.length > 0
                                     ? ` (${proseStale.changedFields.slice(0, 3).join(', ')})`
                                     : ''}

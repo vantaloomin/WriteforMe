@@ -33,10 +33,6 @@ export const WriterManuscriptPane: React.FC<WriterManuscriptPaneProps> = ({
     setSlopAuditFilter,
     slopAllowlistExpanded,
     setSlopAllowlistExpanded,
-    isEditingProseInline,
-    setIsEditingProseInline,
-    inlineProseDraft,
-    setInlineProseDraft,
     handleAutoGenerateScene,
     handleAddBeat,
     handleBeatChange,
@@ -84,10 +80,6 @@ export const WriterManuscriptPane: React.FC<WriterManuscriptPaneProps> = ({
                     selectedScene={selectedScene}
                     setStory={setStory}
                     storyRef={storyRef}
-                    isEditingProseInline={isEditingProseInline}
-                    setIsEditingProseInline={setIsEditingProseInline}
-                    inlineProseDraft={inlineProseDraft}
-                    setInlineProseDraft={setInlineProseDraft}
                     loading={loading}
                     loadingImages={loadingImages}
                     loadedImages={loadedImages}

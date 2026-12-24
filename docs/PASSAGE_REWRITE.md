@@ -32,10 +32,10 @@ word-by-word it would be confetti: the whole new passage is marked instead.
 Nothing shows until text is selected, and nothing is saved until Save or Keep. Rewrite needs at
 least 12 characters; a shorter selection offers Edit only. While a run is in flight Rewrite waits.
 
-**In the full editor.** Double-click the prose (or use Edit Prose) to open the whole scene in a
+**In the full editor.** Double-click the prose (or use Edit) to open the whole scene in a
 text box. Select a passage there, optionally say how it should change, and press **Rewrite
-Selection**. The result lands in the draft: **Save Changes** keeps it, **Undo Rewrite** puts the
-old passage back. The selection stays marked while the note is typed (browsers stop drawing a
+Selection**. The result lands in the box, which saves by itself (see
+[TYPED_TEXT.md](TYPED_TEXT.md)); **Undo Rewrite** puts the old passage back. The selection stays marked while the note is typed (browsers stop drawing a
 text box's selection once another field has focus), and the bar stays at the foot of the window
 so the selection is still on screen.
 
