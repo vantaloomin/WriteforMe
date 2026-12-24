@@ -5,6 +5,7 @@
 
 import type React from 'react';
 import type { StoryResetStageKey } from '@/domain/lifecycle';
+import type { MemoryHealthOptions } from '@/domain/memory';
 import type { StoryMemory } from '@/types';
 
 export interface DashboardCastMember {
@@ -169,7 +170,7 @@ export interface DashboardStory {
     cast?: DashboardCastMember[];
     threads?: DashboardThreadItem[];
     character_arcs?: DashboardCharacterArc[];
-    continuity_ledger?: DashboardContinuityFact[];
+    memory?: import('@/types').UnifiedStoryMemory;
     secret_vault?: DashboardSecretEntry[];
     lore?: unknown[];
     epistemic_graph?: {
@@ -323,6 +324,7 @@ export interface DashboardViewProps {
     openFormModal: (opts: DashboardOpenFormOptions) => unknown;
     requestConfirm: (opts: DashboardRequestConfirmOptions) => unknown;
     showToast: (msg: string, type?: string) => void;
+    memoryHealthOptions?: MemoryHealthOptions;
 }
 
 /**

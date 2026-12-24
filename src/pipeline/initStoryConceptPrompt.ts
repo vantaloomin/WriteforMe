@@ -4,7 +4,14 @@
  * prompt + AI call (with returning-cast series lead validation retry).
  */
 
+import { WORLD_SINGLETON_ID } from '@/config/entityRegistry';
 import { buildUploadLoreChunks } from '@/domain/lore';
+import {
+    createEmptyUnifiedMemory,
+    listAvailableSlotSummariesForInit,
+    migrateLegacyStoryToUnifiedMemory,
+    type LegacyMigratableStory
+} from '@/domain/memory';
 import { formatSerialCastBlock } from '@/domain/serial';
 import { formatSeriesConceptRules, formatSeriesContext } from '@/domain/series';
 import {
@@ -14,10 +21,12 @@ import {
     formatStoryFormXml,
     formatWritingModeLabel,
     isAudioDramaStory,
-    isStoryForm
+    isStoryForm,
+    storyNarration
 } from '@/domain/story';
 import { PROMPTS } from '@/prompts';
-import type { LoreItem, Story } from '@/types';
+import { syncCanonEmbeddings } from '@/services/rag';
+import type { CanonEntry, Story, UnifiedStoryMemory } from '@/types';
 import { decodeXmlEntities, extractTag, extractTagList } from '@/utils';
 import {
     asArray,
@@ -26,7 +35,8 @@ import {
     type PipelineRuntimeContext,
     type PipelineStory
 } from './context';
-import { distillLore, ingestLoreBatch } from './lorePipeline';
+import { distillLore } from './loreDistillation';
+import { retrievePlannerCanon } from './sceneMemoryAssembly';
 import { buildConceptNameBankBlock } from './nameBank';
 import { isSequelStory } from './storySetupBuilder';
 
@@ -69,7 +79,9 @@ export async function runTier01ConceptCall(args: {
     const writingMode = asString(baselineStory.writing_mode) || 'novel';
     const isAudioDrama = isAudioDramaStory(baselineStory);
     const modeLabel = formatWritingModeLabel(writingMode);
+    const { pov: lockedPov, tense: lockedTense } = storyNarration(baselineStory.style);
     const storyScaleBlock = `<story_scale>Target length: ~${wordTarget.toLocaleString()} words (${bookTypeLabel}). Format: ${modeLabel}.</story_scale>`;
+    const narrationLockBlock = `<narration_lock>POV: ${lockedPov} | Tense: ${lockedTense}</narration_lock>`;
     const audioDramaBlock = formatAudioDramaPlanningBlock(baselineStory, 'concept');
 
     const trimmedAuthorNote = (authorNoteToUse || '').trim();
@@ -87,36 +99,106 @@ export async function runTier01ConceptCall(args: {
         : '';
 
     // Series blocks are empty strings for a standalone story; never include story.title.
-    let finalPrompt = `${storyScaleBlock}${audioDramaBlock ? `\n\n${audioDramaBlock}` : ''}\n\n${formatSeriesContext(baselineStory)}${formatSerialCastBlock(baselineStory as Partial<Story>)}${formatSeriesConceptRules(baselineStory)}<concept>${conceptToUse}</concept>${authorDirBlock}${writerPickedFormBlock}`;
+    let finalPrompt = `${storyScaleBlock}\n${narrationLockBlock}${audioDramaBlock ? `\n\n${audioDramaBlock}` : ''}\n\n${formatSeriesContext(baselineStory)}${formatSerialCastBlock(baselineStory as Partial<Story>)}${formatSeriesConceptRules(baselineStory)}<concept>${conceptToUse}</concept>${authorDirBlock}${writerPickedFormBlock}`;
     const primer =
         loreTextToUse && loreTextToUse.trim().length > 0
             ? await distillLore(ctx, loreTextToUse, { storyId: newStoryId })
             : null;
     let indexedUploadedChunks: Array<Record<string, unknown>> = [];
+    let uploadedMemory: UnifiedStoryMemory | undefined;
     if (loreTextToUse && loreTextToUse.trim().length > 0) {
-        const baselineLore = asArray<Record<string, unknown>>(baselineStory.lore);
+        const baseMem =
+            (baselineStory.memory as UnifiedStoryMemory | undefined)?.version === 1
+                ? (JSON.parse(JSON.stringify(baselineStory.memory)) as UnifiedStoryMemory)
+                : createEmptyUnifiedMemory();
+        const baselineCanonChunks =
+            baseMem.canon_entries.length > 0
+                ? baseMem.canon_entries
+                      .filter((c) => c.status === 'active')
+                      .map((c) => ({
+                          id: c.id,
+                          topic: c.topic || '',
+                          detail: c.statement,
+                          category: c.category,
+                          ...(c.doc_title ? { docTitle: c.doc_title } : {}),
+                          ...(c.section_title ? { sectionTitle: c.section_title } : {})
+                      }))
+                : asArray<Record<string, unknown>>(baselineStory.lore);
         const rawChunks =
-            baselineLore.length > 0 ? baselineLore : buildUploadLoreChunks(loreTextToUse);
-        indexedUploadedChunks = await ingestLoreBatch(ctx, rawChunks, {
-            clearExisting: true,
-            storyId: newStoryId
+            baselineCanonChunks.length > 0
+                ? baselineCanonChunks
+                : buildUploadLoreChunks(loreTextToUse);
+        indexedUploadedChunks = rawChunks;
+        const existingKeys = new Set(
+            baseMem.canon_entries.map((c) => `${(c.topic || '').toLowerCase()}::${c.statement.toLowerCase()}`)
+        );
+        rawChunks.forEach((chunk, idx) => {
+            const topic = String(chunk.topic || chunk.title || '').trim();
+            const statement = String(chunk.detail || chunk.content || chunk.text || '').trim();
+            if (!statement && !topic) return;
+            const key = `${topic.toLowerCase()}::${(statement || topic).toLowerCase()}`;
+            if (existingKeys.has(key)) return;
+            existingKeys.add(key);
+            const entry: CanonEntry = {
+                id:
+                    typeof chunk.id === 'string' && chunk.id.trim()
+                        ? chunk.id.trim()
+                        : `canon_up_${Date.now().toString(36)}_${idx}`,
+                ...(topic ? { topic } : {}),
+                statement: statement || topic,
+                entity_ids: [WORLD_SINGLETON_ID],
+                category: String(chunk.category || 'general'),
+                scope: 'global',
+                authority: 'user_canon',
+                salience: 0.8,
+                created_coord: '0.0',
+                valid_from_coord: '0.0',
+                parent_canon_id: null,
+                status: 'active',
+                ...(typeof chunk.docTitle === 'string' && chunk.docTitle ? { doc_title: chunk.docTitle } : {}),
+                ...(typeof chunk.sectionTitle === 'string' && chunk.sectionTitle
+                    ? { section_title: chunk.sectionTitle }
+                    : {})
+            };
+            baseMem.canon_entries.push(entry);
         });
-        if (!indexedUploadedChunks || indexedUploadedChunks.length === 0) {
-            indexedUploadedChunks = rawChunks;
+        uploadedMemory = baseMem;
+        const embService = ctx.getEmbeddingService();
+        const vecStore = ctx.getVectorStore();
+        if (embService?.isConfigured() && vecStore) {
+            await syncCanonEmbeddings(
+                newStoryId,
+                baseMem.canon_entries,
+                baseMem.entities,
+                embService,
+                vecStore
+            ).catch((err) => console.warn('[RAG] upload canon sync warning:', err));
         }
-        await ctx.updateStoryById(newStoryId, (prev) => ({
-            ...prev,
-            world_primer: primer || prev.world_primer || null,
-            lore: indexedUploadedChunks
-        }));
+        await ctx.updateStoryById(newStoryId, (prev) => {
+            const prevMem =
+                (prev.memory as UnifiedStoryMemory | undefined)?.version === 1
+                    ? (prev.memory as UnifiedStoryMemory)
+                    : migrateLegacyStoryToUnifiedMemory({ ...prev } as LegacyMigratableStory);
+            const mergedIds = new Set(prevMem.canon_entries.map((c) => c.id));
+            const nextEntries = [...prevMem.canon_entries];
+            for (const c of baseMem.canon_entries) {
+                if (!mergedIds.has(c.id)) nextEntries.push(c);
+            }
+            return {
+                ...prev,
+                world_primer: primer || prev.world_primer || null,
+                lore: indexedUploadedChunks,
+                memory: { ...prevMem, canon_entries: nextEntries }
+            };
+        });
     }
     if (primer) {
         finalPrompt += `\n\n<world_primer>${primer}</world_primer>`;
-        const relevantChunks = await ctx.retrieveContext(
+        const relevantChunks = await retrievePlannerCanon(
+            ctx,
+            { id: newStoryId, memory: uploadedMemory, lore: indexedUploadedChunks },
             `Concept: ${conceptToUse} Themes and Tone`,
-            0.6,
-            null,
-            indexedUploadedChunks as unknown as LoreItem[]
+            { limit: 4 }
         );
         if (relevantChunks.length > 0) {
             finalPrompt += `\n\n<relevant_lore>${relevantChunks.map((c) => c.text).join('\n')}</relevant_lore>`;
@@ -127,13 +209,19 @@ export async function runTier01ConceptCall(args: {
         finalPrompt += `\n\n<world_primer>${asString(baselineStory.world_primer)}</world_primer>`;
     }
 
-    // Real names for the story's time and place; empty when the name bank is off.
+  // Real names for the story's time and place; empty when the name bank is off.
     const nameBankBlock = await buildConceptNameBankBlock(ctx, {
         story: baselineStory,
         setting: `${conceptToUse}\n${authorNoteToUse || ''}`,
         avoid: asArray<Record<string, unknown>>(baselineStory.cast).map((c) => asString(c.name))
     });
     if (nameBankBlock) finalPrompt += `\n\n${nameBankBlock}`;
+
+    const initGenreHint = asString(asRecord(baselineStory.style).genre || baselineStory.genre || conceptToUse);
+    const slotCatalog = listAvailableSlotSummariesForInit(initGenreHint);
+    if (slotCatalog) {
+        finalPrompt += `\n\n<available_tracking_slots>\n${slotCatalog}\n</available_tracking_slots>`;
+    }
 
     finalPrompt += `\n\n<output_format_description>
 FORMATTING DIRECTIVE: Return your response strictly as XML tags. Do not use YAML or markdown blocks.
@@ -148,10 +236,10 @@ Output Schema:
   }</synthesized_authorial_persona>
   <genre_pacing_and_dialogue_rules>${
       isAudioDrama
-          ? '3–5 practical acoustic-theater rules covering spoken-dialogue propulsion (75%–90% dialogue), concise Narrator staging, 2–4 voice scenes, and emotional stakes.'
-          : '3–5 practical editorial rules for dialogue balance, forward momentum, scene pace, and emotional stakes.'
+          ? '3–5 practical acoustic-theater rules covering spoken-dialogue propulsion (75%–90% dialogue), concise Narrator staging, 2–4 voice scenes, and emotional stakes. Harmonize with <author_note> when present.'
+          : '3–5 practical editorial rules for dialogue balance, forward momentum, scene pace, and emotional stakes. Harmonize strictly with <author_note> when present (never add pacing cool-downs or wardrobe delays that contradict it).'
   }</genre_pacing_and_dialogue_rules>
-  <strict_anti_patterns>5–8 concrete story-specific negative guardrails paired with affirmative alternatives protecting human agency and genre tone.</strict_anti_patterns>
+  <strict_anti_patterns>5–8 concrete behavioral/craft guardrails paired with affirmative alternatives protecting human agency and genre tone. Do not hardcode future scene timestamps, street addresses, or per-chapter tic quotas.</strict_anti_patterns>
   <genre_classification>
     <primary_engine>Primary narrative engine and synthesized sub-genre (without diluting contrasting tones).</primary_engine>
     <played_straight>One genre convention this story will honor faithfully.</played_straight>
@@ -163,12 +251,12 @@ Output Schema:
     <sensory_directive>${
         isAudioDrama
             ? 'How the acoustic lens captures ambient soundscapes, vocal proximity, and audible physical movement across action, quiet beats, and dialogue.'
-            : 'How the narrative lens filters physical detail and shifts across action, reflection, and dialogue.'
+            : 'How the narrative lens filters physical detail and shifts across action, reflection, and dialogue, strictly obeying <narration_lock>.'
     }</sensory_directive>
   </tone_and_atmosphere>
   <writing_style_description>
     <focalizer_bias>How the protagonist's assumptions and blind spots color what the narrative camera notices.</focalizer_bias>
-    <thematic_lexicon>The lived-in vocabulary and imagery native to this world.</thematic_lexicon>
+    <thematic_lexicon>Sensory domains, register, and lived-in world vocabulary categories native to this setting (not a repetitive checklist of specific props).</thematic_lexicon>
     <syntactic_rhythm>${
         isAudioDrama
             ? 'Natural spoken breath-units and contrasting speaker cadences so listeners distinguish every voice by ear.'
@@ -270,6 +358,9 @@ Output Schema:
       <trust_level>3</trust_level>
     </relationship>
   </relationship_matrix>
+  <tracking_slots><!-- Optional: comma-separated slot keys from <available_tracking_slots> to track for this story (omit to use genre defaults). --></tracking_slots>
+  <initial_season><!-- Optional: spring | summer | autumn | winter (omit if unspecified). --></initial_season>
+  <initial_places><!-- Optional: semicolon-separated primary canonical anchor locations from <status_quo> (up to 6, e.g. 14 Kestrel Court; Building and Permits Office). --></initial_places>
 </response>
 </output_format_description>
 

@@ -19,7 +19,7 @@ import {
     parseStructuredTone,
     readRememberedNarration
 } from '@/domain/story';
-import { stripXmlTags } from '@/utils';
+import { extractTag, stripXmlTags } from '@/utils';
 import {
     asArray,
     asRecord,
@@ -28,7 +28,11 @@ import {
     type PipelineRuntimeContext,
     type PipelineStory
 } from './context';
-import { auditTier01Entities, parseConceptRelationships } from './initStoryConceptAudit';
+import {
+    auditTier01Entities,
+    parseConceptRelationships,
+    sanitizeDuplicateNeighborAddress
+} from './initStoryConceptAudit';
 import { parseConceptFoundation } from './initStoryConceptCastParser';
 import { recoverTier01CharacterBriefs, runTier01ConceptCall } from './initStoryConceptPrompt';
 import { runTier02Interviews } from './initStoryInterviews';
@@ -185,7 +189,7 @@ export async function initStory(
         }
 
         const parsedRelationships = parseConceptRelationships(relationshipSourceOutput, startingCast);
-        startingCast = startingCast.map((c) => ({ ...c, is_initial_cast: true }));
+        startingCast = startingCast.map((c) => ({ ...c, is_initial_cast: true, tier01_cast: true }));
         const uploadedLoreChunks =
             loreTextToUse && loreTextToUse.trim().length > 0
                 ? indexedUploadedChunks.length > 0
@@ -209,6 +213,11 @@ export async function initStory(
         const parsedGenreObj = parseStructuredGenre(genre);
         const parsedToneObj = parseStructuredTone(toneAtmosphere);
         const parsedStyleObj = parseStructuredStyle(styleDesc);
+        const cleanedStrictAntiPatterns = sanitizeDuplicateNeighborAddress(
+            strictAntiPatterns,
+            auditedStatusQuo,
+            parsedGenreObj.boundaries
+        );
 
         const initialCharacterStates: Record<string, Record<string, unknown>> = {};
         startingCast.forEach((c) => {
@@ -310,7 +319,7 @@ export async function initStory(
                 narrator_voice_seed: prev.narrator_voice_seed || 718281,
                 synthesized_authorial_persona: authorialPersona,
                 genre_pacing_and_dialogue_rules: genreRules,
-                strict_anti_patterns: strictAntiPatterns,
+                strict_anti_patterns: cleanedStrictAntiPatterns,
                 character_states: startingCharacterStates,
                 style: tier01Style,
                 cast: startingCast,
@@ -364,12 +373,32 @@ export async function initStory(
             statusQuo: auditedStatusQuo,
             authorialPersona,
             genreRules,
-            strictAntiPatterns,
+            strictAntiPatterns: cleanedStrictAntiPatterns,
             primer,
             indexedUploadedChunks,
             startingCast
         });
         initialStoryState = arcRes.storyState;
+
+        const rawTrackingSlots = extractTag(conceptOutput, 'tracking_slots');
+        const trackingSlots = rawTrackingSlots
+            ? rawTrackingSlots
+                  .split(/[,;\s\n]+/)
+                  .map((s) => s.trim().toLowerCase())
+                  .filter(Boolean)
+            : undefined;
+        const initialSeason = extractTag(conceptOutput, 'initial_season')?.trim() || undefined;
+        const rawInitialPlaces = extractTag(conceptOutput, 'initial_places');
+        const initialPlaces = rawInitialPlaces
+            ? Array.from(
+                  new Set(
+                      rawInitialPlaces
+                          .split(/[;\n]+/)
+                          .map((p) => p.replace(/^[-*]\s*/, '').trim())
+                          .filter(Boolean)
+                  )
+              ).slice(0, 6)
+            : undefined;
 
         return await finalizeInitStoryWorld({
             ctx,
@@ -382,7 +411,10 @@ export async function initStory(
             uploadedLoreChunks,
             carriedSeriesLore,
             startingCast,
-            relationships
+            relationships,
+            trackingSlots,
+            initialSeason,
+            initialPlaces
         });
     } catch (e) {
         // A Stop press is not a failure: leave quietly.

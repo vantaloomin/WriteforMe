@@ -26,7 +26,7 @@ import type { ProseQualityAnalysis } from '@/domain/validation';
 import { ensureAudioDramaVoicesRegistered } from '@/services/audio';
 import { throwIfModelStopped } from '@/services/llm';
 import { storyStore } from '@/services/storage';
-import type { CastMember } from '@/types';
+import type { CastMember, SecretLeakRecord } from '@/types';
 import {
     asArray,
     asNumber,
@@ -36,7 +36,7 @@ import {
     type PipelineRuntimeContext,
     type PipelineStory
 } from './context';
-import { runArchivistForScene } from './continuityPipeline';
+import { runPostSceneMemoryUpdate } from './continuityPipeline';
 import { syncStorySoFarAfterScene } from './storySoFar';
 
 export async function commitAndArchiveSceneProse(args: {
@@ -53,8 +53,10 @@ export async function commitAndArchiveSceneProse(args: {
     rawDraft: string;
     targetSceneWords: number;
     sceneTarget: SceneWordTarget;
+    injectedCanonIds?: string[];
     proseMetrics: ProseQualityAnalysis;
     performanceSheet: PerformanceSheet | null;
+    secretLeaks?: SecretLeakRecord[];
 }): Promise<PipelineStory> {
     const {
         ctx,
@@ -70,8 +72,10 @@ export async function commitAndArchiveSceneProse(args: {
         rawDraft,
         targetSceneWords,
         sceneTarget,
+        injectedCanonIds,
         proseMetrics,
-        performanceSheet
+        performanceSheet,
+        secretLeaks
     } = args;
 
     // Checks above fail open, so a scene stopped part-way must not be archived as finished.
@@ -88,9 +92,16 @@ export async function commitAndArchiveSceneProse(args: {
     if (rawDraft && rawDraft !== finalProseText) {
         proseEntry.draft = rawDraft;
     }
+    if (Array.isArray(injectedCanonIds) && injectedCanonIds.length > 0) {
+        proseEntry.memory_canon_ids = injectedCanonIds;
+    }
+    if (Array.isArray(secretLeaks) && secretLeaks.length > 0) {
+        proseEntry.secret_leaks = secretLeaks;
+    }
 
     const currentSeqNumForVault = Number(sequenceData?.number || seq + 1 || 1);
     const currentSceneNumForVault = s + 1;
+    const currentSceneCoordForVault = `${currentSeqNumForVault}.${currentSceneNumForVault}`;
 
     const preArchivistStory = ctx.setStory((prev) => {
         const nextCharStates = { ...asRecord(prev.character_states) };
@@ -119,6 +130,9 @@ export async function commitAndArchiveSceneProse(args: {
                           ))
                   ) {
                       sCopy.status = 'revealed';
+                      if (!sCopy.revealed_in_scene) {
+                          sCopy.revealed_in_scene = currentSceneCoordForVault;
+                      }
                   }
                   if (Array.isArray(sCopy.clue_schedule)) {
                       const updatedSchedule = asArray<Record<string, unknown>>(
@@ -129,7 +143,12 @@ export async function commitAndArchiveSceneProse(args: {
                               (Number(clue.scene_number || 1) === currentSceneNumForVault ||
                                   !clue.scene_number)
                           ) {
-                              return { ...clue, seeded_in_prose: true };
+                              return {
+                                  ...clue,
+                                  seeded_in_prose: true,
+                                  seeded_in_scene:
+                                      asString(clue.seeded_in_scene) || currentSceneCoordForVault
+                              };
                           }
                           return clue;
                       });
@@ -178,7 +197,7 @@ export async function commitAndArchiveSceneProse(args: {
         };
     });
 
-    let archivedStory = await runArchivistForScene(ctx, preArchivistStory, seq, s);
+    let archivedStory = await runPostSceneMemoryUpdate(ctx, preArchivistStory, seq, s);
 
     if (isFullCastStory(archivedStory) && finalProseText) {
         archivedStory = ensureAudioDramaVoicesRegistered(
@@ -293,24 +312,6 @@ export async function commitAndArchiveSceneProse(args: {
             }
         });
 
-        const prevLore = Array.isArray(prev.lore) ? [...asArray<Record<string, unknown>>(prev.lore)] : [];
-        asArray<Record<string, unknown>>(archivedStory.lore).forEach((al) => {
-            if (!al || !al.topic) return;
-            const existingIdx = prevLore.findIndex(
-                (pl) =>
-                    pl &&
-                    (pl.topic === al.topic ||
-                        (al.merged_from_topic && pl.topic === al.merged_from_topic))
-            );
-            if (existingIdx !== -1) {
-                if (al.is_merged) {
-                    prevLore[existingIdx] = { ...prevLore[existingIdx], ...al };
-                }
-            } else {
-                prevLore.push(al);
-            }
-        });
-
         const archProseKey = `${seq}-${s}`;
         const archProseEntry = asOptionalRecord(asRecord(archivedStory.prose)[archProseKey]);
         const prevProseMap = asRecord(prev.prose);
@@ -330,7 +331,6 @@ export async function commitAndArchiveSceneProse(args: {
             ...prev,
             cast: mergedCast,
             prose: mergedProse,
-            lore: prevLore,
             narrator_vocal_cadence:
                 prev.narrator_vocal_cadence || archivedStory.narrator_vocal_cadence || '',
             narrator_voice_seed:
@@ -347,7 +347,7 @@ export async function commitAndArchiveSceneProse(args: {
                 ...asRecord(prev.relationships),
                 ...asRecord(archivedStory.relationships)
             },
-            continuity_ledger: archivedStory.continuity_ledger || prev.continuity_ledger || [],
+            ...(archivedStory.memory !== undefined ? { memory: archivedStory.memory } : {}),
             epistemic_graph: archivedStory.epistemic_graph || prev.epistemic_graph,
             secret_vault: (() => {
                 const archVault = asArray<Record<string, unknown>>(archivedStory.secret_vault);
@@ -374,10 +374,7 @@ export async function commitAndArchiveSceneProse(args: {
                 ? { open_threads: archivedStory.open_threads }
                 : {}),
             ...(archivedStory.series !== undefined ? { series: archivedStory.series } : {}),
-            ...(archivedStory.serial !== undefined ? { serial: archivedStory.serial } : {}),
-            ...(archivedStory.pending_lore !== undefined
-                ? { pending_lore: archivedStory.pending_lore }
-                : {})
+            ...(archivedStory.serial !== undefined ? { serial: archivedStory.serial } : {})
         };
     });
 

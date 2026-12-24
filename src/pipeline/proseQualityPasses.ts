@@ -5,17 +5,22 @@
  */
 
 import { formatWriterStoryPositionXml, type NarrativeModeDefinition } from '@/config';
-import { getSequenceScenesList } from '@/domain/continuity';
+import {
+    compileActiveState,
+    getSequenceScenesList,
+    type ContinuityStoryState
+} from '@/domain/continuity';
 import { formatSlopAuditForPrompt, phraseHabitsFound, scanTextForSlop } from '@/domain/slop';
-import { formOf, sceneCraftFor, storySequenceCount } from '@/domain/story';
+import { formOf, getRevealSeq, sceneCraftFor, storySequenceCount } from '@/domain/story';
+import { isHiddenThisBook } from '@/domain/series/secrets';
+import { analyzeProseQuality, stripLeadingSceneHeader } from '@/domain/validation';
 import { PROMPTS } from '@/prompts';
 import { getFeatureOptions } from '@/stores';
-import type { SlopConfig, Story } from '@/types';
+import type { CastMember, SecretEntry, SecretLeakRecord, SlopConfig, Story } from '@/types';
 import { extractTag } from '@/utils';
 import { asArray, asOptionalRecord, asString, type PipelineRuntimeContext, type PipelineStory } from './context';
 import { checkSceneForTheDead } from './deadCheck';
 import {
-    buildCanonicalInterviewsBlock,
     buildStoryVoiceBlocks,
     phraseHabitInputs,
     sanitizeActiveCast,
@@ -23,7 +28,12 @@ import {
     type ProseContextCastMember,
     type ProseContextStoryInput
 } from './proseContext';
-import { checkSceneForSecretLeaks } from './secretLeak';
+import { checkSceneForSecretLeaks, toSecretLeakRecords } from './secretLeak';
+
+export interface ProseQualityPassesResult {
+    prose: string;
+    secretLeaks: SecretLeakRecord[];
+}
 
 export async function runProseQualityPasses(args: {
     ctx: PipelineRuntimeContext;
@@ -43,7 +53,7 @@ export async function runProseQualityPasses(args: {
     slopConfig: SlopConfig;
     bannedPhrases: string[];
     finalProseText: string;
-}): Promise<string> {
+}): Promise<ProseQualityPassesResult> {
     const {
         ctx,
         storyToUse,
@@ -63,17 +73,69 @@ export async function runProseQualityPasses(args: {
         bannedPhrases
     } = args;
     let finalProseText = args.finalProseText;
+    let secretLeaks: SecretLeakRecord[] = [];
 
-    // PHASE 4B: Style & Sensory Polish Pass
+    // SECRET LEAK CHECK runs before Style & Sensory Polish so polish does not spend tokens on
+    // spoiled wording and smooths any rewritten paragraph naturally.
+    if (finalProseText) {
+        const leakSeqNum = Number(sequenceData?.number || seq + 1);
+        const leakLabel = `Secret Leak Check (Sequence ${seq + 1}, Scene ${s + 1})`;
+        const leakCheck = await checkSceneForSecretLeaks(ctx, {
+            story: storyToUse as PipelineStory,
+            sequenceNumber: leakSeqNum,
+            prose: finalProseText,
+            scene,
+            isAudioDrama: isAudioDramaStory,
+            label: leakLabel
+        });
+        if (leakCheck.leaks.length > 0) {
+            finalProseText = leakCheck.prose;
+            secretLeaks = toSecretLeakRecords(leakCheck.remainingLeaks);
+            ctx.logPipelineValidation(
+                leakLabel,
+                leakCheck.fixed,
+                leakCheck.leaks.map((leak) => `"${leak.quote}"${leak.why ? `: ${leak.why}` : ''}`),
+                null,
+                {
+                    tierName: 'Secret Leak Judge',
+                    type: 'secret_leak',
+                    actionTaken: leakCheck.fixed
+                        ? 'Rewrote the passages that gave a secret away.'
+                        : leakCheck.fixedCount > 0 && leakCheck.remainingLeaks.length > 0
+                          ? `Rewrote ${leakCheck.fixedCount} passage(s); ${leakCheck.remainingLeaks.length} leak(s) still need review.`
+                          : leakCheck.flagOnly
+                            ? 'Flag only: the scene is kept as written.'
+                            : 'Could not rewrite them; the scene is kept as written.'
+                }
+            );
+            if (leakCheck.remainingLeaks.length > 0) {
+                const uniqueIds = [...new Set(leakCheck.remainingLeaks.map((l) => l.secretId))];
+                const vault = asArray<SecretEntry>(storyToUse.secret_vault);
+                const firstLeak = leakCheck.remainingLeaks[0];
+                const firstName = firstLeak.secretTitle || firstLeak.secretId || 'a secret';
+                const firstSecret = vault.find((sec) => asString(sec?.id) === firstLeak.secretId);
+                const whenText =
+                    firstSecret && isHiddenThisBook(firstSecret, storyToUse as Partial<Story>)
+                        ? ' (held for a later book)'
+                        : firstSecret
+                          ? ` before Sequence ${getRevealSeq(firstSecret as Record<string, unknown>, formOf(storyToUse))}`
+                          : ' before its reveal';
+                const message =
+                    uniqueIds.length === 1
+                        ? `Sequence ${seq + 1}, Scene ${s + 1} may spoil "${firstName}"${whenText}.`
+                        : `Sequence ${seq + 1}, Scene ${s + 1} may spoil ${uniqueIds.length} secrets before their reveal.`;
+                ctx.showToast(message, 'warning', { goTo: 'writer' });
+            }
+        }
+    }
+
+    // PHASE 4B: Style & Sensory Polish Pass (gated when draft already passes slop & rhythm checks)
     if (enableStylePolish && finalProseText && finalProseText.length > 200 && !isAudioDramaStory) {
         try {
             const draftWordCount = finalProseText.split(/\s+/).length;
             const minAllowedWords = Math.round(draftWordCount * 0.9);
             const maxAllowedWords = Math.round(draftWordCount * 1.1);
 
-            ctx.setLoadingStep(
-                'Style & Sensory Polish: Elevating sentence melody, texture & voice...'
-            );
             const prePolishSlopAudit =
                 slopConfig?.enableSlopAudit !== false
                     ? scanTextForSlop(finalProseText, {
@@ -83,25 +145,60 @@ export async function runProseQualityPasses(args: {
                           isAudioDrama: false
                       })
                     : null;
-            const prePolishSlopBlock = prePolishSlopAudit?.summary?.hasActionableItems
-                ? `<detected_slop_audit>\nThe following AI-slop defects, scene-closing tells, or clustered cliché patterns were detected in the draft below. Resolve hard defects and trailing scene-closers completely, and rework repeated fallbacks naturally:\n${formatSlopAuditForPrompt(prePolishSlopAudit, { maxItems: 12, includeSentences: true })}\n</detected_slop_audit>\n\n`
-                : '';
-
-            const polishSeqNum = Number(sequenceData?.number || seq + 1) || 1;
-            const sanitizedPolishCast = sanitizeActiveCast(
-                activeCast as unknown as ProseContextCastMember[],
-                unrevealedSecretsAt(
-                    storyToUse as unknown as ProseContextStoryInput,
-                    polishSeqNum
-                )
-            );
-            const storyVoice = buildStoryVoiceBlocks(storyToUse as unknown as ProseContextStoryInput);
-            const canonicalInterviews = buildCanonicalInterviewsBlock(sanitizedPolishCast, {
-                includeSheets: false,
-                includeMandate: false,
-                povName: asString(scene.pov_character),
-                povMode: storyVoice.povMode
+            const prePolishMetrics = analyzeProseQuality(finalProseText, bannedPhrases, {
+                slopConfig,
+                story: storyToUse as Partial<Story>,
+                isAudioDrama: false
             });
+            const needsStylePolish =
+                Boolean(dInst?.trim()) ||
+                Boolean(prePolishSlopAudit?.summary?.hasActionableItems) ||
+                prePolishMetrics.adverbDensity > 1.2 ||
+                (prePolishMetrics.wordCount >= 120 && prePolishMetrics.rhythmVariance < 5.0);
+
+            if (!needsStylePolish) {
+                ctx.logPipelineValidation(
+                    `Style & Sensory Polish Pass (Sequence ${seq + 1}, Scene ${s + 1})`,
+                    true,
+                    `Draft already clean (0 actionable slop hits, adverb density ${prePolishMetrics.adverbDensity}%, rhythm variance ${prePolishMetrics.rhythmVariance}); skipped full rewrite.`,
+                    null,
+                    {
+                        tierName: 'Style & Sensory Polish Agent',
+                        type: 'prose_polish_skip',
+                        actionTaken: 'Kept clean draft directly without rewrite.'
+                    }
+                );
+            } else {
+                ctx.setLoadingStep(
+                    'Style & Sensory Polish: Elevating sentence melody, texture & voice...'
+                );
+                const prePolishSlopBlock = prePolishSlopAudit?.summary?.hasActionableItems
+                    ? `<detected_slop_audit>\nThe following AI-slop defects, scene-closing tells, or clustered cliché patterns were detected in the draft below. Resolve hard defects and trailing scene-closers completely, and rework repeated fallbacks naturally:\n${formatSlopAuditForPrompt(prePolishSlopAudit, { maxItems: 12, includeSentences: true })}\n</detected_slop_audit>\n\n`
+                    : '';
+
+                const polishSeqNum = Number(sequenceData?.number || seq + 1) || 1;
+                const sanitizedPolishCast = sanitizeActiveCast(
+                    activeCast as unknown as ProseContextCastMember[],
+                    unrevealedSecretsAt(
+                        storyToUse as unknown as ProseContextStoryInput,
+                        polishSeqNum
+                    )
+                );
+                const storyVoice = buildStoryVoiceBlocks(storyToUse as unknown as ProseContextStoryInput);
+                const storyStateXml = compileActiveState(
+                    storyToUse as unknown as ContinuityStoryState,
+                    scene,
+                    sanitizedPolishCast as unknown as Array<CastMember | string>,
+                    {
+                        sequence: polishSeqNum,
+                        scene: s + 1,
+                        act: sequenceData?.parent_act,
+                        includeRecentEvents: false,
+                        proseMode: true,
+                        povMode: storyVoice.povMode,
+                        povName: asString(scene.pov_character)
+                    }
+                ).trim();
 
             const modeRec = narrativeModeObj as unknown as Record<string, unknown>;
             const modeName = asString(modeRec?.name);
@@ -137,8 +234,7 @@ export async function runProseQualityPasses(args: {
 
 ${storyVoice.genreAndPacingXml}
 ${storyVoice.storyBoundariesXml ? `\n${storyVoice.storyBoundariesXml}\n` : ''}
-${canonicalInterviews}
-${polishStoryPositionXml}
+${storyStateXml ? `${storyStateXml}\n` : ''}${polishStoryPositionXml}
 
 ${polishSceneStyleXml}<scene_brief>
 Setting: ${asString(scene.setting || scene.setting_anchor) || 'Established in scene'}
@@ -175,7 +271,10 @@ ${
                 'Style & Sensory Polish Agent (Phase 4B)',
                 'prose'
             );
-            const extractedPolished = extractTag(polishOutput, 'polished_prose');
+            const extractedPolishedRaw = extractTag(polishOutput, 'polished_prose');
+            const extractedPolished = extractedPolishedRaw
+                ? stripLeadingSceneHeader(extractedPolishedRaw, asString(scene.title))
+                : '';
             if (extractedPolished && extractedPolished.trim().length > 50) {
                 const polishedWordCount = extractedPolished.trim().split(/\s+/).length;
                 if (
@@ -208,6 +307,7 @@ ${
                     );
                 }
             }
+            }
         } catch (polishErr) {
             console.warn(
                 '[writeSceneProse] Style & sensory polish pass warning, continuing with draft:',
@@ -231,42 +331,6 @@ ${
                     actionTaken: 'Flag only: the writer was not told to avoid them.'
                 }
             );
-        }
-    }
-
-    // SECRET LEAK CHECK: a second reader looks for an unrevealed secret told in other words.
-    if (finalProseText) {
-        const leakCheck = await checkSceneForSecretLeaks(ctx, {
-            story: storyToUse as PipelineStory,
-            sequenceNumber: Number(sequenceData?.number || seq + 1),
-            prose: finalProseText,
-            isAudioDrama: isAudioDramaStory,
-            label: `Secret Leak Check (Sequence ${seq + 1}, Scene ${s + 1})`
-        });
-        if (leakCheck.leaks.length > 0) {
-            finalProseText = leakCheck.prose;
-            ctx.logPipelineValidation(
-                `Secret Leak Check (Sequence ${seq + 1}, Scene ${s + 1})`,
-                leakCheck.fixed,
-                leakCheck.leaks.map((leak) => `"${leak.quote}"${leak.why ? `: ${leak.why}` : ''}`),
-                null,
-                {
-                    tierName: 'Secret Leak Judge',
-                    type: 'secret_leak',
-                    actionTaken: leakCheck.fixed
-                        ? 'Rewrote the passages that gave a secret away.'
-                        : leakCheck.flagOnly
-                          ? 'Flag only: the scene is kept as written.'
-                          : 'Could not rewrite them; the scene is kept as written.'
-                }
-            );
-            if (!leakCheck.fixed) {
-                ctx.showToast(
-                    `Sequence ${seq + 1}, Scene ${s + 1} may give away a secret before its reveal.`,
-                    'warning',
-                    { goTo: 'logs' }
-                );
-            }
         }
     }
 
@@ -307,5 +371,5 @@ ${
         }
     }
 
-    return finalProseText;
+    return { prose: finalProseText, secretLeaks };
 }
