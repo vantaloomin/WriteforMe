@@ -4,9 +4,12 @@ import {
     PREMISE_EXTREME_SUBGENRES,
     PREMISE_GENRES,
     PREMISE_HOOKS,
-    PREMISE_THEMES
+    PREMISE_THEMES,
+    PREMISE_YOUNG_CAST_SUBGENRES,
+    PREMISE_YOUTH_HOOK_MOTIFS,
+    PREMISE_YOUTH_THEMES
 } from '@/config';
-import { availablePremiseGenres, dealStoryPremises } from '@/domain/story';
+import { availablePremiseGenres, dealStoryPremises, isSexualPremise } from '@/domain/story';
 
 const HOOK_GENRE_MAP = new Map(
     PREMISE_HOOKS.map(([text, genres, groups, anchor, motif]) => [
@@ -79,6 +82,26 @@ describe('premiseGenerator', () => {
                 expect(idea.genre).not.toBe('Erotica');
                 expect(idea.primaryMood).not.toBe('Steamy');
             }
+        }
+    });
+
+    it('never joins children, teenagers or pupils with a sexual idea', () => {
+        const subGenres = new Set(PREMISE_GENRES.flatMap(([, raw]) => raw.split('|')));
+        for (const name of PREMISE_YOUNG_CAST_SUBGENRES) expect(subGenres).toContain(name);
+        for (const name of PREMISE_YOUTH_THEMES) expect([...THEME_GROUP_MAP.keys()]).toContain(name);
+        const motifs = PREMISE_HOOKS.map(([, , , , motif]) => motif);
+        for (const motif of PREMISE_YOUTH_HOOK_MOTIFS) expect(motifs).toContain(motif);
+
+        const ideas = Array.from({ length: 150 }, () => [
+            ...dealStoryPremises(6, { contentPreset: 'unflinching' }),
+            ...PREMISE_GENRES.flatMap(([genre]) =>
+                dealStoryPremises(2, { genre, contentPreset: 'unflinching' })
+            )
+        ]).flat();
+        for (const idea of ideas.filter(isSexualPremise)) {
+            expect(PREMISE_YOUNG_CAST_SUBGENRES.has(idea.subGenre)).toBe(false);
+            expect(idea.themes.some((theme) => PREMISE_YOUTH_THEMES.has(theme))).toBe(false);
+            expect(PREMISE_YOUTH_HOOK_MOTIFS.has(HOOK_GENRE_MAP.get(idea.hook)!.motif)).toBe(false);
         }
     });
 

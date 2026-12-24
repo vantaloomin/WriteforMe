@@ -50,5 +50,6 @@ export * from './form';
 export * from './formChoice';
 export * from './formEdit';
 export * from './formPrompt';
+export * from './premiseAgeRules';
 export * from './premiseGenerator';
 export * from './premiseTitles';
