@@ -9,10 +9,12 @@ import {
     formatAudioDramaPlanningBlock,
     formatBookTypeLabel,
     formatFormBankXml,
+    formsForLength,
     formatMacroContentLimitsXml,
     formatWritingModeLabel,
     humanizeCornerRoleLabel,
     parseFormChoice,
+    storyTargetWords,
     wantsFormChoice
 } from '@/domain/story';
 import { STORY_FORM_PROMPTS } from '@/prompts';
@@ -48,7 +50,7 @@ function buildChoiceContext(story: PipelineStory): string {
           : 'A single story, complete in itself.';
     const modeLabel = formatWritingModeLabel(story.writing_mode);
     const bookTypeLabel = formatBookTypeLabel(story.book_type);
-    const words = Number(story.target_word_count) || 80000;
+    const words = storyTargetWords(story);
     const audioDramaBlock = formatAudioDramaPlanningBlock(story, 'form');
 
     const styleRec = asRecord(story.style);
@@ -97,7 +99,7 @@ function buildChoiceContext(story: PipelineStory): string {
         `<story_scale>${words.toLocaleString()} words (${bookTypeLabel}), ${modeLabel}. ${kind}</story_scale>`,
         audioDramaBlock,
         authorDirection,
-        formatFormBankXml()
+        formatFormBankXml(formsForLength(words))
     ].filter(Boolean);
 
     return sections.join('\n\n');
@@ -131,7 +133,8 @@ export async function chooseStoryForm(
                     false,
                     attempt === 1 ? 'Story Form Chooser' : 'Story Form Chooser (Retry)',
                     'dev'
-                )
+                ),
+                formsForLength(storyTargetWords(story))
             );
         }
         if (!form) throw new Error('The reply named no form of the bank.');

@@ -2,6 +2,7 @@
  * @module pipeline/sceneFormats
  * The output formats for the Scene Agent and unified Scene Reviewer.
  */
+import { sceneCountRange } from '@/domain/story';
 import type { PlannerThread } from './plannerFormats';
 
 /** The Scene Agent's output format for one sequence. */
@@ -37,7 +38,7 @@ export function scenePlannerFormat(params: {
 FORMATTING DIRECTIVE: Return your scene blueprints strictly as XML tags. Do not use YAML or markdown code fences.
 CRITICAL XML RULE: Enclose the entire response in <response><scenes>...</scenes></response>.
 
-SCENE COUNT DIRECTIVE: Plan approximately ${idealScenes} scenes for Sequence ${seqNumber} (acceptable range ${rangeMin}–${rangeMax} scenes; strictly NEVER fewer than ${floor} scenes).
+SCENE COUNT DIRECTIVE: Plan approximately ${sceneCountRange(idealScenes, idealScenes)} for Sequence ${seqNumber} (acceptable range ${sceneCountRange(rangeMin, rangeMax)}; strictly NEVER fewer than ${sceneCountRange(floor, floor)}).
 
 Output Schema:
 <response>
@@ -106,7 +107,7 @@ FORMATTING DIRECTIVE: Return your evaluation strictly as XML tags. Do not use YA
 CRITICAL XML RULE: Enclose the entire response in <response>...</response>.
 
 EVALUATION DIRECTIVE:
-1. Verify at least ${floor} scenes (and at most ${rangeMax}, or ${rangeMax + 1} with a continuity bridge) are present in order for Sequence ${seqNumber}.
+1. Verify at least ${sceneCountRange(floor, floor)} (and at most ${rangeMax}, or ${rangeMax + 1} with a continuity bridge) are present in order for Sequence ${seqNumber}.
 2. Verify all <sequence_assignment> obligations, active threads (${threadList}), <secret_briefing> discipline, balanced Writer brief landmarks, and seamless entry/exit handoffs.
 3. For continuity issues, prefer in-place fixes (category CONTINUITY on a specific Scene ${seqNumber}.k). Use CONTINUITY_BRIDGE (location "Before Scene ${seqNumber}.1" or "After Scene ${seqNumber}.k") ONLY when an in-place fix would distort a scene's dramatic core.
 4. If setting status to FAIL, populate BOTH <issues> and <deviation_reasons> so the Surgical Editor can repair only the affected scene(s).

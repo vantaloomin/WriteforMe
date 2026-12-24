@@ -4,7 +4,7 @@
  */
 
 import type { Story } from '@/types';
-import { LENGTH_CONTROL } from './bookLengthSpecs';
+import { storyTargetWords } from './bookLengthSpecs';
 import { computeSequenceLengthPlan } from './novelLengthCalculator';
 import { actForSequence, parseActNumber } from './storySequenceReindex';
 import { formActCount, formOf, formSequenceCount } from './form';
@@ -70,11 +70,7 @@ export function computeNovelProgressEstimate(
     const isRunningEditorialHarness = Boolean(opts?.isRunningEditorialHarness);
     const editorialHarnessProgress = Number(opts?.editorialHarnessProgress) || 0;
 
-    const defaultTargetWords = LENGTH_CONTROL.DEFAULT_TARGET_WORDS || 80000;
-    const targetWords = Math.max(
-        10000,
-        parseInt(String(story?.target_word_count || ''), 10) || defaultTargetWords
-    );
+    const targetWords = storyTargetWords(story);
 
     const form = formOf(story);
     const formActs = formActCount(form);
@@ -174,7 +170,7 @@ export function computeNovelProgressEstimate(
         if (!isWoven) {
             try {
                 const plan = computeSequenceLengthPlan(story, sq);
-                seqEstimatedScenes = Math.max(2, Number(plan?.idealScenes) || 3);
+                seqEstimatedScenes = Math.max(1, Number(plan?.idealScenes) || 3);
             } catch {
                 seqEstimatedScenes = 3;
             }
