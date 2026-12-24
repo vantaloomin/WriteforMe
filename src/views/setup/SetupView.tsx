@@ -27,6 +27,7 @@ import { LENGTH_CONTROL } from '@/domain/story';
 import { ContentDialSelect } from './ContentDialSelect';
 import { StoryFormField } from './StoryFormPicker';
 import { StoryIdeaPicker } from './StoryIdeaPicker';
+import { WordCountField } from './WordCountField';
 
 /** How each mode sounds; the one place the three are told apart. */
 const WRITING_MODE_BLURBS: Record<WritingModeId, string> = {
@@ -205,21 +206,7 @@ export function SetupView({
                     </div>
                     {inputBookType === 'custom' && (
                         <div className="w-36 shrink-0">
-                            <input
-                                type="number"
-                                min="5000"
-                                max="500000"
-                                step="1000"
-                                value={inputCustomWords}
-                                onChange={(e) =>
-                                    setInputCustomWords(
-                                        Math.max(1000, parseInt(e.target.value, 10) || 0)
-                                    )
-                                }
-                                placeholder="Target words"
-                                className="w-full bg-surface border border-edge-strong rounded-xl p-3 text-xs text-ink-800 font-mono font-bold focus:border-gold outline-none shadow-2xs"
-                                title="Custom target word count"
-                            />
+                            <WordCountField value={inputCustomWords} onChange={setInputCustomWords} />
                         </div>
                     )}
                 </div>
