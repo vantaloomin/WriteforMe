@@ -240,7 +240,7 @@ export async function prepareSceneDraftInputs(args: {
             !chDetails?.deep_profile &&
             shouldIncludeCharacterInterview(storyToUse as Record<string, unknown>, ch, seq, s)
         ) {
-            ctx.setLoadingStep(`Pre-fetching profile for ${ch.name}...`);
+            ctx.setLoadingStep(`Interviewing ${ch.name}`);
             await getCharacterDetails(ctx, ch.name, mutableCast);
             castWasUpdated = true;
         }

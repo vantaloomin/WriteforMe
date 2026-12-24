@@ -68,7 +68,7 @@ export async function prepareWritingDraftContext(args: {
         dInst
     } = args;
     // STEP 2: Full-Scene Drafting (One Pass)
-    ctx.setLoadingStep('Drafting Scene: Writing full scene prose...');
+    ctx.setLoadingStep('Writing the text');
 
     const activeModeId = resolveNarrativeModeId(
         asString(scene.dominant_narrative_mode) || 'BASELINE_NEUTRAL',

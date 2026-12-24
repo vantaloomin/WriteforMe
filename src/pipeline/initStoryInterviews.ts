@@ -34,6 +34,7 @@ import {
 import { PROMPTS } from '@/prompts';
 import { isLocalProvider, type CastMember, type SlopConfig, type Story } from '@/types';
 import { decodeXmlEntities, extractTag } from '@/utils';
+import { sleepUnlessStopped } from '@/services/llm';
 import {
     asArray,
     asNumber,
@@ -79,9 +80,7 @@ export async function runTier02Interviews(args: {
     const auditFn = ctx.auditEntityNamesAndPlaces || domainAuditEntityNamesAndPlaces;
     const extractPlacesFn = ctx.extractCandidatePlaceNames || domainExtractCandidatePlaceNames;
     const replaceFn = ctx.applyCascadingNameReplacements || domainApplyCascadingNameReplacements;
-    ctx.setLoadingStep(
-        `Character Development (Tier 0.2: 0/${startingCast.length} complete)...`
-    );
+    ctx.setLoadingStep('Interviewing the cast');
     const proseConfig = ctx.getEffectiveModelConfig('prose');
     const isLocalProseEndpoint = isLocalProvider(proseConfig?.provider);
 
@@ -98,16 +97,14 @@ export async function runTier02Interviews(args: {
             mode: 'novel',
             phase: 2,
             elementType: 'character',
-            characterName: char.name,
+            // Several run at once on a hosted model, so no single name would be right.
+            characterName: isLocalProseEndpoint || startingCast.length === 1 ? char.name : undefined,
             title: char.name,
             itemIndex: completedInterviews + 1,
             itemTotal: startingCast.length,
-            subStep: 'Deep Character Interview (Tier 0.2)',
             startedAt: Date.now()
         });
-        ctx.setLoadingStep(
-            `Interviewing starting cast: ${char.name} (${completedInterviews}/${total} done)...`
-        );
+        ctx.setLoadingStep(`${completedInterviews} of ${total} done`);
 
         const charLoreDocs = await retrievePlannerCanon(
             ctx,
@@ -244,9 +241,7 @@ BEGIN DEVELOPING CHARACTER PROFILES`;
         }
 
         completedInterviews++;
-        ctx.setLoadingStep(
-            `Interviewing starting cast (${completedInterviews}/${total} done)...`
-        );
+        ctx.setLoadingStep(`${completedInterviews} of ${total} done`);
 
         char.voice_sample = spokenSample(interviewText);
         const parsedYearning = extractTag(interviewOutput, 'core_yearning');
@@ -318,11 +313,14 @@ BEGIN DEVELOPING CHARACTER PROFILES`;
                     startDelayMs,
                     'Staggered interview rate-limit spacing'
                 );
-                await new Promise((resolve) => setTimeout(resolve, startDelayMs));
+                await sleepUnlessStopped(startDelayMs);
             }
             return await executeInterviewForChar(char, i, startingCast.length);
         });
-        await Promise.all(interviewPromises);
+        // One that fails must not end the step while the others still write to the story.
+        const outcomes = await Promise.allSettled(interviewPromises);
+        const failed = outcomes.find((o): o is PromiseRejectedResult => o.status === 'rejected');
+        if (failed) throw failed.reason;
     }
 
     ctx.logPipelineValidation(

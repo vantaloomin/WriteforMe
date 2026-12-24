@@ -4,31 +4,14 @@
  */
 
 import type {
-    HumanLoadingStepStatus,
     NovelProgressEstimate,
     RecentStoryArtifacts,
+    RunningWork,
+    RunningWorkText,
     StoryStats,
     VerboseLogEntry
 } from '@/domain/story';
 import type { CastMember, Story } from '@/types';
-
-export interface PipelineActiveWork {
-    phase?: number;
-    actNumber?: number;
-    seqNumber?: number;
-    seqTitle?: string;
-    seqIdx?: number;
-    sceneLabel?: string;
-    sceneTitle?: string;
-    sceneIdx?: number;
-    characterName?: string;
-    itemIndex?: number;
-    itemTotal?: number;
-    title?: string;
-    subStep?: string;
-    elementType?: string;
-    [key: string]: unknown;
-}
 
 export interface PipelineNextUp {
     elementType?: string;
@@ -157,7 +140,7 @@ export interface PipelineViewProps {
     setPipelineViewMode: (mode: string) => void;
     pipelineDisplayMode: 'stage' | 'audio' | 'graph' | string;
     setPipelineDisplayMode: (mode: string) => void;
-    activePipelineWork: PipelineActiveWork | null;
+    activePipelineWork: RunningWork | null;
     promptLog: PipelinePromptLogEntry[];
     continuousAutopilot: boolean;
     handleAutopilot: (opts?: { fromSetup?: boolean }) => void | Promise<void>;
@@ -182,14 +165,13 @@ export interface PipelineViewProps {
 
 export interface PipelineNovelModeProps {
     story: Story;
-    activeInfo: HumanLoadingStepStatus;
+    /** What is running, or null while nothing is. */
+    runningText: RunningWorkText | null;
     stats: StoryStats;
     artifacts: RecentStoryArtifacts;
-    activeWorkBreadcrumb: string;
     isNovelGenerating: boolean;
     activePhaseNum: number;
-    loadingStep: string;
-    activePipelineWork: PipelineActiveWork | null;
+    activePipelineWork: RunningWork | null;
     promptLog: PipelinePromptLogEntry[];
     continuousAutopilot: boolean;
     novelProgress: NovelProgressEstimate;

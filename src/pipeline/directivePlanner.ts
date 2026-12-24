@@ -19,10 +19,10 @@ import {
     asOptionalRecord,
     asRecord,
     asString,
-    extractErrorMessage,
     type PipelineRuntimeContext
 } from './context';
 import { buildDirectiveStructureOverview } from './directiveStructureOverview';
+import { reportStepFailure } from './stepNotices';
 /** Runs Directive Scoper + Directive Planner (Tier 6.1) to compile or refine an action plan. */
 export async function runDirectivePlanner(
     ctx: PipelineRuntimeContext,
@@ -312,13 +312,7 @@ BEGIN DEVELOPING SURGICAL DIRECTIVES
             'success'
         );
     } catch (err) {
-        console.error('Directive planning failed:', err);
-        const msg = `Planning failed: ${extractErrorMessage(err)}`;
-        if (typeof ctx.notifyAlert === 'function') {
-            ctx.notifyAlert(msg);
-        } else {
-            ctx.showToast(msg, 'error');
-        }
+        reportStepFailure(ctx, 'Change not planned', err);
     } finally {
         ctx.setDirectivePlanPhase?.(null);
         ctx.setIsPlanningDirective?.(false);

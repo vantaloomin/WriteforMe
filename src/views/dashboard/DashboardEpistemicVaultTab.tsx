@@ -18,6 +18,7 @@ type DashboardEpistemicVaultTabProps = Pick<
     | 'story'
     | 'setStory'
     | 'retroactivelyInjectClue'
+    | 'loading'
     | 'openEditModal'
 >;
 
@@ -25,6 +26,7 @@ export function DashboardEpistemicVaultTab({
     story,
     setStory,
     retroactivelyInjectClue,
+    loading,
     openEditModal
 }: DashboardEpistemicVaultTabProps) {
     return (
@@ -298,7 +300,8 @@ export function DashboardEpistemicVaultTab({
                                                                                         story
                                                                                     )
                                                                                 }
-                                                                                className="px-2 py-0.5 rounded text-[0.625rem] font-mono font-medium bg-lift hover:bg-lift-hover text-gold-ink border border-edge shadow-xs transition-colors"
+                                                                                disabled={loading}
+                                                                                className="px-2 py-0.5 rounded text-[0.625rem] font-mono font-medium bg-lift hover:bg-lift-hover text-gold-ink border border-edge shadow-xs transition-colors disabled:opacity-50"
                                                                                 title="Surgically inject this breadcrumb into existing drafted scene prose for this sequence"
                                                                             >
                                                                                 Seed via RSI

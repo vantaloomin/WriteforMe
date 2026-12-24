@@ -8,7 +8,7 @@
 import { useEffect, useRef } from 'react';
 import { hasStoryStarted } from '@/domain/lifecycle';
 import { isSceneWritten, sceneAt, sceneToOpen } from '@/domain/story';
-import { usePipelineStore } from '@/stores';
+import { useSceneWritingStore } from '@/stores';
 import type { Story } from '@/types';
 
 export interface SceneToShowParams {
@@ -65,7 +65,7 @@ export function useSceneToShow({
     }, [isLost, view]);
 
     const sceneKey = view === 'writer' && isShown ? `${selectedSequence}-${selectedScene}` : '';
-    const isWriting = usePipelineStore((s) => s.generatingSceneKey) === sceneKey && sceneKey !== '';
+    const isWriting = useSceneWritingStore((s) => s.sceneKey) === sceneKey && sceneKey !== '';
     const lastKey = useRef('');
     useEffect(() => {
         if (!sceneKey) return;

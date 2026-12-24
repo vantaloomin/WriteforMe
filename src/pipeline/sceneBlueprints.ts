@@ -31,7 +31,6 @@ import {
     asArray,
     asRecord,
     asString,
-    extractErrorMessage,
     type PipelineRuntimeContext,
     type PipelineStory
 } from './context';
@@ -44,6 +43,7 @@ import {
     buildScenePlannerPromptContext
 } from './sceneBlueprintPromptBuilder';
 import { auditTextAgainstContract } from './seriesPipeline';
+import { reportStepDone, reportStepFailure } from './stepNotices';
 
 export interface PrefetchScenesResult {
     scenes: Record<string, SceneBlueprint[]>;
@@ -102,11 +102,10 @@ export async function generateScenes(
             seqNumber: currentSeqNum,
             seqTitle: asString(currentSequence.title) || `Sequence ${seqIdx + 1}`,
             title: `Sequence ${currentSeqNum}: ${asString(currentSequence.title)}`,
-            subStep: 'Planning Scene Blueprints (Tier 4.1–4.4)',
             startedAt: Date.now()
         });
         ctx.setGeneratingSceneKey?.(`${seqIdx}`);
-        ctx.setLoadingStep(`Planning Scenes for Sequence ${currentSeqNum}...`);
+        ctx.setLoadingStep(`Planning the scenes of Sequence ${currentSeqNum}`);
     }
 
     const allNarrativeModes: Record<string, NarrativeModeDefinition> =
@@ -322,18 +321,16 @@ ${scenePlannerFormat(formatArgs)}`,
             }
         }
 
-        ctx.showToast(
-            `Planned ${newScenes.length} scenes for Sequence ${currentSeqNum} (${lengthPlan.sceneRegister.name} register)`,
-            'success'
-        );
+        if (!isAutopilot) {
+            reportStepDone(ctx, `${newScenes.length} scenes planned for Sequence ${currentSeqNum}`, 'structure');
+        }
         if (isAutopilot) return nextStory;
         return undefined;
     } catch (err) {
         if (isModelStop(err)) throw err;
-        console.error(err);
         // Autopilot says why it stopped itself.
         if (isAutopilot) throw err;
-        ctx.showToast(`Error generating scenes: ${extractErrorMessage(err)}`, 'error');
+        reportStepFailure(ctx, 'Scenes not planned', err);
         return undefined;
     } finally {
         if (!isAutopilot && !isPrefetch) ctx.setLoading(false);

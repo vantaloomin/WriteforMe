@@ -20,7 +20,7 @@ import type {
     EmbeddingService,
     VectorStore
 } from '@/services/rag';
-import type { DirectivePlan } from '@/domain/story';
+import type { DirectivePlan, RunningWork } from '@/domain/story';
 import { plainErrorText } from '@/utils/plainError';
 
 export type PipelineStory = Record<string, unknown>;
@@ -96,7 +96,7 @@ export interface PipelineRuntimeContext {
     setLoading: (loading: boolean) => void;
     setLoadingStep: (step: string) => void;
     setCurrentPipelineStep?: (stepId: number | null) => void;
-    setActivePipelineWork?: (work: PipelineRecord | null) => void;
+    setActivePipelineWork?: (work: RunningWork | null) => void;
     setGeneratingSceneKey?: (key: string | null) => void;
     /** Shows the text of the scene being written before it is saved. */
     setGeneratingSceneDraft?: (text: string) => void;
@@ -206,7 +206,6 @@ export interface PipelineRuntimeContext {
     getView?: () => string;
     logPipelineDelay?: (stageName: string, durationMs: number, reason?: string) => void;
     getAllNarrativeModes?: () => Record<string, NarrativeModeDefinition>;
-    notifyAlert?: (message: string) => void;
 
     // Phase 6C Prose, Slop Clean & Voice Director Hooks
     getLoading?: () => boolean;

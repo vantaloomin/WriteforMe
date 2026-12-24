@@ -53,8 +53,7 @@ import {
     reindexStoryForSequenceInsert,
     resolveCharacter,
     resolveDirectiveTargetLabel,
-    sanitizeStoryContextForPosition,
-    translateLoadingStepToHuman
+    sanitizeStoryContextForPosition
 } from '@/domain/story';
 
 describe('Story Domain: clues', () => {
@@ -345,9 +344,6 @@ describe('Story Domain: directives and progress', () => {
         expect(formatBytesCompact(2048)).toBe('2 KB');
         expect(formatBytesCompact(2 * 1024 * 1024)).toBe('2.0 MB');
         expect(mapAudioStageToCanonical('synthesizing', 'Chunk 2')).toBe('synthesis');
-
-        const stepStatus = translateLoadingStepToHuman('Prose Drafting', { sceneIndex: 0, totalScenes: 4 });
-        expect(stepStatus.humanHeadline.length).toBeGreaterThan(0);
 
         const estimate = computeNovelProgressEstimate(story);
         expect(estimate.completedScenes).toBe(1);

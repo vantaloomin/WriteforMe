@@ -4,14 +4,18 @@
  */
 
 import { useRef } from 'react';
-import { AlertTriangle, Check, CheckCircle2, Edit3, Highlighter, Image, Loader2, RefreshCw, Trash2 } from '@/components';
+import { AlertTriangle, Check, CheckCircle2, Edit3, Highlighter, Image, Loader2 } from '@/components';
+import { useKeepsPlace } from '@/hooks';
 import { useProseEditor } from '@/hooks/useProseEditor';
 import { useSceneChanges } from '@/hooks/useSceneChanges';
+import { useSceneWritingStore } from '@/stores';
 import { countWords, formatReaderProse, readingMinutes } from '@/utils';
 import { ManuscriptReviewDrawer } from './ManuscriptReviewDrawer';
 import { PassageSelectionPopover } from './PassageSelectionPopover';
 import { ProseEditorBox } from './ProseEditorBox';
+import { SceneIllustration } from './SceneIllustration';
 import { SceneWithoutText } from './SceneWithoutText';
+import { SceneWritingStatus, useIsSceneBeingWritten } from './SceneWritingStatus';
 import { SecretLeakBanner } from './SecretLeakBanner';
 import type { WriterManuscriptPaneProps, WriterProseRecord } from './writerTypes';
 
@@ -81,6 +85,8 @@ export function ManuscriptProseArea({
         storyRef,
         showToast
     });
+    // The text on screen is about to be replaced, so there is nothing to do to it.
+    const isBeingRewritten = useIsSceneBeingWritten(writerBeatKey) && !editor.isEditing;
     const editButtonRef = useRef<HTMLButtonElement | null>(null);
     const rawSceneProse = story.prose?.[writerBeatKey];
     const sceneProseObj: WriterProseRecord | null =
@@ -95,11 +101,14 @@ export function ManuscriptProseArea({
         editor.isEditing ? '' : String(sceneProseObj?.final || sceneProseObj?.draft || '')
     );
 
+    const hasText = Boolean(sceneProseObj?.final || sceneProseObj?.draft || editor.isEditing);
+    const { placeRef, notePress } = useKeepsPlace(hasText);
+
     return (
         <>
                 {/* Manuscript Prose Area */}
-                <div className="w-full min-w-0">
-                    {sceneProseObj && (sceneProseObj.final || sceneProseObj.draft || editor.isEditing) ? (
+                <div ref={placeRef} tabIndex={-1} className="w-full min-w-0 outline-none">
+                    {sceneProseObj && hasText ? (
                         (() => {
                             const proseText = sceneProseObj.final || sceneProseObj.draft || '';
                             const wordCount = countWords(editor.isEditing ? editor.draft : proseText);
@@ -129,30 +138,33 @@ export function ManuscriptProseArea({
                                 <div className="relative animate-fade-in min-h-[55vh]">
                                     {/* Clean Manuscript Utility Bar */}
                                     <div className="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-6 py-2.5 border-b border-edge bg-inset text-xs">
-                                        <div className="flex items-center gap-2.5 font-mono text-[0.6875rem] text-ink-500 whitespace-nowrap">
-                                            <span className="font-bold text-ink-800">
-                                                {wordCount.toLocaleString()} words
-                                            </span>
-                                            <span role="status" className="empty:hidden">
-                                                {editor.saveState === 'saved' && 'Saved'}
-                                                {editor.saveState === 'failed' && (
-                                                    <span className="font-bold text-rose-600">Not saved</span>
-                                                )}
-                                            </span>
-                                            {!editor.isEditing && (
-                                                <>
-                                                    <span className="hidden sm:inline text-ink-300">·</span>
-                                                    <span className="hidden sm:inline">~{readingTime} min read</span>
-                                                </>
-                                            )}
-                                            {sceneProseObj.final && !editor.isEditing && (
-                                                <span className="hidden md:inline-flex px-2 py-0.2 rounded-full bg-sage-tint border border-sage-edge text-sage-800 text-[0.625rem] font-bold uppercase tracking-wider">
-                                                    Final Polish
+                                        <div className="min-w-0">
+                                            <SceneWritingStatus sceneKey={writerBeatKey} text="Rewriting this scene" />
+                                            <div className={isBeingRewritten ? 'hidden' : 'flex items-center gap-2.5 font-mono text-[0.6875rem] text-ink-500 whitespace-nowrap'}>
+                                                <span className="font-bold text-ink-800">
+                                                    {wordCount.toLocaleString()} words
                                                 </span>
-                                            )}
+                                                <span role="status" className="empty:hidden">
+                                                    {editor.saveState === 'saved' && 'Saved'}
+                                                    {editor.saveState === 'failed' && (
+                                                        <span className="font-bold text-rose-600">Not saved</span>
+                                                    )}
+                                                </span>
+                                                {!editor.isEditing && (
+                                                    <>
+                                                        <span className="hidden sm:inline text-ink-300">·</span>
+                                                        <span className="hidden sm:inline">~{readingTime} min read</span>
+                                                    </>
+                                                )}
+                                                {sceneProseObj.final && !editor.isEditing && (
+                                                    <span className="hidden md:inline-flex px-2 py-0.2 rounded-full bg-sage-tint border border-sage-edge text-sage-800 text-[0.625rem] font-bold uppercase tracking-wider">
+                                                        Final Polish
+                                                    </span>
+                                                )}
+                                            </div>
                                         </div>
 
-                                        <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                                        <div className={isBeingRewritten ? 'hidden' : 'flex flex-wrap items-center gap-1.5 shrink-0'}>
                                             {writerSlopAudit && (
                                                 <button
                                                     type="button"
@@ -268,74 +280,13 @@ export function ManuscriptProseArea({
                                             </button>
                                         )}
 
-                                        {/* Scene Illustration Preview Card */}
-                                        {loadedImages[`scene_${writerBeatKey}`] && (
-                                            <div className="mb-8 group relative rounded-2xl overflow-hidden border border-edge-strong shadow-md bg-surface/50 max-w-3xl mx-auto">
-                                                <div className="relative aspect-video w-full overflow-hidden bg-inset/40">
-                                                    <img
-                                                        src={loadedImages[`scene_${writerBeatKey}`]}
-                                                        alt="Scene Illustration"
-                                                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.01]"
-                                                    />
-                                                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end justify-between p-4">
-                                                        <span className="text-xs font-mono text-white/90 bg-black/50 backdrop-blur-xs px-2.5 py-1 rounded-md">
-                                                            Scene Illustration (16:9)
-                                                        </span>
-                                                        <div className="flex items-center gap-2">
-                                                            <button
-                                                                onClick={() =>
-                                                                    generateSceneImage(selectedSequence, selectedScene)
-                                                                }
-                                                                disabled={Boolean(
-                                                                    loadingImages[`scene_${writerBeatKey}`] || loading
-                                                                )}
-                                                                className="bg-black/60 hover:bg-black/80 text-white backdrop-blur-xs p-2 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 shadow-sm"
-                                                                title="Regenerate Illustration"
-                                                            >
-                                                                <RefreshCw
-                                                                    size={13}
-                                                                    className={
-                                                                        loadingImages[`scene_${writerBeatKey}`]
-                                                                            ? 'animate-spin'
-                                                                            : ''
-                                                                    }
-                                                                />
-                                                            </button>
-                                                            <button
-                                                                onClick={() =>
-                                                                    deleteSceneImage(selectedSequence, selectedScene)
-                                                                }
-                                                                className="bg-rose-950/70 hover:bg-rose-900 text-rose-200 backdrop-blur-xs p-2 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 shadow-sm"
-                                                                title="Delete Illustration"
-                                                            >
-                                                                <Trash2 size={13} />
-                                                            </button>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <div className="px-4 py-2 border-t border-edge-subtle bg-surface/80 flex items-center justify-between text-xs text-ink-500 font-serif italic">
-                                                    <span>Embedded into EPUB chapter header</span>
-                                                    <span className="font-mono text-xs text-ink-400">
-                                                        16:9 • High-Fidelity
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        )}
-
-                                        {/* Illustration Generating Pulse Indicator */}
-                                        {loadingImages[`scene_${writerBeatKey}`] &&
-                                            !loadedImages[`scene_${writerBeatKey}`] && (
-                                                <div className="mb-8 rounded-2xl border border-dashed border-gold-edge/60 bg-gold-tint/20 p-8 text-center max-w-3xl mx-auto animate-pulse flex flex-col items-center justify-center gap-3">
-                                                    <Loader2 size={24} className="animate-spin text-gold-ink" />
-                                                    <div className="text-xs font-serif font-medium text-ink-700">
-                                                        Drafting image prompt from narrative prose &amp; rendering 16:9
-                                                        scene illustration...
-                                                    </div>
-                                                    <div className="text-xs font-mono text-ink-400">
-                                                        Scene Image Prompt Agent • Image Generation API
-                                                    </div>
-                                                </div>
-                                            )}
+                                        <SceneIllustration
+                                            src={loadedImages[`scene_${writerBeatKey}`]}
+                                            isDrawing={Boolean(loadingImages[`scene_${writerBeatKey}`])}
+                                            isBusy={loading}
+                                            onDraw={() => generateSceneImage(selectedSequence, selectedScene)}
+                                            onDelete={() => deleteSceneImage(selectedSequence, selectedScene)}
+                                        />
 
                                         {editor.isEditing ? (
                                             <ProseEditorBox
@@ -373,6 +324,11 @@ export function ManuscriptProseArea({
                             onWrite={() =>
                                 handleAutoGenerateScene(selectedSequence, selectedScene, { forceFullRewrite: false })
                             }
+                            onKeepDraft={(text) => {
+                                notePress();
+                                editor.replace(text);
+                                useSceneWritingStore.getState().clearLeftDraft();
+                            }}
                         />
                     )}
                 </div>

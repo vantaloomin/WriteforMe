@@ -7,7 +7,7 @@
 
 import { describeAutopilotRun, type AutopilotRunFacts } from '@/domain/autopilot/runSummary';
 import { computeNovelProgressEstimate } from '@/domain/story';
-import { getEffectiveModelConfig } from '@/services/llm';
+import { getEffectiveModelConfig, modelCallsStopped } from '@/services/llm';
 import { getFeatureOptions, useSettingsStore, useUiStore } from '@/stores';
 import { asString, type PipelineRuntimeContext } from './context';
 import { nextAutopilotWork, plannedScenesLeft } from './autopilotNextWork';
@@ -58,7 +58,8 @@ export async function handleAutopilot(
         ctx.toggleContinuousAutopilot?.();
         return;
     }
-    if (ctx.getImportingLore?.()) return;
+    // One step at a time: a run beside another step would write the same scene twice.
+    if (ctx.getImportingLore?.() || ctx.getLoading?.() || modelCallsStopped()) return;
 
     const setupDraft = ctx.getSetupDraft?.() || {};
     const inputConcept = asString(setupDraft.inputConcept).trim();

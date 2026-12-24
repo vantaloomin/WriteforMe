@@ -266,6 +266,7 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
                                 <button
                                     type="button"
                                     onClick={() => handleAutopilot({ fromSetup: view === 'setup' })}
+                                    disabled={!continuousAutopilot && (loading || isAudioAutopilotRunning)}
                                     className={`nav-btn ${continuousAutopilot ? 'active' : ''}`}
                                     title={continuousAutopilot ? 'Stop Autopilot' : 'Start Autopilot'}
                                 >
@@ -280,6 +281,7 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
                                 <button
                                     type="button"
                                     onClick={handleToggleAudioAutopilot}
+                                    disabled={loading && !continuousAutopilot && !isAudioAutopilotRunning}
                                     className={`nav-btn ${isAudioAutopilotRunning ? 'active' : ''}`}
                                     title={
                                         isAudioAutopilotRunning

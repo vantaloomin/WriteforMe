@@ -22,10 +22,10 @@ import {
     asRecord,
     asString,
     asStringArray,
-    extractErrorMessage,
     type PipelineRuntimeContext,
     type PipelineStory
 } from './context';
+import { reportStepFailure } from './stepNotices';
 import { applySurgicalEditsWithRetry } from './surgicalPatch';
 
 export interface RsiSlotResult {
@@ -102,7 +102,7 @@ export async function checkAndExecuteRSI(
     }
 
     ctx.setLoadingStep(
-        `RSI: Injecting [${item}] into Sequence ${openSlot.seqNumber}, Scene ${openSlot.sceneIdx + 1}...`
+        `Planting a clue in scene ${openSlot.seqNumber}.${openSlot.sceneIdx + 1}`
     );
 
     const isAudioMode =
@@ -209,6 +209,7 @@ export async function retroactivelyInjectClue(
     slot: RsiSlotResult['slot'];
     newProse: string;
 } | null> {
+    if (ctx.getLoading?.()) return null;
     if (!currentStory || !Array.isArray(currentStory.secret_vault)) {
         ctx.showToast('No secret vault found in story.', 'error');
         return null;
@@ -269,7 +270,7 @@ export async function retroactivelyInjectClue(
 
     ctx.setLoading(true);
     ctx.setLoadingStep(
-        `RSI: Surgically injecting clue into Sequence ${openSlot.seqNumber}, Scene ${openSlot.sceneIdx + 1}...`
+        `Planting a clue in scene ${openSlot.seqNumber}.${openSlot.sceneIdx + 1}`
     );
 
     try {
@@ -365,8 +366,7 @@ BEGIN RETROACTIVE STATE INJECTION`;
         );
         return { slot: openSlot, newProse };
     } catch (err) {
-        console.error('Retroactive clue injection error:', err);
-        ctx.showToast(`Failed to inject clue: ${extractErrorMessage(err)}`, 'error');
+        reportStepFailure(ctx, 'Clue not added', err);
         return null;
     } finally {
         ctx.setLoading(false);

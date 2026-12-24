@@ -65,10 +65,7 @@ export async function runWritingSurgicalLoop<TParsed>(args: {
 
     while (innerPass <= 2) {
         console.groupCollapsed(`Pass ${innerPass}/2`);
-        ctx.setLoadingStep(
-            `Surgical Editor: Patching ${tierName}${chunkPrefix} (Inner Pass ${innerPass}/2, Attempt ${attempt}/3)...`
-        );
-        ctx.showToast(`Surgical Editor running (Pass ${innerPass}/2)...`, 'info');
+        ctx.setLoadingStep('Fixing what the check found');
 
         const issuesText = innerIssues
             .map(
@@ -159,9 +156,7 @@ ${innerCritique ? `\n<critique_analysis>\n${innerCritique}\n</critique_analysis>
                     break;
                 }
 
-                ctx.setLoadingStep(
-                    `Reviewing patched ${tierName}${chunkPrefix} output (Inner Pass ${innerPass}/2, Attempt ${attempt}/3)...`
-                );
+                ctx.setLoadingStep('Checking it again');
                 const innerReviewUserPrompt = reviewerPromptFn(patchedOutput);
                 let innerReviewerSysPrompt = reviewerSystemPrompt;
                 if (

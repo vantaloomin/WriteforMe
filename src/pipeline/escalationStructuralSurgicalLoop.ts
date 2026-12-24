@@ -69,9 +69,7 @@ export async function runStructuralSurgicalLoop<TParsed>(args: {
 
     while (innerPass <= 2) {
         console.groupCollapsed(`Pass ${innerPass}/2`);
-        ctx.setLoadingStep(
-            `Surgical Editor: Patching ${tierName}${chunkPrefix} (Inner Pass ${innerPass}/2, Attempt ${attempt}/3)...`
-        );
+        ctx.setLoadingStep('Fixing what the check found');
         let issuesText = innerIssues
             .map(
                 (iss, idx) => `Issue #${idx + 1} [${iss.severity} - ${iss.category}]:
@@ -175,9 +173,7 @@ ${innerCritique ? `\n<critique_analysis>\n${innerCritique}\n</critique_analysis>
                     }
                 }
 
-                ctx.setLoadingStep(
-                    `Reviewing patched ${tierName}${chunkPrefix} output (Inner Pass ${innerPass}/2, Attempt ${attempt}/3)...`
-                );
+                ctx.setLoadingStep('Checking it again');
                 const innerReviewPrompt = reviewerPromptFn(patchedOutput);
                 const innerReviewOutput = await ctx.callAI(
                     innerReviewPrompt,

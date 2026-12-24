@@ -162,7 +162,7 @@ async function askTwice<T>(ask: (attempt: number) => Promise<T | null>): Promise
  * answer in a usable form twice: the outline then goes ahead front to back.
  */
 export async function planDestination(ctx: PipelineRuntimeContext): Promise<StoryDestination | null> {
-    ctx.setLoadingStep('Deciding where the story ends...');
+    ctx.setLoadingStep('Deciding where the story ends');
     try {
         const story = ctx.getStory();
         const secrets = asArray(story?.secret_vault);
@@ -277,7 +277,7 @@ export async function planSpine(ctx: PipelineRuntimeContext): Promise<SpineEntry
         for (const rawRound of shape.rounds) {
             const round = rawRound.filter((n) => !lockedSet.has(n));
             if (round.length === 0) continue;
-            ctx.setLoadingStep(`Anchoring Sequence ${round.join(', ')} from the ends inward...`);
+            ctx.setLoadingStep(`Sequence ${round.join(', ')}, from the ends inward`);
             const label = `Bookends Anchors (Sequence ${round.join(', ')})`;
             const secretsDueBlock = formatSecretsDueForRound(secrets, round, {
                 totalSequences: shape.count,

@@ -21,7 +21,7 @@ import { isAudioDramaScriptText } from '@/domain/audio';
 import { scanTextForSlop } from '@/domain/slop';
 import { PROMPT_LOG_CAP } from '@/pipeline';
 import { logStore } from '@/services/storage';
-import { usePipelineStore, useSettingsStore, useUiStore } from '@/stores';
+import { usePipelineStore, useSceneWritingStore, useSettingsStore, useUiStore } from '@/stores';
 import type { PipelineLogEntry } from '@/stores';
 import type { Story } from '@/types';
 import { useAppUpdates } from './useAppUpdates';
@@ -258,14 +258,16 @@ export function useShellDomain(params: UseShellDomainParams) {
 
     // Pipeline view UI state (Phase 7).
     const pipelineView = usePipelineViewState();
-    const setGeneratingSceneKey = usePipelineStore(s => s.setGeneratingSceneKey);
-    const setGeneratingSceneDraft = usePipelineStore(s => s.setGeneratingSceneDraft);
+    const setGeneratingSceneKey = useSceneWritingStore(s => s.setSceneKey);
+    const setGeneratingSceneDraft = useSceneWritingStore(s => s.setDraft);
 
     useEffect(() => {
         if (!params.generation.loading) {
             setGeneratingSceneKey(null);
         }
     }, [params.generation.loading]);
+    const clearLeftDraft = useSceneWritingStore(s => s.clearLeftDraft);
+    useEffect(clearLeftDraft, [activeStoryId, clearLeftDraft]);
 
     // --- EBOOK READER & AUDIO REFS ---
     const ttsStatusRef = useRef('idle');

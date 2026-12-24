@@ -144,7 +144,7 @@ export async function planSequenceForAutopilotStep(
     const hasScenes = asArray(asRecord(story.scenes)[`${seqIdx}`]).length > 0;
     const isStopped = (): boolean => ctx.getContinuousAutopilotRef?.()?.current === false;
     ctx.setLoading(true);
-    ctx.setLoadingStep(`Autopilot: Planning the scenes of Sequence ${seqIdx + 1}...`);
+    ctx.setLoadingStep(`Planning the scenes of Sequence ${seqIdx + 1}`);
     try {
         if (hasScenes) await planAroundAuthorScenes(ctx, seqIdx);
         else if (!(await takePrefetchedScenes(ctx, seqIdx))) await generateScenes(ctx, seqIdx, story, true);

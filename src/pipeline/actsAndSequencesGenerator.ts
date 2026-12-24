@@ -3,7 +3,6 @@
  * TIER 2.1–3.2: Act Architect + Sequence Weaver orchestrator.
  */
 
-import { isModelStop } from '@/services/llm';
 import { createEmptyStoryMemory } from '@/domain/continuity';
 import {
     computePacingRanges,
@@ -26,7 +25,6 @@ import {
     asOptionalRecord,
     asRecord,
     asString,
-    extractErrorMessage,
     type PipelineRuntimeContext,
     type PipelineStory
 } from './context';
@@ -35,6 +33,7 @@ import { runActPlannerTier } from './actPlannerTier';
 import { getStoryMemoryForRead, retrievePlannerCanon } from './sceneMemoryAssembly';
 import { planFormSequences } from './sequencePlanning';
 import { chooseStoryForm } from './storyFormChoice';
+import { reportStepDone, reportStepFailure } from './stepNotices';
 
 interface RelationshipHistoryEntry {
     chapter: string;
@@ -55,7 +54,7 @@ export async function generateActsAndSequences(
 ): Promise<PipelineStory> {
     let storyToUse = currentStory || ctx.getStory();
     ctx.setLoading(true);
-    ctx.setLoadingStep('Structuring Acts & Sequences (Tier 2.1, 2.2, 3.1, 3.2)...');
+    ctx.setLoadingStep('Planning the acts');
 
     try {
         // A story that left its form to the outline gets one before anything reads its shape.
@@ -71,10 +70,9 @@ export async function generateActsAndSequences(
             phase: 3,
             elementType: 'act',
             title: `${formActCount(form)}-Act Narrative Structure`,
-            subStep: 'Act Planner (Tier 2.1)',
             startedAt: Date.now()
         });
-        ctx.setLoadingStep('Act Planner (Tier 2.1)...');
+        ctx.setLoadingStep('Planning the acts');
 
         const threads = asArray<Record<string, unknown>>(storyToUse.threads);
         const cast = asArray<CastMember & Record<string, unknown>>(storyToUse.cast);
@@ -131,13 +129,12 @@ export async function generateActsAndSequences(
             phase: 3,
             elementType: 'sequence',
             title: `${storySequenceCount(ctx.getStory())}-Sequence Framework`,
-            subStep: 'Weaving Sequences (Tier 3.1)',
             startedAt: Date.now()
         });
-        ctx.setLoadingStep('Weaving Sequences across novel (Tier 3.1)...');
+        ctx.setLoadingStep('Planning the sequences');
 
         await planSpine(ctx);
-        ctx.setLoadingStep('Weaving Sequences across novel (Tier 3.1)...');
+        ctx.setLoadingStep('Planning the sequences');
 
         const liveForSeq = ctx.getStory() || intermediateStoryWithActs;
         const actWorldDevs = asArray<Record<string, unknown>>(liveForSeq.acts || actsData)
@@ -166,10 +163,9 @@ export async function generateActsAndSequences(
             phase: 2,
             elementType: 'lore',
             title: 'World Bible Vector Memory',
-            subStep: 'Archiving World Lore',
             startedAt: Date.now()
         });
-        ctx.setLoadingStep('Archiving world lore...');
+        ctx.setLoadingStep('Filing the world notes');
 
         const statusQuoText = asString(storyToUse.status_quo);
         const updatedMemory: UnifiedStoryMemory = {
@@ -306,21 +302,11 @@ export async function generateActsAndSequences(
         if (!isAutopilot) {
             ctx.setView?.('structure');
         }
-        ctx.showToast('Acts & Sequences structured successfully!', 'success');
+        if (!isAutopilot) reportStepDone(ctx, 'Acts and sequences planned', 'structure');
         return finalStory;
     } catch (e) {
-        // A Stop press is not a failure: leave quietly.
-        if (isModelStop(e)) throw e;
-        const msg = extractErrorMessage(e);
-        console.error('Failed to generate Acts and Sequences:', e);
         // Autopilot says why it stopped itself.
-        if (!isAutopilot) {
-            ctx.showToast(`Generation failed: ${msg}`, 'error');
-            if (ctx.notifyAlert) ctx.notifyAlert(`Generation failed: ${msg}`);
-            else if (typeof window !== 'undefined' && typeof window.alert === 'function') {
-                window.alert(`Generation failed: ${msg}`);
-            }
-        }
+        if (!isAutopilot) reportStepFailure(ctx, 'Acts not planned', e);
         throw e;
     } finally {
         if (!isAutopilot) ctx.setLoading(false);

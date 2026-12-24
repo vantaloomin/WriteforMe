@@ -80,14 +80,16 @@ export async function commitAndArchiveSceneProse(args: {
 
     // Checks above fail open, so a scene stopped part-way must not be archived as finished.
     throwIfModelStopped();
-    ctx.setLoadingStep('Final Agent: Archiving scene updates (Tier 6.4)...');
+    ctx.setLoadingStep('Noting what changed in the story');
     const proseEntry: Record<string, unknown> = {
         final: finalProseText,
         target_words: targetSceneWords,
         pacing_register: sceneTarget?.register?.name || 'BALANCED',
         metrics: proseMetrics,
         failed: false,
-        critique: ''
+        critique: '',
+        // Until the step below has read it, and for good if that step is stopped or fails.
+        memory_stale: true
     };
     if (rawDraft && rawDraft !== finalProseText) {
         proseEntry.draft = rawDraft;
@@ -196,6 +198,9 @@ export async function commitAndArchiveSceneProse(args: {
             character_states: nextCharStates
         };
     });
+
+    // The text is saved: nothing is left behind if the rest is stopped.
+    ctx.setGeneratingSceneDraft?.('');
 
     let archivedStory = await runPostSceneMemoryUpdate(ctx, preArchivistStory, seq, s);
 
@@ -322,7 +327,8 @@ export async function commitAndArchiveSceneProse(args: {
                       [archProseKey]: {
                           ...asRecord(prevProseMap[archProseKey]),
                           final: archProseEntry.final,
-                          draft: archProseEntry.draft || archProseEntry.final
+                          draft: archProseEntry.draft || archProseEntry.final,
+                          memory_stale: archProseEntry.memory_stale
                       }
                   }
                 : prevProseMap;

@@ -73,7 +73,7 @@ export async function buildWorldFromPitch(ctx: PipelineRuntimeContext, request: 
             let problems: string[] = [];
             let accepted = false;
             for (let attempt = 1; attempt <= 2 && !accepted; attempt++) {
-                ctx.setLoadingStep(`Building the world: ${WORLD_PART_LABELS[part]}${attempt > 1 ? ' (second try)' : ''}…`);
+                ctx.setLoadingStep(`Building the world: ${WORLD_PART_LABELS[part]}${attempt > 1 ? ' (second try)' : ''}`);
                 const answer = await ctx.callAI(
                     worldPartAsk(part, context, draft, problems),
                     SAFEGUARD_PROMPTS.worldBuilder,
@@ -226,7 +226,7 @@ export async function buildWorldFromPitch(ctx: PipelineRuntimeContext, request: 
     const embedder = ctx.getEmbeddingService?.();
     const vecStore = ctx.getVectorStore?.();
     if (targetId && targetMem?.version === 1 && embedder?.isConfigured() && vecStore) {
-        ctx.setLoadingStep('Indexing built world canon…');
+        ctx.setLoadingStep('Filing the new world notes');
         try {
             await syncCanonEmbeddings(targetId, targetMem.canon_entries, targetMem.entities, embedder, vecStore);
         } catch (err) {

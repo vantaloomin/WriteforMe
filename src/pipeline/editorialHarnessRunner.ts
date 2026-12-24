@@ -14,6 +14,7 @@ import {
 import { normalizeIntentionalOverrides } from '@/domain/story';
 import { extractProseEntryText as proseEntryText } from '@/utils';
 import { storyStore } from '@/services/storage';
+import { isModelStop, throwIfModelStopped } from '@/services/llm';
 import {
     asRecord,
     asString,
@@ -21,6 +22,7 @@ import {
     type PipelineRuntimeContext,
     type PipelineStory
 } from './context';
+import { reportStepFailure } from './stepNotices';
 import { markRestorePoint } from './restorePoint';
 import {
     HARNESS_MAX_ATTEMPTS,
@@ -130,7 +132,7 @@ export async function runAutonomousEditorialHarness(
             ctx.setEditorialHarnessPhase?.(
                 'Phase 4 & 5: Executing 3-Wave Surgical Patches & 4-Gate Literary CI/CD Suite...'
             );
-            ctx.setLoadingStep('Editorial Harness Phases 4–5: 3-Wave Patches & 4-Gate CI/CD...');
+            ctx.setLoadingStep('Making the edits');
             ctx.setEditorialHarnessProgress?.(85);
 
             for (const wave of editPlan.waves) {
@@ -163,8 +165,7 @@ export async function runAutonomousEditorialHarness(
                         elementType: 'editorial',
                         startedAt: Date.now(),
                         sceneLabel: sceneItem.displayCoord,
-                        title: sceneItem.title || sceneItem.displayCoord,
-                        subStep: 'Phases 4–5: Surgical Patch & 4-Gate CI/CD'
+                        title: sceneItem.title || sceneItem.displayCoord
                     });
 
                     const outcome = await runHarnessTransaction({
@@ -254,6 +255,8 @@ export async function runAutonomousEditorialHarness(
                   )
                 : 0;
 
+        // The checks above fall back to simpler ones when a model call fails, a stopped one too.
+        throwIfModelStopped();
         // If the author opened another story while this ran, the results belong to the story the
         // run started on, not the one now open.
         const runStoryId = asString(baseStory.id);
@@ -372,10 +375,8 @@ export async function runAutonomousEditorialHarness(
         ctx.showToast(toastSummary, 'success');
         return harnessState;
     } catch (err) {
-        const msg = extractErrorMessage(err);
-        console.error('[runAutonomousEditorialHarness] Error:', err);
-        appendHarnessLog('Error', `Editorial Harness failed: ${msg}`, 'error');
-        ctx.showToast(`Editorial Harness error: ${msg}`, 'error');
+        if (!isModelStop(err)) appendHarnessLog('Error', `Failed: ${extractErrorMessage(err)}`, 'error');
+        reportStepFailure(ctx, 'Story not reviewed', err);
         return null;
     } finally {
         ctx.setIsRunningEditorialHarness?.(false);

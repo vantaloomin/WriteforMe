@@ -50,6 +50,7 @@ import { describeViolation } from '@/domain/series';
 import { applyCascadingNameReplacements as domainApplyCascadingNameReplacements } from '@/domain/slop';
 import { actForSequence, formOf, getSceneActiveCast, storySequenceCount, type ActiveCastMember } from '@/domain/story';
 import type { CastMember, SceneBlueprint, Story, UnifiedStoryMemory } from '@/types';
+import { throwIfModelStopped } from '@/services/llm';
 import {
     asArray,
     asNumber,
@@ -178,6 +179,8 @@ export async function runPostSceneMemoryUpdate(
             settingId: resolvedBefore.settingId
         });
 
+        // A stopped read comes back empty, like a failed one, and must not count as done.
+        throwIfModelStopped();
         let narrative: PostSceneNarrativePayload | null = extracted.narrative;
         let world: PostSceneWorldPayload | null = extracted.world;
         let effectiveProseText = finalProseText;

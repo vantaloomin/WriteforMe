@@ -10,6 +10,7 @@
 
 import { useEffect } from 'react';
 import { publishAppGlobal } from '@/compat/windowBridge';
+import { refuseChangesAfterStop } from '@/pipeline/stopGuard';
 import { handOff, setStoryFor, storyFor, storyRefFor } from '@/compat/shellBoundary';
 import { createDefaultStoryTemplate } from '@/domain/lifecycle';
 import { applyCascadingNameReplacements, auditEntityNamesAndPlaces, extractCandidatePlaceNames } from '@/domain/slop';
@@ -130,7 +131,7 @@ export function useOrchestrationDomain(params: UseOrchestrationDomainParams) {
         createDefaultStory: (id) => storyFor(handOff(createDefaultStoryTemplate(id)))
     }, targetStoryId, handOff(updaterOrPatch));
 
-    const getPipelineCtx = (): PipelineRuntimeContext => ({
+    const getPipelineCtx = (): PipelineRuntimeContext => refuseChangesAfterStop({
         getStory: () => storyRef.current || story,
         setStory: setStoryFor(setStory),
         getActiveStoryId: () => storyRef.current?.id || activeStoryId,
@@ -252,8 +253,7 @@ export function useOrchestrationDomain(params: UseOrchestrationDomainParams) {
         getContinuousAutopilotRef: () => continuousAutopilotRef,
         toggleContinuousAutopilot,
         getPrefetchCacheRef: () => prefetchCacheRef,
-        requestConfirm,
-        notifyAlert: (msg) => { if (typeof window !== 'undefined' && typeof window.alert === 'function') window.alert(msg); }
+        requestConfirm
     });
 
     // ============================================================================
@@ -432,13 +432,11 @@ export function useOrchestrationDomain(params: UseOrchestrationDomainParams) {
         continuousAutopilotRef, isAutopilotStepRunningRef, prefetchCacheRef,
         apiProvider, koboldUrl, showToast,
         runStep: runContinuousAutopilotStep,
-        onRunEnded: () => {
-            if (isAudioAutopilotQueuedRef.current) {
-                isAudioAutopilotQueuedRef.current = false;
-                setIsAudioAutopilotQueued(false);
-                showToast("Story generation complete! Starting queued Audio Drama Autopilot...", "success");
-                setIsAudioAutopilotRunning(true);
-            }
+        onRunEnded: (isFinished) => {
+            if (!isAudioAutopilotQueuedRef.current) return;
+            isAudioAutopilotQueuedRef.current = false;
+            setIsAudioAutopilotQueued(false);
+            if (isFinished) setIsAudioAutopilotRunning(true);
         }
     });
 

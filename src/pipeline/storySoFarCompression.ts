@@ -134,7 +134,7 @@ export async function compressCompletedSequence(
 
     if (sceneEventLines.length === 0) return null;
 
-    ctx.setLoadingStep?.(`Compressing Sequence ${seqNumber} summary...`);
+    ctx.setLoadingStep?.(`Summing up Sequence ${seqNumber}`);
 
     const threadsAdvanced = asArray(seqObj.threads_advanced)
         .map((t) => (typeof t === 'string' ? t : asString(asOptionalRecord(t)?.id || t)))
@@ -249,7 +249,7 @@ export async function compressCompletedAct(
 
     if (actSeqSummaries.length === 0) return null;
 
-    ctx.setLoadingStep?.(`Act Compressor: Summarizing Act ${actNumber}...`);
+    ctx.setLoadingStep?.(`Summing up Act ${actNumber}`);
 
     const promptBody = `
 <concept>${asString(currentStory.concept)}</concept>

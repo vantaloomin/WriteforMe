@@ -45,6 +45,7 @@ export function DashboardEpistemicPanel({
     handleDeleteProposition,
     handleInvalidateBelief,
     retroactivelyInjectClue,
+    loading,
     openEditModal
 }: DashboardEpistemicPanelProps) {
     return (
@@ -326,6 +327,7 @@ export function DashboardEpistemicPanel({
                     story={story}
                     setStory={setStory}
                     retroactivelyInjectClue={retroactivelyInjectClue}
+                    loading={loading}
                     openEditModal={openEditModal}
                 />
             )}

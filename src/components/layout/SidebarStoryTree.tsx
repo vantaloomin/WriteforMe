@@ -5,7 +5,7 @@
 
 import { ChevronDown, ChevronRight, Headphones, Loader2 } from '@/components/icons';
 import { actForSequence, formOf, parseActNumber } from '@/domain/story';
-import { usePipelineStore } from '@/stores';
+import { useSceneWritingStore } from '@/stores';
 import type { Act, ProseEntry, SceneBlueprint, Sequence } from '@/types';
 import type { StudioSidebarProps } from './StudioSidebar';
 
@@ -48,7 +48,7 @@ export function SidebarStoryTree({
     getSceneProseText,
     getSceneAudioStatus,
 }: SidebarStoryTreeProps) {
-    const working = usePipelineStore((s) => s.generatingSceneKey);
+    const working = useSceneWritingStore((s) => s.sceneKey);
     const workingSequence = working === null ? null : Number(working.split('-')[0]);
 
     const displayActs: Act[] =

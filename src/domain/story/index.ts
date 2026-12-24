@@ -19,6 +19,7 @@ export * from './directiveActionCatalog';
 export * from './directiveProtection';
 export * from './directiveActionPreview';
 export * from './progressFormatters';
+export * from './runningWork';
 export * from './novelProgressEstimator';
 export * from './audioProgressEstimator';
 export * from './coverTypography';

@@ -121,7 +121,7 @@ export async function chooseStoryForm(
 ): Promise<StoryForm | null> {
     const story = options.story || ctx.getStory();
     if (!wantsFormChoice(story)) return null;
-    ctx.setLoadingStep('Choosing a story form...');
+    ctx.setLoadingStep('Choosing a story form');
     try {
         const context = buildChoiceContext(story);
         let form: StoryForm | null = null;

@@ -7,11 +7,7 @@
 import React from 'react';
 import { VIEW_LABELS } from '@/config';
 import { GitBranch, Headphones, Sparkles, Workflow } from '@/components';
-import {
-    calculateStoryStats,
-    getRecentStoryArtifacts,
-    translateLoadingStepToHuman
-} from '@/domain/story';
+import { calculateStoryStats, describeRunningWork, getRecentStoryArtifacts } from '@/domain/story';
 import { PipelineAudioMode } from './PipelineAudioMode';
 import { PipelineGraphMode } from './PipelineGraphMode';
 import { PipelineNovelMode } from './PipelineNovelMode';
@@ -53,40 +49,11 @@ export const PipelineView: React.FC<PipelineViewProps> = ({
 }) => {
     if (view !== 'pipeline') return null;
 
-    const activeInfo = translateLoadingStepToHuman(loadingStep, story, activePipelineWork);
     const stats = calculateStoryStats(story);
     const artifacts = getRecentStoryArtifacts(story);
-    const isGenerating = Boolean(loading || continuousAutopilot || isAudioAutopilotRunning);
     const isNovelGenerating = Boolean(continuousAutopilot || (loading && !isAudioAutopilotRunning));
 
-    const activeWorkBreadcrumb = (() => {
-        if (!activePipelineWork) return activeInfo.humanHeadline;
-        const parts: string[] = [];
-        if (activePipelineWork.actNumber) parts.push(`Act ${activePipelineWork.actNumber}`);
-        if (activePipelineWork.seqNumber) {
-            parts.push(
-                `Seq ${activePipelineWork.seqNumber}${
-                    activePipelineWork.seqTitle ? `: ${activePipelineWork.seqTitle}` : ''
-                }`
-            );
-        }
-        if (activePipelineWork.sceneLabel) {
-            parts.push(
-                `Scene ${activePipelineWork.sceneLabel}${
-                    activePipelineWork.sceneTitle ? `: ${activePipelineWork.sceneTitle}` : ''
-                }`
-            );
-        } else if (activePipelineWork.characterName) {
-            parts.push(
-                `Character: ${activePipelineWork.characterName}${
-                    activePipelineWork.itemTotal ? ` (${activePipelineWork.itemIndex || 1}/${activePipelineWork.itemTotal})` : ''
-                }`
-            );
-        } else if (activePipelineWork.title && parts.length === 0) {
-            parts.push(activePipelineWork.title);
-        }
-        return parts.length > 0 ? parts.join(' › ') : activeInfo.humanHeadline;
-    })();
+    const runningText = isNovelGenerating ? describeRunningWork(loadingStep, activePipelineWork) : null;
 
     const navigateTarget = (target: {
         elementType?: string;
@@ -122,7 +89,7 @@ export const PipelineView: React.FC<PipelineViewProps> = ({
         navigateTarget(nu);
     };
 
-    const activePhaseNum = activePipelineWork?.phase || (isNovelGenerating ? activeInfo.phaseNumber : 0);
+    const activePhaseNum = activePipelineWork?.phase || 0;
 
     return (
         <div className="max-w-7xl mx-auto space-y-6 animate-fade-in">
@@ -136,34 +103,6 @@ export const PipelineView: React.FC<PipelineViewProps> = ({
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3">
-                    {/* Live Generation Indicator Badge */}
-                    <div
-                        className={`px-3 py-1.5 rounded-full text-xs font-bold font-mono flex items-center gap-2 border max-w-full ${
-                            isGenerating
-                                ? 'bg-gold-tint text-gold-ink border-gold-edge'
-                                : 'bg-mist-100 text-ink-500 border-edge-strong'
-                        }`}
-                    >
-                        <span
-                            className={`w-2 h-2 rounded-full shrink-0 ${
-                                isGenerating ? 'bg-gold animate-ping' : 'bg-stone-400'
-                            }`}
-                        ></span>
-                        <span className="truncate max-w-[16.25rem]">
-                            {isAudioAutopilotRunning
-                                ? `${audioAutopilotProgress?.currentSceneLabel || 'Audio'} · ${
-                                      audioAutopilotProgress?.stageLabel || activeInfo.humanHeadline
-                                  }`
-                                : isGenerating
-                                  ? activePipelineWork?.sceneLabel
-                                      ? `Scene ${activePipelineWork.sceneLabel} · ${
-                                            activePipelineWork.subStep || activeInfo.humanHeadline
-                                        }`
-                                      : activePipelineWork?.subStep || activeInfo.humanHeadline
-                                  : 'Control Center Ready'}
-                        </span>
-                    </div>
-
                     {/* 3-Way Segmented Switcher: Novel Creation | Audio Production | Technical Graph */}
                     <div className="flex flex-wrap bg-mist-100 p-1 rounded-xl border border-edge-strong gap-0.5">
                         <button
@@ -263,13 +202,11 @@ export const PipelineView: React.FC<PipelineViewProps> = ({
             {pipelineDisplayMode === 'stage' && (
                 <PipelineNovelMode
                     story={story}
-                    activeInfo={activeInfo}
+                    runningText={runningText}
                     stats={stats}
                     artifacts={artifacts}
-                    activeWorkBreadcrumb={activeWorkBreadcrumb}
                     isNovelGenerating={isNovelGenerating}
                     activePhaseNum={activePhaseNum}
-                    loadingStep={loadingStep}
                     activePipelineWork={activePipelineWork}
                     promptLog={promptLog}
                     continuousAutopilot={continuousAutopilot}

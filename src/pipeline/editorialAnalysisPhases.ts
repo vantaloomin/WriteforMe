@@ -107,10 +107,9 @@ export async function runEditorialAnalysisPhases({
             title: 'Autonomous Editorial Harness',
             itemIndex: 1,
             itemTotal: 5,
-            subStep: 'Phase 1: Voice DNA & Narrative State Graph',
             startedAt: Date.now()
         });
-        ctx.setLoadingStep('Editorial Harness Phase 1: Voice DNA & NSG...');
+        ctx.setLoadingStep('Learning how the story sounds');
         ctx.setEditorialHarnessProgress?.(15);
         appendHarnessLog(
             'Phase 1',
@@ -148,7 +147,7 @@ export async function runEditorialAnalysisPhases({
         ctx.setEditorialHarnessPhase?.(
             'Phase 2A–2B: Running Deterministic NLP Telemetry & Layer 0 Blind Reader Simulation...'
         );
-        ctx.setLoadingStep('Editorial Harness Phase 2B: Layer 0 Blind Reader...');
+        ctx.setLoadingStep('Reading it as a first-time reader');
         ctx.setEditorialHarnessProgress?.(35);
 
         const targetScenes =
@@ -172,8 +171,7 @@ export async function runEditorialAnalysisPhases({
                 title: sc.title || sc.displayCoord || 'Editorial Review',
                 sceneLabel: sc.displayCoord,
                 itemIndex: i + 1,
-                itemTotal: targetScenes.length,
-                subStep: 'Phase 2B: Layer 0 Blind Reader'
+                itemTotal: targetScenes.length
             });
             const scTelemetry = fullTelemetry.sceneTelemetryMap[sc.sceneId];
             const scContract = (nsg.sceneContracts || []).find(
@@ -243,10 +241,9 @@ export async function runEditorialAnalysisPhases({
             title: 'Autonomous Editorial Harness',
             itemIndex: 3,
             itemTotal: 5,
-            subStep: 'Phase 2C: 11-Tool Autonomous Investigation',
             startedAt: Date.now()
         });
-        ctx.setLoadingStep('Editorial Harness Phase 2C: 11-Tool Investigation...');
+        ctx.setLoadingStep('Looking into the weak spots');
         ctx.setEditorialHarnessProgress?.(50);
 
         const invRes = await runAutonomousInvestigationStage(
@@ -282,10 +279,9 @@ export async function runEditorialAnalysisPhases({
             title: 'Autonomous Editorial Harness',
             itemIndex: 4,
             itemTotal: 5,
-            subStep: 'Phase 2D: Adversarial Editorial Tribunal',
             startedAt: Date.now()
         });
-        ctx.setLoadingStep('Editorial Harness Phase 2D: Adversarial Tribunal...');
+        ctx.setLoadingStep('Weighing the criticism');
         ctx.setEditorialHarnessProgress?.(65);
 
         const convened = await conveneAdversarialTribunal(
@@ -321,10 +317,9 @@ export async function runEditorialAnalysisPhases({
             title: 'Autonomous Editorial Harness',
             itemIndex: 5,
             itemTotal: 5,
-            subStep: 'Phase 3: 3-Wave Edit Plan Compiler',
             startedAt: Date.now()
         });
-        ctx.setLoadingStep('Editorial Harness Phase 3: 3-Wave Edit Plan Compiler...');
+        ctx.setLoadingStep('Listing the edits');
         ctx.setEditorialHarnessProgress?.(75);
 
         editPlan = compileThreeWaveEditPlan(convened.verifiedTickets || [], nsg, fullTelemetry);

@@ -172,10 +172,9 @@ export async function runProseContinuityBridge(args: {
             elementType: 'scene',
             seqIdx: seq,
             sceneIdx: s,
-            title: `Scene ${initSceneLabel}: ${initSceneTitle}`,
-            subStep: 'Continuity Bridge Handoff'
+            title: `Scene ${initSceneLabel}: ${initSceneTitle}`
         });
-        ctx.setLoadingStep('Continuity Bridge: Generating scene handoff dossier...');
+        ctx.setLoadingStep('Linking it to the scene before');
         const prevWasBridge = Boolean(previousScene?.is_bridge_scene);
         const upcomingCastStr = Array.isArray(scene.characters_present)
             ? asArray(scene.characters_present).join(', ')

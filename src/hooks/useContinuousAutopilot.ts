@@ -10,7 +10,14 @@
 import { useEffect, useRef } from 'react';
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
 import { DEFAULT_SERVICE_URLS, TIMEOUTS_MS } from '@/config';
-import { isLocalKoboldUrl, isModelStop, resetUsageMeter, resumeModelCalls, stopModelCalls } from '@/services/llm';
+import {
+    isLocalKoboldUrl,
+    isModelStop,
+    modelCallsStopped,
+    resetUsageMeter,
+    resumeModelCalls,
+    stopModelCalls
+} from '@/services/llm';
 
 type Setter<T> = Dispatch<SetStateAction<T>>;
 
@@ -45,8 +52,8 @@ export function useAutopilotControl<TPrefetch = unknown>({
     useEffect(() => {
         continuousAutopilotRef.current = continuousAutopilot;
         if (!continuousAutopilot) {
-            isAutopilotStepRunningRef.current = false;
-            setLoading(false);
+            // A step that is still unwinding clears these itself when it has let go.
+            if (!isAutopilotStepRunningRef.current) setLoading(false);
             prefetchCacheRef.current.clear();
         }
         // setLoading is a state setter; only the switch drives this.
@@ -60,8 +67,7 @@ export function useAutopilotControl<TPrefetch = unknown>({
                 // Stop means now: drop the model call in flight rather than wait it out. While a
                 // step is still unwinding, later calls are refused until the loop lets go.
                 stopModelCalls({ hold: isAutopilotStepRunningRef.current });
-                isAutopilotStepRunningRef.current = false;
-                setLoading(false);
+                if (!isAutopilotStepRunningRef.current) setLoading(false);
                 prefetchCacheRef.current.clear();
             }
             return next;
@@ -112,8 +118,8 @@ export interface UseAutopilotLoopParams {
     /** Runs one pipeline step. Resolves truthy while there is more of the story to generate. */
     runStep: () => Promise<unknown>;
     showToast: (message: string, type?: string, options?: { goTo?: string; durationMs?: number }) => void;
-    /** Called once each time a run ends, however it ended. */
-    onRunEnded?: () => void;
+    /** Called once each time a run ends. `isFinished` is false after a Stop press or a failure. */
+    onRunEnded?: (isFinished: boolean) => void;
 }
 
 /**
@@ -152,6 +158,7 @@ export function useAutopilotLoop({
                 return;
             }
 
+            let isFinished = false;
             while (!cancelled && continuousAutopilotRef.current) {
                 if (isAutopilotStepRunningRef.current) {
                     await new Promise((resolve) => setTimeout(resolve, AUTOPILOT_BUSY_POLL_MS));
@@ -161,10 +168,10 @@ export function useAutopilotLoop({
                 let hasMore;
                 try {
                     hasMore = await runStep();
+                    isFinished = !hasMore && !modelCallsStopped();
                 } catch (err) {
-                    if (isModelStop(err)) {
-                        showToast('Autopilot stopped. The call in flight was cancelled.', 'info');
-                    } else {
+                    // After a Stop press the header already shows that nothing runs.
+                    if (!isModelStop(err)) {
                         console.error('Continuous Autopilot error:', err);
                         showToast(`Autopilot stopped: ${(err as Error).message}`, 'error', { durationMs: 0 });
                     }
@@ -187,14 +194,13 @@ export function useAutopilotLoop({
             continuousAutopilotRef.current = false;
             isAutopilotStepRunningRef.current = false;
             setLoading(false);
-            onRunEnded?.();
+            onRunEnded?.(isFinished);
         };
 
         if (continuousAutopilot) {
             void runLoop();
         } else {
             continuousAutopilotRef.current = false;
-            isAutopilotStepRunningRef.current = false;
             prefetchCacheRef.current.clear();
         }
 

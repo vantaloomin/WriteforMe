@@ -47,7 +47,7 @@ export async function runReviewerAttempt(args: {
         enableNarrativeLenses,
         spawnBriefs
     } = args;
-    ctx.setLoadingStep(`Reviewing ${tierName}${chunkPrefix} output (Attempt ${attempt}/3)...`);
+    ctx.setLoadingStep('Checking it');
     const reviewPrompt = reviewerPromptFn(genOutput);
     let activeReviewerPrompt = reviewerSystemPrompt;
         if (
@@ -58,7 +58,6 @@ export async function runReviewerAttempt(args: {
         activeReviewerPrompt = enableNarrativeLenses
             ? PROMPTS.writingReviewRelaxed
             : stripNarrativeLensSchemaLine(PROMPTS.writingReviewRelaxed);
-        ctx.showToast('Using relaxed Writing Review Agent for final attempt...', 'info');
     }
 
     let reviewOutput = await ctx.callAI(
@@ -72,7 +71,6 @@ export async function runReviewerAttempt(args: {
 
     if (!reviewResult.isValid) {
         console.warn(`[${tierName}] Review output anomalous. Retrying review...`);
-        ctx.showToast('Review output anomalous. Retrying review...', 'info');
         reviewOutput = await ctx.callAI(
             reviewPrompt,
             activeReviewerPrompt,
