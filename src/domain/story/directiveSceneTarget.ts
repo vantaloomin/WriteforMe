@@ -1,17 +1,18 @@
 /**
- * @module pipeline/directiveSceneTarget
+ * @module domain/story/directiveSceneTarget
  * Resolves live scene indices for multi-action Directive Plans when earlier
  * ADD_SCENE / DELETE_SCENE / MOVE_SCENE actions shift array positions.
  */
 
-import { asString } from './context';
-import type { DirectiveActionItem } from './directivePlanner';
+import type { DirectiveActionItem } from './directiveCastResolver';
 
 export interface SceneLayoutMutation {
     type: 'add' | 'delete' | 'move';
     at: number;
     to?: number;
 }
+
+const asString = (value: unknown): string => (value == null ? '' : String(value));
 
 const SCENE_TARGETED_ACTIONS = new Set([
     'MODIFY_SCENE',

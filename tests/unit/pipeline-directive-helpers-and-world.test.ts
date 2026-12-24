@@ -45,7 +45,7 @@ describe('Phase 5B: directive helpers, world updates, and prose context', () => 
         });
 
         expect(appendPersistedMandate('Base note', 'Keep ring hidden', 'Act 2')).toContain(
-            '- **DIRECTIVE MANDATE (Act 2):** Keep ring hidden'
+            '- **Author\'s request (Act 2):** Keep ring hidden'
         );
 
         const xml = `<response>

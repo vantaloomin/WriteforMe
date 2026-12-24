@@ -240,23 +240,13 @@ export interface PipelineRuntimeContext {
     ) => void;
     getIsPlanningDirective?: () => boolean;
     setIsPlanningDirective?: (planning: boolean) => void;
-    setDirectivePlanPhase?: (phase: string | null) => void;
     getIsExecutingDirective?: () => boolean;
     setIsExecutingDirective?: (executing: boolean) => void;
-    setDirectiveProgress?: (progress: number) => void;
-    setDirectiveExecutionLogs?: (
-        updater:
-            | Array<{ id: number; text: string; status: string }>
-            | ((
-                  prev: Array<{ id: number; text: string; status: string }>
-              ) => Array<{ id: number; text: string; status: string }>)
-    ) => void;
     setDirectiveUndoSnapshot?: (snapshot: PipelineStory | null) => void;
     setDirectiveRefinement?: (refinement: string) => void;
     setExpandedDirectiveActions?: (expanded: Record<number, boolean>) => void;
     getProtectWrittenProse?: () => boolean;
     getCascadeSceneChanges?: () => boolean;
-    getVerifyDirectiveEdits?: () => boolean;
     getEditorialScopeSceneId?: () => string;
     getEditorialUseDeepLLM?: () => boolean;
     getEnableEditorialHarnessAutopilot?: () => boolean;

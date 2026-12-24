@@ -973,6 +973,7 @@ exports[`prompt contracts > keeps every tag, JSON field, token and marker the ap
       "available_narrative_modes",
       "consistency_notes",
       "current_story_structure",
+      "description",
       "details",
       "evaluation",
       "output_format_description",

@@ -14,7 +14,9 @@ export type RunningWorkKind =
     | 'act'
     | 'sequence'
     | 'scene'
-    | 'editorial';
+    | 'editorial'
+    | 'plan'
+    | 'change';
 
 /** The part of the story a step works on, as the step itself says it. */
 export interface RunningWork {
@@ -67,6 +69,10 @@ function titleOf(work: RunningWork): string {
             return `${work.isRewrite ? 'Rewriting' : 'Writing'} scene ${work.sceneLabel || ''}`.trim();
         case 'editorial':
             return 'Running the last check';
+        case 'plan':
+            return 'Planning the change';
+        case 'change':
+            return 'Making the change';
         default:
             return '';
     }

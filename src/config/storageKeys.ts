@@ -41,7 +41,6 @@ export const STORAGE_KEYS = {
     devModel: 'ellipsisprose_dev_model',
     devProvider: 'ellipsisprose_dev_provider',
     directiveCascade: 'ellipsisprose_directive_cascade',
-    directiveVerify: 'ellipsisprose_directive_verify',
     draftAuthorNote: 'ellipsisprose_draft_author_note',
     narrationDefaults: 'ellipsisprose_narration_defaults',
     draftBookType: 'ellipsisprose_draft_book_type',

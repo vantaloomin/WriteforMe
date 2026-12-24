@@ -6,10 +6,8 @@ import { createRoot, type Root } from 'react-dom/client';
 import { DEFAULT_SLOP_CONFIG } from '@/domain/slop';
 import {
     DashboardView,
-    DirectiveView,
     EditorialView,
     type DashboardStory,
-    type DirectiveStory,
     type EditorialStory
 } from '@/views';
 
@@ -24,7 +22,7 @@ function renderIntoRoot(element: React.ReactElement): void {
     });
 }
 
-describe('Phase 5E: Dashboard, Directive, and Editorial views', () => {
+describe('Phase 5E: Dashboard and Editorial views', () => {
     beforeEach(() => {
         container = document.createElement('div');
         document.body.appendChild(container);
@@ -182,112 +180,6 @@ describe('Phase 5E: Dashboard, Directive, and Editorial views', () => {
         });
         expect(handleExportEpub.mock.calls).toEqual([[]]);
         expect(setEpistemicViewTab).toHaveBeenCalledWith('vault');
-    });
-
-    it('renders DirectiveView safeguards, plan checklist, and Apply & Execute button', () => {
-        const setProtectWrittenProse = vi.fn();
-        const runDirectivePlanner = vi.fn();
-        const executeDirectivePlan = vi.fn();
-        const handleToggleDirectiveActionSkip = vi.fn();
-        const story: DirectiveStory = {
-            title: 'The Salt Observatory',
-            acts: [{ number: 1, title: 'Act I' }],
-            sequences: [{ number: 1, parent_act: 1, title: 'Harbor Arrival' }],
-            scenes: { '0': [{ number: 1, title: 'Signal Fire' }] },
-            prose: {},
-            cast: [{ id: 'c1', name: 'Nora Vale' }]
-        };
-        const actions = [
-            {
-                action_type: 'MODIFY_SCENE',
-                description: 'Raise lighting tension on the pier.',
-                target_act_idx: 0,
-                target_seq_idx: 0,
-                target_scene_idx: 0,
-                details: { title: 'Signal Fire' }
-            }
-        ];
-
-        renderIntoRoot(
-            <DirectiveView
-                view="directive"
-                setView={vi.fn()}
-                story={story}
-                setStory={vi.fn()}
-                isInspectorMode={false}
-                selectedSequence={0}
-                selectedScene={0}
-                allNarrativeModes={{ DRAMATIC: {} }}
-                directiveInput="Deepen tension in Scene 1"
-                setDirectiveInput={vi.fn()}
-                protectWrittenProse={true}
-                setProtectWrittenProse={setProtectWrittenProse}
-                cascadeSceneChanges={true}
-                setCascadeSceneChanges={vi.fn()}
-                verifyDirectiveEdits={true}
-                setVerifyDirectiveEdits={vi.fn()}
-                isPlanningDirective={false}
-                isExecutingDirective={false}
-                directivePlanPhase=""
-                directivePlan={{
-                    evaluation: 'Tighten Scene 1 lighting.',
-                    actions
-                }}
-                setDirectivePlan={vi.fn()}
-                directivePlanHistory={[]}
-                setDirectivePlanHistory={vi.fn()}
-                directiveRefinement=""
-                setDirectiveRefinement={vi.fn()}
-                expandedDirectiveActions={{ 0: true }}
-                setExpandedDirectiveActions={vi.fn()}
-                directiveExecutionLogs={[
-                    { id: 1, text: 'Completed Scene 1 revision.', status: 'complete' }
-                ]}
-                setDirectiveExecutionLogs={vi.fn()}
-                directiveProgress={100}
-                directiveUndoSnapshot={null}
-                setDirectiveUndoSnapshot={vi.fn()}
-                runDirectivePlanner={runDirectivePlanner}
-                restorePreviousDirectivePlan={vi.fn()}
-                executeDirectivePlan={executeDirectivePlan}
-                handleAddManualDirectiveAction={vi.fn()}
-                handleToggleDirectiveActionSkip={handleToggleDirectiveActionSkip}
-                handleRemoveDirectiveAction={vi.fn()}
-                handleUpdateActionField={vi.fn()}
-                handleUpdateActionDetail={vi.fn()}
-                handleUpdateAppliedEdit={vi.fn()}
-                handleUndoSurgicalEdit={vi.fn()}
-                handleFixDirectiveReview={vi.fn()}
-                showToast={vi.fn()}
-            />
-        );
-
-        expect(container.textContent).toContain('Request Change');
-        expect(container.textContent).toContain('Tighten Scene 1 lighting.');
-        expect(container.textContent).toContain('Completed Scene 1 revision.');
-
-        const protectCheckbox = container.querySelector('#protectWrittenProse') as HTMLInputElement;
-        const skipBtn = Array.from(container.querySelectorAll('button')).find(
-            (b) => b.textContent?.trim() === 'Skip'
-        );
-        const evalBtn = Array.from(container.querySelectorAll('button')).find((b) =>
-            b.textContent?.includes('Evaluate Directive')
-        );
-        const execBtn = Array.from(container.querySelectorAll('button')).find((b) =>
-            b.textContent?.includes('Apply & Execute Plan')
-        );
-
-        act(() => {
-            protectCheckbox?.click();
-            skipBtn?.click();
-            evalBtn?.click();
-            execBtn?.click();
-        });
-
-        expect(setProtectWrittenProse).toHaveBeenCalledWith(false);
-        expect(handleToggleDirectiveActionSkip).toHaveBeenCalledWith(0);
-        expect(runDirectivePlanner).toHaveBeenCalledTimes(1);
-        expect(executeDirectivePlan).toHaveBeenCalledWith(actions);
     });
 
     it('renders EditorialView 5-tab suite, .novelignore rule manager, and XML inspector tool runner', () => {

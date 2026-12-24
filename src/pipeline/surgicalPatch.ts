@@ -8,6 +8,7 @@ import { isAudioDramaScriptText, normalizeAudioDramaScript } from '@/domain/audi
 import {
     applySurgicalEditsDetailed,
     computeChangeRatio,
+    LargeChangeError,
     SURGICAL_MAX_CHANGE_RATIO,
     type AppliedSurgicalEdit,
     type SurgicalEditReport
@@ -170,7 +171,7 @@ export async function applySurgicalProsePatch(
     const currentProse = asString(proseObj.final);
     if (!currentProse.trim()) {
         throw new Error(
-            `Scene ${sceneIdx + 1} has no written prose yet. Write the scene first.`
+            `Scene ${sequenceIndex + 1}.${sceneIdx + 1} has no text yet`
         );
     }
 
@@ -195,13 +196,11 @@ BEGIN SURGICAL PROSE EDIT`;
         modelSize: 'review'
     });
     if (!report.applied.length) {
-        throw new Error('no surgical edits could be applied');
+        throw new Error('No edit fitted the text of the scene');
     }
     const changeRatio = computeChangeRatio(currentProse, report.text);
     if (changeRatio > SURGICAL_MAX_CHANGE_RATIO && allowLargeChange !== true) {
-        throw new Error(
-            `Edit rejected: would change ${Math.round(changeRatio * 100)}% of the scene (limit 60%)`
-        );
+        throw new LargeChangeError(changeRatio);
     }
     let finalText = report.text;
     if (asString(story.writing_mode) === 'audio_drama' || isAudioDramaScriptText(finalText)) {
