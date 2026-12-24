@@ -421,13 +421,11 @@ export async function initStory(
         if (isModelStop(e)) throw e;
         const msg = extractErrorMessage(e);
         console.error('[initStory] FAILURE: Initialization failed with error:', e);
-        if (!isAutopilot) {
-            if (ctx.notifyAlert) ctx.notifyAlert(`Initialization failed: ${msg}`);
-            else if (typeof window !== 'undefined' && typeof window.alert === 'function') {
-                window.alert(`Initialization failed: ${msg}`);
-            }
-        } else {
-            ctx.showToast(`Initialization failed: ${msg}`, 'error');
+        // Autopilot says why it stopped itself.
+        if (isAutopilot) throw e;
+        if (ctx.notifyAlert) ctx.notifyAlert(`Initialization failed: ${msg}`);
+        else if (typeof window !== 'undefined' && typeof window.alert === 'function') {
+            window.alert(`Initialization failed: ${msg}`);
         }
         return undefined;
     } finally {

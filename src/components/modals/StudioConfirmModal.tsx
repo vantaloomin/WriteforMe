@@ -3,8 +3,9 @@
  * Accessible editorial confirmation modal supporting danger, warning, and optional secondary action.
  */
 
-import { useEffect } from 'react';
+import { useEffect, useId } from 'react';
 import { AlertTriangle, X } from '@/components/icons';
+import { useDialogFocus } from '@/hooks/useDialogFocus';
 
 export interface StudioConfirmModalProps {
     isOpen: boolean;
@@ -33,13 +34,16 @@ export function StudioConfirmModal({
     onSecondary,
     onCancel
 }: StudioConfirmModalProps) {
+    const dialogRef = useDialogFocus<HTMLDivElement>(isOpen);
+    const titleId = useId();
     useEffect(() => {
         if (!isOpen) return;
         const handleKeyDown = (e: KeyboardEvent) => {
             if (e.key === 'Escape') {
                 e.preventDefault();
                 if (onCancel) onCancel();
-            } else if (e.key === 'Enter') {
+            } else if (e.key === 'Enter' && !(e.target as Element | null)?.closest?.('button')) {
+                // Enter on a button presses that button, Cancel included.
                 e.preventDefault();
                 if (onConfirm) onConfirm();
             }
@@ -52,14 +56,16 @@ export function StudioConfirmModal({
 
     return (
         <div
+            ref={dialogRef}
             className="studio-confirm-modal fixed inset-0 z-[100] flex items-center justify-center bg-stone-950/40 backdrop-blur-md p-4 animate-fade-in"
             role="dialog"
             aria-modal="true"
+            aria-labelledby={titleId}
         >
             <div className="glass-modal w-full max-w-md rounded-2xl p-6 shadow-2xl border border-edge/60 bg-surface/98 flex flex-col space-y-4">
                 <div className="flex items-start justify-between gap-3">
                     <div className="space-y-1">
-                        <h3 className="text-lg font-serif font-bold text-ink-900 tracking-tight flex items-center gap-2">
+                        <h3 id={titleId} className="text-lg font-serif font-bold text-ink-900 tracking-tight flex items-center gap-2">
                             {danger ? (
                                 <AlertTriangle size={18} className="text-crimson-600 shrink-0" />
                             ) : warning ? (
@@ -101,6 +107,7 @@ export function StudioConfirmModal({
                     )}
                     <button
                         type="button"
+                        data-autofocus
                         onClick={onConfirm}
                         className={`px-4 py-2 rounded-xl text-xs font-bold shadow-sm transition-all flex items-center gap-1.5 ${
                             danger

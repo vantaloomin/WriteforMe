@@ -213,7 +213,6 @@ describe('Phase 5F: PipelineView', () => {
                     promptLog={promptLog}
                     continuousAutopilot={false}
                     handleAutopilot={handleAutopilot}
-                    toggleContinuousAutopilot={vi.fn()}
                     novelProgress={novelProgress}
                     audioProgress={audioProgress}
                     isAudioAutopilotRunning={false}
@@ -237,9 +236,9 @@ describe('Phase 5F: PipelineView', () => {
         expect(container.textContent).toContain('48%');
         expect(container.textContent).toContain('The Cold Pier');
         act(() => {
-            findButton('Resume Autopilot').click();
+            findButton('Start Autopilot').click();
         });
-        expect(handleAutopilot).toHaveBeenCalledWith({ fromSetup: false });
+        expect(handleAutopilot).toHaveBeenCalledTimes(1);
 
         // Switch to Mode 2: Audio Production
         act(() => {

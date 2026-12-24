@@ -113,7 +113,14 @@ export interface PipelineRuntimeContext {
     showToast: (
         message: string,
         variant?: 'success' | 'error' | 'info' | 'warning',
-        options?: { goTo?: string; durationMs?: number; actionLabel?: string; onAction?: () => void }
+        options?: {
+            goTo?: string;
+            durationMs?: number;
+            actionLabel?: string;
+            onAction?: () => void;
+            /** Says why a run ended: see ShowToastOptions. */
+            isRunEnd?: boolean;
+        }
     ) => void;
     logPipelineValidation: (
         stageName: string,
@@ -194,7 +201,6 @@ export interface PipelineRuntimeContext {
     getSelectedSequence?: () => number | null;
     getSelectedScene?: () => number | null;
     getView?: () => string;
-    isAutopilotProtectedView?: (v?: string) => boolean;
     logPipelineDelay?: (stageName: string, durationMs: number, reason?: string) => void;
     getAllNarrativeModes?: () => Record<string, NarrativeModeDefinition>;
     notifyAlert?: (message: string) => void;
@@ -262,7 +268,7 @@ export interface PipelineRuntimeContext {
     getPrefetchCacheRef?: () => { current: Map<string, Promise<PipelineStory | null>> };
     requestConfirm?: (options: {
         title: string;
-        message: string;
+        message?: string;
         confirmLabel?: string;
         cancelLabel?: string;
         danger?: boolean;

@@ -37,7 +37,6 @@ export const PipelineView: React.FC<PipelineViewProps> = ({
     promptLog,
     continuousAutopilot,
     handleAutopilot,
-    toggleContinuousAutopilot,
     novelProgress,
     audioProgress,
     isAudioAutopilotRunning,
@@ -281,7 +280,6 @@ export const PipelineView: React.FC<PipelineViewProps> = ({
                     inspectActiveElement={inspectActiveElement}
                     inspectNextUpElement={inspectNextUpElement}
                     handleAutopilot={handleAutopilot}
-                    toggleContinuousAutopilot={toggleContinuousAutopilot}
                     handleToggleAudioAutopilot={handleToggleAudioAutopilot}
                     enterReaderMode={enterReaderMode}
                     setPipelineDisplayMode={setPipelineDisplayMode}

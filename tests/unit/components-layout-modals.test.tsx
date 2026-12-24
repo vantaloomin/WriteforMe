@@ -12,6 +12,7 @@ import {
     type GesmBeliefModalState,
     type GesmPropositionModalState
 } from '@/components';
+import { usePipelineStore } from '@/stores';
 import type { Story } from '@/types';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -134,6 +135,14 @@ describe('Phase 5H: StudioSidebar, StudioHeader, and remaining modals', () => {
             Array.from(container.querySelectorAll('button')).some((b) => /export|import/i.test(b.textContent || ''))
         ).toBe(false);
 
+        // The scene being written is marked, and the open page does not change
+        expect(container.querySelector('[aria-label="Being written now"]')).toBeNull();
+        act(() => usePipelineStore.getState().setGeneratingSceneKey('0-0'));
+        expect(
+            container.querySelector('[aria-label="Being written now"]')?.closest('button')?.textContent
+        ).toContain('1.1. Signal Fire');
+        act(() => usePipelineStore.getState().setGeneratingSceneKey(null));
+
         // Collapse toggle
         const collapseBtn = container.querySelector('button[aria-label="Collapse sidebar"]') as HTMLButtonElement;
         act(() => {
@@ -146,7 +155,7 @@ describe('Phase 5H: StudioSidebar, StudioHeader, and remaining modals', () => {
         const setView = vi.fn();
         const setIsSidebarOpen = vi.fn();
         const toggleTheme = vi.fn();
-        const setContinuousAutopilot = vi.fn();
+        const handleAutopilot = vi.fn();
 
         renderIntoRoot(
             <StudioHeader
@@ -160,8 +169,7 @@ describe('Phase 5H: StudioSidebar, StudioHeader, and remaining modals', () => {
                 loading={false}
                 loadingStep=""
                 continuousAutopilot={false}
-                setContinuousAutopilot={setContinuousAutopilot}
-                handleAutopilot={vi.fn()}
+                handleAutopilot={handleAutopilot}
                 isAudioAutopilotRunning={false}
                 isMcpConnected={true}
                 activePipelineWork={null}
@@ -184,7 +192,8 @@ describe('Phase 5H: StudioSidebar, StudioHeader, and remaining modals', () => {
         act(() => {
             findButton('Autopilot').click();
         });
-        expect(setContinuousAutopilot).toHaveBeenCalledWith(true);
+        // The button never starts a run by itself: handleAutopilot asks first.
+        expect(handleAutopilot).toHaveBeenCalledWith({ fromSetup: false });
 
         const themeBtn = container.querySelector('button[aria-label="Toggle Theme"]') as HTMLButtonElement;
         act(() => {

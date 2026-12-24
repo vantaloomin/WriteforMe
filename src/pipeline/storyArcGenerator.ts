@@ -201,8 +201,9 @@ export async function generateStoryArc(
         if (isModelStop(e)) throw e;
         const msg = extractErrorMessage(e);
         console.error('[generateStoryArc] Story Arc generation failed:', e);
-        ctx.showToast(`Story Arc generation failed: ${msg}`, 'error');
+        // Autopilot says why it stopped itself.
         if (!isAutopilot) {
+            ctx.showToast(`Story Arc generation failed: ${msg}`, 'error');
             if (ctx.notifyAlert) ctx.notifyAlert(`Story Arc generation failed: ${msg}`);
             else if (typeof window !== 'undefined' && typeof window.alert === 'function') {
                 window.alert(`Story Arc generation failed: ${msg}`);

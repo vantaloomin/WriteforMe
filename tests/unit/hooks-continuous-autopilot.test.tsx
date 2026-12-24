@@ -122,7 +122,7 @@ describe('useAutopilotLoop', () => {
         act(() => h.get().control.toggleContinuousAutopilot());
         await flush();
         expect(runStep).toHaveBeenCalledTimes(1);
-        expect(h.showToast).toHaveBeenCalledWith('Autopilot error: model timed out', 'error');
+        expect(h.showToast).toHaveBeenCalledWith('Autopilot stopped: model timed out', 'error', { durationMs: 0 });
         expect(h.get().on).toBe(false);
         expect(h.get().control.isAutopilotStepRunningRef.current).toBe(false);
         expect(h.onRunEnded).toHaveBeenCalledTimes(1);

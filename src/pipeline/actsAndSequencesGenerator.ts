@@ -115,7 +115,7 @@ export async function generateActsAndSequences(
                     : prev.thread_statuses || []
         }));
 
-        if (!isAutopilot || !ctx.isAutopilotProtectedView?.()) {
+        if (!isAutopilot) {
             ctx.setView?.('structure');
             ctx.setActiveActTab?.(0);
         }
@@ -303,7 +303,7 @@ export async function generateActsAndSequences(
         if (finalId) {
             await storyStore.saveStory(finalId, finalStory);
         }
-        if (!isAutopilot || !ctx.isAutopilotProtectedView?.()) {
+        if (!isAutopilot) {
             ctx.setView?.('structure');
         }
         ctx.showToast('Acts & Sequences structured successfully!', 'success');
@@ -313,8 +313,9 @@ export async function generateActsAndSequences(
         if (isModelStop(e)) throw e;
         const msg = extractErrorMessage(e);
         console.error('Failed to generate Acts and Sequences:', e);
-        ctx.showToast(`Generation failed: ${msg}`, 'error');
+        // Autopilot says why it stopped itself.
         if (!isAutopilot) {
+            ctx.showToast(`Generation failed: ${msg}`, 'error');
             if (ctx.notifyAlert) ctx.notifyAlert(`Generation failed: ${msg}`);
             else if (typeof window !== 'undefined' && typeof window.alert === 'function') {
                 window.alert(`Generation failed: ${msg}`);

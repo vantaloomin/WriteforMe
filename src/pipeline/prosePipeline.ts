@@ -289,8 +289,9 @@ export async function writeSceneProse(
         if (isModelStop(e)) throw e;
         const msg = extractErrorMessage(e);
         console.error('Scene prose writing failed:', e);
-        ctx.showToast(`Scene prose writing failed: ${msg}`, 'error');
+        // Autopilot says why it stopped itself.
         if (!autoP) {
+            ctx.showToast(`Scene prose writing failed: ${msg}`, 'error');
             if (ctx.notifyAlert) ctx.notifyAlert(`Scene prose writing failed: ${msg}`);
             else if (typeof window !== 'undefined' && typeof window.alert === 'function') {
                 window.alert(`Scene prose writing failed: ${msg}`);

@@ -4,21 +4,16 @@
  */
 
 import { getKoboldLoadedModelName } from '@/services/llm';
+import { PROVIDER_NAMES, type ProviderId } from '@/types';
 
 export function readKoboldGlobalModel(): string | undefined {
     return getKoboldLoadedModelName() || undefined;
 }
 
-export const PROVIDER_TABS = [
-    { id: 'gemini', label: 'Gemini' },
-    { id: 'openrouter', label: 'OpenRouter' },
-    { id: 'nanogpt', label: 'nano-GPT' },
-    { id: 'anthropic', label: 'Anthropic' },
-    { id: 'koboldcpp', label: 'KoboldCPP' },
-    { id: 'basalt', label: 'Basalt (Local OpenAI)' },
-    { id: 'codex', label: 'Codex Bridge' },
-    { id: 'claude', label: 'Claude Code' }
-] as const;
+export const PROVIDER_TABS = (Object.keys(PROVIDER_NAMES) as ProviderId[]).map((id) => ({
+    id,
+    label: PROVIDER_NAMES[id]
+}));
 
 /** Anthropic and Claude Code have no embedding endpoint, so they are not offered for RAG. */
 export const EMBEDDING_PROVIDER_TABS = PROVIDER_TABS.filter(

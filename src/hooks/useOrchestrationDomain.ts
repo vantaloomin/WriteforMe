@@ -95,7 +95,7 @@ export function useOrchestrationDomain(params: UseOrchestrationDomainParams) {
     const {
         slopConfig, bannedPhrases, enableNarrativeLenses,
         setCurrentPipelineStep, setActivePipelineWork, setGeneratingSceneKey,
-        setPromptLog, isLogHydrated, view, viewRef, setView, isAutopilotProtectedView,
+        setPromptLog, isLogHydrated, view, viewRef, setView,
         logPipelineDelay, logPipelineValidation, logPipelineError,
         continuousAutopilotRef, isAutopilotStepRunningRef, prefetchCacheRef, toggleContinuousAutopilot,
         isRunningManualSlopClean, setIsRunningManualSlopClean, setInterventionState,
@@ -203,7 +203,6 @@ export function useOrchestrationDomain(params: UseOrchestrationDomainParams) {
         setActiveActTab,
         getSelectedSequence: () => selectedSequence,
         getView: () => viewRef.current,
-        isAutopilotProtectedView,
         logPipelineDelay,
         getAllNarrativeModes: () => allNarrativeModes,
         getSelectedScene: () => selectedScene,

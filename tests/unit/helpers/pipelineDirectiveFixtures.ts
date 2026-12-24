@@ -170,8 +170,7 @@ function makeDirectiveTestContext(
         },
         getSetupDraft: () => ({ inputConcept: String(storyState.concept || '') }),
         getAllNarrativeModes: () => ({}),
-        logPipelineDelay: vi.fn(),
-        isAutopilotProtectedView: () => false
+        logPipelineDelay: vi.fn()
     };
 
     return {

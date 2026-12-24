@@ -8,6 +8,7 @@ import {
     type PipelineStory
 } from '@/pipeline';
 import { storyStore } from '@/services/storage';
+import { useSettingsStore } from '@/stores';
 import { makeDirectiveTestContext } from './helpers/pipelineDirectiveFixtures';
 
 describe('pipeline editorial harness & autopilot orchestrators (Phase 6D)', () => {
@@ -104,6 +105,7 @@ describe('pipeline editorial harness & autopilot orchestrators (Phase 6D)', () =
             return '{}';
         });
 
+        useSettingsStore.setState({ apiProvider: 'gemini', apiKey: 'test-key' });
         const harness = makeDirectiveTestContext(storyMissingArc, callAI);
         await handleAutopilot(harness.ctx);
         expect(harness.getConfirmCalled()).toBe(true);

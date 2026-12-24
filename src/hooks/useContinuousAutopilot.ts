@@ -111,7 +111,7 @@ export interface UseAutopilotLoopParams {
     koboldUrl: string | null | undefined;
     /** Runs one pipeline step. Resolves truthy while there is more of the story to generate. */
     runStep: () => Promise<unknown>;
-    showToast: (message: string, type?: string, options?: { goTo?: string }) => void;
+    showToast: (message: string, type?: string, options?: { goTo?: string; durationMs?: number }) => void;
     /** Called once each time a run ends, however it ended. */
     onRunEnded?: () => void;
 }
@@ -166,7 +166,7 @@ export function useAutopilotLoop({
                         showToast('Autopilot stopped. The call in flight was cancelled.', 'info');
                     } else {
                         console.error('Continuous Autopilot error:', err);
-                        showToast(`Autopilot error: ${(err as Error).message}`, 'error');
+                        showToast(`Autopilot stopped: ${(err as Error).message}`, 'error', { durationMs: 0 });
                     }
                     setContinuousAutopilot(false);
                     continuousAutopilotRef.current = false;

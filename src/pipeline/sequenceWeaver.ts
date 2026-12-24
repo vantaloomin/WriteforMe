@@ -104,8 +104,9 @@ export async function generateSequences(
         if (isModelStop(e)) throw e;
         const msg = extractErrorMessage(e);
         console.error('Sequence generation failed:', e);
-        ctx.showToast(`Sequence generation failed: ${msg}`, 'error');
+        // Autopilot says why it stopped itself.
         if (!isAutopilot) {
+            ctx.showToast(`Sequence generation failed: ${msg}`, 'error');
             if (ctx.notifyAlert) ctx.notifyAlert(`Sequence generation failed: ${msg}`);
             else if (typeof window !== 'undefined' && typeof window.alert === 'function') {
                 window.alert(`Sequence generation failed: ${msg}`);

@@ -104,53 +104,44 @@ export function LiveCreationIsland({
     };
 
     return (
-        <div
+        <button
+            type="button"
             onClick={openControlCenter}
-            className="live-creation-island flex items-center gap-2.5 px-3 py-1 rounded-2xl bg-surface/90 hover:bg-surface border border-gold-edge/70 shadow-2xs backdrop-blur-md transition-all cursor-pointer group active:scale-[0.99] max-w-full shrink-0 animate-fade-in"
-            title="Click to view Live Progress Control Center"
-            role="status"
-            aria-live="polite"
+            className="live-creation-island flex items-center gap-2.5 px-3 py-1 min-h-11 md:min-h-0 text-left rounded-2xl bg-surface/90 hover:bg-surface border border-gold-edge/70 shadow-2xs backdrop-blur-md transition-all cursor-pointer group active:scale-[0.99] max-w-full min-w-0 md:shrink-0 animate-fade-in"
+            title="Open Live Progress"
         >
-            <div className="relative flex items-center justify-center shrink-0 w-3.5 h-3.5">
+            <span className="relative flex items-center justify-center shrink-0 w-3.5 h-3.5">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-gold opacity-75" />
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-gold" />
-            </div>
+            </span>
 
             <span className="hidden sm:inline-block text-[0.625rem] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-gold-tint text-gold-ink border border-gold-edge shrink-0">
                 {badgeLabel}
             </span>
 
-            <div className="flex flex-col min-w-0 max-w-[10.625rem] sm:max-w-[16.25rem]">
-                <span className="font-serif font-bold text-xs text-ink-900 truncate tracking-tight group-hover:text-gold-ink transition-colors">
+            <span className="flex flex-col min-w-0 max-w-[10.625rem] sm:max-w-[16.25rem]">
+                <span role="status" className="font-serif font-bold text-xs text-ink-900 truncate tracking-tight group-hover:text-gold-ink transition-colors">
                     {headline}
                 </span>
-                <div className="flex items-center gap-2 mt-0.5">
+                <span className="hidden sm:flex items-center gap-2 mt-0.5">
                     <span className="text-[0.625rem] leading-none text-ink-500 font-sans truncate">{subtext}</span>
-                    <div className="hidden md:block w-14 h-1 bg-mist-200 rounded-full overflow-hidden shrink-0">
-                        <div
-                            className="h-full bg-gold rounded-full transition-all duration-700 ease-out"
+                    <span className="hidden md:block w-14 h-1 bg-mist-200 rounded-full overflow-hidden shrink-0">
+                        <span
+                            className="block h-full bg-gold rounded-full transition-all duration-700 ease-out"
                             style={{ width: `${Math.max(pct, 6)}%` }}
                         />
-                    </div>
-                </div>
-            </div>
+                    </span>
+                </span>
+            </span>
 
-            <button
-                type="button"
-                onClick={(e) => {
-                    e.stopPropagation();
-                    openControlCenter();
-                }}
-                className="px-2.5 py-1 rounded-xl text-[0.6875rem] font-bold bg-gold-tint text-gold-ink hover:bg-gold-tint-strong border border-gold-edge flex items-center gap-1 shrink-0 transition-transform active:scale-95 shadow-2xs ml-1 cursor-pointer"
-                title="Open Live Progress Control Center"
-            >
+            <span className="px-2.5 py-1 rounded-xl text-[0.6875rem] font-bold bg-gold-tint text-gold-ink group-hover:bg-gold-tint-strong border border-gold-edge hidden sm:flex items-center gap-1 shrink-0 shadow-2xs ml-1">
                 {isAudioMode ? (
                     <Headphones size={11} className="text-gold-ink" />
                 ) : (
                     <Workflow size={11} className="text-gold-ink" />
                 )}
-                <span className="hidden sm:inline">Watch Live</span>
-            </button>
-        </div>
+                <span>Watch Live</span>
+            </span>
+        </button>
     );
 }

@@ -7,9 +7,9 @@
 import React from 'react';
 import {
     ChevronDown,
-    Loader2,
     LoreFileCard,
     Sparkles,
+    Square,
     Upload,
     WRITING_MODE_ICONS,
     Feather,
@@ -424,7 +424,7 @@ export function SetupView({
                 >
                     {continuousAutopilot ? (
                         <>
-                            <Loader2 className="animate-spin text-blush-600" size={18} /> Stop
+                            <Square className="text-blush-600 fill-current" size={14} /> Stop
                             Autopilot
                         </>
                     ) : (

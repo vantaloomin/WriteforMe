@@ -161,7 +161,6 @@ export interface PipelineViewProps {
     promptLog: PipelinePromptLogEntry[];
     continuousAutopilot: boolean;
     handleAutopilot: (opts?: { fromSetup?: boolean }) => void | Promise<void>;
-    toggleContinuousAutopilot: () => void;
     novelProgress: NovelProgressEstimate;
     audioProgress: PipelineAudioProgress;
     isAudioAutopilotRunning: boolean;
@@ -200,7 +199,6 @@ export interface PipelineNovelModeProps {
     inspectActiveElement: () => void;
     inspectNextUpElement: () => void;
     handleAutopilot: (opts?: { fromSetup?: boolean }) => void | Promise<void>;
-    toggleContinuousAutopilot: () => void;
     handleToggleAudioAutopilot: () => void;
     enterReaderMode: (seqIdx?: number, sceneIdx?: number) => void;
     setPipelineDisplayMode: (mode: string) => void;

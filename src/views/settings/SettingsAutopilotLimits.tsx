@@ -21,8 +21,7 @@ import {
     type ProviderBalance
 } from '@/services/llm';
 import { useFeatureOptionsStore, useSettingsStore } from '@/stores';
-
-const PROVIDER_NAMES: Record<string, string> = { openrouter: 'OpenRouter', nanogpt: 'nano-GPT' };
+import { PROVIDER_NAMES, type ProviderId } from '@/types';
 
 export const SettingsAutopilotLimits: React.FC = () => {
     const options = useFeatureOptionsStore((s) => s.options);
@@ -143,7 +142,7 @@ export const SettingsAutopilotLimits: React.FC = () => {
                 <ul className="text-xs text-ink-700 space-y-1" aria-label="Account balances">
                     {balances.map((balance) => (
                         <li key={balance.provider}>
-                            <span className="font-bold">{PROVIDER_NAMES[balance.provider] || balance.provider}:</span>{' '}
+                            <span className="font-bold">{PROVIDER_NAMES[balance.provider as ProviderId] || balance.provider}:</span>{' '}
                             {balance.items.map((item) => `${item.label} ${formatBalanceItem(item)}`).join(' · ')}
                         </li>
                     ))}
