@@ -4,12 +4,14 @@ import {
     PREMISE_EXTREME_SUBGENRES,
     PREMISE_GENRES,
     PREMISE_HOOKS,
+    PREMISE_MOODS,
     PREMISE_THEMES,
     PREMISE_YOUNG_CAST_SUBGENRES,
     PREMISE_YOUTH_HOOK_MOTIFS,
     PREMISE_YOUTH_THEMES
 } from '@/config';
-import { availablePremiseGenres, dealStoryPremises, isSexualPremise } from '@/domain/story';
+import { availablePremiseGenres, dealStoryPremises, hookFitsSubGenre, isSexualPremise, moodFitsSubGenre } from '@/domain/story';
+import fitTable from '@/config/premiseFit.json';
 
 const HOOK_GENRE_MAP = new Map(
     PREMISE_HOOKS.map(([text, genres, groups, anchor, motif]) => [
@@ -103,6 +105,37 @@ describe('premiseGenerator', () => {
             expect(idea.themes.some((theme) => PREMISE_YOUTH_THEMES.has(theme))).toBe(false);
             expect(PREMISE_YOUTH_HOOK_MOTIFS.has(HOOK_GENRE_MAP.get(idea.hook)!.motif)).toBe(false);
         }
+    });
+
+    it('has judged every sub-genre, hook and mood (run scripts/build-premise-fit.mjs after adding one)', () => {
+        const subGenres = PREMISE_GENRES.flatMap(([, raw]) => raw.split('|'));
+        const motifs = PREMISE_HOOKS.map(([, , , , motif]) => motif);
+        expect(new Set(motifs).size).toBe(motifs.length);
+        expect(motifs.filter((motif) => !fitTable.hooks.includes(motif))).toEqual([]);
+        expect(PREMISE_MOODS.filter(([name]) => !fitTable.moods.includes(name))).toEqual([]);
+        expect(subGenres.filter((name) => !(name in fitTable.misfits))).toEqual([]);
+    });
+
+    it('reads the table: a clash is refused, a match and anything unjudged is allowed', () => {
+        expect(hookFitsSubGenre('Remembered Grief', 'Serial Killer Thriller')).toBe(false);
+        expect(hookFitsSubGenre('Vanishing Clues', 'Serial Killer Thriller')).toBe(true);
+        expect(moodFitsSubGenre('Cozy', 'Slasher')).toBe(false);
+        expect(moodFitsSubGenre('Dread', 'Slasher')).toBe(true);
+        expect(hookFitsSubGenre('Not Judged Yet', 'Slasher')).toBe(true);
+        expect(moodFitsSubGenre('Cozy', 'Not Judged Yet')).toBe(true);
+    });
+
+    it('deals no mood that clashes and almost no hook that does', () => {
+        const ideas = Array.from({ length: 100 }, () => [
+            ...dealStoryPremises(6),
+            ...PREMISE_GENRES.flatMap(([genre]) => dealStoryPremises(6, { genre }))
+        ]).flat();
+        const loose = ideas.filter(
+            (idea) => !hookFitsSubGenre(HOOK_GENRE_MAP.get(idea.hook)!.motif, idea.subGenre)
+        );
+        expect(ideas.every((idea) => moodFitsSubGenre(idea.primaryMood, idea.subGenre))).toBe(true);
+        // Only a deal that has used up a narrow sub-genre's fitting hooks falls back to a loose one.
+        expect(loose.length / ideas.length).toBeLessThan(0.01);
     });
 
     it('omits prose POV and tense in audio_drama mode', () => {

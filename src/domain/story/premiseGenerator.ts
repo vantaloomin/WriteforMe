@@ -30,6 +30,7 @@ import {
     subGenreSuitsGenreAge,
     themeSuitsAge
 } from './premiseAgeRules';
+import { hookFitsSubGenre, moodFitsSubGenre } from './premiseFit';
 import { buildPremiseTitle } from './premiseTitles';
 
 export interface PremiseAuthorInfluence {
@@ -230,7 +231,8 @@ function pickMoodAndShade(
     const allowedMoods = MOODS.filter(
         (m) =>
             !(isRestrained && PREMISE_RESTRAINED_EXCLUDED_MOODS.has(m.name)) &&
-            moodSuitsAge(m.name, subGenre)
+            moodSuitsAge(m.name, subGenre) &&
+            moodFitsSubGenre(m.name, subGenre)
     );
     const primaryMood = pickWeighted(
         allowedMoods.map((m) => ({
@@ -248,21 +250,23 @@ function pickMoodAndShade(
 
 function pickHook(
     genre: PremiseGenreName,
-    subGenreParent: PremiseGenreName,
+    subGenre: SubGenreEntry,
     theme1Group: PremiseThemeGroup,
     theme2Group: PremiseThemeGroup | null,
     usedHooks: Set<string>,
     sexual: boolean,
     rng: () => number
 ): PremiseHookTuple {
-    const validGenres = new Set<PremiseGenreName>([genre, subGenreParent]);
+    const validGenres = new Set<PremiseGenreName>([genre, subGenre.parent]);
     const genreMatched = PREMISE_HOOKS.filter(
         ([, genres, , , motif]) =>
             genres.some((g) => validGenres.has(g)) && hookSuitsAge(motif, sexual)
     );
     const pool = genreMatched.length ? genreMatched : PREMISE_HOOKS;
     const fresh = pool.filter(([text]) => !usedHooks.has(text));
-    const candidates = fresh.length ? fresh : pool;
+    const fitting = fresh.filter(([, , , , motif]) => hookFitsSubGenre(motif, subGenre.name));
+    // A repeated hook is more noticeable in one deal than a loose fit, so freshness wins.
+    const candidates = [fitting, fresh].find((hooks) => hooks.length) ?? pool;
     const weighted = candidates.map((entry) => ({
         value: entry,
         weight:
@@ -343,7 +347,7 @@ export function dealStoryPremises(
         const { theme1, theme2 } = pickThemes(genre, sexual, rng);
         const hookEntry = pickHook(
             genre,
-            subEntry.parent,
+            subEntry,
             theme1.group,
             theme2?.group ?? null,
             usedHooks,
