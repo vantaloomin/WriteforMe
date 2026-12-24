@@ -3,17 +3,12 @@
  * Shared Models-tab provider catalogs and the Kobold global-model reader.
  */
 
+import { PROVIDER_TABS } from '@/components';
 import { getKoboldLoadedModelName } from '@/services/llm';
-import { PROVIDER_NAMES, type ProviderId } from '@/types';
 
 export function readKoboldGlobalModel(): string | undefined {
     return getKoboldLoadedModelName() || undefined;
 }
-
-export const PROVIDER_TABS = (Object.keys(PROVIDER_NAMES) as ProviderId[]).map((id) => ({
-    id,
-    label: PROVIDER_NAMES[id]
-}));
 
 /** Anthropic and Claude Code have no embedding endpoint, so they are not offered for RAG. */
 export const EMBEDDING_PROVIDER_TABS = PROVIDER_TABS.filter(

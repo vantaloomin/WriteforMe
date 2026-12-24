@@ -1,7 +1,7 @@
 /**
  * @module views/settings/SettingsModelsTab
- * Model Options tab (`settingsTab === 'models'`): Primary AI Provider credentials,
- * Master Model search, 3-role multi-model routing, API timeout, and Image Generation settings.
+ * Model Options tab (`settingsTab === 'models'`): the AI service and its key, the model, models of
+ * their own for some steps, the timeout, and pictures.
  */
 
 import React from 'react';
@@ -15,137 +15,9 @@ import { SettingsModelsProviderCredentials } from './SettingsModelsProviderCrede
 import { SettingsModelsRoleRouting } from './SettingsModelsRoleRouting';
 import { SettingsReasoning } from './SettingsReasoning';
 
-export const SettingsModelsTab: React.FC<SettingsModelsTabProps> = ({
-    devProvider,
-    setDevProvider,
-    setApiProvider,
-    devModel,
-    setDevModel,
-    apiKey,
-    setApiKey,
-    geminiModel,
-    setGeminiModel,
-    openRouterKey,
-    setOpenRouterKey,
-    openRouterModel,
-    setOpenRouterModel,
-    openRouterMaxTokens,
-    setOpenRouterMaxTokens,
-    nanoGptKey,
-    setNanoGptKey,
-    nanoGptModel,
-    setNanoGptModel,
-    anthropicKey,
-    setAnthropicKey,
-    anthropicModel,
-    setAnthropicModel,
-    koboldUrl,
-    setKoboldUrl,
-    koboldModel,
-    setKoboldModel,
-    koboldStatus,
-    koboldError,
-    koboldLoadedModel,
-    codexUrl,
-    setCodexUrl,
-    codexModel,
-    setCodexModel,
-    codexModelsList,
-    codexStatus,
-    codexEmbeddingStatus,
-    refreshCodexModels,
-    claudeUrl,
-    setClaudeUrl,
-    claudeModel,
-    setClaudeModel,
-    claudeModelsList,
-    claudeStatus,
-    refreshClaudeModels,
-    basaltUrl,
-    setBasaltUrl,
-    basaltModel,
-    setBasaltModel,
-    basaltStatus,
-    refreshBasaltModels,
-    showOtherApiKeys,
-    setShowOtherApiKeys,
-    savedModels,
-    saveModel,
-    deleteModel,
-    modelSearchQuery,
-    setModelSearchQuery,
-    isSearchingModels,
-    searchResults,
-    isModelDropdownOpen,
-    setIsModelDropdownOpen,
-    showAdvancedModelRouting,
-    setShowAdvancedModelRouting,
-    getEffectiveModelConfig,
-    reviewProvider,
-    setReviewProvider,
-    reviewModel,
-    setReviewModel,
-    reviewModelSearchQuery,
-    setReviewModelSearchQuery,
-    isSearchingReviewModels,
-    reviewSearchResults,
-    isReviewModelDropdownOpen,
-    setIsReviewModelDropdownOpen,
-    proseProvider,
-    setProseProvider,
-    proseModel,
-    setProseModel,
-    proseModelSearchQuery,
-    setProseModelSearchQuery,
-    isSearchingProseModels,
-    proseSearchResults,
-    isProseModelDropdownOpen,
-    setIsProseModelDropdownOpen,
-    handleCatalogRefresh,
-    embeddingProvider,
-    setEmbeddingProvider,
-    apiTimeout,
-    setApiTimeout,
-    imageProvider,
-    setImageProvider,
-    imageModel,
-    setImageModel,
-    imageApiKey,
-    setImageApiKey,
-    geminiImageModelsList,
-    fetchGeminiImageModels,
-    openRouterImageModelsList,
-    fetchOpenRouterImageModels,
-    isFetchingImageModels,
-    comfyUrl,
-    setComfyUrl,
-    comfyRefreshId,
-    comfyStatus,
-    comfyOptions,
-    refreshComfyInfo,
-    comfyUnet,
-    setComfyUnet,
-    comfyClip,
-    setComfyClip,
-    comfyVae,
-    setComfyVae,
-    comfyLora,
-    setComfyLora,
-    comfySampler,
-    setComfySampler,
-    comfyScheduler,
-    setComfyScheduler,
-    comfyLoraStrength,
-    setComfyLoraStrength,
-    comfySteps,
-    setComfySteps,
-    comfyCfg,
-    setComfyCfg,
-    comfyTimeoutSec,
-    setComfyTimeoutSec,
-    setSettingsTab,
-    ...reasoning
-}) => {
+export const SettingsModelsTab: React.FC<SettingsModelsTabProps> = (props) => {
+    const { devProvider, reviewProvider, proseProvider, embeddingProvider, apiTimeout, setApiTimeout } = props;
+    const { apiKey, openRouterKey, nanoGptKey } = props;
     const effRevProv = reviewProvider || devProvider || 'gemini';
     const effPrsProv = proseProvider || devProvider || 'gemini';
 
@@ -155,18 +27,18 @@ export const SettingsModelsTab: React.FC<SettingsModelsTabProps> = ({
             ? {
                   name: 'Claude Code Bridge',
                   cli: 'Claude Code',
-                  model: claudeModel,
-                  setModel: setClaudeModel,
-                  models: claudeModelsList,
-                  status: claudeStatus
+                  model: props.claudeModel,
+                  setModel: props.setClaudeModel,
+                  models: props.claudeModelsList,
+                  status: props.claudeStatus
               }
             : {
                   name: 'Codex Bridge',
                   cli: 'Codex CLI',
-                  model: codexModel,
-                  setModel: setCodexModel,
-                  models: codexModelsList,
-                  status: codexStatus
+                  model: props.codexModel,
+                  setModel: props.setCodexModel,
+                  models: props.codexModelsList,
+                  status: props.codexStatus
               };
     const devBridge = cliBridgeFor(devProvider);
     const revBridge = cliBridgeFor(effRevProv);
@@ -179,142 +51,18 @@ export const SettingsModelsTab: React.FC<SettingsModelsTabProps> = ({
 
     return (
         <div className="bg-surface p-6 md:p-8 rounded-2xl border border-edge space-y-6 shadow-sm animate-fade-in">
-            {/* Step 1: Choose AI Provider & Active Credentials */}
             <div className="space-y-4">
-                <SettingsModelsProviderCredentials
-                    devProvider={devProvider}
-                    setDevProvider={setDevProvider}
-                    setApiProvider={setApiProvider}
-                    setDevModel={setDevModel}
-                    apiKey={apiKey}
-                    setApiKey={setApiKey}
-                    openRouterKey={openRouterKey}
-                    setOpenRouterKey={setOpenRouterKey}
-                    openRouterMaxTokens={openRouterMaxTokens}
-                    setOpenRouterMaxTokens={setOpenRouterMaxTokens}
-                    nanoGptKey={nanoGptKey}
-                    setNanoGptKey={setNanoGptKey}
-                    anthropicKey={anthropicKey}
-                    setAnthropicKey={setAnthropicKey}
-                    anthropicModel={anthropicModel}
-                    koboldUrl={koboldUrl}
-                    setKoboldUrl={setKoboldUrl}
-                    koboldModel={koboldModel}
-                    setKoboldModel={setKoboldModel}
-                    koboldLoadedModel={koboldLoadedModel}
-                    codexUrl={codexUrl}
-                    setCodexUrl={setCodexUrl}
-                    codexStatus={codexStatus}
-                    codexEmbeddingStatus={codexEmbeddingStatus}
-                    refreshCodexModels={refreshCodexModels}
-                    claudeUrl={claudeUrl}
-                    setClaudeUrl={setClaudeUrl}
-                    claudeModel={claudeModel}
-                    claudeStatus={claudeStatus}
-                    refreshClaudeModels={refreshClaudeModels}
-                    basaltUrl={basaltUrl}
-                    setBasaltUrl={setBasaltUrl}
-                    basaltModel={basaltModel}
-                    basaltStatus={basaltStatus}
-                    refreshBasaltModels={refreshBasaltModels}
-                />
-
-                {/* Expandable Other Provider Keys Disclosure */}
-                <SettingsModelsOtherApiKeys
-                    devProvider={devProvider}
-                    apiKey={apiKey}
-                    setApiKey={setApiKey}
-                    openRouterKey={openRouterKey}
-                    setOpenRouterKey={setOpenRouterKey}
-                    nanoGptKey={nanoGptKey}
-                    setNanoGptKey={setNanoGptKey}
-                    anthropicKey={anthropicKey}
-                    setAnthropicKey={setAnthropicKey}
-                    koboldUrl={koboldUrl}
-                    setKoboldUrl={setKoboldUrl}
-                    basaltUrl={basaltUrl}
-                    setBasaltUrl={setBasaltUrl}
-                    codexUrl={codexUrl}
-                    setCodexUrl={setCodexUrl}
-                    claudeUrl={claudeUrl}
-                    setClaudeUrl={setClaudeUrl}
-                    showOtherApiKeys={showOtherApiKeys}
-                    setShowOtherApiKeys={setShowOtherApiKeys}
-                />
+                <SettingsModelsProviderCredentials {...props} />
+                <SettingsModelsOtherApiKeys {...props} />
             </div>
 
-            {/* Step 2: Primary AI Model Selection */}
-            <SettingsModelsPrimaryModel
-                devProvider={devProvider}
-                devModel={devModel}
-                setDevModel={setDevModel}
-                geminiModel={geminiModel}
-                setGeminiModel={setGeminiModel}
-                openRouterModel={openRouterModel}
-                setOpenRouterModel={setOpenRouterModel}
-                nanoGptModel={nanoGptModel}
-                setNanoGptModel={setNanoGptModel}
-                anthropicModel={anthropicModel}
-                setAnthropicModel={setAnthropicModel}
-                koboldModel={koboldModel}
-                setKoboldModel={setKoboldModel}
-                basaltModel={basaltModel}
-                setBasaltModel={setBasaltModel}
-                koboldStatus={koboldStatus}
-                koboldError={koboldError}
-                koboldLoadedModel={koboldLoadedModel}
-                savedModels={savedModels}
-                saveModel={saveModel}
-                deleteModel={deleteModel}
-                modelSearchQuery={modelSearchQuery}
-                setModelSearchQuery={setModelSearchQuery}
-                isSearchingModels={isSearchingModels}
-                searchResults={searchResults}
-                isModelDropdownOpen={isModelDropdownOpen}
-                setIsModelDropdownOpen={setIsModelDropdownOpen}
-                handleCatalogRefresh={handleCatalogRefresh}
-                devBridge={devBridge}
-            />
+            <SettingsModelsPrimaryModel {...props} devBridge={devBridge} />
 
-            <SettingsReasoning {...reasoning} />
+            <SettingsReasoning {...props} />
 
-            {/* Step 3: Multi-Model Pipeline Routing (Expandable Disclosure) */}
             <SettingsModelsRoleRouting
-                koboldUrl={koboldUrl}
-                koboldModel={koboldModel}
-                koboldStatus={koboldStatus}
-                koboldError={koboldError}
-                koboldLoadedModel={koboldLoadedModel}
-                savedModels={savedModels}
-                saveModel={saveModel}
-                deleteModel={deleteModel}
-                showAdvancedModelRouting={showAdvancedModelRouting}
-                setShowAdvancedModelRouting={setShowAdvancedModelRouting}
-                reviewProvider={reviewProvider}
-                setReviewProvider={setReviewProvider}
-                reviewModel={reviewModel}
-                setReviewModel={setReviewModel}
-                reviewModelSearchQuery={reviewModelSearchQuery}
-                setReviewModelSearchQuery={setReviewModelSearchQuery}
-                isSearchingReviewModels={isSearchingReviewModels}
-                reviewSearchResults={reviewSearchResults}
-                isReviewModelDropdownOpen={isReviewModelDropdownOpen}
-                setIsReviewModelDropdownOpen={setIsReviewModelDropdownOpen}
-                proseProvider={proseProvider}
-                setProseProvider={setProseProvider}
-                proseModel={proseModel}
-                setProseModel={setProseModel}
-                proseModelSearchQuery={proseModelSearchQuery}
-                setProseModelSearchQuery={setProseModelSearchQuery}
-                isSearchingProseModels={isSearchingProseModels}
-                proseSearchResults={proseSearchResults}
-                isProseModelDropdownOpen={isProseModelDropdownOpen}
-                setIsProseModelDropdownOpen={setIsProseModelDropdownOpen}
-                handleCatalogRefresh={handleCatalogRefresh}
-                embeddingProvider={embeddingProvider}
-                setEmbeddingProvider={setEmbeddingProvider}
+                {...props}
                 hasMissingEmbeddingKey={hasMissingEmbeddingKey}
-                getEffectiveModelConfig={getEffectiveModelConfig}
                 effRevProv={effRevProv}
                 effPrsProv={effPrsProv}
                 revBridge={revBridge}
@@ -357,47 +105,7 @@ export const SettingsModelsTab: React.FC<SettingsModelsTabProps> = ({
                 </div>
             </div>
 
-            {/* Image Generation Settings */}
-            <SettingsModelsImageGen
-                imageProvider={imageProvider}
-                setImageProvider={setImageProvider}
-                imageModel={imageModel}
-                setImageModel={setImageModel}
-                imageApiKey={imageApiKey}
-                setImageApiKey={setImageApiKey}
-                geminiImageModelsList={geminiImageModelsList}
-                fetchGeminiImageModels={fetchGeminiImageModels}
-                openRouterImageModelsList={openRouterImageModelsList}
-                fetchOpenRouterImageModels={fetchOpenRouterImageModels}
-                isFetchingImageModels={isFetchingImageModels}
-                comfyUrl={comfyUrl}
-                setComfyUrl={setComfyUrl}
-                comfyRefreshId={comfyRefreshId}
-                comfyStatus={comfyStatus}
-                comfyOptions={comfyOptions}
-                refreshComfyInfo={refreshComfyInfo}
-                setSettingsTab={setSettingsTab}
-                comfyUnet={comfyUnet}
-                setComfyUnet={setComfyUnet}
-                comfyClip={comfyClip}
-                setComfyClip={setComfyClip}
-                comfyVae={comfyVae}
-                setComfyVae={setComfyVae}
-                comfyLora={comfyLora}
-                setComfyLora={setComfyLora}
-                comfySampler={comfySampler}
-                setComfySampler={setComfySampler}
-                comfyScheduler={comfyScheduler}
-                setComfyScheduler={setComfyScheduler}
-                comfyLoraStrength={comfyLoraStrength}
-                setComfyLoraStrength={setComfyLoraStrength}
-                comfySteps={comfySteps}
-                setComfySteps={setComfySteps}
-                comfyCfg={comfyCfg}
-                setComfyCfg={setComfyCfg}
-                comfyTimeoutSec={comfyTimeoutSec}
-                setComfyTimeoutSec={setComfyTimeoutSec}
-            />
+            <SettingsModelsImageGen {...props} />
         </div>
     );
 };

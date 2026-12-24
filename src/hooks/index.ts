@@ -49,3 +49,7 @@ export * from './useAppUpdates';
 export * from './useDesktopBackends';
 export * from './useLocalEmbedding';
 export * from './useComfyLauncher';
+export * from './useKeyState';
+export * from './mainService';
+export * from './useIdeaPick';
+export * from './useOpensAtTop';

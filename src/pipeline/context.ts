@@ -21,6 +21,7 @@ import type {
     VectorStore
 } from '@/services/rag';
 import type { DirectivePlan } from '@/domain/story';
+import { plainErrorText } from '@/utils/plainError';
 
 export type PipelineStory = Record<string, unknown>;
 export type PipelineRecord = Record<string, unknown>;
@@ -325,7 +326,5 @@ export function asStringArray(value: unknown): string[] {
 }
 
 export function extractErrorMessage(err: unknown): string {
-    if (err instanceof Error) return err.message;
-    if (typeof err === 'string') return err;
-    return String(err);
+    return plainErrorText(err instanceof Error ? err.message : String(err));
 }

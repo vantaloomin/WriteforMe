@@ -16,12 +16,13 @@ import {
     Layers,
     Library,
     RefreshCw,
+    Plus,
     Settings,
-    Sparkles,
     Workflow,
     X
 } from '@/components/icons';
 import { APP_VERSION } from '@/config';
+import { hasStoryStarted } from '@/domain/lifecycle';
 import type { Story } from '@/types';
 import { SidebarStoryTree } from './SidebarStoryTree';
 
@@ -98,6 +99,8 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
     onCheckForUpdates,
     onOpenUpdateModal
 }) => {
+    // Places in a story, and runs over one, are only here while there is one.
+    const hasStory = hasStoryStarted(story);
 
     return (
         <>
@@ -189,129 +192,132 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
                             className={`nav-btn ${view === 'setup' ? 'active' : ''}`}
                             title="New Story"
                         >
-                            <Sparkles size={15} /> <span className="nav-label">New Story</span>
+                            <Plus size={15} /> <span className="nav-label">New Story</span>
                         </button>
                     </div>
 
-                    {/* SPACES 2, 3, 4: EDITORIAL CREATIVE SPACES */}
-                    <div className="space-y-0.5">
-                        <button
-                            onClick={() => setView('dashboard')}
-                            className={`nav-btn ${
-                                ['dashboard', 'cast', 'relationships', 'lore', 'inspector'].includes(view) ? 'active' : ''
-                            }`}
-                            title="Overview & World Bible"
-                        >
-                            <Activity size={15} /> <span className="nav-label">Overview</span>
-                        </button>
-                        <button
-                            onClick={() => setView('pipeline')}
-                            className={`nav-btn ${view === 'pipeline' ? 'active' : ''}`}
-                            title="Live Progress"
-                        >
-                            <div className="relative flex items-center">
-                                <Workflow size={15} />
-                                {(loading || continuousAutopilot || isAudioAutopilotRunning) && (
-                                    <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-amber-500 animate-ping" />
-                                )}
+                    {hasStory && (
+                        <>
+                            <div className="space-y-0.5">
+                                <button
+                                    onClick={() => setView('dashboard')}
+                                    className={`nav-btn ${
+                                        ['dashboard', 'cast', 'relationships', 'lore', 'inspector'].includes(view) ? 'active' : ''
+                                    }`}
+                                    title="Overview & World Bible"
+                                >
+                                    <Activity size={15} /> <span className="nav-label">Overview</span>
+                                </button>
+                                <button
+                                    onClick={() => setView('pipeline')}
+                                    className={`nav-btn ${view === 'pipeline' ? 'active' : ''}`}
+                                    title="Live Progress"
+                                >
+                                    <div className="relative flex items-center">
+                                        <Workflow size={15} />
+                                        {(loading || continuousAutopilot || isAudioAutopilotRunning) && (
+                                            <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-amber-500 animate-ping" />
+                                        )}
+                                    </div>
+                                    <span className="nav-label flex items-center justify-between flex-1">
+                                        <span>Live Progress</span>
+                                        {(loading || continuousAutopilot || isAudioAutopilotRunning) && (
+                                            <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse ml-1" />
+                                        )}
+                                    </span>
+                                </button>
+                                <button
+                                    onClick={() => {
+                                        if (selectedSequence !== null && selectedScene !== null) {
+                                            setView('writer');
+                                        } else {
+                                            setView('structure');
+                                        }
+                                    }}
+                                    className={`nav-btn ${
+                                        [
+                                            'structure',
+                                            'board',
+                                            'sequence_dashboard',
+                                            'chapter_dashboard',
+                                            'writer',
+                                            'directive',
+                                            'editorial'
+                                        ].includes(view)
+                                            ? 'active'
+                                            : ''
+                                    }`}
+                                    title="Novel Structure"
+                                >
+                                    <Layers size={15} /> <span className="nav-label">Novel Structure</span>
+                                </button>
+                                <button
+                                    onClick={() => enterReaderMode()}
+                                    className={`nav-btn ${view === 'reader' ? 'active' : ''}`}
+                                    title="Reading & Listening Room"
+                                >
+                                    <BookOpen size={15} /> <span className="nav-label">Reading Room</span>
+                                </button>
                             </div>
-                            <span className="nav-label flex items-center justify-between flex-1">
-                                <span>Live Progress</span>
-                                {(loading || continuousAutopilot || isAudioAutopilotRunning) && (
-                                    <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse ml-1" />
-                                )}
-                            </span>
-                        </button>
-                        <button
-                            onClick={() => {
-                                if (selectedSequence !== null && selectedScene !== null) {
-                                    setView('writer');
-                                } else {
-                                    setView('structure');
-                                }
-                            }}
-                            className={`nav-btn ${
-                                [
-                                    'structure',
-                                    'board',
-                                    'sequence_dashboard',
-                                    'chapter_dashboard',
-                                    'writer',
-                                    'directive',
-                                    'editorial'
-                                ].includes(view)
-                                    ? 'active'
-                                    : ''
-                            }`}
-                            title="Novel Structure"
-                        >
-                            <Layers size={15} /> <span className="nav-label">Novel Structure</span>
-                        </button>
-                        <button
-                            onClick={() => enterReaderMode()}
-                            className={`nav-btn ${view === 'reader' ? 'active' : ''}`}
-                            title="Reading & Listening Room"
-                        >
-                            <BookOpen size={15} /> <span className="nav-label">Reading Room</span>
-                        </button>
-                    </div>
 
-                    {/* Runs, not places: each row says what a click does. Autopilot asks before it starts. */}
-                    <div className="space-y-0.5">
-                        <button
-                            type="button"
-                            onClick={() => handleAutopilot({ fromSetup: view === 'setup' })}
-                            className={`nav-btn ${continuousAutopilot ? 'active' : ''}`}
-                            title={continuousAutopilot ? 'Stop Autopilot' : 'Start Autopilot'}
-                        >
-                            <Feather size={15} />
-                            <span className="nav-label flex items-center justify-between flex-1 gap-2">
-                                <span>Autopilot</span>
-                                <span className="text-xs font-normal text-ink-500">
-                                    {continuousAutopilot ? 'Stop' : 'Start'}
-                                </span>
-                            </span>
-                        </button>
-                        <button
-                            type="button"
-                            onClick={handleToggleAudioAutopilot}
-                            className={`nav-btn ${isAudioAutopilotRunning ? 'active' : ''}`}
-                            title={
-                                isAudioAutopilotRunning
-                                    ? `Stop Audio Autopilot (${storyAudioSummary.readyCount} of ${storyAudioSummary.totalDrafted} scenes have audio)`
-                                    : isAudioAutopilotQueued
-                                      ? 'Audio Autopilot starts when Autopilot finishes. Click to cancel.'
-                                      : 'Start Audio Autopilot'
-                            }
-                        >
-                            <Headphones size={15} />
-                            <span className="nav-label flex items-center justify-between flex-1 gap-2 min-w-0">
-                                <span className="truncate">Audio Autopilot</span>
-                                <span className="text-xs font-normal text-ink-500 tabular-nums shrink-0">
-                                    {isAudioAutopilotRunning
-                                        ? `${storyAudioSummary.readyCount} of ${storyAudioSummary.totalDrafted} · Stop`
-                                        : isAudioAutopilotQueued
-                                          ? 'Queued'
-                                          : 'Start'}
-                                </span>
-                            </span>
-                        </button>
-                    </div>
+                            {/* Runs, not places: each row says what a click does. Autopilot asks before it starts. */}
+                            <div className="space-y-0.5">
+                                <button
+                                    type="button"
+                                    onClick={() => handleAutopilot({ fromSetup: view === 'setup' })}
+                                    className={`nav-btn ${continuousAutopilot ? 'active' : ''}`}
+                                    title={continuousAutopilot ? 'Stop Autopilot' : 'Start Autopilot'}
+                                >
+                                    <Feather size={15} />
+                                    <span className="nav-label flex items-center justify-between flex-1 gap-2">
+                                        <span>Autopilot</span>
+                                        <span className="text-xs font-normal text-ink-500">
+                                            {continuousAutopilot ? 'Stop' : 'Start'}
+                                        </span>
+                                    </span>
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={handleToggleAudioAutopilot}
+                                    className={`nav-btn ${isAudioAutopilotRunning ? 'active' : ''}`}
+                                    title={
+                                        isAudioAutopilotRunning
+                                            ? `Stop Audio Autopilot (${storyAudioSummary.readyCount} of ${storyAudioSummary.totalDrafted} scenes have audio)`
+                                            : isAudioAutopilotQueued
+                                              ? 'Audio Autopilot starts when Autopilot finishes. Click to cancel.'
+                                              : 'Start Audio Autopilot'
+                                    }
+                                >
+                                    <Headphones size={15} />
+                                    <span className="nav-label flex items-center justify-between flex-1 gap-2 min-w-0">
+                                        <span className="truncate">Audio Autopilot</span>
+                                        <span className="text-xs font-normal text-ink-500 tabular-nums shrink-0">
+                                            {isAudioAutopilotRunning
+                                                ? `${storyAudioSummary.readyCount} of ${storyAudioSummary.totalDrafted} · Stop`
+                                                : isAudioAutopilotQueued
+                                                  ? 'Queued'
+                                                  : 'Start'}
+                                        </span>
+                                    </span>
+                                </button>
+                            </div>
 
-                    <SidebarStoryTree
-                        view={view}
-                        setView={setView}
-                        story={story}
-                        selectedSequence={selectedSequence}
-                        setSelectedSequence={setSelectedSequence}
-                        selectedScene={selectedScene}
-                        setSelectedScene={setSelectedScene}
-                        setIsSidebarOpen={setIsSidebarOpen}
-                        collapsedActs={collapsedActs}
-                        toggleAct={toggleAct}
-                        getSceneProseText={getSceneProseText}
-                        getSceneAudioStatus={getSceneAudioStatus}
-                    />
+                            <SidebarStoryTree
+                                view={view}
+                                setView={setView}
+                                story={story}
+                                selectedSequence={selectedSequence}
+                                setSelectedSequence={setSelectedSequence}
+                                selectedScene={selectedScene}
+                                setSelectedScene={setSelectedScene}
+                                setIsSidebarOpen={setIsSidebarOpen}
+                                collapsedActs={collapsedActs}
+                                toggleAct={toggleAct}
+                                getSceneProseText={getSceneProseText}
+                                getSceneAudioStatus={getSceneAudioStatus}
+                            />
+                        </>
+                    )}
 
                     {/* SYSTEM & SETTINGS */}
                     <div className="space-y-0.5 pt-2 border-t border-edge">

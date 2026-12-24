@@ -14,6 +14,7 @@ import { ensureEpistemicGraph, type ContinuityStoryState } from '@/domain/contin
 import { migrateLegacyStoryToUnifiedMemory, type LegacyMigratableStory } from '@/domain/memory';
 import { computeStoryProgressMetrics } from '@/domain/story';
 import { migrateStoryToSequences } from './sequenceMigration';
+import { BLANK_STORY_TITLE } from './templates';
 
 type StoredStory = Record<string, unknown>;
 
@@ -145,6 +146,24 @@ const newestFirst = (a: StoryRecordLike, b: StoryRecordLike): number => (b.times
 /** True when the saved active story is missing or blank, so startup should look for a better one. */
 export function isBlankStory(data: StoredStory | null | undefined): boolean {
     return !data || computeStoryProgressMetrics(data).score === 0;
+}
+
+/**
+ * False for the blank story the app keeps open while there is none: no concept, nothing made from
+ * one, and a title nobody chose.
+ */
+export function hasStoryStarted(story: StoredStory | null | undefined): boolean {
+    if (!story) return false;
+    const title = String(story.title || '').trim();
+    if (title && title !== BLANK_STORY_TITLE) return true;
+    const memory = story.memory as { canon_entries?: unknown[] } | null | undefined;
+    const written = [story.concept, story.author_note, story.world_primer];
+    const lists = [story.cast, story.acts, story.sequences, story.lore, memory?.canon_entries];
+    return (
+        written.some((text) => typeof text === 'string' && text.trim() !== '') ||
+        lists.some((list) => Array.isArray(list) && list.length > 0) ||
+        !isBlankStory(story)
+    );
 }
 
 /** The most recently saved story that has any content, or null. */

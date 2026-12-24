@@ -3,9 +3,9 @@
  * Searchable model dropdown with saved-model chips and KoboldCPP status panel.
  */
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Bookmark, Loader2, RefreshCw, Search, X } from '@/components/icons';
-import { getKoboldLoadedModelName, isCloudModelName } from '@/services/llm';
+import { getKoboldLoadedModelName, isCloudModelName, savedModelEntry, savedModelsOf } from '@/services/llm';
 
 export interface SearchableModelEntry {
     id?: string;
@@ -35,7 +35,7 @@ export interface UniversalModelSearchProps {
     koboldStatus?: 'idle' | 'checking' | 'connected' | 'offline' | string;
     koboldError?: string | null;
     koboldLoadedModel?: string;
-    onRefreshCatalog?: (() => void) | null;
+    onRefreshCatalog?: (() => void | Promise<void>) | null;
 }
 
 export function UniversalModelSearch({
@@ -58,6 +58,7 @@ export function UniversalModelSearch({
     onRefreshCatalog = null
 }: UniversalModelSearchProps) {
     const dropdownRef = useRef<HTMLDivElement | null>(null);
+    const [isRefreshing, setIsRefreshing] = useState(false);
 
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
@@ -155,7 +156,19 @@ export function UniversalModelSearch({
         );
     }
 
-    const isCurrentSaved = activeModel && savedModels.includes(activeModel);
+    const saved = savedModelsOf(apiProvider, savedModels);
+    const savedEntry = (model: string): string | undefined => saved.find((s) => s.model === model)?.entry;
+    const toggleSaved = (model: string): void => {
+        const entry = savedEntry(model);
+        if (entry) onDeleteModel?.(entry);
+        else onSaveModel?.(savedModelEntry(apiProvider, model));
+    };
+    const isCurrentSaved = Boolean(activeModel && savedEntry(activeModel));
+    const refresh = async (): Promise<void> => {
+        setIsRefreshing(true);
+        await onRefreshCatalog?.();
+        setIsRefreshing(false);
+    };
 
     return (
         <div className="space-y-2.5 relative" ref={dropdownRef}>
@@ -166,12 +179,16 @@ export function UniversalModelSearch({
                 {onRefreshCatalog && (
                     <button
                         type="button"
-                        onClick={onRefreshCatalog}
-                        className="text-xs text-gold-ink hover:text-ink-900 font-medium flex items-center gap-1 transition-colors"
-                        title="Refresh model catalog from server"
+                        onClick={() => void refresh()}
+                        disabled={isRefreshing}
+                        className="min-h-11 md:min-h-0 text-xs text-gold-ink hover:text-ink-900 font-semibold flex items-center gap-1 transition-colors cursor-pointer"
                     >
-                        <RefreshCw size={12} className={isSearching ? 'animate-spin' : ''} />
-                        Refresh Catalog
+                        <RefreshCw
+                            size={12}
+                            aria-hidden="true"
+                            className={isSearching || isRefreshing ? 'animate-spin' : ''}
+                        />
+                        Update list
                     </button>
                 )}
             </div>
@@ -193,8 +210,11 @@ export function UniversalModelSearch({
                                 setIsDropdownOpen(false);
                             }
                         }}
-                        placeholder={`Search or enter ${apiProvider} model ID...`}
-                        className="w-full bg-surface border border-edge-strong rounded-xl pl-9 pr-24 py-2 text-xs text-ink-800 focus:border-gold focus:ring-1 focus:ring-gold/30 outline-none transition-colors font-mono placeholder:text-ink-400 shadow-2xs"
+                        aria-label={`${label}: search`}
+                        placeholder="Search, or type a model ID"
+                        className={`w-full bg-surface border border-edge-strong rounded-xl pl-9 py-2 text-xs text-ink-800 focus:border-gold focus:ring-1 focus:ring-gold/30 outline-none transition-colors placeholder:text-ink-400 shadow-2xs ${
+                            searchQuery ? 'pr-24' : 'pr-9'
+                        }`}
                     />
                     <div className="absolute right-2.5 flex items-center gap-1.5">
                         {isSearching && <Loader2 size={14} className="animate-spin text-gold-ink" />}
@@ -237,7 +257,7 @@ export function UniversalModelSearch({
                                 {searchResults.slice(0, 50).map((m) => {
                                     const modelId = m.id || m.name || '';
                                     const isSelected = activeModel === modelId;
-                                    const isSaved = savedModels.includes(modelId);
+                                    const isSaved = Boolean(savedEntry(modelId));
 
                                     return (
                                         <div
@@ -290,11 +310,7 @@ export function UniversalModelSearch({
                                                         type="button"
                                                         onClick={(e) => {
                                                             e.stopPropagation();
-                                                            if (isSaved) {
-                                                                onDeleteModel(modelId);
-                                                            } else {
-                                                                onSaveModel(modelId);
-                                                            }
+                                                            toggleSaved(modelId);
                                                         }}
                                                         className={`p-1 rounded-lg hover:bg-wash transition-colors ${
                                                             isSaved
@@ -335,13 +351,7 @@ export function UniversalModelSearch({
                 {activeModel && onSaveModel && onDeleteModel && (
                     <button
                         type="button"
-                        onClick={() => {
-                            if (isCurrentSaved) {
-                                onDeleteModel(activeModel);
-                            } else {
-                                onSaveModel(activeModel);
-                            }
-                        }}
+                        onClick={() => toggleSaved(activeModel)}
                         className={`text-[0.6875rem] flex items-center gap-1 px-2.5 py-1 rounded-lg border font-bold transition-all ${
                             isCurrentSaved
                                 ? 'bg-gold-tint border-gold-edge text-gold-ink hover:bg-gold/25'
@@ -349,42 +359,39 @@ export function UniversalModelSearch({
                         }`}
                     >
                         <Bookmark size={11} fill={isCurrentSaved ? 'currentColor' : 'none'} />
-                        {isCurrentSaved ? 'Saved' : 'Save Chip'}
+                        {isCurrentSaved ? 'Saved' : 'Save'}
                     </button>
                 )}
             </div>
 
-            {savedModels.length > 0 && onDeleteModel && (
-                <div className="space-y-1.5 pt-1">
-                    <label className="text-[0.625rem] font-bold text-ink-400 uppercase tracking-wider font-mono">
-                        Saved Model Chips
-                    </label>
-                    <div className="flex flex-wrap gap-1.5">
-                        {savedModels.map((model) => (
-                            <div
-                                key={model}
+            {saved.length > 0 && onDeleteModel && (
+                <div role="group" aria-label="Saved models" className="flex flex-wrap gap-1.5">
+                    {saved.map(({ entry, model }) => (
+                        <div
+                            key={entry}
+                            className={`flex items-center rounded-full border text-xs transition-colors ${
+                                activeModel === model
+                                    ? 'bg-gold-tint border-gold-edge text-gold-ink font-semibold'
+                                    : 'bg-surface border-edge-strong text-ink-600 hover:border-edge-300 shadow-2xs'
+                            }`}
+                        >
+                            <button
+                                type="button"
                                 onClick={() => onSelectModel(model)}
-                                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs cursor-pointer transition-all ${
-                                    activeModel === model
-                                        ? 'bg-gold-tint border-gold-edge text-gold-ink font-semibold'
-                                        : 'bg-surface border-edge-strong text-ink-600 hover:border-edge-300 shadow-2xs'
-                                }`}
+                                className="min-h-11 md:min-h-0 pl-2.5 py-1 truncate max-w-[15rem] font-mono cursor-pointer"
                             >
-                                <span className="truncate max-w-[11.25rem] font-mono text-[0.6875rem]">{model}</span>
-                                <button
-                                    type="button"
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        onDeleteModel(model);
-                                    }}
-                                    className="text-ink-400 hover:text-blush-600 p-0.5 rounded-full hover:bg-blush-tint transition-colors"
-                                    title="Remove model chip"
-                                >
-                                    <X size={12} />
-                                </button>
-                            </div>
-                        ))}
-                    </div>
+                                {model}
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => onDeleteModel(entry)}
+                                className="min-h-11 min-w-11 md:min-h-0 md:min-w-0 flex items-center justify-center p-1.5 text-ink-400 hover:text-rose-600 cursor-pointer"
+                                aria-label={`Remove ${model} from saved models`}
+                            >
+                                <X size={12} aria-hidden="true" />
+                            </button>
+                        </div>
+                    ))}
                 </div>
             )}
         </div>

@@ -132,22 +132,24 @@ export function LibraryView({
                             </p>
                         )}
                     </div>
-                    <div className="lib-header-actions">
-                        <label className="lib-import-btn">
-                            <Download size={14} />
-                            <span>Import</span>
-                            <input
-                                type="file"
-                                onChange={handleImport}
-                                className="hidden"
-                                accept=".json,.epub"
-                            />
-                        </label>
-                        <button onClick={() => setView('setup')} className="lib-new-btn">
-                            <Plus size={15} />
-                            <span>New Story</span>
-                        </button>
-                    </div>
+                    {libraryStories.length > 0 && (
+                        <div className="lib-header-actions">
+                            <label className="lib-import-btn">
+                                <Download size={14} />
+                                <span>Import</span>
+                                <input
+                                    type="file"
+                                    onChange={handleImport}
+                                    className="hidden"
+                                    accept=".json,.epub"
+                                />
+                            </label>
+                            <button onClick={() => setView('setup')} className="lib-new-btn">
+                                <Plus size={15} />
+                                <span>New Story</span>
+                            </button>
+                        </div>
+                    )}
                 </div>
 
                 {/* Search */}
@@ -178,9 +180,6 @@ export function LibraryView({
                 /* Empty state */
                 <div className="lib-empty">
                     <h2 className="lib-empty-title font-serif">No stories yet</h2>
-                    <p className="lib-empty-desc">
-                        Begin your first novel from a concept, or import an existing manuscript.
-                    </p>
                     <div className="lib-empty-actions">
                         <button onClick={() => setView('setup')} className="lib-empty-primary">
                             <Plus size={16} /> New Story

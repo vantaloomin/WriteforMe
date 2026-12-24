@@ -8,7 +8,7 @@
 import { useEffect, useState } from 'react';
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
 import { STORAGE_KEYS } from '@/config';
-import { createDefaultStoryTemplate } from '@/domain/lifecycle';
+import { createDefaultStoryTemplate, hasStoryStarted } from '@/domain/lifecycle';
 import { clearSceneMemoryVectors } from '@/services/rag';
 import {
     audioStore,
@@ -110,7 +110,8 @@ export function useStoryLibrary<TStory extends LibraryStory = LibraryStory>({
 
     const refreshLibrary = async (): Promise<void> => {
         try {
-            const list = await listLibraryStories(stores, getActiveStory());
+            const all = await listLibraryStories(stores, getActiveStory());
+            const list = all.filter((record) => hasStoryStarted(record.data));
             // Show the list first; covers and audio counts follow.
             setLibraryStories(list);
             const { covers, audioCounts } = await loadLibraryExtras(stores, list);
