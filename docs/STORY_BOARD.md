@@ -8,12 +8,14 @@ stored twice.
 - **Rows** are plot threads, or points of view. The switch above the grid picks which.
 - **Cards** are scenes. A card sits where its sequence and its row meet. A scene belongs to the
   first thread in its `active_thread_ids`; a scene with none goes in the last row.
-- A sequence with no scenes yet shows its plan in place of cards, as plain text: by thread,
+- A sequence that still needs scenes shows its plan, as plain text: by thread,
   what the plan says each thread does there (`thread_storylines`). Without that, one line for
   the sequence sits in the top row under its header: its question, or, before the sequence is
   planned, what the author fixed there or the beat of the form. That line never adds a row.
-  Long text is folded and a press unfolds the whole row. It all goes once the sequence has a
-  scene (`placeholders` from `buildStoryBoard`, `BoardPlaceholder.tsx`).
+  Long text is folded and a press unfolds the whole row. It stays beside scenes you start by
+  hand and goes once none of them is only a title and the sequence has as many as it needs
+  (`missingSceneCount`, Autopilot's own rule; `placeholders` from `buildStoryBoard`,
+  `BoardPlaceholder.tsx`).
 - The dot on a card is filled once the scene has prose. A card with a dashed edge has a title
   and no plan yet.
 - A card opens the scene in the same reader the outline uses, so edits there save the same way,
@@ -39,8 +41,8 @@ The view id is `board` and its name is `VIEW_LABELS.board`.
 - The toast after a move has **Undo**, and a scene that is already written is marked as moved in
   the Writer. Giving a written scene a new narrator asks first, since its prose keeps the old
   voice.
-- **The plus in a cell** starts a scene there and opens it. Closed without a change, the scene
-  is not kept. With a mouse the plus shows on hover; on a touch screen it shows in empty cells.
+- **The plus in a cell** starts a scene there and opens it with its title selected, ready to be
+  typed over. Closed without a change, the scene is not kept. With a mouse the plus shows on hover; on a touch screen it shows in cells that still need a scene.
 
 `src/domain/story/boardEdit.ts` holds the changes (`moveBoardScene`, `addBoardScene`,
 `sceneInLane`); `src/views/board/useCardDrag.ts` the drag; `BoardLaneRow.tsx` a row.
@@ -63,13 +65,14 @@ the sequence still needs around yours: see [AUTOPILOT.md](AUTOPILOT.md).
 
 ## Fix what must happen in a sequence
 
-A column header opens its sequence (`src/views/board/BeatDialog.tsx`): what the form asks of
-the beat, **What Must Happen** (the author's own words, up to 600 characters, which the planners
+A column header opens its sequence (`src/views/board/BeatDialog.tsx`): what the form asks of the
+beat, **What Must Happen** (the author's own words, up to 600 characters, which the planners
 must deliver as written) and, once the sequence has a plan, **Lock Plan** (the plan is kept when
 the outline is planned again). There is no Save: the text is kept when the box is left and the
-lock when it is switched. Changing the text unlocks the plan, since a locked plan would never
-deliver the new event. The header then carries a pin, a lock, or both. The rules themselves are
-in `docs/STORY_FORMS.md`, "Fixed and locked beats".
+lock when it is switched. Escape closes the box from any field and keeps what was typed.
+Changing the text unlocks the plan, since a locked plan would never deliver the new event. The
+header then carries a pin, a lock, or both. The rules themselves are in `docs/STORY_FORMS.md`,
+"Fixed and locked beats".
 
 ## Changing the shape
 

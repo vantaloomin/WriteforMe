@@ -8,8 +8,9 @@ reading size. It is the scene counterpart of the character reader on the Cast pa
   below `lg`). A text with nothing in it is listed as "Unset" so it can be filled in.
   Names are the ones the card uses. The list is `sceneReaderParts` in
   `src/components/cards/sceneReaderParts.ts`; add a field there.
-- **Editing:** every long text has a pencil that opens the full editor; short fields are edited in
-  place (see `INLINE_FIELDS.md`). Activity, Hinge Moment and Shift can only be edited here. A shift
+- **Editing:** the title is a field, saved when it is left; Escape gives the old one back
+  (`ReaderTitleField`). Every long text has a pencil that opens the full editor; short
+  fields are edited in place (see `INLINE_FIELDS.md`). Activity, Hinge Moment and Shift can only be edited here. A shift
   is typed as one line, `Calm -> Panic`.
 - **Moving:** the arrows and the left/right keys step through the scenes of the same sequence.
   Write opens the scene being read in the Writer.
@@ -20,7 +21,7 @@ reading size. It is the scene counterpart of the character reader on the Cast pa
 
 | File | Holds |
 | --- | --- |
-| `src/components/common/ReaderDialog.tsx` | The frame shared with `CharacterReader`: portal, focus, Escape and arrow keys, header, footer. A new reader fills this instead of copying it. |
+| `src/components/common/ReaderDialog.tsx` | The frame shared with `CharacterReader`: portal, focus, Escape and arrow keys, header, footer. It leaves the field being typed in before it closes or steps, so save on blur and nothing is lost. A new reader fills this instead of copying it. |
 | `src/components/cards/SceneReader.tsx` | The scene's content inside the frame. |
 | `src/components/cards/SceneRow.tsx` | Owns which scene is being read (`siblings` is the sequence's scenes) and saves through the same `onUpdateField` as the card. |
 | `src/components/cards/SceneLensSelect.tsx` | The lens menu, shared by card and reader. |

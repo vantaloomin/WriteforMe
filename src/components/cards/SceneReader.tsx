@@ -10,7 +10,8 @@ import { parseValueShiftInput } from '@/domain/story';
 import { parseMarkdown } from '@/utils';
 import { EditButton } from '../common/EditButton';
 import { InlineChoiceField } from '../common/InlineChoiceField';
-import { ReaderDialog } from '../common/ReaderDialog';
+import { ReaderDialog, leaveField } from '../common/ReaderDialog';
+import { ReaderTitleField } from '../common/ReaderTitleField';
 import { SceneLensSelect, lensLabel } from './SceneLensSelect';
 import {
     SCENE_FIELD_UNSET,
@@ -39,6 +40,8 @@ export interface SceneReaderProps {
     openEditModal?: (title: string, initialValue: string, onSave: (val: string) => void) => void;
     /** Opens the scene in the Writer. */
     onWrite?: () => void;
+    /** The scene was just added: it opens with its title selected. */
+    isNew?: boolean;
 }
 
 const FACT_LABEL = 'text-xs font-semibold text-ink-500 self-start pt-3.5 lg:pt-2';
@@ -56,7 +59,8 @@ export function SceneReader({
     hasNext,
     onPatch,
     openEditModal,
-    onWrite
+    onWrite,
+    isNew
 }: SceneReaderProps) {
     const canEdit = Boolean(openEditModal);
     const parts = sceneReaderParts(scene, canEdit);
@@ -200,7 +204,20 @@ export function SceneReader({
                     {number}
                 </span>
             }
-            title={title}
+            title={
+                canEdit ? (
+                    <ReaderTitleField
+                        key={number}
+                        label="Scene title"
+                        value={title}
+                        isNew={isNew}
+                        plain
+                        onCommit={(val) => onPatch({ title: val }, 'Updated Title')}
+                    />
+                ) : (
+                    title
+                )
+            }
             onClose={onClose}
             onStep={onStep}
             hasPrevious={hasPrevious}
@@ -210,7 +227,10 @@ export function SceneReader({
                     <footer className="flex justify-end px-4 md:px-6 py-3 border-t border-edge">
                         <button
                             type="button"
-                            onClick={onWrite}
+                            onClick={() => {
+                                leaveField();
+                                onWrite();
+                            }}
                             className="bg-surface hover:bg-lift border border-edge-strong text-ink-800 px-4 h-10 rounded-xl text-sm font-bold flex items-center gap-2 cursor-pointer transition-colors"
                         >
                             <Edit3 size={14} className="text-gold-ink" /> Write

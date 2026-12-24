@@ -3,9 +3,10 @@
  * The frame every "read one thing at full size" view shares: a large dialog (full screen on a
  * phone) with a title, previous/next arrows and a close button. Escape closes it, the arrow
  * keys step, and focus goes back to whatever opened it. The character and scene readers fill it.
+ * A field that is being typed in is left first, so what saves on blur is saved on every way out.
  */
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronLeft, ChevronRight, X } from '@/components/icons';
 
@@ -49,6 +50,12 @@ const isTyping = (target: EventTarget | null): boolean =>
     (/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName) ||
         target.getAttribute('role') === 'combobox');
 
+/** Leaves the field that is being typed in, as a press on a button does not on every phone. */
+export function leaveField(): void {
+    const field = document.activeElement;
+    if (isTyping(field)) (field as HTMLElement).blur();
+}
+
 export function ReaderDialog({
     className = '',
     label,
@@ -71,11 +78,21 @@ export function ReaderDialog({
     const closeRef = useRef<HTMLButtonElement | null>(null);
 
     // Focus moves into the dialog and goes back to whatever opened it.
+    const [opener] = useState(() => document.activeElement as HTMLElement | null);
     useEffect(() => {
-        const opener = document.activeElement as HTMLElement | null;
-        closeRef.current?.focus();
+        // A field inside may already have taken it: the name of something just added.
+        if (!rootRef.current?.contains(document.activeElement)) closeRef.current?.focus();
         return () => opener?.focus?.();
-    }, []);
+    }, [opener]);
+
+    const close = () => {
+        leaveField();
+        onClose();
+    };
+    const step = (delta: -1 | 1) => {
+        leaveField();
+        onStep?.(delta);
+    };
 
     useEffect(() => {
         const onKey = (e: KeyboardEvent) => {
@@ -83,11 +100,10 @@ export function ReaderDialog({
             const target = e.target instanceof HTMLElement ? e.target : null;
             const outside =
                 target && target !== document.body && !rootRef.current?.contains(target);
-            if (outside || e.defaultPrevented) return;
-            // Escape still closes from a menu; a text field keeps it for itself.
-            const escapeFromMenu = e.key === 'Escape' && target?.tagName === 'SELECT';
-            if (e.key !== 'Tab' && !escapeFromMenu && (isTyping(target) || onKeyFirst?.(e.key)))
-                return;
+            if (outside || e.defaultPrevented || e.isComposing) return;
+            // A text field keeps its keys, except Escape; one that cancels on it says so above.
+            const typing = isTyping(target) && e.key !== 'Escape';
+            if (e.key !== 'Tab' && (typing || onKeyFirst?.(e.key))) return;
             // Tab stays inside the dialog: the page behind it is not reachable while it is open.
             if (e.key === 'Tab' && rootRef.current) {
                 const stops = Array.from(
@@ -103,7 +119,10 @@ export function ReaderDialog({
                 }
                 return;
             }
-            if (e.key === 'Escape') onClose();
+            if (e.key === 'Escape') {
+                leaveField();
+                onClose();
+            }
             if (target?.getAttribute('role') === 'tab') return;
             if (e.key === 'ArrowLeft' && hasPrevious) onStep?.(-1);
             if (e.key === 'ArrowRight' && hasNext) onStep?.(1);
@@ -121,7 +140,7 @@ export function ReaderDialog({
             aria-modal="true"
             aria-label={label}
             onClick={(e) => {
-                if (e.target === e.currentTarget) onClose();
+                if (e.target === e.currentTarget) close();
             }}
         >
             {/* Only the panel moves. A blurred, animated backdrop redraws the whole page behind it
@@ -134,7 +153,14 @@ export function ReaderDialog({
                 <header className="flex items-center gap-3 px-4 md:px-6 py-3 border-b border-edge">
                     {lead}
                     <div className="min-w-0 flex-1">
-                        <h2 className="font-serif font-bold text-lg leading-snug text-ink-900 line-clamp-2 md:line-clamp-1 break-words">
+                        <h2
+                            // Clamping cuts off the edge of a title that is a field.
+                            className={`font-serif font-bold text-lg leading-snug text-ink-900 ${
+                                typeof title === 'string'
+                                    ? 'line-clamp-2 md:line-clamp-1 break-words'
+                                    : ''
+                            }`}
+                        >
                             {title}
                         </h2>
                         {subtitle && <p className="text-xs text-ink-500 truncate">{subtitle}</p>}
@@ -146,7 +172,7 @@ export function ReaderDialog({
                                 className={READER_ICON_BUTTON}
                                 aria-label={`Previous ${noun}`}
                                 disabled={!hasPrevious}
-                                onClick={() => onStep(-1)}
+                                onClick={() => step(-1)}
                             >
                                 <ChevronLeft size={18} />
                             </button>
@@ -155,7 +181,7 @@ export function ReaderDialog({
                                 className={READER_ICON_BUTTON}
                                 aria-label={`Next ${noun}`}
                                 disabled={!hasNext}
-                                onClick={() => onStep(1)}
+                                onClick={() => step(1)}
                             >
                                 <ChevronRight size={18} />
                             </button>
@@ -166,7 +192,7 @@ export function ReaderDialog({
                         type="button"
                         className={`${READER_ICON_BUTTON} ml-2`}
                         aria-label="Close"
-                        onClick={onClose}
+                        onClick={close}
                     >
                         <X size={18} />
                     </button>

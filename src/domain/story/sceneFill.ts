@@ -10,7 +10,6 @@
 import { decodeXmlEntities, escapeXml, extractTag } from '@/utils';
 import { formatMacroContentLimitsXml } from './actPromptContext';
 import { formatAudioDramaPlanningBlock } from './audioDramaPlanning';
-import { isSceneUnplanned } from './board';
 import { formOf, formSequences } from './form';
 import { formatScenePlannerCraftXml } from './formPrompt';
 import { computeSequenceLengthPlan } from './novelLengthCalculator';
@@ -24,6 +23,15 @@ const list = (value: unknown): Rec[] =>
     Array.isArray(value) ? (value.filter((v) => v && typeof v === 'object') as Rec[]) : [];
 const scenesOf = (story: Rec, seqIdx: number): Rec[] =>
     list(((story.scenes || {}) as Rec)[String(seqIdx)]);
+
+/** The plan fields that make a scene more than a title. */
+const PLAN_FIELDS = ['scene_events', 'synopsis', 'objective', 'goal', 'description', 'summary'];
+
+/** A scene with a title and nothing planned under it. */
+export function isSceneUnplanned(scene: object | null | undefined): boolean {
+    const rec = (scene || {}) as Rec;
+    return !PLAN_FIELDS.some((field) => text(rec[field]));
+}
 
 /** The fields a fill may set. Nothing else in the reply is read. */
 export const SCENE_FILL_FIELDS = [

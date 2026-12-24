@@ -18,6 +18,7 @@ export * from './SegmentedChoice';
 export * from './SizeSlider';
 export * from './Switch';
 export * from './ReaderDialog';
+export * from './ReaderTitleField';
 export * from './ChoiceBar';
 export * from './ProviderSelect';
 export * from './ServiceKeyField';
