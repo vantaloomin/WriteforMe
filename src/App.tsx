@@ -117,8 +117,6 @@ import { AppViewRouter } from '@/views/AppViewRouter';
                 proseModel, setProseModel,
                 getDefaultModelForProvider,
                 callAI,
-                isRunningEditorialHarness,
-                editorialHarnessProgress,
                 enableEditorialHarnessAutopilot,
                 vectorStore, embeddingService,
             } = pipelineDomain;
@@ -192,7 +190,7 @@ import { AppViewRouter } from '@/views/AppViewRouter';
                 openEditModalStable, viewRef,
                 audioAutopilotProgress, setAudioAutopilotProgress,
                 setActivePipelineWork, setPipelineDisplayMode,
-                enableEditorialHarnessAutopilot, isRunningEditorialHarness, editorialHarnessProgress,
+                enableEditorialHarnessAutopilot,
                 ttsStatusRef, ttsPlayingSceneRef,
                 setIsFollowingAudio, isFollowingAudioRef,
                 readerSettings, readerSettingsRef, updateReaderSetting,

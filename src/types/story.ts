@@ -340,6 +340,8 @@ export interface Story {
     narrator_voice_seed?: number;
     acts?: Act[];
     sequences?: Sequence[];
+    /** Sequences planned so far in a run that has not reached the last one. */
+    sequence_draft?: { basis: string; sequences: Sequence[] };
     scenes?: Record<string, SceneBlueprint[]>;
     beats?: Record<string, BeatItem[]>;
     prose?: Record<string, ProseEntry | string>;

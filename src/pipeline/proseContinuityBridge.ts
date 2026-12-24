@@ -52,8 +52,6 @@ export async function runProseContinuityBridge(args: {
     s: number;
     autoP: boolean;
     isManualOrForceRewrite: boolean;
-    initSceneLabel: string;
-    initSceneTitle: string;
     initialSceneSetting: string;
     initialSceneTransitionJump: string;
     initialSceneEntrance: string;
@@ -79,8 +77,6 @@ export async function runProseContinuityBridge(args: {
         s,
         autoP,
         isManualOrForceRewrite,
-        initSceneLabel,
-        initSceneTitle,
         initialSceneSetting,
         initialSceneTransitionJump,
         initialSceneEntrance,
@@ -166,14 +162,6 @@ export async function runProseContinuityBridge(args: {
     }
 
     if (fullPreviousSceneProseText) {
-        ctx.setActivePipelineWork?.({
-            mode: 'novel',
-            phase: 4,
-            elementType: 'scene',
-            seqIdx: seq,
-            sceneIdx: s,
-            title: `Scene ${initSceneLabel}: ${initSceneTitle}`
-        });
         ctx.setLoadingStep('Linking it to the scene before');
         const prevWasBridge = Boolean(previousScene?.is_bridge_scene);
         const upcomingCastStr = Array.isArray(scene.characters_present)

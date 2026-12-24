@@ -4,31 +4,16 @@
  */
 
 import type {
-    NovelProgressEstimate,
     RecentStoryArtifacts,
     RunningWork,
     RunningWorkText,
-    StoryStats,
     VerboseLogEntry
 } from '@/domain/story';
+import type { StoryProgress } from '@/hooks';
 import type { CastMember, Story } from '@/types';
 
-export interface PipelineNextUp {
-    elementType?: string;
-    seqIdx?: number;
-    sceneIdx?: number;
-    title?: string;
-    detail?: string;
-    [key: string]: unknown;
-}
-
-export interface PipelineLatestSequence {
-    title?: string;
-    number?: number | string;
-    plannedScenesCount?: number;
-    summary?: string;
-    dramatic_question?: string;
-}
+/** The part of the story a running or a coming step works on. */
+export type PipelineWorkTarget = Pick<RunningWork, 'elementType' | 'seqIdx' | 'sceneIdx'>;
 
 export interface PipelinePromptLogEntry extends VerboseLogEntry {
     id: string | number;
@@ -144,7 +129,7 @@ export interface PipelineViewProps {
     promptLog: PipelinePromptLogEntry[];
     continuousAutopilot: boolean;
     handleAutopilot: (opts?: { fromSetup?: boolean }) => void | Promise<void>;
-    novelProgress: NovelProgressEstimate;
+    storyProgress: StoryProgress;
     audioProgress: PipelineAudioProgress;
     isAudioAutopilotRunning: boolean;
     isAudioAutopilotQueued: boolean;
@@ -167,25 +152,17 @@ export interface PipelineNovelModeProps {
     story: Story;
     /** What is running, or null while nothing is. */
     runningText: RunningWorkText | null;
-    stats: StoryStats;
     artifacts: RecentStoryArtifacts;
     isNovelGenerating: boolean;
-    activePhaseNum: number;
     activePipelineWork: RunningWork | null;
-    promptLog: PipelinePromptLogEntry[];
     continuousAutopilot: boolean;
-    novelProgress: NovelProgressEstimate;
-    audioProgress: PipelineAudioProgress;
+    storyProgress: StoryProgress;
     isAudioAutopilotRunning: boolean;
-    isAudioAutopilotQueued: boolean;
-    inspectActiveElement: () => void;
-    inspectNextUpElement: () => void;
+    /** Opens the screen of the part a step works on. */
+    openWork: (target: PipelineWorkTarget) => void;
     handleAutopilot: (opts?: { fromSetup?: boolean }) => void | Promise<void>;
-    handleToggleAudioAutopilot: () => void;
     enterReaderMode: (seqIdx?: number, sceneIdx?: number) => void;
-    setPipelineDisplayMode: (mode: string) => void;
     setSelectedSequence: (seqIdx: number | null) => void;
-    setSelectedScene: (sceneIdx: number | null) => void;
     setView: (viewId: string) => void;
 }
 
@@ -206,7 +183,6 @@ export interface PipelineAudioModeProps {
         opts?: { autoplay?: boolean; follow?: boolean }
     ) => void | Promise<void>;
     stopAllAudioPlayback: () => void;
-    setPipelineDisplayMode: (mode: string) => void;
     setSelectedSequence: (seqIdx: number | null) => void;
     setSelectedScene: (sceneIdx: number | null) => void;
     setSettingsTab: (tab: string) => void;

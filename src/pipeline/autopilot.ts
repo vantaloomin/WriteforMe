@@ -63,7 +63,7 @@ function runFacts(ctx: PipelineRuntimeContext, isFromSetup: boolean): AutopilotR
     // The estimate is of the length asked for, which the outline need not match.
     const scenesLeft = isWritten
         ? 0
-        : Math.max(1, progress.estimatedTotalScenes - progress.completedScenes);
+        : Math.max(1, progress.totalScenes - progress.writtenScenes);
     return {
         ...shared,
         spending: runSpending(
@@ -75,7 +75,7 @@ function runFacts(ctx: PipelineRuntimeContext, isFromSetup: boolean): AutopilotR
             hasPaidCheck
         ),
         title: asString(story.title) || 'Untitled Story',
-        isStarted: progress.overallPct > 0,
+        isStarted: nextAutopilotWork(story, true).kind !== 'bible',
         scenesLeft,
         plannedScenesLeft: plannedScenesLeft(story),
         wordsLeft: progress.targetWords - progress.wordsWritten

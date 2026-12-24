@@ -30,7 +30,7 @@ export function PipelineAreaView(props: PipelineAreaViewProps) {
     const { enterReaderMode } = props.readerDomain;
     const {
         audioProgress, handleToggleAudioAutopilot, isAnyAudioPlaying, isAudioAutopilotQueued,
-        isAudioAutopilotRunning, novelProgress, playSceneAudio, stopAllAudioPlayback
+        isAudioAutopilotRunning, playSceneAudio, stopAllAudioPlayback, storyProgress
     } = props.audioDomain;
     const { handleAutopilot } = props.orchestrationDomain;
     const { continuousAutopilot, loading, loadingStep } = props.generation;
@@ -56,7 +56,7 @@ export function PipelineAreaView(props: PipelineAreaViewProps) {
             promptLog={handOff(promptLog)}
             continuousAutopilot={continuousAutopilot}
             handleAutopilot={handleAutopilot}
-            novelProgress={novelProgress}
+            storyProgress={storyProgress}
             audioProgress={handOff(audioProgress)}
             isAudioAutopilotRunning={isAudioAutopilotRunning}
             isAudioAutopilotQueued={isAudioAutopilotQueued}

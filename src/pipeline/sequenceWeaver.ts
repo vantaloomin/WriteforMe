@@ -78,6 +78,7 @@ export async function generateSequences(
         const nextStory = ctx.setStory((prev) => ({
             ...prev,
             sequences: normalizeSequences(plannedSequences, formOf(prev)),
+            sequence_draft: undefined,
             scenes: {},
             beats: {},
             prose: {},

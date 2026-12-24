@@ -4,6 +4,7 @@
  * completion progress, search filtering, duplication, import, and deletion.
  */
 
+import { useMemo } from 'react';
 import type React from 'react';
 import { VIEW_LABELS } from '@/config';
 import {
@@ -22,7 +23,7 @@ import {
     X
 } from '@/components';
 import { seriesBadgeLabel } from '@/domain/series';
-import { calculateStoryStats, getCoverStyleIndex } from '@/domain/story';
+import { calculateStoryStats, computeNovelProgressEstimate, getCoverStyleIndex } from '@/domain/story';
 import type { Story } from '@/types';
 
 export interface LibraryStoryRecord {
@@ -91,10 +92,15 @@ export function LibraryView({
     onSelectStory
 }: LibraryViewProps) {
     // Enrich stories with computed stats
-    const enrichedStories = libraryStories.map((item) => {
-        const stats = calculateStoryStats(item.data);
-        return { ...item, stats };
-    });
+    const enrichedStories = useMemo(
+        () =>
+            libraryStories.map((item) => ({
+                ...item,
+                stats: calculateStoryStats(item.data),
+                writtenPct: computeNovelProgressEstimate(item.data).writtenPct
+            })),
+        [libraryStories]
+    );
 
     // Search filter (covers title, concept, genre, cast names)
     const q = (librarySearchQuery || '').trim().toLowerCase();
@@ -222,18 +228,8 @@ export function LibraryView({
                             ? String((s.series as { title?: string } | undefined)?.title || '')
                             : '';
 
-                        // Sequence-based completion: each sequence contributes equally,
-                        // with partial credit based on completed scenes / total scenes.
-                        const seqPct = (() => {
-                            const seqs = stats.sequencesStatus;
-                            if (!seqs || seqs.length === 0) return 0;
-                            const frac = seqs.reduce(
-                                (sum, sq) => sum + (sq.total > 0 ? sq.completed / sq.total : 0),
-                                0
-                            );
-                            return Math.round((frac / seqs.length) * 100);
-                        })();
-                        const isComplete = seqPct === 100;
+                        const { writtenPct } = item;
+                        const isComplete = writtenPct === 100;
 
                         const defaultDest = stats?.words > 0 ? 'reader' : 'dashboard';
 
@@ -402,7 +398,7 @@ export function LibraryView({
                                         <div className="lib-meta-right">
                                             {initializingStoryId === item.id &&
                                             !isComplete &&
-                                            seqPct === 0 ? (
+                                            writtenPct === 0 ? (
                                                 <span
                                                     className="inline-flex items-center gap-1 text-[0.6875rem] font-mono font-semibold text-gold-ink"
                                                     title="Initializing Story Bible"
@@ -413,24 +409,24 @@ export function LibraryView({
                                             ) : isComplete ? (
                                                 <span
                                                     className="lib-meta-complete"
-                                                    title="All sequences completed"
+                                                    title="Every scene is written"
                                                 >
                                                     <CheckCircle size={12} />
-                                                    Done
+                                                    Written
                                                 </span>
                                             ) : (
                                                 <span
                                                     className="lib-meta-progress"
-                                                    title={`Completion: ${seqPct}%`}
+                                                    title={`${writtenPct}% written`}
                                                 >
                                                     <span className="text-xs font-mono font-medium">
-                                                        {seqPct}%
+                                                        {writtenPct}%
                                                     </span>
                                                     <span className="lib-progress-track">
                                                         <span
                                                             className="lib-progress-fill"
                                                             style={{
-                                                                width: `${Math.max(seqPct, 4)}%`
+                                                                width: `${writtenPct && Math.max(writtenPct, 4)}%`
                                                             }}
                                                         />
                                                     </span>

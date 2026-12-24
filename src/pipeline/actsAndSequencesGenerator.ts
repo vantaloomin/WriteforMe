@@ -107,6 +107,7 @@ export async function generateActsAndSequences(
         const intermediateStoryWithActs = ctx.setStory((prev) => ({
             ...prev,
             acts: actsData,
+            sequence_draft: undefined,
             thread_statuses:
                 asArray(actResult.parsedData.thread_statuses).length > 0
                     ? actResult.parsedData.thread_statuses
@@ -268,6 +269,7 @@ export async function generateActsAndSequences(
                 ...prev,
                 acts: asArray(prev.acts).length > 0 ? prev.acts : actsData,
                 sequences: normalizedSequences,
+                sequence_draft: undefined,
                 memory: updatedMemory,
                 relationships: prev.relationships || nextRels,
                 lore:

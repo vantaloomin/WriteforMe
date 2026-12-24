@@ -195,6 +195,7 @@ export function buildRolledBackStoryState<TStory extends RollbackStoryState>(
         acts: nextActs,
         thread_statuses: nextThreadStatuses,
         sequences: nextSequences,
+        ...(clearSequences ? { sequence_draft: undefined } : {}),
         generation_ranges: nextGenerationRanges,
         scenes: nextScenes,
         length_control: nextLengthControl,

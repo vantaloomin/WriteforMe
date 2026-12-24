@@ -188,7 +188,7 @@ export const wantsLastCheck = (ctx: PipelineRuntimeContext): boolean =>
 
 /** Every scene has text: one editorial pass over the whole story, then the run is over. */
 async function checkFinishedStory(ctx: PipelineRuntimeContext): Promise<boolean> {
-    ctx.setLoadingStep('Editing the story');
+    ctx.setLoadingStep('Running the last check');
     try {
         await runAutonomousEditorialHarness(ctx, {
             mode: 'full_pipeline',

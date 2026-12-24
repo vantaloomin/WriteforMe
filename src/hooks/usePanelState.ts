@@ -21,7 +21,7 @@ export interface UsePipelineViewStateResult {
     /** 'detailed' or a compact layout. */
     pipelineViewMode: string;
     setPipelineViewMode: Setter<string>;
-    /** 'stage' (Novel Control Center) | 'audio' (Audio Production) | 'graph' (Technical Flowchart) */
+    /** 'stage' (Story) | 'audio' (Audio) | 'graph' (All Steps) */
     pipelineDisplayMode: string;
     setPipelineDisplayMode: Setter<string>;
     /** What the pipeline is working on right now, for the live indicator. */

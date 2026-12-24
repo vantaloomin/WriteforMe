@@ -4,8 +4,8 @@
  */
 
 import React from 'react';
-import { BookOpen, Clock, Headphones, Mic, Pause, Radio, Settings, Sparkles, X } from '@/components';
-import { formatAudioDuration } from '@/domain/story';
+import { BookOpen, Clock, Headphones, Mic, Pause, Radio, Settings, X } from '@/components';
+import { formatAudioDuration, shortSequenceName } from '@/domain/story';
 import type { PipelineAudioModeProps } from './pipelineTypes';
 
 type PipelineAudioHeroProps = Pick<
@@ -17,7 +17,6 @@ type PipelineAudioHeroProps = Pick<
     | 'continuousAutopilot'
     | 'handleToggleAudioAutopilot'
     | 'enterReaderMode'
-    | 'setPipelineDisplayMode'
     | 'setSettingsTab'
     | 'setView'
 >;
@@ -30,7 +29,6 @@ export const PipelineAudioHero: React.FC<PipelineAudioHeroProps> = ({
     continuousAutopilot,
     handleToggleAudioAutopilot,
     enterReaderMode,
-    setPipelineDisplayMode,
     setSettingsTab,
     setView,
 }) => {
@@ -55,7 +53,7 @@ export const PipelineAudioHero: React.FC<PipelineAudioHeroProps> = ({
                                 {isAudioAutopilotRunning
                                     ? 'Audio Autopilot Active'
                                     : isAudioAutopilotQueued
-                                      ? 'Audio Autopilot Queued Behind Novel Autopilot'
+                                      ? 'Audio Autopilot Starts After the Writing'
                                       : audioProgress.allAudioComplete
                                         ? 'Full Audio Library Ready'
                                         : 'Audio Studio Standing By'}
@@ -153,7 +151,7 @@ export const PipelineAudioHero: React.FC<PipelineAudioHeroProps> = ({
                             <div className="font-serif font-bold text-base text-ink-900">
                                 {audioAutopilotProgress.currentSeqIdx !== null &&
                                 audioAutopilotProgress.currentSeqIdx !== undefined
-                                    ? `Seq ${audioAutopilotProgress.currentSeqIdx + 1}: ${audioAutopilotProgress.currentSeqTitle} › ${audioAutopilotProgress.currentSceneLabel}: ${audioAutopilotProgress.currentSceneTitle}`
+                                    ? `${shortSequenceName(audioAutopilotProgress.currentSeqIdx + 1, audioAutopilotProgress.currentSeqTitle)} › ${audioAutopilotProgress.currentSceneLabel}: ${audioAutopilotProgress.currentSceneTitle}`
                                     : 'Scanning Story Scenes...'}
                             </div>
                             <div className="flex flex-wrap items-center gap-2">
@@ -198,11 +196,7 @@ export const PipelineAudioHero: React.FC<PipelineAudioHeroProps> = ({
                                 Queued
                             </div>
                             <div className="font-serif font-bold text-base text-ink-900">
-                                Audio Autopilot Will Begin Automatically
-                            </div>
-                            <div className="text-xs text-ink-600">
-                                Waiting for Novel Autopilot to finish drafting and polishing remaining scenes before
-                                generating scene MP3s.
+                                Audio Autopilot starts when the writing is done
                             </div>
                         </div>
                     </div>
@@ -237,8 +231,10 @@ export const PipelineAudioHero: React.FC<PipelineAudioHeroProps> = ({
                             </div>
                             {audioProgress.nextAudioScene && (
                                 <div className="text-xs text-ink-500">
-                                    Seq {audioProgress.nextAudioScene.seqIdx + 1}:{' '}
-                                    {audioProgress.nextAudioScene.seqTitle}
+                                    {shortSequenceName(
+                                        audioProgress.nextAudioScene.seqIdx + 1,
+                                        audioProgress.nextAudioScene.seqTitle
+                                    )}
                                 </div>
                             )}
                         </div>
@@ -275,7 +271,7 @@ export const PipelineAudioHero: React.FC<PipelineAudioHeroProps> = ({
                         ) : continuousAutopilot ? (
                             <>
                                 <Clock size={13} className="text-amber-300" />
-                                <span>Queue Audio After Novel</span>
+                                <span>Start Audio After Writing</span>
                             </>
                         ) : (
                             <>
@@ -308,15 +304,6 @@ export const PipelineAudioHero: React.FC<PipelineAudioHeroProps> = ({
                     >
                         <Settings size={13} />
                         <span>Audio Settings</span>
-                    </button>
-
-                    <button
-                        type="button"
-                        onClick={() => setPipelineDisplayMode('stage')}
-                        className="px-3 py-2 rounded-xl text-xs font-semibold text-ink-600 hover:text-ink-900 transition-colors ml-auto flex items-center gap-1 cursor-pointer"
-                    >
-                        <Sparkles size={13} />
-                        <span>Novel Control Center</span>
                     </button>
                 </div>
             </div>

@@ -15,11 +15,12 @@ import { DashboardProseEngineering } from './DashboardProseEngineering';
 import { DashboardNarrativeThreads } from './DashboardNarrativeThreads';
 import { DashboardContinuityLedger } from './DashboardContinuityLedger';
 import { EditorialSubNav, type EditorialSubNavProps } from '@/components';
-import { calculateStoryStats } from '@/domain/story';
+import { calculateStoryStats, computeNovelProgressEstimate } from '@/domain/story';
 import { DashboardEpistemicPanel } from './DashboardEpistemicPanel';
 import { DashboardFolioSidebar } from './DashboardFolioSidebar';
 import { DashboardSerialPanel } from './DashboardSerialPanel';
 import { DashboardSeriesPanel } from './DashboardSeriesPanel';
+import type { Story } from '@/types';
 import type { DashboardViewProps } from './dashboardTypes';
 
 export function DashboardView({
@@ -88,11 +89,7 @@ export function DashboardView({
     const totalWords = stats.words;
     const readingTimeMin = stats.readingTimeMin;
     const allScenesCount = stats.totalScenes;
-    const draftedScenesCount = stats.completedScenes + stats.draftedScenes;
-    const progressPercent =
-        allScenesCount > 0
-            ? Math.min(100, Math.round((draftedScenesCount / allScenesCount) * 100))
-            : 0;
+    const progress = computeNovelProgressEstimate(story as unknown as Partial<Story>);
 
     const readingHours = Math.floor(readingTimeMin / 60);
     const readingMins = readingTimeMin % 60;
@@ -144,8 +141,7 @@ export function DashboardView({
                     handleToggleAudioAutopilot={handleToggleAudioAutopilot}
                     handleResetStoryStage={handleResetStoryStage}
                     showToast={showToast}
-                    progressPercent={progressPercent}
-                    draftedScenesCount={draftedScenesCount}
+                    progress={progress}
                     allScenesCount={allScenesCount}
                     totalWords={totalWords}
                     readingTimeDisplay={readingTimeDisplay}

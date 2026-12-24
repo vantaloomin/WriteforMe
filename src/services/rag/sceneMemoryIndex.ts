@@ -9,6 +9,7 @@ import { IDB_DATABASES, SCENE_RECALL } from '@/config';
 import { compareSceneCoordinates } from '@/domain/continuity';
 import { cosineSimilarity } from '@/domain/lore';
 import type { StoryMemorySceneEntry } from '@/types';
+import { hashText } from '@/utils';
 import type { EmbeddingService } from './embeddingService';
 import { VectorStore, type VectorRecord } from './vectorStore';
 
@@ -31,12 +32,6 @@ function defaultStore(): VectorStore {
         );
     }
     return sharedStore;
-}
-
-function hash(text: string): string {
-    let h = 5381;
-    for (let i = 0; i < text.length; i++) h = ((h << 5) + h + text.charCodeAt(i)) | 0;
-    return (h >>> 0).toString(36);
 }
 
 export function getDefaultSceneVectorStore(): VectorStore {
@@ -112,7 +107,7 @@ export async function sceneSimilarities(
     if (!storyId || entries.length === 0 || !embedder.isConfigured()) return out;
 
     const label = embedder.getProviderLabel();
-    const stampOf = (entry: StoryMemorySceneEntry) => `${hash(sceneNoteText(entry))}|${label}`;
+    const stampOf = (entry: StoryMemorySceneEntry) => `${hashText(sceneNoteText(entry))}|${label}`;
 
     const all = await store.getAll<SceneVectorMeta>();
     const current = new Map<string, VectorRecord<SceneVectorMeta>>();

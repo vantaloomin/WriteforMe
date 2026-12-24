@@ -346,8 +346,8 @@ describe('Story Domain: directives and progress', () => {
         expect(mapAudioStageToCanonical('synthesizing', 'Chunk 2')).toBe('synthesis');
 
         const estimate = computeNovelProgressEstimate(story);
-        expect(estimate.completedScenes).toBe(1);
-        expect(estimate.overallPct).toBeGreaterThan(0);
+        expect(estimate.writtenScenes).toBe(1);
+        expect(estimate.writtenPct).toBeGreaterThan(0);
 
         const audioEst = computeAudioProductionEstimate(story, { '0-0': { duration: 42, size: 4096 } });
         expect(audioEst.readyCount).toBe(1);

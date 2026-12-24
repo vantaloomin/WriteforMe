@@ -1,17 +1,17 @@
 /**
  * @module views/pipeline/PipelineView
- * Control Center & Visual Pipeline view (`view === 'pipeline'`) with 3-way segmented mode
- * switcher: Novel Creation (`stage`), Audio Production (`audio`), and Technical Graph (`graph`).
+ * Live Progress (`view === 'pipeline'`) in three tabs: Story (`stage`), Audio (`audio`) and
+ * All Steps (`graph`).
  */
 
 import React from 'react';
 import { VIEW_LABELS } from '@/config';
-import { GitBranch, Headphones, Sparkles, Workflow } from '@/components';
-import { calculateStoryStats, describeRunningWork, getRecentStoryArtifacts } from '@/domain/story';
+import { BookOpen, GitBranch, Headphones, Workflow } from '@/components';
+import { describeRunningWork, getRecentStoryArtifacts } from '@/domain/story';
 import { PipelineAudioMode } from './PipelineAudioMode';
 import { PipelineGraphMode } from './PipelineGraphMode';
 import { PipelineNovelMode } from './PipelineNovelMode';
-import type { PipelineNextUp, PipelineViewProps } from './pipelineTypes';
+import type { PipelineViewProps, PipelineWorkTarget } from './pipelineTypes';
 
 export const PipelineView: React.FC<PipelineViewProps> = ({
     view,
@@ -33,7 +33,7 @@ export const PipelineView: React.FC<PipelineViewProps> = ({
     promptLog,
     continuousAutopilot,
     handleAutopilot,
-    novelProgress,
+    storyProgress,
     audioProgress,
     isAudioAutopilotRunning,
     isAudioAutopilotQueued,
@@ -49,17 +49,12 @@ export const PipelineView: React.FC<PipelineViewProps> = ({
 }) => {
     if (view !== 'pipeline') return null;
 
-    const stats = calculateStoryStats(story);
     const artifacts = getRecentStoryArtifacts(story);
     const isNovelGenerating = Boolean(continuousAutopilot || (loading && !isAudioAutopilotRunning));
 
     const runningText = isNovelGenerating ? describeRunningWork(loadingStep, activePipelineWork) : null;
 
-    const navigateTarget = (target: {
-        elementType?: string;
-        seqIdx?: number;
-        sceneIdx?: number;
-    }) => {
+    const openWork = (target: PipelineWorkTarget) => {
         if (target.elementType === 'scene' && target.seqIdx !== undefined && target.sceneIdx !== undefined) {
             setSelectedSequence(target.seqIdx);
             setSelectedScene(target.sceneIdx);
@@ -67,33 +62,19 @@ export const PipelineView: React.FC<PipelineViewProps> = ({
         } else if (target.elementType === 'sequence' && target.seqIdx !== undefined) {
             setSelectedSequence(target.seqIdx);
             setView('sequence_dashboard');
-        } else if (target.elementType === 'character') {
+        } else if (target.elementType === 'character' || target.elementType === 'story') {
             setView('cast');
         } else if (target.elementType === 'editorial') {
             setView('editorial');
-        } else if (target.elementType === 'act') {
+        } else if (target.elementType === 'act' || target.elementType === 'sequence') {
             setView('structure');
         } else {
             setView('dashboard');
         }
     };
 
-    const inspectActiveElement = () => {
-        if (!activePipelineWork) return;
-        navigateTarget(activePipelineWork);
-    };
-
-    const inspectNextUpElement = () => {
-        const nu = novelProgress.nextUp as PipelineNextUp | undefined;
-        if (!nu) return;
-        navigateTarget(nu);
-    };
-
-    const activePhaseNum = activePipelineWork?.phase || 0;
-
     return (
         <div className="max-w-7xl mx-auto space-y-6 animate-fade-in">
-            {/* Live Progress Control Center Header */}
             <div className="flex flex-wrap items-center justify-between gap-4 p-5 sm:p-6 bg-surface rounded-2xl border border-edge shadow-sm">
                 <div className="space-y-1 min-w-0">
                     <h2 className="text-2xl sm:text-3xl font-serif font-bold text-ink-900 flex items-center gap-2.5">
@@ -103,46 +84,36 @@ export const PipelineView: React.FC<PipelineViewProps> = ({
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3">
-                    {/* 3-Way Segmented Switcher: Novel Creation | Audio Production | Technical Graph */}
                     <div className="flex flex-wrap bg-mist-100 p-1 rounded-xl border border-edge-strong gap-0.5">
                         <button
                             type="button"
+                            aria-pressed={pipelineDisplayMode === 'stage'}
                             onClick={() => setPipelineDisplayMode('stage')}
-                            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+                            className={`max-md:min-h-11 px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
                                 pipelineDisplayMode === 'stage'
                                     ? 'bg-btn text-btn-ink shadow-2xs'
                                     : 'text-ink-600 hover:text-ink-900'
                             }`}
                         >
-                            <Sparkles
-                                size={13}
-                                className={pipelineDisplayMode === 'stage' ? 'text-amber-300' : 'text-gold-ink'}
-                            />
-                            <span>Novel Creation</span>
-                            {isNovelGenerating && <span className="w-1.5 h-1.5 rounded-full bg-gold animate-ping ml-0.5" />}
+                            <BookOpen size={13} />
+                            <span>Story</span>
                         </button>
                         <button
                             type="button"
+                            aria-pressed={pipelineDisplayMode === 'audio'}
                             onClick={() => setPipelineDisplayMode('audio')}
-                            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+                            className={`max-md:min-h-11 px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
                                 pipelineDisplayMode === 'audio'
                                     ? 'bg-btn text-btn-ink shadow-2xs'
                                     : 'text-ink-600 hover:text-ink-900'
                             }`}
                         >
-                            <Headphones
-                                size={13}
-                                className={pipelineDisplayMode === 'audio' ? 'text-amber-300' : 'text-plum-600'}
-                            />
-                            <span>Audio Production</span>
+                            <Headphones size={13} />
+                            <span>Audio</span>
                             {isAudioAutopilotRunning ? (
-                                <span className="text-[0.59375rem] font-mono px-1.5 py-0.5 rounded-full bg-gold text-white animate-pulse">
-                                    LIVE
-                                </span>
+                                <span className="w-1.5 h-1.5 rounded-full bg-gold animate-ping ml-0.5" />
                             ) : isAudioAutopilotQueued ? (
-                                <span className="text-[0.59375rem] font-mono px-1.5 py-0.5 rounded-full bg-ember-tint text-ember-800 border border-ember-edge">
-                                    QUEUED
-                                </span>
+                                <span className="font-normal">Queued</span>
                             ) : audioProgress.totalDrafted > 0 ? (
                                 <span
                                     className={`text-[0.625rem] font-mono px-1.5 py-0.5 rounded-full ${
@@ -157,15 +128,16 @@ export const PipelineView: React.FC<PipelineViewProps> = ({
                         </button>
                         <button
                             type="button"
+                            aria-pressed={pipelineDisplayMode === 'graph'}
                             onClick={() => setPipelineDisplayMode('graph')}
-                            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+                            className={`max-md:min-h-11 px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
                                 pipelineDisplayMode === 'graph'
                                     ? 'bg-btn text-btn-ink shadow-2xs'
                                     : 'text-ink-600 hover:text-ink-900'
                             }`}
                         >
                             <GitBranch size={13} />
-                            <span>Technical Graph</span>
+                            <span>All Steps</span>
                         </button>
                     </div>
 
@@ -203,25 +175,16 @@ export const PipelineView: React.FC<PipelineViewProps> = ({
                 <PipelineNovelMode
                     story={story}
                     runningText={runningText}
-                    stats={stats}
                     artifacts={artifacts}
                     isNovelGenerating={isNovelGenerating}
-                    activePhaseNum={activePhaseNum}
                     activePipelineWork={activePipelineWork}
-                    promptLog={promptLog}
                     continuousAutopilot={continuousAutopilot}
-                    novelProgress={novelProgress}
-                    audioProgress={audioProgress}
+                    storyProgress={storyProgress}
                     isAudioAutopilotRunning={isAudioAutopilotRunning}
-                    isAudioAutopilotQueued={isAudioAutopilotQueued}
-                    inspectActiveElement={inspectActiveElement}
-                    inspectNextUpElement={inspectNextUpElement}
+                    openWork={openWork}
                     handleAutopilot={handleAutopilot}
-                    handleToggleAudioAutopilot={handleToggleAudioAutopilot}
                     enterReaderMode={enterReaderMode}
-                    setPipelineDisplayMode={setPipelineDisplayMode}
                     setSelectedSequence={setSelectedSequence}
-                    setSelectedScene={setSelectedScene}
                     setView={setView}
                 />
             )}
@@ -240,7 +203,6 @@ export const PipelineView: React.FC<PipelineViewProps> = ({
                     enterReaderMode={enterReaderMode}
                     playSceneAudio={playSceneAudio}
                     stopAllAudioPlayback={stopAllAudioPlayback}
-                    setPipelineDisplayMode={setPipelineDisplayMode}
                     setSelectedSequence={setSelectedSequence}
                     setSelectedScene={setSelectedScene}
                     setSettingsTab={setSettingsTab}

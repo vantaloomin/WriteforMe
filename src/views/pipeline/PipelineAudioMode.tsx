@@ -6,7 +6,7 @@
 
 import React from 'react';
 import { AlertTriangle, History, Layers, Loader2, Pause, PenTool, Play, Terminal, XCircle } from '@/components';
-import { formatAudioDuration, formatBytesCompact } from '@/domain/story';
+import { formatAudioDuration, formatBytesCompact, shortSequenceName } from '@/domain/story';
 import type { PipelineAudioModeProps } from './pipelineTypes';
 import { PipelineAudioHero } from './PipelineAudioHero';
 import { PipelineAudioStageList } from './PipelineAudioStageList';
@@ -24,7 +24,6 @@ export const PipelineAudioMode: React.FC<PipelineAudioModeProps> = ({
     enterReaderMode,
     playSceneAudio,
     stopAllAudioPlayback,
-    setPipelineDisplayMode,
     setSelectedSequence,
     setSelectedScene,
     setSettingsTab,
@@ -45,7 +44,6 @@ export const PipelineAudioMode: React.FC<PipelineAudioModeProps> = ({
                 continuousAutopilot={continuousAutopilot}
                 handleToggleAudioAutopilot={handleToggleAudioAutopilot}
                 enterReaderMode={enterReaderMode}
-                setPipelineDisplayMode={setPipelineDisplayMode}
                 setSettingsTab={setSettingsTab}
                 setView={setView}
             />
@@ -103,7 +101,7 @@ export const PipelineAudioMode: React.FC<PipelineAudioModeProps> = ({
                                     <div key={seqGrp.seqIdx} className="p-3 rounded-xl bg-inset border border-edge space-y-2">
                                         <div className="flex items-center justify-between gap-2 text-xs">
                                             <span className="font-serif font-bold text-ink-900 truncate">
-                                                Seq {seqGrp.number}: {seqGrp.title}
+                                                {shortSequenceName(seqGrp.number, seqGrp.title)}
                                             </span>
                                             <span className="font-mono text-[0.6875rem] text-ink-500 shrink-0">
                                                 {seqGrp.scenes.filter((s) => s.status === 'ready').length}/

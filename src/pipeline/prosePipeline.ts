@@ -133,8 +133,6 @@ export async function writeSceneProse(
         s,
         autoP,
         isManualOrForceRewrite,
-        initSceneLabel,
-        initSceneTitle,
         initialSceneSetting,
         initialSceneTransitionJump,
         initialSceneEntrance,
