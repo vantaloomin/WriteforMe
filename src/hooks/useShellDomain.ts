@@ -150,14 +150,14 @@ export function useShellDomain(params: UseShellDomainParams) {
 
     // Outline folding and the Structure act tab (Phase 7).
     const outlineCollapse = useOutlineCollapseState();
-    const { setCollapsedActs, setCollapsedBeats, setExpandedBeatAnalysis } = outlineCollapse;
+    const { setCollapsedActs, setOpenBeats, setExpandedBeatAnalysis } = outlineCollapse;
 
     const toggleAct = (idx: number | string) => {
         setCollapsedActs(prev => ({ ...prev, [idx]: !prev[idx] }));
     };
 
     const toggleBeats = (bId: string) => {
-        setCollapsedBeats(prev => ({ ...prev, [bId]: !prev[bId] }));
+        setOpenBeats(prev => ({ ...prev, [bId]: !prev[bId] }));
     };
 
     const toggleBeatAnalysis = (bId: string) => {
@@ -259,6 +259,7 @@ export function useShellDomain(params: UseShellDomainParams) {
     // Pipeline view UI state (Phase 7).
     const pipelineView = usePipelineViewState();
     const setGeneratingSceneKey = usePipelineStore(s => s.setGeneratingSceneKey);
+    const setGeneratingSceneDraft = usePipelineStore(s => s.setGeneratingSceneDraft);
 
     useEffect(() => {
         if (!params.generation.loading) {
@@ -305,7 +306,7 @@ export function useShellDomain(params: UseShellDomainParams) {
         ...setupDraft,
         isLogHydrated,
         ...pipelineView,
-        setGeneratingSceneKey,
+        setGeneratingSceneKey, setGeneratingSceneDraft,
         ttsStatusRef, ttsPlayingSceneRef,
         ...audioFollow,
         ...shellModals,

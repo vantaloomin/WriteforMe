@@ -416,7 +416,7 @@ export const VIEW_LABELS: Record<string, string> = {
     structure: 'Story Outline',
     board: 'Story Board',
     sequence_dashboard: 'Scene Studio',
-    writer: 'Prose Studio',
+    writer: 'Scene Studio',
     directive: 'Request Change',
     editorial: 'Developmental Polish',
     inspector: 'Memory Search',

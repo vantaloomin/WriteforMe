@@ -7,13 +7,13 @@ import {
     ChevronDown,
     ChevronUp,
     Download,
-    Edit3,
     Loader2,
     Pause,
     Play,
     Plus,
     Trash2
 } from '@/components/icons';
+import { VIEW_LABELS } from '@/config';
 import type { SceneRowProps } from './SceneRow';
 
 type SceneRowActionsProps = Pick<
@@ -209,9 +209,9 @@ export function SceneRowActions({
                                 ? 'text-ink-800 hover:text-ink-900 flex items-center gap-1.5 bg-surface border border-edge-strong hover:border-edge-300 px-3 py-1.5 rounded-xl text-xs font-bold shadow-2xs hover:shadow-xs transition-all cursor-pointer'
                                 : 'bg-surface hover:bg-lift border border-edge-strong text-ink-800 px-3.5 py-1.5 rounded-xl text-xs font-bold shadow-2xs hover:shadow-xs transition-all flex items-center gap-1.5 cursor-pointer'
                         }
-                        title="Write Scene"
+                        title={`Open in ${VIEW_LABELS.writer}`}
                     >
-                        <Edit3 size={13} className="text-gold-ink" /> Write
+                        Open
                     </button>
                     <button
                         onClick={() => handleDeleteScene(seqIdx, si)}

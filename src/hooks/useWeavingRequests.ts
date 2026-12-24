@@ -69,9 +69,9 @@ export function useWeavingRequests(params: UseWeavingRequestsParams) {
         }
         if (story.sequences && story.sequences.length >= storySequenceCount(story)) {
             requestConfirm({
-                title: "Rerun Sequence Weaver?",
-                message: "Rerunning the Sequence Weaver will overwrite ALL sequences and subsequent scenes/beats. This cannot be undone.",
-                confirmLabel: "Rerun Weaver",
+                title: "Re-Weave Sequences?",
+                message: "This plans every sequence again and removes all scenes and their prose. This cannot be undone.",
+                confirmLabel: "Re-Weave Sequences",
                 danger: true,
                 onConfirm: () => generateSequences()
             });
@@ -135,9 +135,9 @@ export function useWeavingRequests(params: UseWeavingRequestsParams) {
                 return;
             }
             requestConfirm({
-                title: `Rerun Scene Weaver for Sequence ${seqNum}?`,
-                message: `Rerunning the Scene Weaver will overwrite ALL existing scenes, beats, and drafted prose for Sequence ${seqNum}. This cannot be undone.`,
-                confirmLabel: "Rerun Weaver",
+                title: `Re-Weave Scenes for Sequence ${seqNum}?`,
+                message: `This plans the scenes of Sequence ${seqNum} again and removes its scenes, beats and prose. This cannot be undone.`,
+                confirmLabel: "Re-Weave Scenes",
                 danger: true,
                 onConfirm: () => generateScenes(sIdx)
             });

@@ -4,6 +4,7 @@
  */
 
 import { VIEW_LABELS } from '@/config';
+import { sceneAt, sceneNumber, sceneToOpen } from '@/domain/story';
 import {
     Activity,
     Columns3,
@@ -25,6 +26,8 @@ export interface EditorialSubNavProps {
         cast?: unknown[];
         lore?: unknown[];
         sequences?: Array<{ number?: number }>;
+        scenes?: Record<string, Array<{ number?: unknown }>>;
+        prose?: Record<string, unknown>;
     } | null;
     isInspectorMode?: boolean;
     selectedSequence: number | null;
@@ -33,7 +36,7 @@ export interface EditorialSubNavProps {
 
 interface SubNavItem {
     id: string;
-    targetView?: string;
+    isDisabled?: boolean;
     label: string;
     shortLabel?: string;
     icon: LucideIcon;
@@ -117,11 +120,12 @@ export function EditorialSubNav({
             }
         ];
     } else if (isManuscriptGroup) {
-        const hasSelectedScene = selectedSequence !== null && selectedScene !== null;
-        const seqNum = hasSelectedScene
-            ? story?.sequences?.[selectedSequence]?.number || selectedSequence + 1
-            : null;
-        const scnNum = hasSelectedScene ? selectedScene + 1 : null;
+        // The same scene that Scene Studio itself falls back on: see useSceneToShow.
+        const place = !story
+            ? null
+            : sceneAt(story, selectedSequence, selectedScene)
+              ? { sequence: selectedSequence ?? 0, scene: selectedScene ?? 0 }
+              : sceneToOpen(story);
         items = [
             {
                 id: 'structure',
@@ -141,14 +145,12 @@ export function EditorialSubNav({
             },
             {
                 id: 'writer',
-                targetView: hasSelectedScene ? 'writer' : 'structure',
-                label: VIEW_LABELS.sequence_dashboard,
+                isDisabled: !place,
+                label: VIEW_LABELS.writer,
                 shortLabel: 'Scenes',
                 icon: Feather,
                 badge: null,
-                tooltip: hasSelectedScene
-                    ? `Write and inspect Scene ${seqNum}.${scnNum}`
-                    : 'Select a scene from outline or manuscript tree'
+                tooltip: story && place ? `Open Scene ${sceneNumber(story, place)}` : 'No scenes yet'
             },
             {
                 id: 'directive',
@@ -192,8 +194,9 @@ export function EditorialSubNav({
                         <button
                             key={item.id}
                             type="button"
-                            onClick={() => onSelectView(item.targetView || item.id)}
-                            className={`min-w-0 px-1 xl:px-3 py-1.5 rounded-xl text-[0.6875rem] xl:text-xs font-medium flex flex-col xl:flex-row items-center justify-center xl:justify-start gap-0.5 xl:gap-2 transition-all cursor-pointer whitespace-nowrap active:scale-95 ${
+                            disabled={item.isDisabled && !isActive}
+                            onClick={() => onSelectView(item.id)}
+                            className={`min-w-0 px-1 xl:px-3 py-1.5 rounded-xl text-[0.6875rem] xl:text-xs font-medium flex flex-col xl:flex-row items-center justify-center xl:justify-start gap-0.5 xl:gap-2 transition-all cursor-pointer whitespace-nowrap active:scale-95 disabled:opacity-40 disabled:cursor-default ${
                                 isActive
                                     ? 'bg-gold-tint text-gold-ink font-bold shadow-2xs border border-gold-edge'
                                     : 'text-ink-600 hover:text-ink-900 hover:bg-wash border border-transparent'

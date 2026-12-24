@@ -11,7 +11,7 @@
  */
 
 import { BackToTop } from '@/components';
-import { useOpensAtTop } from '@/hooks';
+import { useOpensAtTop, useSceneToShow } from '@/hooks';
 import { useRef, type RefObject } from 'react';
 import type { UseAudioDomainResult, UseGenerationStatusResult, UseMcpBridgeResult, UseOrchestrationDomainResult, UsePipelineDomainResult, UseReaderDomainResult, UseShellDomainResult, UseStoryDomainResult } from '@/hooks';
 import { CatalogAreaView } from './areas/CatalogAreaView';
@@ -51,6 +51,7 @@ export function AppViewRouter(props: AppViewRouterProps) {
     const mainRef = useRef<HTMLElement>(null);
     const part = view === 'settings' ? settingsTab : view === 'writer' ? `${selectedSequence}-${selectedScene}` : '';
     useOpensAtTop(mainRef, `${view} ${part}`);
+    useSceneToShow({ ...shellDomain, story: storyDomain.story, activeStoryId: storyDomain.activeStoryId });
 
     return (
         <main ref={mainRef} className={`flex-1 overflow-y-auto overflow-x-hidden ${view === 'reader' ? 'p-0 overflow-hidden' : 'p-4 md:p-8'}`}>

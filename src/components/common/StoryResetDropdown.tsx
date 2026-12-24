@@ -10,6 +10,7 @@ import {
     Film,
     Layers,
     List,
+    RefreshCw,
     RotateCcw,
     VolumeX,
     type LucideIcon
@@ -30,6 +31,8 @@ export interface StoryResetDropdownProps {
     align?: 'left' | 'right';
     fullWidth?: boolean;
     dropUp?: boolean;
+    /** Parts that can be made again in one go; they stand above the parts to delete. */
+    remakes?: Array<{ label: string; description: string; onSelect: () => void }>;
 }
 
 interface ResetOption {
@@ -49,7 +52,8 @@ export function StoryResetDropdown({
     compact = false,
     align = 'right',
     fullWidth = false,
-    dropUp = false
+    dropUp = false,
+    remakes = []
 }: StoryResetDropdownProps) {
     const [isOpen, setIsOpen] = useState(false);
     const [menuHorizontalStyle, setMenuHorizontalStyle] = useState<{
@@ -202,7 +206,7 @@ export function StoryResetDropdown({
                 data-testid="story-reset-dropdown-trigger"
                 className={`${fullWidth ? 'w-full justify-between' : 'justify-center'} ${
                     compact ? 'px-3 py-2 text-xs' : 'px-3.5 py-2.5 text-xs'
-                } min-h-[2.375rem] rounded-xl font-bold bg-surface hover:bg-blush-tint border border-edge-strong hover:border-blush-edge text-ink-700 hover:text-blush-800 shadow-2xs transition-all active:scale-95 flex items-center gap-2 disabled:opacity-50 cursor-pointer`}
+                } min-h-11 md:min-h-[2.375rem] rounded-xl font-bold bg-surface hover:bg-blush-tint border border-edge-strong hover:border-blush-edge text-ink-700 hover:text-blush-800 shadow-2xs transition-all active:scale-95 flex items-center gap-2 disabled:opacity-50 cursor-pointer`}
                 title="Roll back the story to an earlier pipeline stage"
             >
                 <span className="flex items-center gap-1.5">
@@ -228,14 +232,26 @@ export function StoryResetDropdown({
                         effectiveDropUp ? 'bottom-full mb-2' : 'top-full mt-2'
                     } w-80 max-w-[calc(100vw-2rem)] max-h-[calc(100vh-2rem)] overflow-y-auto z-50 rounded-2xl border border-edge-strong bg-surface shadow-2xl p-2 space-y-1 animate-fade-in`}
                 >
-                    <div className="px-2.5 py-1.5 border-b border-edge-soft flex items-center justify-between">
-                        <span className="text-[0.6875rem] font-bold uppercase tracking-wider font-mono text-ink-500">
-                            Rollback Stage
-                        </span>
-                        <span className="text-[0.625rem] font-mono text-emerald-700 dark:text-emerald-400">
-                            Keeps uploaded docs &amp; concept
-                        </span>
-                    </div>
+                    {remakes.map(({ label, description, onSelect }) => (
+                        <button
+                            key={label}
+                            type="button"
+                            role="menuitem"
+                            onClick={() => {
+                                setIsOpen(false);
+                                onSelect();
+                            }}
+                            className="w-full text-left px-3 py-2.5 rounded-xl min-h-[2.75rem] flex items-start gap-2.5 transition-colors cursor-pointer hover:bg-wash"
+                        >
+                            <RefreshCw size={15} className="text-gold-ink mt-0.5 shrink-0" />
+                            <span className="flex-1 min-w-0">
+                                <span className="block text-xs font-bold text-ink-900">{label}</span>
+                                <span className="block text-[0.6875rem] text-ink-500 leading-snug mt-0.5">
+                                    {description}
+                                </span>
+                            </span>
+                        </button>
+                    ))}
                     {resetOptions.map((opt) => {
                         const IconComp = opt.icon;
                         return (

@@ -4,13 +4,14 @@
  */
 
 import { useRef } from 'react';
-import { AlertTriangle, Check, CheckCircle2, Edit3, Feather, Highlighter, Image, Loader2, PenTool, RefreshCw, Trash2 } from '@/components';
+import { AlertTriangle, Check, CheckCircle2, Edit3, Highlighter, Image, Loader2, RefreshCw, Trash2 } from '@/components';
 import { useProseEditor } from '@/hooks/useProseEditor';
 import { useSceneChanges } from '@/hooks/useSceneChanges';
 import { countWords, formatReaderProse, readingMinutes } from '@/utils';
 import { ManuscriptReviewDrawer } from './ManuscriptReviewDrawer';
 import { PassageSelectionPopover } from './PassageSelectionPopover';
 import { ProseEditorBox } from './ProseEditorBox';
+import { SceneWithoutText } from './SceneWithoutText';
 import { SecretLeakBanner } from './SecretLeakBanner';
 import type { WriterManuscriptPaneProps, WriterProseRecord } from './writerTypes';
 
@@ -366,24 +367,13 @@ export function ManuscriptProseArea({
                             );
                         })()
                     ) : (
-                        <div className="p-10 text-center min-h-[45vh] flex flex-col justify-center items-center">
-                            <div className="w-14 h-14 rounded-2xl bg-gold-tint border border-gold-edge text-gold-ink flex items-center justify-center mb-4">
-                                <PenTool className="w-6 h-6" />
-                            </div>
-                            <h3 className="text-xl font-bold font-serif text-ink-900 mb-2">Manuscript Canvas Empty</h3>
-                            <p className="text-ink-500 text-sm max-w-md mx-auto mb-6">
-                                Trigger the AI novelist engine to draft publication-ready prose for this scene.
-                            </p>
-                            <div className="flex gap-3">
-                                <button
-                                    onClick={() => handleAutoGenerateScene(selectedSequence, selectedScene)}
-                                    disabled={loading}
-                                    className="px-5 py-2.5 bg-btn hover:bg-btn-hover text-btn-ink rounded-xl text-xs font-bold flex items-center gap-2 shadow-sm transition-all cursor-pointer"
-                                >
-                                    <Feather size={14} className="text-[#C9A96E]" /> Auto-Write Scene Prose
-                                </button>
-                            </div>
-                        </div>
+                        <SceneWithoutText
+                            sceneKey={writerBeatKey}
+                            isBusy={loading}
+                            onWrite={() =>
+                                handleAutoGenerateScene(selectedSequence, selectedScene, { forceFullRewrite: false })
+                            }
+                        />
                     )}
                 </div>
         </>

@@ -42,7 +42,7 @@ export const WriterView: React.FC<WriterViewProps> = ({
     allNarrativeModes,
     enableNarrativeLenses,
     setEnableNarrativeLenses,
-    collapsedBeats,
+    openBeats,
     toggleBeats,
     expandedBeatAnalysis,
     toggleBeatAnalysis,
@@ -122,17 +122,29 @@ export const WriterView: React.FC<WriterViewProps> = ({
         targetTab: string | null = null,
         mutateDraft: ((base: SceneBlueprintDraft) => SceneBlueprintDraft) | null = null
     ) => {
-        const baseDraft =
-            isEditingSceneBlueprint && sceneBlueprintDraft
-                ? sceneBlueprintDraft
-                : buildDraftFromScene(currentScene);
-        const nextDraft = mutateDraft ? mutateDraft(baseDraft) : baseDraft;
-        setSceneBlueprintDraft(nextDraft);
+        const baseDraft = (isEditingSceneBlueprint && sceneBlueprintDraft) || buildDraftFromScene(currentScene);
+        setSceneBlueprintDraft(mutateDraft ? mutateDraft(baseDraft) : baseDraft);
         setIsEditingSceneBlueprint(true);
         setIsBlueprintCollapsed(false);
         setSceneWorkspaceTab('blueprint');
         if (targetTab) setBlueprintActiveTab(targetTab);
     };
+
+    const bento = (
+        <WriterSceneBento
+            story={story}
+            allNarrativeModes={allNarrativeModes}
+            enableNarrativeLenses={enableNarrativeLenses}
+            setEnableNarrativeLenses={setEnableNarrativeLenses}
+            updateSceneBlueprint={updateSceneBlueprint}
+            openEditModal={openEditModal}
+            showToast={showToast}
+            currentScene={currentScene}
+            presentCharList={presentCharList}
+            selectedSequence={selectedSequence}
+            selectedScene={selectedScene}
+        />
+    );
 
     return (
         <div className="max-w-7xl mx-auto space-y-4 animate-fade-in pb-32">
@@ -145,7 +157,6 @@ export const WriterView: React.FC<WriterViewProps> = ({
                 selectedScene={selectedScene}
             />
 
-            {/* 1. Director Card: Inline Seq/Scene + Stepper, Title + 3 Square Action Tiles, Symmetrical 6-Cell Bento Grid */}
             <div className="bg-surface p-4 sm:p-5 rounded-2xl border border-edge shadow-sm">
                 <WriterSceneStepper
                     setView={setView}
@@ -189,22 +200,9 @@ export const WriterView: React.FC<WriterViewProps> = ({
                     selectedSequence={selectedSequence}
                     selectedScene={selectedScene}
                 />
-                <WriterSceneBento
-                    story={story}
-                    allNarrativeModes={allNarrativeModes}
-                    enableNarrativeLenses={enableNarrativeLenses}
-                    setEnableNarrativeLenses={setEnableNarrativeLenses}
-                    updateSceneBlueprint={updateSceneBlueprint}
-                    openEditModal={openEditModal}
-                    showToast={showToast}
-                    currentScene={currentScene}
-                    presentCharList={presentCharList}
-                    selectedSequence={selectedSequence}
-                    selectedScene={selectedScene}
-                />
+                <div className="max-md:hidden mt-3.5 pt-3.5 border-t border-edge">{bento}</div>
             </div>
 
-            {/* 2. Unified Scene Workspace Card (Blueprint | Manuscript | Desktop Split View + Integrated Stale Bar) */}
             {/* Clipped, not hidden: `overflow-hidden` would make this the scroll box and stop the
                 full editor's rewrite bar from sticking to the foot of the window. */}
             <div className="bg-surface rounded-2xl border border-edge shadow-sm overflow-clip">
@@ -224,6 +222,8 @@ export const WriterView: React.FC<WriterViewProps> = ({
                     selectedSequence={selectedSequence}
                     selectedScene={selectedScene}
                 />
+                {/* On a phone the scene's facts are part of its plan, so the text comes first. */}
+                {sceneWorkspaceTab === 'blueprint' && <div className="md:hidden p-4 pb-0">{bento}</div>}
                 <WriterWorkspacePanes
                     story={story}
                     storyRef={storyRef}
@@ -237,7 +237,7 @@ export const WriterView: React.FC<WriterViewProps> = ({
                     setIsEditingSceneBlueprint={setIsEditingSceneBlueprint}
                     sceneBlueprintDraft={sceneBlueprintDraft}
                     setSceneBlueprintDraft={setSceneBlueprintDraft}
-                    collapsedBeats={collapsedBeats}
+                    openBeats={openBeats}
                     toggleBeats={toggleBeats}
                     expandedBeatAnalysis={expandedBeatAnalysis}
                     toggleBeatAnalysis={toggleBeatAnalysis}

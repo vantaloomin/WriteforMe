@@ -4,18 +4,14 @@
  */
 
 import type React from 'react';
-import { ActArchitecturePanel, ChevronDown, ChevronUp, EditButton, Sparkles } from '@/components';
-import { storySequenceCount } from '@/domain/story';
+import { ActArchitecturePanel, ChevronDown, ChevronUp, EditButton } from '@/components';
 import { parseMarkdown } from '@/utils';
 import type { StructureActItem, StructureSequenceItem, StructureViewProps } from './structureViewTypes';
 
 type StructureActSectionProps = Pick<
     StructureViewProps,
-    | 'story'
     | 'setStory'
     | 'toggleAllSequencesInAct'
-    | 'loading'
-    | 'requestSequenceWeaving'
     | 'openEditModal'
 > & {
     act: StructureActItem;
@@ -29,11 +25,8 @@ type StructureActSectionProps = Pick<
 };
 
 export function StructureActSection({
-    story,
     setStory,
     toggleAllSequencesInAct,
-    loading,
-    requestSequenceWeaving,
     openEditModal,
     act,
     idx,
@@ -57,8 +50,7 @@ export function StructureActSection({
                                 className="bg-surface rounded-2xl border border-edge shadow-sm overflow-hidden animate-fade-in space-y-0"
                             >
                                 <div className="p-6 sm:p-7 border-b border-edge bg-inset">
-                                    <div className="flex flex-col lg:flex-row lg:justify-between lg:items-start gap-4">
-                                        <div className="flex-1 min-w-0">
+                                    <div className="min-w-0">
                                             <h3 className="text-2xl font-bold font-serif text-ink-900 flex items-start gap-2 text-wrap">
                                                 <span className="min-w-0 break-words">
                                                     {act.title}
@@ -104,22 +96,6 @@ export function StructureActSection({
                                                 onUpdateAct={patchAct}
                                                 openEditModal={openEditModal}
                                             />
-                                        </div>
-                                        <button
-                                            onClick={() => requestSequenceWeaving()}
-                                            disabled={loading}
-                                            className="shrink-0 bg-btn px-4 py-2.5 rounded-xl font-bold text-xs hover:bg-btn-hover text-btn-ink shadow-sm transition-all active:scale-95 flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed self-start"
-                                        >
-                                            <Sparkles
-                                                size={12}
-                                                className="text-amber-300 fill-current"
-                                            />{' '}
-                                            {!story.sequences || story.sequences.length === 0
-                                                ? 'Weave Sequences'
-                                                : story.sequences.length < storySequenceCount(story)
-                                                  ? 'Complete Sequences'
-                                                  : 'Re-Weave Sequences'}
-                                        </button>
                                     </div>
 
                                     {/* Single Toggle Button beneath Act description & above Sequence list */}

@@ -12,8 +12,7 @@ import {
     Loader2,
     Plus,
     SceneRow,
-    SequenceArchitecturePanel,
-    Sparkles
+    SequenceArchitecturePanel
 } from '@/components';
 import { getStaleMeta, hasSceneProseEntry } from './structureViewHelpers';
 import type { StructureSceneItem, StructureSequenceItem, StructureViewProps } from './structureViewTypes';
@@ -313,12 +312,8 @@ export function StructureActSequenceList({
                                                                     requestSceneWeaving(seqIdx)
                                                                 }
                                                                 disabled={loading}
-                                                                className="shrink-0 bg-[#5B8A72] hover:bg-[#4a725e] px-3.5 py-1.5 rounded-xl font-bold text-xs text-white shadow-2xs transition-all active:scale-95 flex items-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                                                                className="bg-surface hover:bg-wash border border-edge-strong text-ink-700 px-3.5 py-1.5 rounded-xl font-bold text-xs shadow-2xs transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                                                             >
-                                                                <Sparkles
-                                                                    size={11}
-                                                                    fill="currentColor"
-                                                                />{' '}
                                                                 Weave Scenes
                                                             </button>
                                                         )}

@@ -27,7 +27,7 @@ export function WriterAreaView(props: WriterAreaViewProps) {
     } = props.storyDomain;
     const { isRunningEditorialHarness, setEditorialScopeSceneId } = props.pipelineDomain;
     const {
-        activeSceneDropdown, blueprintActiveTab, collapsedBeats, enableNarrativeLenses, expandedBeatAnalysis,
+        activeSceneDropdown, blueprintActiveTab, openBeats, enableNarrativeLenses, expandedBeatAnalysis,
         isEditingSceneBlueprint, isInspectorMode,
         isRunningManualSlopClean, isSceneSplitView, openCritiqueModal, openEditModal, sceneBlueprintDraft,
         sceneWorkspaceTab, selectedScene, selectedSequence, setActiveSceneDropdown, setBlueprintActiveTab,
@@ -75,7 +75,7 @@ export function WriterAreaView(props: WriterAreaViewProps) {
             allNarrativeModes={allNarrativeModes}
             enableNarrativeLenses={enableNarrativeLenses}
             setEnableNarrativeLenses={setEnableNarrativeLenses}
-            collapsedBeats={collapsedBeats}
+            openBeats={openBeats}
             toggleBeats={toggleBeats}
             expandedBeatAnalysis={expandedBeatAnalysis}
             toggleBeatAnalysis={toggleBeatAnalysis}

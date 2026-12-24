@@ -13,6 +13,7 @@ import type { PassageRewriteRequest, PassageRewriteResult } from '@/pipeline/pas
 import { landedChange, landedRanges, setPassageMark, spanRanges, type LandedChange } from './passageMarks';
 import { PassageRewriteForm, quietButton } from './PassageRewriteForm';
 import type { Stage } from './writerTypes';
+import { PROSE_CLASS } from './proseClass';
 
 export interface PassageSelectionPopoverProps {
     seqIdx: number;
@@ -49,8 +50,6 @@ const SETTLE_MS = 200;
 /** Half the menu's width plus a margin, so it never leaves the column. */
 const MENU_HALF_PX = 84;
 
-const PROSE_CLASS =
-    'prose prose-stone max-w-3xl mx-auto font-serif text-[1.125rem] leading-[1.85] text-ink-800 tracking-normal reader-prose select-text cursor-text';
 /** Buttons are finger-sized where the pointer is a finger. */
 const SIZE = { fine: 'px-3 py-1.5 text-xs', coarse: 'min-h-11 px-4 text-sm' };
 const menuButton = 'font-semibold text-ink-800 hover:bg-wash cursor-pointer disabled:opacity-40 disabled:cursor-default';
@@ -257,7 +256,7 @@ export const PassageSelectionPopover: React.FC<PassageSelectionPopoverProps> = (
     const prose = (
         <div
             ref={proseRef}
-            className={PROSE_CLASS}
+            className={`${PROSE_CLASS} cursor-text`}
             onMouseDown={() => (dragging.current = true)}
             onDoubleClick={onDoubleClick}
             dangerouslySetInnerHTML={{ __html: html }}

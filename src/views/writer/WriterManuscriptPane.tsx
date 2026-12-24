@@ -18,7 +18,7 @@ export const WriterManuscriptPane: React.FC<WriterManuscriptPaneProps> = ({
     storyRef,
     setStory,
     isInspectorMode,
-    collapsedBeats,
+    openBeats,
     toggleBeats,
     expandedBeatAnalysis,
     toggleBeatAnalysis,
@@ -56,7 +56,7 @@ export const WriterManuscriptPane: React.FC<WriterManuscriptPaneProps> = ({
                     story={story}
                     writerBeatKey={writerBeatKey}
                     toggleBeats={toggleBeats}
-                    collapsedBeats={collapsedBeats}
+                    openBeats={openBeats}
                     expandedBeatAnalysis={expandedBeatAnalysis}
                     toggleBeatAnalysis={toggleBeatAnalysis}
                     isInspectorMode={isInspectorMode}

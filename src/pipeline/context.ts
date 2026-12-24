@@ -98,6 +98,8 @@ export interface PipelineRuntimeContext {
     setCurrentPipelineStep?: (stepId: number | null) => void;
     setActivePipelineWork?: (work: PipelineRecord | null) => void;
     setGeneratingSceneKey?: (key: string | null) => void;
+    /** Shows the text of the scene being written before it is saved. */
+    setGeneratingSceneDraft?: (text: string) => void;
     setWorldPrimer: (primer: string | null) => void;
     setRagStatus: (status: string) => void;
     getRagStatus: () => string;

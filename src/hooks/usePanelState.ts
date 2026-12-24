@@ -93,8 +93,8 @@ export interface UseOutlineCollapseStateResult {
     /** Collapsed acts in the sidebar outline, keyed by act index. */
     collapsedActs: Record<string, boolean>;
     setCollapsedActs: Setter<Record<string, boolean>>;
-    collapsedBeats: Record<string, boolean>;
-    setCollapsedBeats: Setter<Record<string, boolean>>;
+    openBeats: Record<string, boolean>;
+    setOpenBeats: Setter<Record<string, boolean>>;
     expandedBeatAnalysis: Record<string, boolean>;
     setExpandedBeatAnalysis: Setter<Record<string, boolean>>;
     /** Act shown in the Structure view's tab strip. */
@@ -102,10 +102,11 @@ export interface UseOutlineCollapseStateResult {
     setActiveActTab: Setter<number>;
 }
 
-/** Which acts and beats are folded, and which beat analyses are open. Everything starts unfolded. */
+/** Which acts and beats are folded, and which beat analyses are open. Beats start folded, so a
+ * scene opens on its text; acts start open. */
 export function useOutlineCollapseState(): UseOutlineCollapseStateResult {
     const [collapsedActs, setCollapsedActs] = useState<Record<string, boolean>>({});
-    const [collapsedBeats, setCollapsedBeats] = useState<Record<string, boolean>>({});
+    const [openBeats, setOpenBeats] = useState<Record<string, boolean>>({});
     const [expandedBeatAnalysis, setExpandedBeatAnalysis] = useState<Record<string, boolean>>({});
     const [activeActTab, setActiveActTab] = useState(0);
     return {
@@ -113,8 +114,8 @@ export function useOutlineCollapseState(): UseOutlineCollapseStateResult {
         setActiveActTab,
         collapsedActs,
         setCollapsedActs,
-        collapsedBeats,
-        setCollapsedBeats,
+        openBeats,
+        setOpenBeats,
         expandedBeatAnalysis,
         setExpandedBeatAnalysis
     };

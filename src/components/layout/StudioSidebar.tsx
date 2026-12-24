@@ -23,6 +23,7 @@ import {
 } from '@/components/icons';
 import { APP_VERSION } from '@/config';
 import { hasStoryStarted } from '@/domain/lifecycle';
+import { sceneAt } from '@/domain/story';
 import type { Story } from '@/types';
 import { SidebarStoryTree } from './SidebarStoryTree';
 
@@ -228,7 +229,7 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
                                 </button>
                                 <button
                                     onClick={() => {
-                                        if (selectedSequence !== null && selectedScene !== null) {
+                                        if (sceneAt(story, selectedSequence, selectedScene)) {
                                             setView('writer');
                                         } else {
                                             setView('structure');

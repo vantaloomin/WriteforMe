@@ -209,6 +209,7 @@ export async function writeSceneProse(
             verifyViaToolHints: draftCtx.verifyViaToolHints,
             getProseContext: draftCtx.getProseContext
         });
+        ctx.setGeneratingSceneDraft?.(draftRes.finalProseText);
 
         const qualityRes = await runProseQualityPasses({
             ctx,
@@ -229,6 +230,7 @@ export async function writeSceneProse(
             bannedPhrases,
             finalProseText: draftRes.finalProseText
         });
+        ctx.setGeneratingSceneDraft?.(qualityRes.prose);
 
         const auditRes = await runPostWriteAudits({
             ctx,
@@ -291,10 +293,10 @@ export async function writeSceneProse(
         console.error('Scene prose writing failed:', e);
         // Autopilot says why it stopped itself.
         if (!autoP) {
-            ctx.showToast(`Scene prose writing failed: ${msg}`, 'error');
-            if (ctx.notifyAlert) ctx.notifyAlert(`Scene prose writing failed: ${msg}`);
+            ctx.showToast(`Scene not written: ${msg}`, 'error');
+            if (ctx.notifyAlert) ctx.notifyAlert(`Scene not written: ${msg}`);
             else if (typeof window !== 'undefined' && typeof window.alert === 'function') {
-                window.alert(`Scene prose writing failed: ${msg}`);
+                window.alert(`Scene not written: ${msg}`);
             }
         }
         throw e;
@@ -364,21 +366,13 @@ export async function handleAutoGenerateScene(
         await writeSceneProse(ctx, seq, s, currentStory, false, '', {
             forceFullRewrite: isForceFullRewrite
         });
-        ctx.showToast(
-            isForceFullRewrite
-                ? isAudioDrama
-                    ? 'Audio Drama Script Fully Rewritten!'
-                    : 'Scene Fully Rewritten!'
-                : isAudioDrama
-                  ? 'Audio Drama Script Written!'
-                  : 'Scene Auto-Written!'
-        );
+        ctx.showToast(isForceFullRewrite ? 'Scene rewritten' : 'Scene written');
     } catch (e) {
         const msg = extractErrorMessage(e);
         console.error(e);
-        if (ctx.notifyAlert) ctx.notifyAlert(`Auto-Write Error: ${msg}`);
+        if (ctx.notifyAlert) ctx.notifyAlert(`Scene not written: ${msg}`);
         else if (typeof window !== 'undefined' && typeof window.alert === 'function') {
-            window.alert(`Auto-Write Error: ${msg}`);
+            window.alert(`Scene not written: ${msg}`);
         }
     } finally {
         ctx.setLoading(false);

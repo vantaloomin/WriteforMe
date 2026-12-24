@@ -155,7 +155,7 @@ describe('useShellModals', () => {
 describe('useOutlineCollapseState', () => {
     it('starts with nothing folded', () => {
         const h = mountHook(useOutlineCollapseState);
-        expect(h()).toMatchObject({ collapsedActs: {}, collapsedBeats: {}, expandedBeatAnalysis: {} });
+        expect(h()).toMatchObject({ collapsedActs: {}, openBeats: {}, expandedBeatAnalysis: {} });
         act(() => h().setCollapsedActs({ 0: true }));
         expect(h().collapsedActs).toEqual({ 0: true });
     });
