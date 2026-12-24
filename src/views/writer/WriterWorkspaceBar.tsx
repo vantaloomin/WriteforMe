@@ -6,7 +6,7 @@
 import { AlertTriangle, Compass, FileText, Layers, RefreshCw, Wand2, X } from '@/components';
 import { SCENE_MOVED_REASON } from '@/domain/story';
 import { countWords } from '@/utils';
-import type { WriterProseRecord, WriterViewProps } from './writerTypes';
+import type { WriterProseRecord, WriterProseStaleInfo, WriterViewProps } from './writerTypes';
 
 type WriterWorkspaceBarProps = Pick<
     WriterViewProps,
@@ -46,10 +46,18 @@ export function WriterWorkspaceBar({
     const proseStaleRaw = currentProseObj?.stale;
     const proseStale =
         proseStaleRaw && typeof proseStaleRaw === 'object'
-            ? (proseStaleRaw as { reason?: string; changedFields?: string[] })
+            ? (proseStaleRaw as WriterProseStaleInfo)
             : proseStaleRaw
               ? currentProseObj?.staleInfo || {}
               : null;
+
+    const changedFields = Array.isArray(proseStale?.changedFields) ? proseStale.changedFields : [];
+    const staleLabel = [
+        proseStale?.moved_from ? SCENE_MOVED_REASON : '',
+        changedFields.length > 0 || !proseStale?.moved_from ? 'Blueprint edited since draft' : ''
+    ]
+        .filter(Boolean)
+        .join(' · ');
 
     const rawProsePreview =
         typeof currentProseRaw === 'string'
@@ -143,12 +151,8 @@ export function WriterWorkspaceBar({
                                     proseStale.reason || 'Your blueprint edits are not yet reflected in the scene prose.'
                                 }
                             >
-                                {proseStale.reason === SCENE_MOVED_REASON
-                                    ? SCENE_MOVED_REASON
-                                    : 'Blueprint edited since draft'}
-                                {Array.isArray(proseStale.changedFields) && proseStale.changedFields.length > 0
-                                    ? ` (${proseStale.changedFields.slice(0, 3).join(', ')})`
-                                    : ''}
+                                {staleLabel}
+                                {changedFields.length > 0 ? ` (${changedFields.slice(0, 3).join(', ')})` : ''}
                             </span>
                         </div>
                         <div className="flex items-center gap-1.5 shrink-0">
@@ -176,7 +180,7 @@ export function WriterWorkspaceBar({
                                 type="button"
                                 onClick={() => handleDismissStaleProse(selectedSequence, selectedScene)}
                                 className="text-ember-800 hover:text-ember-950 p-1 rounded-lg hover:bg-ember-edge/20 cursor-pointer"
-                                aria-label="Dismiss stale prose alert"
+                                aria-label="Dismiss"
                                 title="Dismiss"
                             >
                                 <X size={13} className="w-3.5 h-3.5" />

@@ -16,8 +16,8 @@ import {
     type SceneEditableStory
 } from './beatEditing';
 
-/** Why a scene's text wants a look after the scene was moved. */
-export const SCENE_MOVED_REASON = 'Moved since it was written';
+/** Why a scene's text wants a look after its plan was edited. */
+export const BLUEPRINT_EDITED_REASON = 'Scene blueprint was manually edited.';
 
 // ───────────────────────────── Scenes ─────────────────────────────
 
@@ -351,13 +351,15 @@ export function applySceneBlueprintUpdate<T extends SceneEditableStory>(
             (existingProse as { prose?: unknown }).prose ||
             (existingProse as { draft?: unknown }).draft);
     if (changedFields.length > 0 && options.markStale !== false && hasWrittenProse) {
+        const marked = (existingProse as { stale?: Partial<ProseStaleInfo> }).stale;
         nextProse[sceneKey] = {
             ...(typeof existingProse === 'object' ? existingProse : { final: String(existingProse) }),
             stale: {
-                reason: 'Scene blueprint was manually edited.',
-                changedFields,
-                at: now
-            }
+                reason: BLUEPRINT_EDITED_REASON,
+                changedFields: [...new Set([...(marked?.changedFields ?? []), ...changedFields])],
+                at: now,
+                ...(marked?.moved_from ? { moved_from: marked.moved_from } : {})
+            } satisfies ProseStaleInfo
         };
     }
 
@@ -382,6 +384,16 @@ export function dismissStaleProse<T extends SceneEditableStory>(story: T, sequen
         ...story,
         prose: { ...(story.prose || {}), [sceneKey]: cleanedEntry }
     };
+}
+
+/** Why a scene's text may no longer fit its plan or its place. */
+export interface ProseStaleInfo {
+    reason: string;
+    /** Plan fields edited since the text was written. */
+    changedFields: string[];
+    at: number;
+    /** Where the scene stood when it was written ("sequence-scene"), once it has been moved. */
+    moved_from?: string;
 }
 
 /** The text a scene's prose entry holds, whichever shape it was stored in. */
@@ -419,46 +431,4 @@ export function withSceneProseEdited<S extends { prose?: Record<string, unknown>
         delete entry.memory_stale;
     }
     return { ...story, prose: { ...(story.prose || {}), [sceneKey]: entry } };
-}
-
-/** A scene without the parts that only say where it stands. */
-function sceneContent(scene: unknown): string {
-    const content = { ...(scene as Record<string, unknown> | null) };
-    delete content.id;
-    delete content.number;
-    return JSON.stringify(content);
-}
-
-/**
- * Where a scene stands now in its sequence. Autopilot can put new scenes before the one being
- * edited, so an editor that saves late looks its scene up first. Answers `sceneIdx` when no other
- * place holds it.
- */
-export function locateScene(
-    story: SceneEditableStory,
-    seqIdx: number,
-    sceneIdx: number,
-    scene: unknown
-): number {
-    const scenes = story.scenes?.[`${seqIdx}`] || [];
-    if (!scene || scenes[sceneIdx] === scene) return sceneIdx;
-    const wanted = sceneContent(scene);
-    if (sceneContent(scenes[sceneIdx]) === wanted) return sceneIdx;
-    const found = scenes.findIndex((candidate) => sceneContent(candidate) === wanted);
-    return found >= 0 ? found : sceneIdx;
-}
-
-/** Says of a written scene that it stands somewhere else now, so its text may no longer follow. */
-export function markProseMoved<S extends { prose?: Record<string, unknown> }>(story: S, sceneKeys: string[]): S {
-    const moved = sceneKeys.filter((key) => proseEntryText(story.prose?.[key]));
-    if (moved.length === 0) return story;
-    const prose = { ...story.prose };
-    for (const key of moved) {
-        const entry = prose[key];
-        prose[key] = {
-            ...(entry && typeof entry === 'object' ? entry : { final: String(entry) }),
-            stale: { reason: SCENE_MOVED_REASON, changedFields: [], at: Date.now() }
-        };
-    }
-    return { ...story, prose };
 }

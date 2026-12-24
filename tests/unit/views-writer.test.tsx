@@ -110,7 +110,25 @@ describe('Phase 5F: WriterView', () => {
                 pov_character: 'Nora Vale'
             })
         );
-        expect(showToast).toHaveBeenCalledWith('Scene 1 plan saved', 'success');
+        expect(showToast).toHaveBeenCalledWith('Scene 1 blueprint saved', 'success');
+
+        // Cancel with nothing changed just closes; with a changed title it asks first
+        act(() => findButton('Edit').click());
+        act(() => findButton('Cancel').click());
+        expect(container.querySelector('input[type="text"]')).toBeNull();
+
+        act(() => findButton('Edit').click());
+        const box = container.querySelector('input[type="text"]') as HTMLInputElement;
+        act(() => {
+            Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(box, 'Beacon');
+            box.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+        act(() => findButton('Cancel').click());
+        expect(document.body.textContent).toContain('Save your changes?');
+        const discard = [...document.body.querySelectorAll('button')].find((b) => b.textContent === 'Discard')!;
+        act(() => discard.click());
+        expect(updateSceneBlueprint).toHaveBeenCalledTimes(1);
+        expect(container.querySelector('input[type="text"]')).toBeNull();
     });
 
     it('offers Regen Audio when a scene has prose but no finished audio, and holds it while audio plays', () => {

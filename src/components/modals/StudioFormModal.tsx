@@ -4,8 +4,9 @@
  */
 
 import type React from 'react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Plus, X } from '@/components/icons';
+import { useDialogFocus } from '@/hooks/useDialogFocus';
 import { UnsavedQuestion } from './UnsavedQuestion';
 
 export type StudioFormFieldOption = string | { value: string; label: string };
@@ -46,6 +47,8 @@ export function StudioFormModal({
     const [values, setValues] = useState<Record<string, string>>({});
     const [isAsking, setIsAsking] = useState(false);
     const formRef = useRef<HTMLFormElement | null>(null);
+    const dialogRef = useDialogFocus<HTMLDivElement>(isOpen);
+    const titleId = useId();
     const isChanged = fields.some((f) => (values[f.key] ?? '') !== (f.defaultValue ?? ''));
     const close = () => (isChanged ? setIsAsking(true) : onCancel?.());
 
@@ -62,11 +65,11 @@ export function StudioFormModal({
     useEffect(() => {
         if (!isOpen || isAsking) return;
         const handleKeyDown = (e: KeyboardEvent) => {
-            const targetTag = (e.target as HTMLElement | null)?.tagName;
+            const targetTag = (e.target as HTMLElement | null)?.tagName ?? '';
             if (e.key === 'Escape') {
                 e.preventDefault();
                 close();
-            } else if (e.key === 'Enter' && (e.metaKey || e.ctrlKey || targetTag !== 'TEXTAREA')) {
+            } else if (e.key === 'Enter' && (e.metaKey || e.ctrlKey || !/^(TEXTAREA|BUTTON)$/.test(targetTag))) {
                 e.preventDefault();
                 if (onSubmit) onSubmit(values);
             }
@@ -88,9 +91,11 @@ export function StudioFormModal({
 
     return (
         <div
+            ref={dialogRef}
             className="studio-form-modal fixed inset-0 z-[100] flex items-center justify-center bg-stone-950/40 backdrop-blur-md p-4 animate-fade-in"
             role="dialog"
             aria-modal="true"
+            aria-labelledby={titleId}
         >
             <form
                 ref={formRef}
@@ -99,7 +104,7 @@ export function StudioFormModal({
             >
                 <div className="p-5 border-b border-edge-subtle flex justify-between items-start bg-surface-elevated/40">
                     <div>
-                        <h3 className="text-xl font-serif font-bold text-ink-900 tracking-tight">{title}</h3>
+                        <h3 id={titleId} className="text-xl font-serif font-bold text-ink-900 tracking-tight">{title}</h3>
                         {subtitle && (
                             <p className="text-xs text-ink-500 font-sans mt-0.5 leading-relaxed">{subtitle}</p>
                         )}
@@ -107,7 +112,7 @@ export function StudioFormModal({
                     <button
                         type="button"
                         onClick={close}
-                        className="text-ink-400 hover:text-ink-700 p-1.5 rounded-lg hover:bg-wash transition-colors"
+                        className="text-ink-500 hover:text-ink-700 p-1.5 min-h-11 min-w-11 md:min-h-0 md:min-w-0 flex items-center justify-center rounded-lg hover:bg-wash transition-colors shrink-0"
                         aria-label="Close"
                     >
                         <X size={16} />
@@ -121,10 +126,11 @@ export function StudioFormModal({
                             <div key={f.key || idx} className="space-y-1.5">
                                 <label className="block text-xs font-semibold uppercase tracking-wider text-ink-700">
                                     {f.label}
-                                    {f.required && <span className="text-crimson-500 ml-1">*</span>}
+                                    {f.required && <span className="text-rose-500 ml-1">*</span>}
                                 </label>
                                 {f.type === 'textarea' ? (
                                     <textarea
+                                        data-autofocus={idx === 0 || undefined}
                                         rows={f.rows || 3}
                                         value={currentVal}
                                         placeholder={f.placeholder || ''}
@@ -134,6 +140,7 @@ export function StudioFormModal({
                                     />
                                 ) : f.type === 'select' ? (
                                     <select
+                                        data-autofocus={idx === 0 || undefined}
                                         value={currentVal}
                                         required={f.required}
                                         onChange={(e) => handleChange(f.key, e.target.value)}
@@ -151,11 +158,11 @@ export function StudioFormModal({
                                     </select>
                                 ) : (
                                     <input
+                                        data-autofocus={idx === 0 || undefined}
                                         type={f.type || 'text'}
                                         value={currentVal}
                                         placeholder={f.placeholder || ''}
                                         required={f.required}
-                                        autoFocus={idx === 0}
                                         onChange={(e) => handleChange(f.key, e.target.value)}
                                         className="w-full px-3.5 py-2.5 rounded-xl border border-edge-subtle bg-canvas/60 text-sm text-ink-900 focus:outline-none focus:ring-2 focus:ring-accent-500/30 focus:border-accent-500 transition-all font-sans placeholder:text-ink-400"
                                     />
@@ -170,13 +177,13 @@ export function StudioFormModal({
                     <button
                         type="button"
                         onClick={close}
-                        className="px-4 py-2 rounded-xl text-xs font-semibold text-ink-600 hover:text-ink-900 hover:bg-wash transition-colors"
+                        className="px-4 py-2 min-h-11 md:min-h-0 rounded-xl text-xs font-semibold text-ink-600 hover:text-ink-900 hover:bg-wash transition-colors"
                     >
                         {cancelLabel}
                     </button>
                     <button
                         type="submit"
-                        className="px-5 py-2 rounded-xl text-xs font-bold text-btn-ink bg-btn hover:bg-btn-hover shadow-sm transition-all flex items-center gap-1.5 active:scale-95"
+                        className="px-5 py-2 min-h-11 md:min-h-0 rounded-xl text-xs font-bold text-btn-ink bg-btn hover:bg-btn-hover shadow-sm transition-all flex items-center gap-1.5 active:scale-95"
                     >
                         <Plus size={14} />
                         {submitLabel}

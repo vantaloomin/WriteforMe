@@ -61,6 +61,7 @@ function writeNullableInt(key: string, value: number | null): void {
 function defaultToastDurationMs(type: ToastState['type'], options: ShowToastOptions): number {
     if (typeof options.durationMs === 'number') return options.durationMs;
     if (options.bookCard) return 14000;
+    if (options.actionLabel) return 10000;
     return type === 'error' ? 5000 : 3500;
 }
 

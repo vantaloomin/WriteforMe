@@ -112,7 +112,7 @@ export interface UiState {
     librarySortBy: string;
     librarySearchQuery: string;
     matrixView: 'grid' | 'list';
-    /** The Writer's Edits switch: changed text in a scene is marked. */
+    /** The Writer's Changes switch: changed text in a scene is marked. */
     isShowingSceneEdits: boolean;
     toast: ToastState | null;
     /** Toasts that wait for the author, one per destination view, oldest first. */

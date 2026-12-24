@@ -88,7 +88,7 @@ describe('moveBoardScene', () => {
             // Its text was written for another place, so the Writer offers to patch it.
             '1-1': {
                 final: 'It rained.',
-                stale: { reason: SCENE_MOVED_REASON, changedFields: [], at: expect.any(Number) }
+                stale: { reason: SCENE_MOVED_REASON, changedFields: [], at: expect.any(Number), moved_from: expect.any(String) }
             }
         });
         expect(result.story.beats).toEqual({

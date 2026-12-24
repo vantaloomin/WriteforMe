@@ -5,109 +5,11 @@ import {
     handleCascadeSceneToProse,
     runAudioDramaVoiceDirectorPass,
     writeSceneProse,
-    type CallAiFn,
-    type PipelineRuntimeContext,
     type PipelineStory
 } from '@/pipeline';
 import { NARRATIVE_MODES } from '@/config';
-import { DEFAULT_SLOP_CONFIG } from '@/domain/slop';
-import { SCENE_MOVED_REASON } from '@/domain/story';
-import { restorePointStore, storyStore } from '@/services/storage';
-import { useUiStore } from '@/stores';
-
-function makeProseTestContext(
-    initialStory: PipelineStory,
-    callAiImpl: CallAiFn
-): {
-    ctx: PipelineRuntimeContext;
-    getStorySnapshot: () => PipelineStory;
-    toasts: Array<{ message: string; variant?: string; options?: { onAction?: () => void } }>;
-} {
-    let storyState: PipelineStory = { ...initialStory };
-    let ragStatus = 'idle';
-    let isRebuildingRag = false;
-    let ragRev = 0;
-    let feedbackLedger: Record<string, string[]> = {};
-    const toasts: Array<{ message: string; variant?: string; options?: { onAction?: () => void } }> = [];
-
-    const ctx: PipelineRuntimeContext = {
-        getStory: () => storyState,
-        setStory: (updaterOrValue) => {
-            storyState =
-                typeof updaterOrValue === 'function'
-                    ? updaterOrValue(storyState)
-                    : updaterOrValue;
-            return storyState;
-        },
-        getActiveStoryId: () => String(storyState.id || 'story_prose_test'),
-        updateStoryById: async (_id, updaterOrPatch) => {
-            storyState =
-                typeof updaterOrPatch === 'function'
-                    ? updaterOrPatch(storyState)
-                    : { ...storyState, ...updaterOrPatch };
-            return storyState;
-        },
-        getModelSettings: () => ({ apiProvider: 'gemini' }),
-        getEffectiveModelConfig: () => ({
-            provider: 'gemini',
-            model: 'gemini-2.0-flash',
-            isFallback: false
-        }),
-        getApiProvider: () => 'gemini',
-        getEnableReview: () => true,
-        getEnableNarrativeLenses: () => true,
-        getEnableStylePolish: () => false,
-        getEnableAudioDramaDirectionPass: () => true,
-        getSlopConfig: () => ({ ...DEFAULT_SLOP_CONFIG, enableSlopAudit: false }),
-        getBannedPhrases: () => [],
-        getFailedReviewCritiques: () => [],
-        getApiCredentials: () => ({ apiKey: '' }),
-        getFeedbackLedger: () => feedbackLedger,
-        setFeedbackLedger: (updater) => {
-            feedbackLedger =
-                typeof updater === 'function' ? updater(feedbackLedger) : updater;
-        },
-        setFailedReviewCritiques: vi.fn(),
-        setInterventionState: vi.fn(),
-        setLoading: vi.fn(),
-        setLoadingStep: vi.fn(),
-        setActivePipelineWork: vi.fn(),
-        setGeneratingSceneKey: vi.fn(),
-        setWorldPrimer: (primer) => {
-            storyState = { ...storyState, world_primer: primer };
-        },
-        setRagStatus: (s) => {
-            ragStatus = s;
-        },
-        getRagStatus: () => ragStatus,
-        setIsRebuildingRag: (b) => {
-            isRebuildingRag = b;
-        },
-        getIsRebuildingRag: () => isRebuildingRag,
-        getSelectedSequence: () => 0,
-        getSelectedScene: () => 0,
-        showToast: (message, variant, options) => {
-            toasts.push({ message, variant, options });
-        },
-        logPipelineValidation: vi.fn(),
-        logPipelineError: vi.fn(),
-        getVectorStore: () => null,
-        getEmbeddingService: () => null,
-        getRagIndexRevision: () => ragRev,
-        bumpRagIndexRevision: () => {
-            ragRev += 1;
-            return ragRev;
-        },
-        getLoreImportVersion: () => 0,
-        callAI: callAiImpl
-    };
-
-    return {
-        ctx,
-        getStorySnapshot: () => storyState,
-        toasts
-    };
-}
+import { storyStore } from '@/services/storage';
+import { makeProseTestContext } from './helpers/proseTestContext';
 
 describe('pipeline prose, voice director, and surgical patch orchestrators (Phase 6C)', () => {
     beforeEach(() => {
@@ -175,58 +77,6 @@ describe('pipeline prose, voice director, and surgical patch orchestrators (Phas
         const entry = (getStorySnapshot().prose as Record<string, Record<string, unknown>>)['0-0'];
         expect(entry.final).toContain('rusted brass gauge');
         expect(entry.stale).toBeUndefined();
-    });
-
-    it('a patched scene shows its changes, can be undone, and leaves what was done meanwhile', async () => {
-        const text = 'Hannah wiped the glass. She checked the iron gauge. Salt crusted the bezel.';
-        const stale = { changedFields: ['setting'] };
-        const { ctx, getStorySnapshot, toasts } = makeProseTestContext(
-            {
-                id: 'story_cascade_undo',
-                writing_mode: 'novel',
-                scenes: { '0': [{ number: '1.1', title: 'Gauge House', setting: 'Gatehouse' }] },
-                prose: { '0-0': { final: text, stale } }
-            },
-            async () => {
-                // The author edits the title while the call is running.
-                ctx.setStory((prev) => ({ ...prev, title: 'The Salt Clock' }));
-                return `<edits><edit><original>She checked the iron gauge.</original><rewritten>She checked the brass gauge.</rewritten></edit></edits>`;
-            }
-        );
-        const keepPoint = vi.spyOn(restorePointStore, 'add').mockResolvedValue(null as never);
-        useUiStore.setState({ isShowingSceneEdits: false });
-
-        await handleCascadeSceneToProse(ctx, 0, 0);
-        const entry = () => (getStorySnapshot().prose as Record<string, Record<string, unknown>>)['0-0'];
-        expect(entry()).toMatchObject({ before_edits: text, memory_stale: true });
-        expect(getStorySnapshot().title).toBe('The Salt Clock');
-        expect(useUiStore.getState().isShowingSceneEdits).toBe(true);
-        expect(keepPoint.mock.calls[0][3]).toBe('Before patching Scene 1.1');
-        const toast = toasts.at(-1)!;
-        expect(toast.message).toBe('Scene 1.1 updated: 1 change');
-
-        toast.options?.onAction?.();
-        expect(entry()).toEqual({ final: text, stale });
-        expect(getStorySnapshot().title).toBe('The Salt Clock');
-    });
-
-    it('a moved scene is patched to follow its new neighbours', async () => {
-        const callAI = vi.fn<(prompt: string) => Promise<string>>().mockResolvedValue('');
-        const { ctx } = makeProseTestContext(
-            {
-                id: 'story_moved',
-                writing_mode: 'novel',
-                scenes: { '0': [{ number: '1.1', title: 'Storm' }, { number: '1.2', title: 'Arrival' }] },
-                prose: {
-                    '0-0': { final: 'It rained all night.' },
-                    '0-1': { final: 'She arrived.', stale: { reason: SCENE_MOVED_REASON, changedFields: [] } }
-                }
-            },
-            callAI as never
-        );
-        await handleCascadeSceneToProse(ctx, 0, 1);
-        expect(callAI.mock.calls[0][0]).toContain('has been moved');
-        expect(callAI.mock.calls[0][0]).toContain('It rained all night.');
     });
 
     it('runAudioDramaVoiceDirectorPass enhances flat character dialogue lines', async () => {

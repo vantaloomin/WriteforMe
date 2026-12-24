@@ -4,9 +4,8 @@
  * typed is saved as it goes; see `useProseEditor`.
  */
 
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import type { ProseEditor } from '@/hooks/useProseEditor';
-import { countWords } from '@/utils';
 import { PassageRewriteBar } from './PassageRewriteBar';
 import { SelectionEcho } from './SelectionEcho';
 import type { WriterManuscriptPaneProps } from './writerTypes';
@@ -21,17 +20,21 @@ export interface ProseEditorBoxProps
         'selectedSequence' | 'selectedScene' | 'handleRewritePassage' | 'loading'
     > {
     editor: ProseEditor;
+    /** Ends the edit: Esc or Ctrl+Enter in the box. */
+    onDone: () => void;
 }
 
 export function ProseEditorBox({
     editor,
+    onDone,
     selectedSequence,
     selectedScene,
     handleRewritePassage,
     loading
 }: ProseEditorBoxProps) {
     const boxRef = useRef<HTMLTextAreaElement | null>(null);
-    const { draft, setDraft, close, isSaved } = editor;
+    const [isRewriting, setIsRewriting] = useState(false);
+    const { draft, setDraft } = editor;
     return (
         <div className="space-y-4 max-w-3xl mx-auto animate-fade-in py-2">
             <div className="relative">
@@ -40,11 +43,13 @@ export function ProseEditorBox({
                     ref={boxRef}
                     aria-label="Scene text"
                     value={draft}
+                    // What is typed while a passage is rewritten would be lost to the result.
+                    readOnly={isRewriting}
                     onChange={(e) => setDraft(e.target.value)}
                     onKeyDown={(e) => {
                         if (e.key === 'Escape' || ((e.ctrlKey || e.metaKey) && e.key === 'Enter')) {
                             e.preventDefault();
-                            close();
+                            onDone();
                         }
                     }}
                     rows={Math.max(16, draft.split('\n').length + 2)}
@@ -61,11 +66,9 @@ export function ProseEditorBox({
                     textareaRef={boxRef}
                     onRewrite={handleRewritePassage}
                     disabled={loading}
+                    onBusyChange={setIsRewriting}
                 />
             )}
-            <div className="text-xs text-ink-500" role="status">
-                {countWords(draft).toLocaleString()} words{isSaved ? ' · Saved' : ''}
-            </div>
         </div>
     );
 }

@@ -273,7 +273,7 @@ export function UpdateModal({
                 {displayError && (
                     <div className="rounded-xl border border-blush-edge bg-blush-tint px-3.5 py-2.5 flex items-start justify-between gap-2 text-xs text-blush-900">
                         <div className="flex items-start gap-2 min-w-0">
-                            <AlertTriangle size={15} className="text-crimson-600 shrink-0 mt-0.5" />
+                            <AlertTriangle size={15} className="text-rose-600 shrink-0 mt-0.5" />
                             <span className="break-words">{displayError}</span>
                         </div>
                         <button

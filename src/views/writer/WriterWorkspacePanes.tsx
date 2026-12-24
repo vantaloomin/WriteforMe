@@ -6,7 +6,7 @@
 import { buildSceneCharacterStates } from '@/domain/continuity/characterStates';
 import { getSceneActiveCast, locateScene } from '@/domain/story';
 import { useOnLeave } from '@/hooks/useOnLeave';
-import { buildDraftFromScene, sceneFieldsFromDraft } from './sceneBlueprintDraft';
+import { isBlueprintDraftChanged, sceneFieldsFromDraft } from './sceneBlueprintDraft';
 import { WriterBlueprintPane } from './WriterBlueprintPane';
 import { WriterManuscriptPane } from './WriterManuscriptPane';
 import type { WriterActiveCharacterState, WriterBeatRecord, WriterBlueprintPaneProps, WriterCharacterStateFields, WriterSceneRecord, WriterViewProps } from './writerTypes';
@@ -147,13 +147,12 @@ function parseLooseCharacterList(val: unknown): string[] {
         updateSceneBlueprint(selectedSequence, sceneIdx, sceneFieldsFromDraft(sceneBlueprintDraft));
         setIsEditingSceneBlueprint(false);
         setSceneBlueprintDraft(null);
-        showToast(`Scene ${currentScene.number || `${selectedSequence + 1}.${selectedScene + 1}`} plan saved`, 'success');
+        showToast(`Scene ${currentScene.number || `${selectedSequence + 1}.${selectedScene + 1}`} blueprint saved`, 'success');
     };
     // Another scene or page was opened with the plan still in its editor: keep what was typed.
     useOnLeave(`${story.id}/${selectedSequence}-${selectedScene}`, () => {
         const now = storyRef.current;
-        const isChanged =
-            JSON.stringify(sceneBlueprintDraft) !== JSON.stringify(buildDraftFromScene(currentScene));
+        const isChanged = isBlueprintDraftChanged(sceneBlueprintDraft, currentScene);
         if (isEditingSceneBlueprint && isChanged && now.id === story.id) {
             handleSaveBlueprintDraft(locateScene(now, selectedSequence, selectedScene, currentScene));
         }

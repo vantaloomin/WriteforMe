@@ -19,12 +19,12 @@ After Save or Keep the change stays marked in the scene (the new words, or the w
 of a gap where words only came out) with **Undo** under the paragraph. Undo, or Ctrl/Cmd + Z, puts
 the old passage back. Clicking the scene or pressing Esc puts the marks away.
 
-**Edits.** Once a scene has been changed by hand or by a passage rewrite, an **Edits** button
+**Changes.** Once a scene has been changed by hand or by a passage rewrite, a **Changes** button
 (highlighter icon) appears in the scene's bar. It keeps everything that differs from the text the
 scene had before the first edit marked green; **E** flips it when no text box has the key. The
 choice is remembered across scenes and sessions. The earlier text is kept on the scene's prose
 entry as `before_edits` (`withSceneProseEdited`); editing back to it drops it. A scene where more
-than half the text differs is treated as rewritten, not edited, and has no Edits button.
+than half the text differs is treated as rewritten, not edited, and has no Changes button.
 
 A rewrite that keeps fewer than 30% of the original's words is not shown as a redline, because
 word-by-word it would be confetti: the whole new passage is marked instead.
@@ -67,7 +67,7 @@ editable under Settings, Prompts.
 - `src/views/writer/PassageRewriteBar.tsx`: the bar under the full editor.
 - `src/views/writer/SelectionEcho.tsx`: the full editor's selection, drawn under the text box
   while it does not have focus.
-- `src/hooks/useSceneChanges.ts`: the Edits switch and its key; `sceneChangedSpans` in
+- `src/hooks/useSceneChanges.ts`: the Changes switch and its key; `sceneChangedSpans` in
   `passageDiff.ts` finds what to mark.
 - `src/domain/story/sceneEditing.ts` (`withSceneProseEdited`): how either one saves the scene.
 - `tests/unit/passage-rewrite.test.tsx`.

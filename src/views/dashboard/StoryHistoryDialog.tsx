@@ -8,6 +8,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { History, Trash2 } from '@/components';
 import { ReaderDialog } from '@/components/common/ReaderDialog';
+import { StudioConfirmModal } from '@/components/modals/StudioConfirmModal';
 import { restorePointAge, type RestorePointMeta } from '@/domain/story';
 import { restorePointStore, storyStore } from '@/services/storage';
 import type { DashboardStory } from './dashboardTypes';
@@ -51,6 +52,7 @@ export function StoryHistoryDialog({
     const storyId = typeof story?.id === 'string' ? story.id : '';
     const [points, setPoints] = useState<RestorePointMeta[] | null>(null);
     const [confirmId, setConfirmId] = useState<string | null>(null);
+    const [deleting, setDeleting] = useState<RestorePointMeta | null>(null);
     const [busy, setBusy] = useState(false);
 
     const refresh = useCallback(async (): Promise<void> => {
@@ -99,6 +101,7 @@ export function StoryHistoryDialog({
     };
 
     const remove = async (point: RestorePointMeta): Promise<void> => {
+        setDeleting(null);
         await restorePointStore.remove([point.id]);
         await refresh();
     };
@@ -113,6 +116,18 @@ export function StoryHistoryDialog({
             noun="version"
             compact
             onClose={onClose}
+            onKeyFirst={() => deleting !== null}
+            overlay={
+                <StudioConfirmModal
+                    isOpen={deleting !== null}
+                    title="Delete this version?"
+                    message={deleting ? `${deleting.label}, ${restorePointAge(deleting.timestamp, Date.now())}` : ''}
+                    confirmLabel="Delete"
+                    danger
+                    onConfirm={() => deleting && void remove(deleting)}
+                    onCancel={() => setDeleting(null)}
+                />
+            }
             footer={
                 <div className="p-4 border-t border-edge flex justify-end">
                     <button
@@ -143,6 +158,7 @@ export function StoryHistoryDialog({
                                     <>
                                         <button
                                             type="button"
+                                            autoFocus
                                             onClick={() => setConfirmId(null)}
                                             className={`${rowButton} text-ink-600 hover:bg-wash`}
                                         >
@@ -161,7 +177,7 @@ export function StoryHistoryDialog({
                                     <>
                                         <button
                                             type="button"
-                                            onClick={() => void remove(point)}
+                                            onClick={() => setDeleting(point)}
                                             aria-label={`Delete ${point.label}`}
                                             className={`${rowButton} text-ink-500 hover:text-rose-600`}
                                         >

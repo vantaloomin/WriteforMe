@@ -1,9 +1,10 @@
 /**
  * @module components/modals/UnsavedQuestion
- * What a dialog asks when it is closed with something typed in it. Closing with nothing changed
+ * What a dialog or an editor asks when it is closed with something typed in it. Closing with nothing changed
  * never asks.
  */
 
+import { createPortal } from 'react-dom';
 import { StudioConfirmModal } from './StudioConfirmModal';
 
 export interface UnsavedQuestionProps {
@@ -14,9 +15,11 @@ export interface UnsavedQuestionProps {
 }
 
 export function UnsavedQuestion({ isOpen, onSave, onDiscard, onKeepEditing }: UnsavedQuestionProps) {
-    return (
+    if (!isOpen) return null;
+    // On the body: a page's column is a containing block, so `fixed` would stop at it.
+    return createPortal(
         <StudioConfirmModal
-            isOpen={isOpen}
+            isOpen
             title="Save your changes?"
             confirmLabel="Save"
             secondaryLabel="Discard"
@@ -25,6 +28,7 @@ export function UnsavedQuestion({ isOpen, onSave, onDiscard, onKeepEditing }: Un
             onConfirm={onSave}
             onSecondary={onDiscard}
             onCancel={onKeepEditing}
-        />
+        />,
+        document.body
     );
 }

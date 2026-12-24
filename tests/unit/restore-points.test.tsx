@@ -195,6 +195,16 @@ describe('the restore points panel', () => {
         };
         await click('History');
         await vi.waitFor(() => expect(document.body.textContent).toContain('Before rewriting Scene 1.1'));
+
+        // Deleting asks, and Escape answers the question without closing History.
+        await click('Delete Before rewriting Scene 1.1');
+        expect(document.body.textContent).toContain('Delete this version?');
+        await act(async () => {
+            document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        });
+        expect(document.body.textContent).not.toContain('Delete this version?');
+        expect(document.body.textContent).toContain('Before rewriting Scene 1.1');
+
         await click('Restore Before rewriting Scene 1.1');
         expect(setStory).not.toHaveBeenCalled();
         await click('Restore this version');

@@ -70,7 +70,7 @@ export function StudioConfirmModal({
                     <div className="space-y-1">
                         <h3 id={titleId} className="text-lg font-serif font-bold text-ink-900 tracking-tight flex items-center gap-2">
                             {danger ? (
-                                <AlertTriangle size={18} className="text-crimson-600 shrink-0" />
+                                <AlertTriangle size={18} className="text-rose-600 shrink-0" />
                             ) : warning ? (
                                 <AlertTriangle size={18} className="text-amber-500 shrink-0" />
                             ) : null}
@@ -85,7 +85,7 @@ export function StudioConfirmModal({
                     <button
                         type="button"
                         onClick={onCancel}
-                        className="text-ink-400 hover:text-ink-700 p-1.5 rounded-lg hover:bg-wash transition-colors shrink-0"
+                        className="text-ink-500 hover:text-ink-700 p-1.5 min-h-11 min-w-11 md:min-h-0 md:min-w-0 flex items-center justify-center rounded-lg hover:bg-wash transition-colors shrink-0"
                         aria-label="Close"
                     >
                         <X size={16} />
@@ -96,7 +96,7 @@ export function StudioConfirmModal({
                         <button
                             type="button"
                             onClick={onSecondary}
-                            className="mr-auto px-3.5 py-2 rounded-xl text-xs font-semibold text-crimson-600 hover:bg-wash transition-colors"
+                            className="mr-auto px-3.5 py-2 min-h-11 md:min-h-0 rounded-xl text-xs font-semibold text-rose-600 hover:bg-wash transition-colors"
                         >
                             {secondaryLabel}
                         </button>
@@ -104,7 +104,7 @@ export function StudioConfirmModal({
                     <button
                         type="button"
                         onClick={onCancel}
-                        className="px-3.5 py-2 rounded-xl text-xs font-semibold text-ink-600 hover:text-ink-900 hover:bg-wash transition-colors"
+                        className="px-3.5 py-2 min-h-11 md:min-h-0 rounded-xl text-xs font-semibold text-ink-600 hover:text-ink-900 hover:bg-wash transition-colors"
                     >
                         {cancelLabel}
                     </button>
@@ -112,7 +112,7 @@ export function StudioConfirmModal({
                         <button
                             type="button"
                             onClick={onSecondary}
-                            className="px-3.5 py-2 rounded-xl text-xs font-semibold text-ink-800 bg-surface hover:bg-wash border border-edge-strong transition-colors shadow-2xs"
+                            className="px-3.5 py-2 min-h-11 md:min-h-0 rounded-xl text-xs font-semibold text-ink-800 bg-surface hover:bg-wash border border-edge-strong transition-colors shadow-2xs"
                         >
                             {secondaryLabel}
                         </button>
@@ -121,9 +121,9 @@ export function StudioConfirmModal({
                         type="button"
                         data-autofocus
                         onClick={onConfirm}
-                        className={`px-4 py-2 rounded-xl text-xs font-bold shadow-sm transition-all flex items-center gap-1.5 ${
+                        className={`px-4 py-2 min-h-11 md:min-h-0 rounded-xl text-xs font-bold shadow-sm transition-all flex items-center gap-1.5 ${
                             danger
-                                ? 'text-white bg-crimson-600 hover:bg-crimson-700 active:scale-95'
+                                ? 'text-white bg-rose-600 hover:bg-rose-700 active:scale-95'
                                 : 'text-btn-ink bg-btn hover:bg-btn-hover active:scale-95'
                         }`}
                     >

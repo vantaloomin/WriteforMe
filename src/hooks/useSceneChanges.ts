@@ -1,6 +1,6 @@
 /**
  * @module hooks/useSceneChanges
- * The Writer's Edits switch: whether the text the author changed in a scene is kept marked.
+ * The Writer's Changes switch: whether the text the author changed in a scene is kept marked.
  * A scene has changes once a passage edit, rewrite or the full editor has replaced what was
  * written for it (`before_edits` on its prose entry, see `withSceneProseEdited`). The choice is
  * kept in `useUiStore`, across scenes and sessions, and Patch Prose turns it on to show what it

@@ -14,6 +14,7 @@ import {
     insertBeatAfter,
     insertSceneAt,
     markProseMoved,
+    undoSceneMove,
     moveSceneBy,
     removeBeatAt,
     removeSceneAt,
@@ -265,11 +266,10 @@ export function useStoryEditors<TStory extends EditorStory = EditorStory>({
             if (!result.moved) return prev;
             before = prev;
             movedTitle = result.title;
-            return markProseMoved(result.story, [`${sIdx}-${fromIdx}`, `${sIdx}-${toIdx}`]);
+            return markProseMoved(result.story, `${sIdx}-${fromIdx}`, `${sIdx}-${toIdx}`);
         });
 
         if (!before) return;
-        const { scenes, beats, prose } = before as TStory;
         // The open scene stays open, whichever of the two it is.
         const follow = (from: number, to: number) => {
             if (selectedSequence !== sIdx) return;
@@ -281,10 +281,13 @@ export function useStoryEditors<TStory extends EditorStory = EditorStory>({
         showToast(`Moved \u201c${movedTitle}\u201d ${direction < 0 ? 'up' : 'down'}`, 'info', {
             actionLabel: 'Undo',
             onAction: () => {
-                persist(
-                    setStory((prev) => ({ ...prev, scenes, beats, prose })),
-                    'Failed saving scene reorder:'
-                );
+                let undone: TStory | null = null;
+                setStory((prev) => (undone = undoSceneMove(prev, before as TStory, updatedStory)) ?? prev);
+                if (!undone) {
+                    showToast('The story has changed since', 'warning');
+                    return;
+                }
+                persist(undone, 'Failed saving scene reorder:');
                 if (selectedSequence === sIdx) setSelectedScene(selectedScene);
             }
         });

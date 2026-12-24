@@ -3,8 +3,10 @@
  * Scene Blueprint editor and structured 4-tab view (Narrative, Hearts, Craft, Cast).
  */
 
-import React from 'react';
+import React, { useState } from 'react';
 import { Check, Edit3 } from '@/components';
+import { UnsavedQuestion } from '@/components/modals/UnsavedQuestion';
+import { isBlueprintDraftChanged } from './sceneBlueprintDraft';
 import type { WriterBlueprintPaneProps } from './writerTypes';
 import { BlueprintEditCoreTabs } from './BlueprintEditCoreTabs';
 import { BlueprintContinuityEditState } from './BlueprintContinuityEditState';
@@ -33,9 +35,24 @@ export const WriterBlueprintPane: React.FC<WriterBlueprintPaneProps> = ({
     updateCharacterStateForScene,
     openEditModal
 }) => {
+    const [isAsking, setIsAsking] = useState(false);
+    const discard = (): void => {
+        setIsAsking(false);
+        setIsEditingSceneBlueprint(false);
+        setSceneBlueprintDraft(null);
+    };
 
     return (
         <div className={isVisible ? 'block min-w-0' : 'hidden'}>
+            <UnsavedQuestion
+                isOpen={isAsking}
+                onSave={() => {
+                    setIsAsking(false);
+                    handleSaveBlueprintDraft();
+                }}
+                onDiscard={discard}
+                onKeepEditing={() => setIsAsking(false)}
+            />
             {/* 4-Tab Blueprint Sub-Navigation + Inline Edit */}
             <div className="px-3 sm:px-5 pt-2.5 border-b border-edge bg-mist-50/30 flex flex-wrap items-center justify-between gap-x-2">
                 <div className="flex items-center gap-0.5 sm:gap-1 min-w-0">
@@ -75,10 +92,11 @@ export const WriterBlueprintPane: React.FC<WriterBlueprintPaneProps> = ({
                             </button>
                             <button
                                 type="button"
-                                onClick={() => {
-                                    setIsEditingSceneBlueprint(false);
-                                    setSceneBlueprintDraft(null);
-                                }}
+                                onClick={() =>
+                                    isBlueprintDraftChanged(sceneBlueprintDraft, currentScene)
+                                        ? setIsAsking(true)
+                                        : discard()
+                                }
                                 className="bg-surface hover:bg-lift border border-edge-strong text-ink-700 px-2 py-1 rounded-lg text-[0.6875rem] font-bold cursor-pointer"
                             >
                                 Cancel

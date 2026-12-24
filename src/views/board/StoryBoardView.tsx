@@ -24,6 +24,7 @@ import {
     buildStoryBoard,
     moveBoardScene,
     removeSceneAt,
+    undoSceneMove,
     type BoardCard,
     type BoardCell,
     type BoardLaneMode,
@@ -127,17 +128,21 @@ export function StoryBoardView({
         const result = moveBoardScene(before, mode, card, cell);
         if (!result.changed) return;
         const apply = () => {
-            setStory((prev) => moveBoardScene(prev, mode, card, cell).story);
+            let [from, moved]: SceneEditableStory[] = [before, before];
+            setStory((prev) => {
+                from = prev;
+                moved = moveBoardScene(prev, mode, card, cell).story;
+                return moved;
+            });
             if (keepFocus) setFocusKey(`${result.at.seqIdx}-${result.at.sceneIdx}`);
             showToast(`Moved \u201c${card.title}\u201d to ${cellName(cell)}`, 'info', {
                 actionLabel: 'Undo',
                 onAction: () =>
-                    setStory((prev) => ({
-                        ...prev,
-                        scenes: before.scenes,
-                        beats: before.beats,
-                        prose: before.prose
-                    }))
+                    setStory((prev) => {
+                        const undone = undoSceneMove(prev, from, moved);
+                        if (!undone) showToast('The story has changed since', 'warning');
+                        return undone ?? prev;
+                    })
             });
         };
         // Prose keeps the voice it was written in: a new narrator is a rewrite, so ask first.

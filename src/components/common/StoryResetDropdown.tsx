@@ -254,7 +254,7 @@ export function StoryResetDropdown({
                                 <IconComp
                                     size={15}
                                     className={`${
-                                        opt.isFullReset ? 'text-crimson-600' : 'text-gold-ink'
+                                        opt.isFullReset ? 'text-rose-600' : 'text-gold-ink'
                                     } mt-0.5 shrink-0`}
                                 />
                                 <div className="flex-1 min-w-0">

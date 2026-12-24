@@ -149,3 +149,8 @@ export function sceneFieldsFromDraft(d: SceneBlueprintDraft): Record<string, unk
         relationship_shifts: cleanedRels
     };
 }
+
+/** Whether the plan editor holds anything the scene's plan does not. */
+export function isBlueprintDraftChanged(draft: SceneBlueprintDraft | null, sc: WriterSceneRecord): boolean {
+    return draft !== null && JSON.stringify(draft) !== JSON.stringify(buildDraftFromScene(sc));
+}

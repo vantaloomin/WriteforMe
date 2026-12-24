@@ -7,7 +7,6 @@ import {
     formatSceneSummary,
     locateScene,
     proseEntryText,
-    SCENE_MOVED_REASON,
     withSceneProseEdited,
     type SceneEditableStory
 } from '@/domain/story';
@@ -206,6 +205,7 @@ export async function handleCascadeSceneToProse(
     const sceneLabel = asString(sceneObj.number) || `${sIdx + 1}.${scIdx + 1}`;
     const staleInfo = asOptionalRecord(proseEntry?.stale);
     const changedFields = asArray<string>(staleInfo?.changedFields);
+    const isMoved = Boolean(staleInfo?.moved_from);
     const fieldDetails =
         changedFields.length > 0
             ? changedFields
@@ -220,10 +220,13 @@ export async function handleCascadeSceneToProse(
                   .join('\n')
             : formatSceneSummary(sceneObj as unknown as SceneBlueprint);
 
-    const instructions =
-        staleInfo?.reason === SCENE_MOVED_REASON
-            ? movedSceneInstructions(liveStory, sIdx, scIdx, sceneLabel)
-            : `The user manually updated this Scene Blueprint. Surgically update the written prose so every edited blueprint detail below is faithfully dramatized with minimal disruption to unrelated passages:\n\nUpdated / Active Scene Blueprint (${sceneLabel}: "${asString(sceneObj.title) || 'Scene'}"):\n${fieldDetails}\n\nPOV Character: ${asString(sceneObj.pov_character) || 'Unspecified'}\nSetting: ${asString(sceneObj.setting) || 'Unspecified'}\nObjective: ${asString(sceneObj.objective || sceneObj.goal)}\nScene Events:\n${asString(sceneObj.scene_events)}\nEntrance Conditions: ${asString(sceneObj.entrance_conditions)}\nExit Conditions: ${asString(sceneObj.exit_conditions)}\nExit Hook: ${asString(sceneObj.exit_hook)}`;
+    const instructions = [
+        isMoved && movedSceneInstructions(liveStory, sIdx, scIdx, sceneLabel),
+        (!isMoved || changedFields.length > 0) &&
+            `The user manually updated this Scene Blueprint. Surgically update the written prose so every edited blueprint detail below is faithfully dramatized with minimal disruption to unrelated passages:\n\nUpdated / Active Scene Blueprint (${sceneLabel}: "${asString(sceneObj.title) || 'Scene'}"):\n${fieldDetails}\n\nPOV Character: ${asString(sceneObj.pov_character) || 'Unspecified'}\nSetting: ${asString(sceneObj.setting) || 'Unspecified'}\nObjective: ${asString(sceneObj.objective || sceneObj.goal)}\nScene Events:\n${asString(sceneObj.scene_events)}\nEntrance Conditions: ${asString(sceneObj.entrance_conditions)}\nExit Conditions: ${asString(sceneObj.exit_conditions)}\nExit Hook: ${asString(sceneObj.exit_hook)}`
+    ]
+        .filter(Boolean)
+        .join('\n\n');
 
     ctx.setLoading(true);
     ctx.setLoadingStep(
@@ -240,31 +243,50 @@ export async function handleCascadeSceneToProse(
             logName: 'Surgical Prose Editor (Scene Blueprint Cascade)'
         });
         const text = asString(asRecord(asRecord(patched.story.prose)[sId]).final);
-        // The story as it is now, not as it was before the call: the author may have gone on.
-        const keyNow = (story: PipelineStory): string =>
-            `${sIdx}-${locateScene(story as SceneEditableStory, sIdx, scIdx, sceneObj)}`;
-        const withEntry = (story: PipelineStory, entry: Record<string, unknown>): PipelineStory => ({
-            ...story,
-            prose: { ...asRecord(story.prose), [keyNow(story)]: entry }
-        });
-        const updated = ctx.setStory((prev) => {
-            const edited = withSceneProseEdited(prev as SceneEditableStory, keyNow(prev), text) as PipelineStory;
-            // Edits marks what this patch changed, not what was edited before it.
-            const entry = asRecord(asRecord(edited.prose)[keyNow(prev)]);
-            return withEntry(edited, { ...entry, before_edits: before });
-        });
-        const synced = await syncStorySoFarAfterScene(ctx, updated, sIdx, scIdx, { isAutopilot: true });
-        const save = async (story: PipelineStory): Promise<void> => {
-            const id = asString(story.id);
-            if (id) await storyStore.saveStory(id, story);
+        const storyId = asString(liveStory.id);
+        /** Replaces the scene's entry, unless its text is no longer `expected` or another story is open. */
+        const replaceEntry = (
+            expected: string,
+            next: (story: PipelineStory, key: string) => Record<string, unknown>
+        ): PipelineStory | null => {
+            let result: PipelineStory | null = null;
+            ctx.setStory((prev) => {
+                // The scene may have been moved while the call ran.
+                const key = `${sIdx}-${locateScene(prev as SceneEditableStory, sIdx, scIdx, sceneObj)}`;
+                const prose = asRecord(prev.prose);
+                if (asString(prev.id) !== storyId || proseEntryText(prose[key]) !== expected) return prev;
+                result = { ...prev, prose: { ...prose, [key]: next(prev, key) } };
+                return result;
+            });
+            return result;
         };
+        const save = async (story: PipelineStory): Promise<void> => {
+            if (storyId) await storyStore.saveStory(storyId, story);
+        };
+        const updated = replaceEntry(before, (prev, key) => ({
+            ...asRecord(asRecord(withSceneProseEdited(prev as SceneEditableStory, key, text).prose)[key]),
+            // Changes marks what this patch did, not what was edited before it.
+            before_edits: before
+        }));
+        if (!updated) {
+            ctx.showToast(`Scene ${sceneLabel} changed meanwhile, so the patch was not used`, 'warning', {
+                durationMs: 0
+            });
+            return;
+        }
+        const synced = await syncStorySoFarAfterScene(ctx, updated, sIdx, scIdx, { isAutopilot: true });
         await save(synced);
-        useUiStore.getState().setShowingSceneEdits(true);
+        // For now only: the author's own choice in the Writer is what is remembered.
+        useUiStore.setState({ isShowingSceneEdits: true });
         const count = patched.appliedEdits.length;
         ctx.showToast(`Scene ${sceneLabel} updated: ${count} ${count === 1 ? 'change' : 'changes'}`, 'success', {
             durationMs: 0,
             actionLabel: 'Undo',
-            onAction: () => void save(ctx.setStory((prev) => withEntry(prev, asRecord(proseEntry))))
+            onAction: () => {
+                const undone = replaceEntry(text, () => asRecord(proseEntry));
+                if (undone) void save(undone);
+                else ctx.showToast(`Scene ${sceneLabel} has changed since`, 'warning');
+            }
         });
     } catch (err) {
         console.error('Cascade scene-to-prose error:', err);

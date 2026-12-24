@@ -92,6 +92,7 @@ export interface WriterSceneRecord extends SceneBlueprint {
 export interface WriterProseStaleInfo {
     reason?: string;
     changedFields?: string[];
+    moved_from?: string;
 }
 
 export interface WriterProseRecord extends ProseEntry {

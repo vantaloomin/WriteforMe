@@ -4,8 +4,8 @@ Closing something, pressing Escape or going to another page never throws typed t
 
 | Where | What happens |
 | --- | --- |
-| A scene's text (Edit on the Manuscript) | Saved as the author pauses, and when they leave the scene or the page. Ending the edit offers Undo. |
-| A scene's plan (Edit on the Blueprint) | Saved when they leave the scene or the page. Cancel still throws it away. |
+| A scene's text (Edit on the Manuscript) | Saved as the author pauses, at least every five seconds, and when they leave the scene, the page or the tab. "Saved" or "Not saved" stands beside the word count. Ending the edit offers Undo, and Undo offers Redo. |
+| A scene's plan (Edit on the Blueprint) | Saved when they leave the scene or the page. Cancel asks when something was changed. |
 | One field in the large box (`EditModal`) and forms (`StudioFormModal`) | Closing with changes asks: Discard, Keep editing or Save. Closing without changes does not ask. |
 
 A box emptied to be typed in again is not saved until the edit ends, so a pause does not leave a
@@ -13,19 +13,22 @@ scene without text.
 
 ## What a model or a move changes
 
-- **Patch Prose** keeps a restore point, marks what it changed with the Writer's Edits switch, and
-  its message has Undo. It changes that one scene in the story as it is when the call comes back,
-  so work done meanwhile stays.
-- **Moving a scene** in the outline or on the Story Board can be undone from its message. A moved
-  scene that is already written is marked "Moved since it was written"; Patch Prose then changes
-  only what no longer follows from its new neighbours.
+- **A rewrite never lands on newer text.** Patch Prose and the passage rewrites remember the text
+  they were made from. When the scene reads differently by the time they are done, the scene stays
+  as it is and a message says so. Undo in a message follows the same rule.
+- **Patch Prose** keeps a restore point, marks what it changed with the Writer's Changes switch, and
+  its message has Undo.
+- **Moving a scene** in the outline or on the Story Board can be undone from its message. A scene
+  that was already written is marked "Moved since it was written" until it is back in its place;
+  Patch Prose then changes what no longer follows from its new neighbours, along with any plan
+  edits the text still owes.
 - Older versions are under History on the Overview: see [RESTORE_POINTS.md](RESTORE_POINTS.md).
 
 ## Where the code is
 
 - `src/hooks/useProseEditor.ts`: the scene's text. `src/hooks/useOnLeave.ts`: the last action
   when a scene or page is left.
-- `locateScene` in `src/domain/story/sceneEditing.ts`: Autopilot can put scenes before the open
-  one, so a late save looks up where the scene is now.
+- `src/domain/story/sceneMoves.ts`: `locateScene` (Autopilot can put scenes before the open one,
+  so a late save looks up where the scene is now), the mark on a moved scene, and undoing a move.
 - `src/components/modals/UnsavedQuestion.tsx`: the question, for any dialog that holds text.
-- `tests/unit/prose-editor.test.tsx`.
+- `tests/unit/prose-editor.test.tsx` and `tests/unit/patch-prose.test.ts`.
