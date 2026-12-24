@@ -199,7 +199,7 @@ describe('building the world', () => {
         expect(world.callAI.mock.calls.every((c) => c[1] === SAFEGUARD_PROMPTS.worldBuilder && c[2] === true && c[4] === 'structure')).toBe(true);
         expect(String(world.callAI.mock.calls[0][0])).toContain('Title: Tidewrack');
         expect(String(world.callAI.mock.calls[2][0])).toContain('- Causeway Wardens: Tax every crossing.');
-        expect(world.steps[0]).toBe('Building the world: the land…');
+        expect(world.steps[0]).toBe('Building the world: the land');
         expect(world.steps[world.steps.length - 1]).toBe('');
         const mem = world.story().memory as import('@/types').UnifiedStoryMemory;
         expect(mem.version).toBe(1);

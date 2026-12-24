@@ -22,7 +22,6 @@ describe('Phase 5C: Typed Zustand 5 stores and storage hydration', () => {
             loadingStep: '',
             currentPipelineStep: null,
             inspectedStepId: null,
-            generatingSceneKey: null,
             promptLog: []
         });
         hydrateAllStoresFromStorage();

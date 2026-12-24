@@ -317,27 +317,7 @@ export function createSceneProgressHandler(deps: SceneProgressHandlerDeps) {
                 : prev
         );
 
-        if (stageStr === 'synthesizing') {
-            setLoadingStepRef.current(
-                `${sceneLabel}: Synthesizing ${speakerStr || 'audio'} (${curNum}/${totNum})...`
-            );
-        } else if (stageStr === 'encoding') {
-            setLoadingStepRef.current(
-                `${sceneLabel}: Encoding 128kbps master MP3...`
-            );
-        } else if (
-            stageStr === 'rendering' ||
-            stageStr === 'parsing_turns' ||
-            stageStr === 'voice_tournaments' ||
-            stageStr === 'chunk_synthesis' ||
-            stageStr === 'audiomastering' ||
-            stageStr === 'audio_mastering' ||
-            stageStr === 'saving' ||
-            stageStr === 'done'
-        ) {
-            setLoadingStepRef.current(
-                `${sceneLabel}: ${msgStr || `${stageStr} (${curNum}/${totNum || 100})`}`
-            );
-        }
+        const isRecording = stageStr === 'synthesizing' && Number(totNum) > 0;
+        setLoadingStepRef.current(isRecording ? `${sceneLabel}, line ${curNum} of ${totNum}` : sceneLabel);
     };
 }

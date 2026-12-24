@@ -6,6 +6,7 @@ export * from './EditButton';
 export * from './EditorialSubNav';
 export * from './HumanStructuredValue';
 export * from './LiveCreationIsland';
+export * from './TimeTaken';
 export * from './pipelineSteps';
 export * from './StoryFormName';
 export * from './StoryResetDropdown';

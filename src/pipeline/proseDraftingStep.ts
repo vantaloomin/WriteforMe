@@ -164,7 +164,7 @@ export async function runSceneDraftingStep(args: {
     let rawDraft = '';
 
     try {
-        ctx.setLoadingStep(`Agentic Writer: Crafting scene prose via ${targetProvider}...`);
+        ctx.setLoadingStep('Writing the text');
         const agenticResult = await callAgenticLoop({
             provider: targetProvider,
             model: modelToUse,

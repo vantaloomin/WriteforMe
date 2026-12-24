@@ -13,13 +13,11 @@ import { PipelineNovelStepCards } from './PipelineNovelStepCards';
 
 export const PipelineNovelMode: React.FC<PipelineNovelModeProps> = ({
     story,
-    activeInfo,
+    runningText,
     stats,
     artifacts,
-    activeWorkBreadcrumb,
     isNovelGenerating,
     activePhaseNum,
-    loadingStep,
     activePipelineWork,
     promptLog,
     continuousAutopilot,
@@ -46,10 +44,8 @@ export const PipelineNovelMode: React.FC<PipelineNovelModeProps> = ({
             {/* Hero Control Card: Full Novel Progress + Working On Right Now + Controls */}
             <PipelineNovelHero
                 story={story}
-                activeInfo={activeInfo}
-                activeWorkBreadcrumb={activeWorkBreadcrumb}
+                runningText={runningText}
                 isNovelGenerating={isNovelGenerating}
-                loadingStep={loadingStep}
                 activePipelineWork={activePipelineWork}
                 continuousAutopilot={continuousAutopilot}
                 novelProgress={novelProgress}

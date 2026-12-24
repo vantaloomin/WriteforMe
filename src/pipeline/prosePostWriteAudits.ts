@@ -164,7 +164,7 @@ export async function runPostWriteAudits(args: {
                 errors: auditReasonList
             }
         );
-        ctx.setLoadingStep('Surgical Editor: Cleaning AI slop & banned patterns in scene...');
+        ctx.setLoadingStep('Removing stock phrases');
         const surgicalPrompt = `
 <original_text>
 ${finalProseText}
@@ -260,9 +260,7 @@ ${auditLines}
     // TIER 4: DEDICATED CONTINUITY AUDITOR
     if (enableReview && finalProseText && finalProseText.length > 100) {
         try {
-            ctx.setLoadingStep(
-                'Continuity Auditor: Checking physical, spatial, and relational continuity against Active State...'
-            );
+            ctx.setLoadingStep('Checking facts, places and people');
             const activeStateForAudit = compileActiveState(
                 storyToUse as ContinuityStoryState,
                 scene as unknown as SceneBlueprint,

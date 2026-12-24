@@ -12,7 +12,7 @@ import {
     type GesmBeliefModalState,
     type GesmPropositionModalState
 } from '@/components';
-import { usePipelineStore } from '@/stores';
+import { useSceneWritingStore } from '@/stores';
 import type { Story } from '@/types';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -137,11 +137,11 @@ describe('Phase 5H: StudioSidebar, StudioHeader, and remaining modals', () => {
 
         // The scene being written is marked, and the open page does not change
         expect(container.querySelector('[aria-label="Being written now"]')).toBeNull();
-        act(() => usePipelineStore.getState().setGeneratingSceneKey('0-0'));
+        act(() => useSceneWritingStore.getState().setSceneKey('0-0'));
         expect(
             container.querySelector('[aria-label="Being written now"]')?.closest('button')?.textContent
         ).toContain('1.1. Signal Fire');
-        act(() => usePipelineStore.getState().setGeneratingSceneKey(null));
+        act(() => useSceneWritingStore.getState().setSceneKey(null));
 
         // Collapse toggle
         const collapseBtn = container.querySelector('button[aria-label="Collapse sidebar"]') as HTMLButtonElement;
@@ -171,11 +171,9 @@ describe('Phase 5H: StudioSidebar, StudioHeader, and remaining modals', () => {
                 continuousAutopilot={false}
                 handleAutopilot={handleAutopilot}
                 isAudioAutopilotRunning={false}
+                handleToggleAudioAutopilot={vi.fn()}
                 isMcpConnected={true}
                 activePipelineWork={null}
-                novelProgress={{ overallPct: 40 }}
-                audioAutopilotProgress={null}
-                audioProgress={{ overallPct: 0 }}
                 setPipelineDisplayMode={vi.fn()}
             />
         );

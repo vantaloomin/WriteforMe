@@ -18,10 +18,10 @@ import {
     asOptionalRecord,
     asRecord,
     asString,
-    extractErrorMessage,
     type PipelineRuntimeContext,
     type PipelineStory
 } from './context';
+import { reportStepFailure } from './stepNotices';
 import { markRestorePoint } from './restorePoint';
 import { syncStorySoFarAfterScene } from './storySoFar';
 import { applySurgicalProsePatch } from './surgicalPatch';
@@ -229,9 +229,7 @@ export async function handleCascadeSceneToProse(
         .join('\n\n');
 
     ctx.setLoading(true);
-    ctx.setLoadingStep(
-        `Surgical Editor: Cascading blueprint changes to Scene ${sceneLabel} prose...`
-    );
+    ctx.setLoadingStep(`Fitting scene ${sceneLabel} to its new plan`);
     try {
         await markRestorePoint(ctx, `Before patching Scene ${sceneLabel}`, liveStory);
         const patched = await applySurgicalProsePatch(ctx, {
@@ -289,11 +287,7 @@ export async function handleCascadeSceneToProse(
             }
         });
     } catch (err) {
-        console.error('Cascade scene-to-prose error:', err);
-        ctx.showToast(
-            `Failed cascading blueprint changes to prose: ${extractErrorMessage(err)}`,
-            'error'
-        );
+        reportStepFailure(ctx, `Scene ${sceneLabel} not updated`, err);
     } finally {
         ctx.setLoading(false);
         ctx.setLoadingStep('');

@@ -12,7 +12,7 @@ export function useKeepsPlace(isReplaced: boolean) {
     useEffect(() => {
         if (!isReplaced || !wasPressed.current) return;
         wasPressed.current = false;
-        if (document.activeElement === document.body) placeRef.current?.focus();
+        if (document.activeElement === document.body) placeRef.current?.focus({ preventScroll: true });
     }, [isReplaced]);
     return {
         placeRef,

@@ -1,0 +1,20 @@
+/**
+ * @module pipeline/stepNotices
+ * What the author hears when a step they started ends: one notice. A failure stays until it is
+ * dismissed. A result links to its page when the author has moved to another one meanwhile.
+ * Autopilot steps say nothing here: the header shows them, and the run says why it ended.
+ */
+
+import { isModelStop } from '@/services/llm';
+import { extractErrorMessage, type PipelineRuntimeContext } from './context';
+
+export function reportStepDone(ctx: PipelineRuntimeContext, message: string, goTo: string): void {
+    ctx.showToast(message, 'success', { goTo });
+}
+
+/** A Stop press is not a failure and is left to the Stop button to answer. */
+export function reportStepFailure(ctx: PipelineRuntimeContext, what: string, error: unknown): void {
+    if (isModelStop(error)) return;
+    console.error(`${what}:`, error);
+    ctx.showToast(`${what}: ${extractErrorMessage(error)}`, 'error', { durationMs: 0 });
+}

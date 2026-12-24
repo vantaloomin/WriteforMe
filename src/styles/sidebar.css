@@ -20,6 +20,11 @@
             color: var(--text-primary);
         }
 
+        .nav-btn:disabled {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
         .nav-btn.active {
             background-color: var(--nav-active-bg);
             color: var(--gold-ink);

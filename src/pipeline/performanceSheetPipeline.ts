@@ -138,7 +138,7 @@ export async function handleTagScenePerformance(
     }
 
     ctx.setIsDirectingVoices?.(true);
-    ctx.setLoadingStep(`Casting the lines of Sequence ${seq + 1}, Scene ${s + 1}...`);
+    ctx.setLoadingStep(`Choosing who says each line in scene ${seq + 1}.${s + 1}`);
     try {
         const result = await tagScenePerformance(ctx, { proseText, story: liveStory, seq, s });
         if (!result) {

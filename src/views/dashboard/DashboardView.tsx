@@ -42,7 +42,6 @@ export function DashboardView({
     readingProgress,
     enterReaderMode,
     loading,
-    loadingStep,
     initializingStoryId,
     continuousAutopilot,
     isRunningEditorialHarness,
@@ -155,12 +154,9 @@ export function DashboardView({
                 {/* RIGHT COLUMN: Rich Editorial Canvas (Full-Width Stacked Structure) */}
                 <div className="contents xl:block flex-1 xl:space-y-6 min-w-0 w-full">
                     <DashboardInitializationBanner
-                        setView={setView}
                         story={story}
                         loading={loading}
-                        loadingStep={loadingStep}
                         initializingStoryId={initializingStoryId}
-                        continuousAutopilot={continuousAutopilot}
                         initStory={initStory}
                     />
 
@@ -216,6 +212,7 @@ export function DashboardView({
                         handleDeleteProposition={handleDeleteProposition}
                         handleInvalidateBelief={handleInvalidateBelief}
                         retroactivelyInjectClue={retroactivelyInjectClue}
+                        loading={loading}
                         openEditModal={openEditModal}
                     />
 

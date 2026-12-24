@@ -46,11 +46,6 @@ export interface PipelineStoreState {
     loadingStep: string;
     currentPipelineStep: number | null;
     inspectedStepId: number | null;
-    generatingSceneKey: string | null;
-    /** When work on `generatingSceneKey` began, as a timestamp. */
-    generatingSceneSince: number | null;
-    /** The text of the scene being written so far; '' until its first draft is in. */
-    generatingSceneDraft: string;
     pipelineViewMode: string;
     pipelineDisplayMode: string;
     activePipelineWork: Record<string, unknown> | null;
@@ -79,10 +74,6 @@ export interface PipelineStoreActions {
     setInspectedStepId: (
         nextOrUpdater: (number | null) | ((prev: number | null) => number | null)
     ) => void;
-    setGeneratingSceneKey: (
-        nextOrUpdater: (string | null) | ((prev: string | null) => string | null)
-    ) => void;
-    setGeneratingSceneDraft: (text: string) => void;
     setPipelineViewMode: (mode: string) => void;
     setPipelineDisplayMode: (mode: string) => void;
     setActivePipelineWork: (work: Record<string, unknown> | null) => void;
@@ -170,9 +161,6 @@ export const usePipelineStore = create<PipelineStore>((set, get) => ({
     loadingStep: '',
     currentPipelineStep: null,
     inspectedStepId: null,
-    generatingSceneKey: null,
-    generatingSceneSince: null,
-    generatingSceneDraft: '',
     pipelineViewMode: 'detailed',
     pipelineDisplayMode: 'stage',
     activePipelineWork: null,
@@ -219,19 +207,6 @@ export const usePipelineStore = create<PipelineStore>((set, get) => ({
                     ? nextOrUpdater(state.inspectedStepId)
                     : nextOrUpdater
         })),
-
-    setGeneratingSceneKey: (nextOrUpdater) =>
-        set((state) => {
-            const key = typeof nextOrUpdater === 'function' ? nextOrUpdater(state.generatingSceneKey) : nextOrUpdater;
-            if (key === state.generatingSceneKey) return state;
-            return {
-                generatingSceneKey: key,
-                generatingSceneSince: key === null ? null : Date.now(),
-                generatingSceneDraft: ''
-            };
-        }),
-
-    setGeneratingSceneDraft: (text) => set({ generatingSceneDraft: text }),
 
     setPipelineViewMode: (mode) => set({ pipelineViewMode: mode }),
     setPipelineDisplayMode: (mode) => set({ pipelineDisplayMode: mode }),

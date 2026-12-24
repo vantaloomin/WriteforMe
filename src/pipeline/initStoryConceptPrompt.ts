@@ -372,10 +372,9 @@ BEGIN DEVELOPING CONCEPTUAL FOUNDATION`;
         phase: 1,
         elementType: 'story',
         title: titleToUse,
-        subStep: 'Conceptual Development (Tier 0.1)',
         startedAt: Date.now()
     });
-    ctx.setLoadingStep('Conceptual Development (Tier 0.1)...');
+    ctx.setLoadingStep('Creating the cast and world');
     let conceptOutput = await ctx.callAI(
         finalPrompt,
         PROMPTS.conceptualDevelopment,

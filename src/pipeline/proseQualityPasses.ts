@@ -169,9 +169,7 @@ export async function runProseQualityPasses(args: {
                     }
                 );
             } else {
-                ctx.setLoadingStep(
-                    'Style & Sensory Polish: Elevating sentence melody, texture & voice...'
-                );
+                ctx.setLoadingStep('Polishing the style');
                 const prePolishSlopBlock = prePolishSlopAudit?.summary?.hasActionableItems
                     ? `<detected_slop_audit>\nThe following AI-slop defects, scene-closing tells, or clustered cliché patterns were detected in the draft below. Resolve hard defects and trailing scene-closers completely, and rework repeated fallbacks naturally:\n${formatSlopAuditForPrompt(prePolishSlopAudit, { maxItems: 12, includeSentences: true })}\n</detected_slop_audit>\n\n`
                     : '';

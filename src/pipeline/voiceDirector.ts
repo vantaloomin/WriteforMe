@@ -281,9 +281,7 @@ export async function handleDirectSceneVoices(
     ) as Array<ActiveCastMember & Record<string, unknown>>;
 
     ctx.setIsDirectingVoices?.(true);
-    ctx.setLoadingStep(
-        `Voice Director: Enhancing Drama-3 delivery for Sequence ${seq + 1}, Scene ${s + 1}...`
-    );
+    ctx.setLoadingStep(`Adding performance notes to scene ${seq + 1}.${s + 1}`);
     try {
         const dirRes = await runAudioDramaVoiceDirectorPass(ctx, {
             proseText: scriptText,

@@ -360,7 +360,7 @@ describe('components & hooks Phase 4A', () => {
                     selectedSequence={0}
                     selectedScene={0}
                 />
-                <LiveCreationIsland loading={true} loadingStep="Drafting scene prose" />
+                <LiveCreationIsland title="Writing scene 1.1" detail="Checking it" since={Date.now()} onOpen={vi.fn()} />
                 <StoryResetDropdown
                     story={{ acts: [{}], sequences: [{}], scenes: { '0': [{}] }, prose: { '0-0': 'Word' } }}
                     onResetStage={onResetStage}
@@ -407,7 +407,7 @@ describe('components & hooks Phase 4A', () => {
         );
 
         expect(container.textContent).toContain('Salt & Lantern');
-        expect(container.textContent).toContain('Drafting');
+        expect(container.textContent).toContain('Writing scene 1.1');
         expect(container.textContent).toContain('Mara');
         expect(container.textContent).toContain('Breakwater');
         expect(container.textContent).toContain('notes.md');

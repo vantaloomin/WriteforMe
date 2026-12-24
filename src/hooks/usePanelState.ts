@@ -10,6 +10,7 @@
 
 import { useState } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
+import type { RunningWork } from '@/domain/story';
 import type { AudioAutopilotProgressState } from './useAudioProduction';
 
 type Setter<T> = Dispatch<SetStateAction<T>>;
@@ -24,8 +25,8 @@ export interface UsePipelineViewStateResult {
     pipelineDisplayMode: string;
     setPipelineDisplayMode: Setter<string>;
     /** What the pipeline is working on right now, for the live indicator. */
-    activePipelineWork: unknown;
-    setActivePipelineWork: Setter<unknown>;
+    activePipelineWork: RunningWork | null;
+    setActivePipelineWork: Setter<RunningWork | null>;
     audioAutopilotProgress: AudioAutopilotProgressState | null;
     setAudioAutopilotProgress: Setter<AudioAutopilotProgressState | null>;
     logFilter: string;
@@ -36,7 +37,7 @@ export function usePipelineViewState(): UsePipelineViewStateResult {
     const [inspectedStepId, setInspectedStepId] = useState<string | null>(null);
     const [pipelineViewMode, setPipelineViewMode] = useState('detailed');
     const [pipelineDisplayMode, setPipelineDisplayMode] = useState('stage');
-    const [activePipelineWork, setActivePipelineWork] = useState<unknown>(null);
+    const [activePipelineWork, setActivePipelineWork] = useState<RunningWork | null>(null);
     const [audioAutopilotProgress, setAudioAutopilotProgress] = useState<AudioAutopilotProgressState | null>(null);
     const [logFilter, setLogFilter] = useState('all');
     return {

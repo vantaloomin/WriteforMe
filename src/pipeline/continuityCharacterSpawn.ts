@@ -259,7 +259,7 @@ export async function getCharacterDetails(
         return asString(charDetails.deep_profile);
     }
 
-    ctx.setLoadingStep(`Interviewing ${char.name}...`);
+    ctx.setLoadingStep(`Interviewing ${char.name}`);
     const currentStory = ctx.getStory();
     const castArr = asArray<CastMember>(currentStory.cast);
     const rels = asRecord(currentStory.relationships) as Record<string, Record<string, unknown>>;

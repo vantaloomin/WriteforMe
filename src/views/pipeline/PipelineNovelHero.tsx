@@ -4,16 +4,14 @@
  */
 
 import React from 'react';
-import { ArrowUpRight, BookOpen, ChevronRight, Feather, GitBranch, Headphones, Loader2, Square } from '@/components';
+import { ArrowUpRight, BookOpen, ChevronRight, Feather, GitBranch, Headphones, Square } from '@/components';
 import type { PipelineNextUp, PipelineNovelModeProps } from './pipelineTypes';
 
 type PipelineNovelHeroProps = Pick<
     PipelineNovelModeProps,
     | 'story'
-    | 'activeInfo'
-    | 'activeWorkBreadcrumb'
+    | 'runningText'
     | 'isNovelGenerating'
-    | 'loadingStep'
     | 'activePipelineWork'
     | 'continuousAutopilot'
     | 'novelProgress'
@@ -31,10 +29,8 @@ type PipelineNovelHeroProps = Pick<
 
 export const PipelineNovelHero: React.FC<PipelineNovelHeroProps> = ({
     story,
-    activeInfo,
-    activeWorkBreadcrumb,
+    runningText,
     isNovelGenerating,
-    loadingStep,
     activePipelineWork,
     continuousAutopilot,
     novelProgress,
@@ -163,27 +159,16 @@ export const PipelineNovelHero: React.FC<PipelineNovelHeroProps> = ({
                 </div>
 
                 {/* Working On Right Now / Next Up Focus Box */}
-                {isNovelGenerating ? (
+                {runningText ? (
                     <div className="p-4 rounded-xl bg-gold-tint/35 border border-gold-edge flex flex-wrap items-center justify-between gap-3">
-                        <div className="space-y-1 min-w-0 flex-1">
-                            <div className="flex flex-wrap items-center gap-2">
-                                <span className="inline-flex items-center gap-1.5 text-[0.625rem] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-gold-tint text-gold-ink border border-gold-edge">
-                                    <Loader2 size={10} className="animate-spin" />
-                                    Working On Right Now
-                                </span>
-                                <span className="text-[0.6875rem] font-mono font-semibold text-gold-ink">
-                                    {activeInfo.phaseLabel}
-                                </span>
+                        <div className="min-w-0 flex-1">
+                            <div className="font-serif font-bold text-base text-ink-900 break-words">
+                                {runningText.title}
+                                {activePipelineWork?.sceneTitle && `: ${activePipelineWork.sceneTitle}`}
                             </div>
-                            <div className="font-serif font-bold text-base text-ink-900 truncate">
-                                {activeWorkBreadcrumb}
-                            </div>
-                            <div className="text-xs text-ink-600 flex flex-wrap items-center gap-2">
-                                {activePipelineWork?.subStep && (
-                                    <span className="font-semibold text-ink-800">{activePipelineWork.subStep}</span>
-                                )}
-                                {loadingStep && <span className="text-ink-500 truncate">{loadingStep}</span>}
-                            </div>
+                            {runningText.detail && (
+                                <div className="mt-1 text-xs text-ink-600 break-words">{runningText.detail}</div>
+                            )}
                         </div>
                         {activePipelineWork && (
                             <button
@@ -191,7 +176,7 @@ export const PipelineNovelHero: React.FC<PipelineNovelHeroProps> = ({
                                 onClick={inspectActiveElement}
                                 className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-surface hover:bg-wash border border-gold-edge text-gold-ink flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 shadow-2xs"
                             >
-                                <span>Inspect Element</span>
+                                <span>Open</span>
                                 <ArrowUpRight size={12} />
                             </button>
                         )}
@@ -242,7 +227,8 @@ export const PipelineNovelHero: React.FC<PipelineNovelHeroProps> = ({
                     <button
                         type="button"
                         onClick={() => handleAutopilot()}
-                        className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 shadow-2xs active:scale-95 cursor-pointer ${
+                        disabled={!continuousAutopilot && (isNovelGenerating || isAudioAutopilotRunning)}
+                        className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 shadow-2xs active:scale-95 cursor-pointer disabled:opacity-50 ${
                             continuousAutopilot
                                 ? 'bg-blush-tint border border-blush-edge text-blush-800'
                                 : 'bg-btn hover:bg-btn-hover text-btn-ink'
@@ -274,7 +260,8 @@ export const PipelineNovelHero: React.FC<PipelineNovelHeroProps> = ({
                         <button
                             type="button"
                             onClick={handleToggleAudioAutopilot}
-                            className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer ${
+                            disabled={isNovelGenerating && !continuousAutopilot}
+                            className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer disabled:opacity-50 ${
                                 isAudioAutopilotQueued
                                     ? 'bg-ember-tint border-ember-edge text-ember-800'
                                     : 'bg-surface hover:bg-wash border-edge-strong text-ink-800'

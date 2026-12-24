@@ -352,5 +352,7 @@ export interface DashboardEpistemicPanelProps {
         clueIdx: number,
         currentStory: DashboardStory
     ) => void | Promise<void>;
+    /** Whether some step is running. */
+    loading: boolean;
     openEditModal: (title: string, initialVal: string, onSave: (val: string) => void) => void;
 }

@@ -205,8 +205,7 @@ import { AppViewRouter } from '@/views/AppViewRouter';
                 isAudioAutopilotRunning,
                 isAudioAutopilotQueued,
                 handleToggleAudioAutopilot,
-                ttsIsMiniPlayerVisible,
-                novelProgress, audioProgress
+                ttsIsMiniPlayerVisible
             } = audioDomain;
 
 
@@ -398,11 +397,9 @@ import { AppViewRouter } from '@/views/AppViewRouter';
                             continuousAutopilot={continuousAutopilot}
                             handleAutopilot={handleAutopilot}
                             isAudioAutopilotRunning={isAudioAutopilotRunning}
+                            handleToggleAudioAutopilot={handleToggleAudioAutopilot}
                             isMcpConnected={isMcpConnected}
-                            activePipelineWork={handOff(activePipelineWork)}
-                            novelProgress={novelProgress}
-                            audioAutopilotProgress={handOff(audioAutopilotProgress)}
-                            audioProgress={audioProgress}
+                            activePipelineWork={activePipelineWork}
                             setPipelineDisplayMode={setPipelineDisplayMode}
                         />
 

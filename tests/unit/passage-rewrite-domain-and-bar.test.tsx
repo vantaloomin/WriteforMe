@@ -317,8 +317,12 @@ describe('what the Edits switch marks', () => {
         const twice = withSceneProseEdited(once, '0-0', 'three');
         expect((twice.prose!['0-0'] as { before_edits?: string }).before_edits).toBe('one');
         expect(withSceneProseEdited(twice, '0-0', 'one').prose!['0-0']).toEqual({ final: 'one', user_edited: true });
-        // A scene written by hand from nothing has no earlier text.
-        expect(withSceneProseEdited({ prose: {} as Record<string, unknown> }, '0-0', 'new').prose['0-0']).toEqual({ final: 'new', user_edited: true });
+        // A scene written by hand from nothing has no earlier text, and the story's memory has not read it.
+        expect(withSceneProseEdited({ prose: {} as Record<string, unknown> }, '0-0', 'new').prose['0-0']).toEqual({
+            final: 'new',
+            user_edited: true,
+            memory_stale: true
+        });
     });
 
     it('marks only the words that changed, wherever they are in the scene', () => {

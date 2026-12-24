@@ -86,7 +86,7 @@ function outlineStep(
         return {
             where: 'while building the cast and world',
             run: async () => {
-                ctx.setLoadingStep('Autopilot: Initializing Story Bible...');
+                ctx.setLoadingStep('Creating the cast and world');
                 const built = await initStory(ctx, true, { existingStory: story });
                 if (!built) throw new Error('nothing came back');
             }
@@ -96,7 +96,7 @@ function outlineStep(
         return {
             where: 'while planning the story arc',
             run: async () => {
-                ctx.setLoadingStep('Autopilot: Establishing Story Arc & Thematic Thesis...');
+                ctx.setLoadingStep('Planning the story arc');
                 const planned = await generateStoryArc(ctx, story, true);
                 if (!planned?.core_thematic_argument) throw new Error('no arc came back');
             }
@@ -106,10 +106,10 @@ function outlineStep(
         where: 'while planning the acts and sequences',
         run: async () => {
             if (kind === 'sequences') {
-                ctx.setLoadingStep('Autopilot: Weaving Sequences...');
+                ctx.setLoadingStep('Planning the sequences');
                 await generateSequences(ctx, story, true);
             } else {
-                ctx.setLoadingStep('Autopilot: Structuring Acts & Sequences...');
+                ctx.setLoadingStep('Planning the acts');
                 await generateActsAndSequences(ctx, story, true);
             }
             if (asArray(ctx.getStory().sequences).length === 0) throw new Error('none came back');
@@ -148,9 +148,7 @@ async function writeNextScene(
 ): Promise<boolean> {
     const where = `at Sequence ${seqIdx + 1}, Scene ${sceneIdx + 1}`;
     ctx.setLoading(true);
-    ctx.setLoadingStep(
-        `Autopilot: Drafting prose for Sequence ${seqIdx + 1}, Scene ${sceneIdx + 1}...`
-    );
+    ctx.setLoadingStep(`Writing scene ${seqIdx + 1}.${sceneIdx + 1}`);
     try {
         const written = await writeSceneProse(ctx, seqIdx, sceneIdx, ctx.getStory(), true);
         if (!written) throw new Error('the scene came back empty');
@@ -187,7 +185,7 @@ export const wantsLastCheck = (ctx: PipelineRuntimeContext): boolean =>
 
 /** Every scene has text: one editorial pass over the whole story, then the run is over. */
 async function checkFinishedStory(ctx: PipelineRuntimeContext): Promise<boolean> {
-    ctx.setLoadingStep('Autopilot: Checking the finished story...');
+    ctx.setLoadingStep('Editing the story');
     try {
         await runAutonomousEditorialHarness(ctx, {
             mode: 'full_pipeline',

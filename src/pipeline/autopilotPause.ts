@@ -4,6 +4,7 @@
  * with the reason in a message that stays until the author has seen it.
  */
 
+import { sleepUnlessStopped } from '@/services/llm';
 import { extractErrorMessage, type PipelineRuntimeContext } from './context';
 import { accessProblem } from './modelAccess';
 
@@ -47,7 +48,7 @@ export async function coolDown(
 ): Promise<boolean> {
     if (ctx.getContinuousAutopilotRef?.()?.current !== false) {
         ctx.logPipelineDelay?.('Autopilot Cooldown', ms, reason);
-        await new Promise((resolve) => setTimeout(resolve, ms));
+        await sleepUnlessStopped(ms);
     }
     ctx.setLoading(false);
     return ctx.getContinuousAutopilotRef?.()?.current !== false;

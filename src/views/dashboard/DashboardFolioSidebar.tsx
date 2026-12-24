@@ -339,7 +339,7 @@ export function DashboardFolioSidebar({
                                 });
                             }
                         }}
-                        disabled={isRunningEditorialHarness}
+                        disabled={isRunningEditorialHarness || loading}
                         className="w-full py-2.5 px-3 rounded-xl bg-gold-tint hover:bg-gold/20 border border-gold-edge text-gold-ink font-bold text-xs shadow-2xs flex items-center justify-center gap-2 transition-all active:scale-95 cursor-pointer disabled:opacity-50"
                         title="Run Developmental Novel Review & Automated Manuscript Polish"
                     >

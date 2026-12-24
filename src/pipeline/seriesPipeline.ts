@@ -122,13 +122,12 @@ export async function runSeriesArchitect(
     const existingThreads = normalizeOpenThreads(story.open_threads, book);
     const cast = asArray<CastMember & Record<string, unknown>>(story.cast);
 
-    ctx.setLoadingStep(`Series Architect: planning Book ${book} within the series...`);
+    ctx.setLoadingStep(`Planning Book ${book}`);
     ctx.setActivePipelineWork?.({
         mode: 'novel',
         phase: 1,
-        elementType: 'arc',
+        elementType: 'series',
         title: `Series Plan (Book ${book})`,
-        subStep: 'Series Architect',
         startedAt: Date.now()
     });
 

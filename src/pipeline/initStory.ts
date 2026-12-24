@@ -4,7 +4,6 @@
  * Tier 0.2 Staggered Character Interviews, and Tier 1.1 Story Arc seeding.
  */
 
-import { isModelStop } from '@/services/llm';
 import { buildUploadLoreChunks } from '@/domain/lore';
 import {
     isSeriesStory,
@@ -24,7 +23,6 @@ import {
     asArray,
     asRecord,
     asString,
-    extractErrorMessage,
     type PipelineRuntimeContext,
     type PipelineStory
 } from './context';
@@ -48,6 +46,7 @@ import {
     type CreateStoryFromSetupOptions,
     type InitStoryOptions
 } from './storySetupBuilder';
+import { reportStepFailure } from './stepNotices';
 
 export {
     activateCreatedStory,
@@ -97,7 +96,6 @@ export async function initStory(
                   phase: 1,
                   elementType: 'lore',
                   title: 'World Lore Primer',
-                  subStep: 'Synthesizing World Lore',
                   startedAt: Date.now()
               }
             : {
@@ -105,12 +103,11 @@ export async function initStory(
                   phase: 1,
                   elementType: 'story',
                   title: titleToUse,
-                  subStep: 'Conceptual Development (Tier 0.1)',
                   startedAt: Date.now()
               }
     );
     ctx.setLoadingStep(
-        hasInitialLore ? 'Synthesizing World Lore...' : 'Conceptual Development (Tier 0.1)...'
+        hasInitialLore ? 'Reading the world notes' : 'Creating the cast and world'
     );
 
     try {
@@ -148,7 +145,7 @@ export async function initStory(
         let relationshipSourceOutput = conceptOutput;
 
         if (parsedFoundation.parsedCastCount < 2 && seriesReturningCast.length < 2) {
-            ctx.showToast('Tier 0.1 omitted character briefs — running focused cast recovery...', 'info');
+            ctx.setLoadingStep('Creating the cast');
             ctx.logPipelineValidation(
                 'Conceptual Development Cast Recovery (Tier 0.1)',
                 false,
@@ -417,16 +414,9 @@ export async function initStory(
             initialPlaces
         });
     } catch (e) {
-        // A Stop press is not a failure: leave quietly.
-        if (isModelStop(e)) throw e;
-        const msg = extractErrorMessage(e);
-        console.error('[initStory] FAILURE: Initialization failed with error:', e);
         // Autopilot says why it stopped itself.
         if (isAutopilot) throw e;
-        if (ctx.notifyAlert) ctx.notifyAlert(`Initialization failed: ${msg}`);
-        else if (typeof window !== 'undefined' && typeof window.alert === 'function') {
-            window.alert(`Initialization failed: ${msg}`);
-        }
+        reportStepFailure(ctx, 'Cast and world not finished', e);
         return undefined;
     } finally {
         if (initStoryRef && initStoryRef.current === newStoryId) {

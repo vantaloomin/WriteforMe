@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { EditorialSubNav } from '@/components';
 import { nextOutlineStep, sceneNumber, sceneToOpen, storySequenceCount } from '@/domain/story';
 import { useSceneToShow, type SceneToShowParams } from '@/hooks';
-import { usePipelineStore } from '@/stores';
+import { useSceneWritingStore } from '@/stores';
 import type { Story } from '@/types';
 import { formatElapsed } from '@/utils';
 import { OutlineNextStep, type OutlineNextStepProps } from '@/views/structure/OutlineNextStep';
@@ -40,7 +40,7 @@ beforeEach(() => {
 afterEach(() => {
     act(() => root.unmount());
     host.remove();
-    act(() => usePipelineStore.getState().setGeneratingSceneKey(null));
+    act(() => useSceneWritingStore.getState().setSceneKey(null));
 });
 
 describe('sceneToOpen', () => {
@@ -181,34 +181,42 @@ describe('useSceneToShow', () => {
         show({});
         calls.setSceneWorkspaceTab.mockClear();
         show({ isEditingSceneBlueprint: true });
-        act(() => usePipelineStore.getState().setGeneratingSceneKey('0-0'));
+        act(() => useSceneWritingStore.getState().setSceneKey('0-0'));
         expect(calls.setSceneWorkspaceTab).not.toHaveBeenCalled();
-        act(() => usePipelineStore.getState().setGeneratingSceneKey(null));
+        act(() => useSceneWritingStore.getState().setSceneKey(null));
         show({});
-        act(() => usePipelineStore.getState().setGeneratingSceneKey('0-0'));
+        act(() => useSceneWritingStore.getState().setSceneKey('0-0'));
         expect(calls.setSceneWorkspaceTab).toHaveBeenCalledWith('manuscript');
     });
 });
 
 describe('SceneWithoutText', () => {
     const show = () =>
-        act(() => root.render(<SceneWithoutText sceneKey="0-0" isBusy={false} onWrite={onWrite} />));
+        act(() => root.render(<SceneWithoutText sceneKey="0-0" isBusy={false} onWrite={onWrite} onKeepDraft={onKeepDraft} />));
     const onWrite = vi.fn();
+    const onKeepDraft = vi.fn();
     it('offers to write the scene', () => {
         show();
         act(() => host.querySelector('button')!.click());
         expect(onWrite).toHaveBeenCalledOnce();
     });
     it('shows that this scene is being written, then its draft', () => {
-        act(() => usePipelineStore.getState().setGeneratingSceneKey('0-0'));
+        act(() => useSceneWritingStore.getState().setSceneKey('0-0'));
         show();
         expect(host.textContent).toContain('Writing this scene');
         expect(host.querySelector('button')).toBeNull();
-        act(() => usePipelineStore.getState().setGeneratingSceneDraft('The pier was wet.'));
+        act(() => useSceneWritingStore.getState().setDraft('The pier was wet.'));
         expect(host.textContent).toContain('The pier was wet.');
         // The next scene does not start with this one's draft.
-        act(() => usePipelineStore.getState().setGeneratingSceneKey('0-1'));
-        expect(usePipelineStore.getState().generatingSceneDraft).toBe('');
+        act(() => useSceneWritingStore.getState().setSceneKey('0-1'));
+        expect(useSceneWritingStore.getState().draft).toBe('');
+        // A step that stopped before saving leaves its draft to be kept.
+        expect(host.textContent).toContain('Draft, not saved');
+        expect(host.textContent).toContain('The pier was wet.');
+        const keep = [...host.querySelectorAll('button')].find((b) => b.textContent === 'Keep Draft')!;
+        act(() => keep.click());
+        expect(onKeepDraft).toHaveBeenCalledWith('The pier was wet.');
+        act(() => useSceneWritingStore.getState().clearLeftDraft());
         expect(host.textContent).toContain('Not written yet');
     });
 });

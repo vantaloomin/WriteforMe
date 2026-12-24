@@ -6,6 +6,7 @@
  */
 
 import { handOff, setStoryFor, storyFor } from '@/compat/shellBoundary';
+import { describeRunningWork } from '@/domain/story';
 import type { UseAudioDomainResult, UseGenerationStatusResult, UseOrchestrationDomainResult, UseReaderDomainResult, UseShellDomainResult, UseStoryDomainResult } from '@/hooks';
 import { OutlineViews } from '../structure/OutlineViews';
 
@@ -64,7 +65,11 @@ export function StructureAreaView(props: StructureAreaViewProps) {
             toggleSequence={toggleSequence}
             toggleAllSequencesInAct={toggleAllSequencesInAct}
             loading={loading}
-            runningStep={loading || continuousAutopilot ? loadingStep || 'Working' : ''}
+            runningStep={
+                loading || continuousAutopilot
+                    ? describeRunningWork(loadingStep, props.shellDomain.activePipelineWork).title
+                    : ''
+            }
             writeScene={writeScene}
             enableNarrativeLenses={enableNarrativeLenses}
             allNarrativeModes={allNarrativeModes}

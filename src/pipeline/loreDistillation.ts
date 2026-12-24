@@ -8,6 +8,7 @@ import { RAG_LIMITS } from '@/config';
 import { partitionLoreIntoSemanticSections } from '@/domain/lore';
 import { PROMPTS } from '@/prompts';
 import { storyStore } from '@/services/storage';
+import { isModelStop, sleepUnlessStopped } from '@/services/llm';
 import { asString, type PipelineRuntimeContext } from './context';
 export interface DistillLoreOptions {
     storyId?: string | null;
@@ -94,6 +95,7 @@ export async function distillLore(
                 return cleanPrimer;
             }
         } catch (e) {
+            if (isModelStop(e)) throw e;
             console.error('[distillLore] Fast-path distillation failed:', e);
             ctx.showToast('Distillation failed, using raw notes fallback.', 'warning');
             const fallback = `# WORLD PRIMER (Raw Fallback)\n\n${trimmedText.substring(0, RAG_LIMITS.distillRawFallbackChars)}`;
@@ -159,6 +161,7 @@ export async function distillLore(
                 throw new Error('Empty response from section distiller');
             }
         } catch (secErr) {
+            if (isModelStop(secErr)) throw secErr;
             console.warn(
                 `[distillLore] Section ${sec.index} distillation failed; applying heuristic extractive fallback:`,
                 secErr
@@ -193,7 +196,7 @@ export async function distillLore(
         }
 
         if (i < sections.length - 1) {
-            await new Promise((r) => setTimeout(r, pacingDelayMs));
+            await sleepUnlessStopped(pacingDelayMs);
         }
     }
 
@@ -240,6 +243,7 @@ export async function distillLore(
                             : clusterText.substring(0, RAG_LIMITS.distillClusterFallbackChars)
                 });
             } catch (clusterErr) {
+                if (isModelStop(clusterErr)) throw clusterErr;
                 console.warn(
                     `[distillLore] Cluster synthesis failed for sections [${clusterIndices}]:`,
                     clusterErr
@@ -251,7 +255,7 @@ export async function distillLore(
                 });
             }
             if (i + clusterSize < currentBriefings.length) {
-                await new Promise((r) => setTimeout(r, pacingDelayMs));
+                await sleepUnlessStopped(pacingDelayMs);
             }
         }
 
@@ -280,6 +284,7 @@ export async function distillLore(
         await applyPrimerToTarget(resolvedPrimer);
         return resolvedPrimer;
     } catch (reduceErr) {
+        if (isModelStop(reduceErr)) throw reduceErr;
         console.error(
             '[distillLore] Final primer synthesis failed, using consolidated section briefings:',
             reduceErr

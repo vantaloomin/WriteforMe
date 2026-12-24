@@ -206,7 +206,7 @@ export function useLoreImport<TStory extends LoreStory = LoreStory>({
 
             for (const file of files) {
                 const filename = file.name || 'Document';
-                setLoadingStep(`Extracting text from '${filename}'...`);
+                setLoadingStep(`Reading ${filename}`);
                 showToast(`Reading and parsing '${filename}'...`, 'info');
                 const text = await extractTextFromFile(file, reportProgress);
 
@@ -215,7 +215,7 @@ export function useLoreImport<TStory extends LoreStory = LoreStory>({
                     continue;
                 }
 
-                setLoadingStep(`Chunking and indexing '${filename}' for vector memory...`);
+                setLoadingStep(`Filing ${filename}`);
                 const chunks = chunkLoreText(text, null, null, `Imported from ${filename}`, loreDocumentTitle(filename));
                 newChunks.push(...chunks);
                 totalChunksAdded += chunks.length;
@@ -295,7 +295,7 @@ export function useLoreImport<TStory extends LoreStory = LoreStory>({
         if (!file) return;
         setLoading(true);
         try {
-            setLoadingStep(`Reading lorebook '${file.name}'...`);
+            setLoadingStep(`Reading ${file.name}`);
             const book = await openLorebookFile(file);
             const items = lorebookToLoreItems(book);
             if (items.length === 0) {

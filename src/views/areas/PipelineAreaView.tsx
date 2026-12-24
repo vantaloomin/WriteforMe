@@ -52,7 +52,7 @@ export function PipelineAreaView(props: PipelineAreaViewProps) {
             setPipelineViewMode={setPipelineViewMode}
             pipelineDisplayMode={pipelineDisplayMode}
             setPipelineDisplayMode={setPipelineDisplayMode}
-            activePipelineWork={handOff(activePipelineWork)}
+            activePipelineWork={activePipelineWork}
             promptLog={handOff(promptLog)}
             continuousAutopilot={continuousAutopilot}
             handleAutopilot={handleAutopilot}

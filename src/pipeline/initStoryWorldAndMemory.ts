@@ -72,10 +72,9 @@ export async function runInitStoryArc(args: {
         phase: 1,
         elementType: 'arc',
         title: 'Story Arc & Thematic Thesis',
-        subStep: 'Story Arc Planner (Tier 1.1)',
         startedAt: Date.now()
     });
-    ctx.setLoadingStep('Story Arc Planner (Tier 1.1)...');
+    ctx.setLoadingStep('Planning the story arc');
 
     let storyArcGenerated = false;
     try {

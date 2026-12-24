@@ -113,7 +113,7 @@ export async function fillEmptyScenes(ctx: PipelineRuntimeContext): Promise<numb
     let filled = 0;
     try {
         for (const seqIdx of todo.keys()) {
-            ctx.setLoadingStep(`Planning scenes of Sequence ${seqIdx + 1}...`);
+            ctx.setLoadingStep(`Planning the scenes of Sequence ${seqIdx + 1}`);
             filled += (await planAroundScenes(ctx, seqIdx)).filled;
         }
         ctx.showToast(

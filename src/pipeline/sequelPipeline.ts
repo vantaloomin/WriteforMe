@@ -47,7 +47,7 @@ export async function startNextBook(
         source = patched || { ...source, series: header };
     }
 
-    ctx.setLoadingStep('Writing the recap of the previous book...');
+    ctx.setLoadingStep('Writing the recap of the previous book');
     const recap = await generateBookRecap(ctx, source);
 
     const newStoryId = `story_${Date.now()}`;

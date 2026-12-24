@@ -363,9 +363,7 @@ export async function insertGeneratedBridgeScene(args: {
             ctx.setSelectedSequence?.(seq);
             ctx.setSelectedScene?.(s);
         }
-        ctx.setLoadingStep(
-            `Bridge Scene inserted: Sequence ${seq + 1}, Scene ${s + 1} ("${asString(insertedScene.title) || 'Bridge Scene'}"). Drafting prose...`
-        );
+        ctx.setLoadingStep(`Writing scene ${seq + 1}.${s + 1}, which links the two around it`);
         ctx.showToast(
             `Bridge Scene inserted: Sequence ${seq + 1}, Scene ${s + 1}`,
             'info'

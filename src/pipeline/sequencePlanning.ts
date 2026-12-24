@@ -86,7 +86,7 @@ export async function planFormSequences(
                   });
 
         if (batch) {
-            ctx.setLoadingStep(`Weaving Sequences ${batch.from} to ${batch.to}...`);
+            ctx.setLoadingStep(`Sequences ${batch.from} to ${batch.to}`);
         }
 
         const result = await runAgentWithEscalation<{ sequences: NormalizedSequence[] }>(ctx, {

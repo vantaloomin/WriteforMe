@@ -253,9 +253,7 @@ export function useAudioAutopilotLoop({
                                 : prev
                         );
 
-                        setLoadingStepRef.current(
-                            `Audio Autopilot: Generating Scene ${sIdx + 1}.${scIdx + 1} (${curOrder}/${totalEligibleScenes})...`
-                        );
+                        setLoadingStepRef.current(`Scene ${sIdx + 1}.${scIdx + 1}`);
                         try {
                             const audioRes = await generateAndStoreSceneAudioRef.current(
                                 sIdx,

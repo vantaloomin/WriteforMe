@@ -27,10 +27,10 @@ import {
     asArray,
     asRecord,
     asString,
-    extractErrorMessage,
     type PipelineRuntimeContext,
     type PipelineStory
 } from './context';
+import { reportStepFailure } from './stepNotices';
 import { condenseDueCastEvents } from './castDigest';
 import {
     backfillDraftedSceneDeltas,
@@ -208,7 +208,7 @@ export async function rebuildStorySoFar(
     }
 
     if (!isAutopilot) ctx.setLoading(true);
-    ctx.setLoadingStep('Rebuilding & compressing Story So Far memory...');
+    ctx.setLoadingStep('Summing up the story so far');
 
     try {
         const existingMem = ensureStoryMemory(baseStory.story_memory);
@@ -303,9 +303,7 @@ export async function rebuildStorySoFar(
 
         return committed;
     } catch (err) {
-        const msg = extractErrorMessage(err);
-        console.error('[rebuildStorySoFar] Compression failed:', err);
-        ctx.showToast(`Failed compressing Story So Far: ${msg}`, 'error');
+        reportStepFailure(ctx, 'Story so far not summed up', err);
         return baseStory;
     } finally {
         if (!isAutopilot) {

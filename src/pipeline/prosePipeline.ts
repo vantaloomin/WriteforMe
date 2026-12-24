@@ -8,13 +8,11 @@
 
 import { NARRATIVE_MODES, type NarrativeModeDefinition } from '@/config';
 import { actForSequence, formOf, parseActNumber } from '@/domain/story';
-import { isModelStop } from '@/services/llm';
 import {
     asArray,
     asOptionalRecord,
     asRecord,
     asString,
-    extractErrorMessage,
     type PipelineRuntimeContext,
     type PipelineStory
 } from './context';
@@ -34,6 +32,7 @@ import {
 } from './proseWriteArgs';
 import { markRestorePoint } from './restorePoint';
 import { generateScenes } from './sceneBlueprints';
+import { reportStepDone, reportStepFailure } from './stepNotices';
 
 export {
     handleCascadeSceneToProse,
@@ -108,7 +107,7 @@ export async function writeSceneProse(
         sceneLabel: initSceneLabel,
         sceneTitle: initSceneTitle,
         title: `Scene ${initSceneLabel}: ${initSceneTitle}`,
-        subStep: 'Preparing Scene Context',
+        isRewrite: Boolean(asString(proseBefore?.final).trim()),
         startedAt: Date.now()
     });
 
@@ -286,20 +285,6 @@ export async function writeSceneProse(
             performanceSheet: audioMetricsRes.performanceSheet,
             secretLeaks: qualityRes.secretLeaks
         });
-    } catch (e) {
-        // A Stop press is not a failure: leave quietly.
-        if (isModelStop(e)) throw e;
-        const msg = extractErrorMessage(e);
-        console.error('Scene prose writing failed:', e);
-        // Autopilot says why it stopped itself.
-        if (!autoP) {
-            ctx.showToast(`Scene not written: ${msg}`, 'error');
-            if (ctx.notifyAlert) ctx.notifyAlert(`Scene not written: ${msg}`);
-            else if (typeof window !== 'undefined' && typeof window.alert === 'function') {
-                window.alert(`Scene not written: ${msg}`);
-            }
-        }
-        throw e;
     } finally {
         if (!autoP) ctx.setLoading(false);
     }
@@ -333,16 +318,7 @@ export async function handleAutoGenerateScene(
     try {
         ctx.setLoading(true);
         let currentStory = ctx.getStory();
-        const isAudioDrama = asString(currentStory?.writing_mode) === 'audio_drama';
-        ctx.setLoadingStep(
-            isForceFullRewrite
-                ? isAudioDrama
-                    ? `Writing full audio drama script rewrite for Sequence ${seq + 1}, Scene ${s + 1}...`
-                    : `Writing full scene rewrite for Sequence ${seq + 1}, Scene ${s + 1}...`
-                : isAudioDrama
-                  ? `Writing audio drama script for Sequence ${seq + 1}, Scene ${s + 1}...`
-                  : `Writing prose for Sequence ${seq + 1}, Scene ${s + 1}...`
-        );
+        ctx.setLoadingStep(`Writing scene ${seq + 1}.${s + 1}`);
 
         const getScenesForSeq = (st: PipelineStory, qIdx: number) => {
             const sMap = asRecord(st.scenes);
@@ -366,14 +342,9 @@ export async function handleAutoGenerateScene(
         await writeSceneProse(ctx, seq, s, currentStory, false, '', {
             forceFullRewrite: isForceFullRewrite
         });
-        ctx.showToast(isForceFullRewrite ? 'Scene rewritten' : 'Scene written');
+        reportStepDone(ctx, isForceFullRewrite ? 'Scene rewritten' : 'Scene written', 'writer');
     } catch (e) {
-        const msg = extractErrorMessage(e);
-        console.error(e);
-        if (ctx.notifyAlert) ctx.notifyAlert(`Scene not written: ${msg}`);
-        else if (typeof window !== 'undefined' && typeof window.alert === 'function') {
-            window.alert(`Scene not written: ${msg}`);
-        }
+        reportStepFailure(ctx, 'Scene not written', e);
     } finally {
         ctx.setLoading(false);
     }

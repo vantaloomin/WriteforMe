@@ -428,7 +428,9 @@ export function withSceneProseEdited<S extends { prose?: Record<string, unknown>
         delete entry.secret_leaks;
     } else {
         delete entry.before_edits;
-        delete entry.memory_stale;
+        if (was) delete entry.memory_stale;
+        // Text put into an empty scene: the story's memory has not read it either.
+        else entry.memory_stale = true;
     }
     return { ...story, prose: { ...(story.prose || {}), [sceneKey]: entry } };
 }

@@ -250,21 +250,13 @@ export function useStoryAudioActions({
                 }
                 audioAutopilotAbortRef.current = null;
             }
-            showToastRef.current('Audio Drama Autopilot paused.', 'info');
             return;
         }
         if (continuousAutopilotRef.current) {
-            setIsAudioAutopilotQueued((prev) => {
-                const next = !prev;
-                isAudioAutopilotQueuedRef.current = next;
-                showToastRef.current(
-                    next
-                        ? 'Audio Drama Autopilot queued: will run automatically after story autopilot completes.'
-                        : 'Audio Drama Autopilot unqueued.',
-                    'info'
-                );
-                return next;
-            });
+            const isQueued = !isAudioAutopilotQueuedRef.current;
+            isAudioAutopilotQueuedRef.current = isQueued;
+            setIsAudioAutopilotQueued(isQueued);
+            if (isQueued) showToastRef.current('The audio starts when Autopilot finishes', 'info');
             return;
         }
         setIsAudioAutopilotRunning(true);

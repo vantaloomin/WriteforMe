@@ -222,7 +222,7 @@ describe('Autopilot stop', () => {
 
         expect(latest!.on).toBe(false);
         expect(runStep).toHaveBeenCalledTimes(1);
-        expect(showToast).toHaveBeenCalledWith('Autopilot stopped. The call in flight was cancelled.', 'info');
+        expect(showToast).not.toHaveBeenCalled();
         expect(showToast.mock.calls.some(([, kind]) => kind === 'error')).toBe(false);
         // Once the step has let go, model calls work again.
         expect(modelCallsStopped()).toBe(false);

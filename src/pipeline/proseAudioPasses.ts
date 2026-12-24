@@ -53,7 +53,7 @@ export async function runProseAudioAndMetricsPasses(args: {
     // PHASE 4D: FULL-CAST NOVEL PERFORMANCE SHEET (the prose is not touched)
     let performanceSheet: PerformanceSheet | null = null;
     if (isFullCastStory(storyToUse) && finalProseText && finalProseText.length > 150) {
-        ctx.setLoadingStep(`Casting the lines of Sequence ${seq + 1}, Scene ${s + 1}...`);
+        ctx.setLoadingStep('Choosing who says each line');
         const tagRes = await tagScenePerformance(ctx, {
             proseText: finalProseText,
             story: storyToUse,
@@ -94,9 +94,7 @@ export async function runProseAudioAndMetricsPasses(args: {
                 seq,
                 force: false,
                 onEnhanceStart: (audit) => {
-                    ctx.setLoadingStep(
-                        `Voice Director (${audit.score}/100): Enhancing inline Drama-3 performance cues...`
-                    );
+                    ctx.setLoadingStep('Adding performance notes');
                     ctx.showToast(
                         `Audio Drama under-directed (${audit.score}/100) — running Voice Director pass...`,
                         'info'

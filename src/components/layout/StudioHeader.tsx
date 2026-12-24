@@ -1,13 +1,15 @@
 /**
  * @module components/layout/StudioHeader
- * Sticky top header with mobile menu trigger, Bookshelf/Story/View breadcrumbs,
- * LiveCreationIsland, Autopilot toggle, and Theme Switcher.
+ * Sticky top header: navigation menu on a phone, Bookshelf and story links, the running step with
+ * its Stop button (Autopilot's button when nothing runs), and the theme switch.
  */
 
 import React from 'react';
-import { LiveCreationIsland, type LiveCreationIslandProps } from '@/components/common';
+import { LiveCreationIsland } from '@/components/common';
 import { ChevronRight, Feather, Menu, Moon, Square, Sun } from '@/components/icons';
 import { hasStoryStarted } from '@/domain/lifecycle';
+import type { RunningWork } from '@/domain/story';
+import { useRunningWork } from '@/hooks';
 import type { Story } from '@/types';
 
 export interface StudioHeaderProps {
@@ -23,11 +25,9 @@ export interface StudioHeaderProps {
     continuousAutopilot: boolean;
     handleAutopilot: (opts?: { fromSetup?: boolean }) => void | Promise<void>;
     isAudioAutopilotRunning: boolean;
+    handleToggleAudioAutopilot: () => void;
     isMcpConnected: boolean;
-    activePipelineWork: LiveCreationIslandProps['activePipelineWork'];
-    novelProgress: LiveCreationIslandProps['novelProgress'];
-    audioAutopilotProgress: LiveCreationIslandProps['audioAutopilotProgress'];
-    audioProgress: LiveCreationIslandProps['audioProgress'];
+    activePipelineWork: RunningWork | null;
     setPipelineDisplayMode: (mode: string) => void;
 }
 
@@ -44,13 +44,21 @@ export const StudioHeader: React.FC<StudioHeaderProps> = ({
     continuousAutopilot,
     handleAutopilot,
     isAudioAutopilotRunning,
+    handleToggleAudioAutopilot,
     isMcpConnected,
     activePipelineWork,
-    novelProgress,
-    audioAutopilotProgress,
-    audioProgress,
     setPipelineDisplayMode
 }) => {
+    const toggleAutopilot = () => void handleAutopilot({ fromSetup: view === 'setup' });
+    const running = useRunningWork({
+        loading,
+        loadingStep,
+        work: activePipelineWork,
+        continuousAutopilot,
+        toggleAutopilot,
+        isAudioAutopilotRunning,
+        toggleAudioAutopilot: handleToggleAudioAutopilot
+    });
     if (view === 'reader') return null;
     const hasStory = hasStoryStarted(story);
 
@@ -73,7 +81,7 @@ export const StudioHeader: React.FC<StudioHeaderProps> = ({
                     }
                 }}
             >
-                <div className="flex items-center gap-2.5 flex-1 min-w-0">
+                <div className="flex items-center gap-2.5 flex-1 min-w-11 sm:min-w-0">
                     <button
                         onClick={() => setIsSidebarOpen(true)}
                         className="md:hidden text-ink-600 hover:text-ink-900 p-2 min-h-[2.75rem] min-w-[2.75rem] flex items-center justify-center rounded-xl bg-mist-100 hover:bg-wash border border-edge-strong transition-colors shrink-0 shadow-2xs cursor-pointer active:scale-95"
@@ -100,7 +108,7 @@ export const StudioHeader: React.FC<StudioHeaderProps> = ({
                                     onClick={() => setView('dashboard')}
                                     className={`font-serif font-bold text-ink-900 hover:text-gold-ink cursor-pointer min-w-0 max-w-[8.75rem] sm:max-w-[15rem] truncate transition-colors whitespace-nowrap ${
                                         // On a phone the running step takes the title's room.
-                                        loading || continuousAutopilot || isAudioAutopilotRunning ? 'hidden sm:inline' : ''
+                                        running.isRunning ? 'hidden sm:inline' : ''
                                     }`}
                                 >
                                     {story.title || 'Untitled Novel'}
@@ -108,20 +116,6 @@ export const StudioHeader: React.FC<StudioHeaderProps> = ({
                             </>
                         )}
                     </div>
-
-                    <LiveCreationIsland
-                        loading={loading}
-                        loadingStep={loadingStep}
-                        continuousAutopilot={continuousAutopilot}
-                        isAudioAutopilotRunning={isAudioAutopilotRunning}
-                        story={story}
-                        setView={setView}
-                        activePipelineWork={activePipelineWork}
-                        novelProgress={novelProgress}
-                        audioAutopilotProgress={audioAutopilotProgress}
-                        audioProgress={audioProgress}
-                        setPipelineDisplayMode={setPipelineDisplayMode}
-                    />
 
                     {isMcpConnected && (
                         <span
@@ -134,38 +128,48 @@ export const StudioHeader: React.FC<StudioHeaderProps> = ({
                     )}
                 </div>
 
-                {/* Header Actions: Autopilot & Theme Switcher */}
-                <div className="flex items-center gap-2 shrink-0 ml-auto pl-2 pr-1">
-                    {(hasStory || continuousAutopilot) && (
+                <div
+                    className={`flex items-center gap-2 min-w-0 sm:max-w-[60%] ml-auto pr-1 ${
+                        running.isRunning ? 'max-sm:flex-auto' : 'pl-2'
+                    }`}
+                >
+                    <span role="status" className="sr-only">
+                        {running.announcement}
+                    </span>
+                    {running.isRunning && (
+                        <LiveCreationIsland
+                            title={running.title}
+                            detail={running.detail}
+                            since={running.since}
+                            onOpen={() => {
+                                setPipelineDisplayMode(isAudioAutopilotRunning ? 'audio' : 'stage');
+                                setView('pipeline');
+                            }}
+                        />
+                    )}
+                    {(hasStory || running.isRunning) && (
                         <button
-                            onClick={() => handleAutopilot({ fromSetup: view === 'setup' })}
-                            aria-label={continuousAutopilot ? 'Stop Autopilot' : 'Start Autopilot'}
-                            className={`px-3 py-1.5 min-h-11 md:min-h-0 rounded-full font-bold text-xs flex items-center gap-1.5 shadow-2xs transition-all active:scale-95 border shrink-0 ${
-                                continuousAutopilot
-                                    ? 'bg-blush-tint border-blush-edge text-blush-800 hover:bg-blush-tint-strong'
-                                    : 'bg-surface border-edge-strong hover:border-edge-300 text-ink-800 shadow-2xs'
-                            }`}
+                            onClick={running.isRunning ? running.stop : toggleAutopilot}
+                            disabled={running.isStopping}
+                            aria-label={running.isRunning ? undefined : 'Start Autopilot'}
+                            className="px-3 py-1.5 min-h-11 md:min-h-0 max-sm:ml-auto rounded-full font-bold text-xs flex items-center gap-1.5 shadow-2xs transition-all active:scale-95 border shrink-0 whitespace-nowrap bg-surface border-edge-strong hover:border-edge-300 text-ink-800 disabled:opacity-60"
                         >
-                            {continuousAutopilot ? (
-                                <>
-                                    <Square className="text-blush-600 fill-current" size={11} />
-                                    <span className="whitespace-nowrap">
-                                        Stop<span className="hidden sm:inline"> Autopilot</span>
-                                    </span>
-                                </>
+                            {running.isRunning ? (
+                                <Square size={11} className="text-blush-600 fill-current" aria-hidden="true" />
                             ) : (
-                                <>
-                                    <Feather size={13} className="text-ember-600" />
-                                    <span className="whitespace-nowrap">Autopilot</span>
-                                </>
-                        )}
-                    </button>
+                                <Feather size={13} className="text-ember-600" aria-hidden="true" />
+                            )}
+                            {running.isStopping ? 'Stopping' : running.isRunning ? 'Stop' : 'Autopilot'}
+                        </button>
                     )}
 
                     {/* THEME SWITCH BUTTON */}
                     <button
                         onClick={toggleTheme}
-                        className="p-2 min-h-[2.375rem] min-w-[2.375rem] rounded-full border border-edge-strong hover:border-edge-300 bg-surface text-ink-700 hover:text-ink-900 shadow-2xs hover:scale-105 active:scale-95 transition-all flex items-center justify-center shrink-0 cursor-pointer"
+                        className={`p-2 min-h-[2.375rem] min-w-[2.375rem] rounded-full border border-edge-strong hover:border-edge-300 bg-surface text-ink-700 hover:text-ink-900 shadow-2xs hover:scale-105 active:scale-95 transition-all flex items-center justify-center shrink-0 cursor-pointer ${
+                            // A phone has no room for it beside the running step; Settings has it too.
+                            running.isRunning ? 'max-sm:hidden' : ''
+                        }`}
                         title={
                             theme === 'dark'
                                 ? 'Switch to Light Theme (Folio Bianca)'

@@ -11,7 +11,7 @@ import {
     type StructuralRepairCallAIFn,
     type ValidationContext
 } from '@/domain/validation';
-import { throwIfModelStopped } from '@/services/llm';
+import { sleepUnlessStopped, throwIfModelStopped } from '@/services/llm';
 import { asArray, asRecord, type PipelineRuntimeContext } from './context';
 import { clearFeedbackForTier } from './escalationAcceptance';
 import { extractNewCharacterBriefs, spawnNewCharacters } from './escalationCharacterSpawn';
@@ -111,8 +111,8 @@ async function runEscalation<TParsed = Record<string, unknown>>(
         }
         if (lastCritique) console.log('Previous Critique:', lastCritique);
 
-        ctx.setLoadingStep(`Running ${tierName}${chunkPrefix}${rsiSuffix} (Attempt ${attempt}/3)...`);
-        if (attempt === 3) ctx.showToast(`Final attempt for ${tierName}...`, 'info');
+        // The first try keeps what the caller said it is doing.
+        if (attempt > 1) ctx.setLoadingStep(`Trying again (${attempt} of 3)`);
 
         const currentStory = ctx.getStory();
         const userPrompt = buildAttemptUserPrompt({
@@ -256,7 +256,7 @@ async function runEscalation<TParsed = Record<string, unknown>>(
             }
             attempt++;
             console.groupEnd();
-            await new Promise((r) => setTimeout(r, 2000));
+            await sleepUnlessStopped(2000);
             continue;
         }
 

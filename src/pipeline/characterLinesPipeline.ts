@@ -97,7 +97,7 @@ export async function gatherCharacterLines(ctx: PipelineRuntimeContext, request:
     const leaksSecret = (line: string): boolean =>
         secretTruths.some((truth) => textTellsSecret(line, truth, castNames));
 
-    ctx.setLoadingStep(`Characters: asking ${speakers.length} for their own lines...`);
+    ctx.setLoadingStep('Asking the characters for their lines');
     const entries: CharacterLines[] = [];
     for (const member of speakers) {
         const name = String(member.name);
