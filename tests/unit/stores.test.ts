@@ -91,9 +91,6 @@ describe('Phase 5C: Typed Zustand 5 stores and storage hydration', () => {
         const ui = useUiStore.getState();
         ui.setView('pipeline');
         expect(useUiStore.getState().view).toBe('pipeline');
-        expect(ui.isAutopilotProtectedView('pipeline')).toBe(true);
-        expect(ui.isAutopilotProtectedView('reader')).toBe(true);
-        expect(ui.isAutopilotProtectedView('setup')).toBe(false);
 
         ui.toggleInspectorMode();
         expect(useUiStore.getState().isInspectorMode).toBe(true);

@@ -3,8 +3,10 @@
  * Step 1 disclosure: expandable per-provider API key fields.
  */
 
+import { useEffect } from 'react';
 import { ChevronDown } from '@/components';
 import { DEFAULT_SERVICE_URLS } from '@/config';
+import { servicesMissingKey } from '@/pipeline/modelAccess';
 import { CLI_BRIDGE_DEFAULT_URLS } from '@/types';
 import type { SettingsModelsTabProps } from './settingsTypes';
 
@@ -52,6 +54,11 @@ export function SettingsModelsOtherApiKeys({
     showOtherApiKeys,
     setShowOtherApiKeys,
 }: SettingsModelsOtherApiKeysProps) {
+    // A service that a step uses and has no key: show its field instead of making the author look.
+    useEffect(() => {
+        if (servicesMissingKey().some((service) => service !== devProvider)) setShowOtherApiKeys(true);
+    }, []);
+
     return (
                 <div>
                     <button

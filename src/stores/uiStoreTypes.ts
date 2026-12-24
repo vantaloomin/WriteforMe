@@ -23,6 +23,8 @@ export interface ToastState {
     bookCard?: ToastBookCard | null;
     /** View id this toast opens when clicked; set only on toasts held in `actionToasts`. */
     goTo?: string;
+    /** The message says why a run ended: shown even after a dismissal, and in the Reading Room. */
+    isRunEnd?: boolean;
     [key: string]: unknown;
 }
 
@@ -42,7 +44,7 @@ export interface ConfirmModalState {
 
 export interface RequestConfirmOptions {
     title: string;
-    message: string;
+    message?: string;
     confirmLabel?: string;
     cancelLabel?: string;
     secondaryLabel?: string | null;
@@ -83,6 +85,8 @@ export interface ShowToastOptions {
      * author is already there, or dismissed the last one for that view. See docs/TOASTS.md.
      */
     goTo?: string;
+    /** The message says why a run ended: shown even after a dismissal, and in the Reading Room. */
+    isRunEnd?: boolean;
     [key: string]: unknown;
 }
 
@@ -117,7 +121,6 @@ export interface UiState {
 
 export interface UiStoreActions {
     setView: (nextOrUpdater: string | ((prev: string) => string)) => string;
-    isAutopilotProtectedView: (v?: string) => boolean;
     setSelectedAct: (nextOrUpdater: (number | null) | ((prev: number | null) => number | null)) => void;
     setSelectedSequence: (
         nextOrUpdater: (number | null) | ((prev: number | null) => number | null)
@@ -131,6 +134,8 @@ export interface UiStoreActions {
     setIsSidebarCollapsed: (nextOrUpdater: boolean | ((prev: boolean) => boolean)) => void;
     toggleSidebarCollapsed: () => void;
     setSettingsTab: (tab: string) => void;
+    /** Opens Settings on the model service and its key. */
+    openModelSettings: () => void;
     setLibraryViewMode: (mode: string) => void;
     setLibrarySortBy: (sortBy: string) => void;
     setLibrarySearchQuery: (query: string) => void;

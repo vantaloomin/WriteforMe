@@ -90,6 +90,18 @@ export async function activateCreatedStory(
     ctx.setActiveStoryId?.(newStoryId);
 }
 
+/** The length asked for on New Story, in words. */
+export function setupTargetWords(draft: {
+    inputBookType?: string;
+    inputCustomWords?: string | number;
+}): number {
+    const asked =
+        draft.inputBookType === 'custom'
+            ? parseInt(String(draft.inputCustomWords || ''), 10)
+            : LENGTH_CONTROL.BOOK_TYPES[draft.inputBookType || 'popular']?.words;
+    return asked || LENGTH_CONTROL.DEFAULT_TARGET_WORDS;
+}
+
 /** Creates and persists a new Story document from the current Setup Wizard draft. */
 export async function createStoryEntityFromSetup(
     ctx: PipelineRuntimeContext,
@@ -114,7 +126,6 @@ export async function createStoryEntityFromSetup(
           ? DEFAULT_STORY_FORM
           : storyFormById(rawFormId);
     const capturedBookType = setupDraft.inputBookType || 'popular';
-    const capturedCustomWords = setupDraft.inputCustomWords;
     const capturedLoreText = setupDraft.importedLoreText || '';
     const capturedSeriesOpener = Boolean(setupDraft.inputSeriesOpener);
     const capturedSeriesTitle = (setupDraft.inputSeriesTitle || '').trim();
@@ -123,14 +134,7 @@ export async function createStoryEntityFromSetup(
     const capturedSerialRotation = setupDraft.inputSerialRotation === 'ensemble' ? 'ensemble' : 'anchored';
 
     const newStoryId = `story_${Date.now()}`;
-    const bookTypesMap = LENGTH_CONTROL.BOOK_TYPES as Record<
-        string,
-        { words?: number } | undefined
-    >;
-    const resolvedTargetWords =
-        capturedBookType === 'custom'
-            ? parseInt(String(capturedCustomWords || ''), 10) || 80000
-            : bookTypesMap[capturedBookType]?.words || 80000;
+    const resolvedTargetWords = setupTargetWords(setupDraft);
     const baselineRanges = computePacingRanges(resolvedTargetWords, 0);
     const baselineSeqRanges = asRecord(baselineRanges.scenes_per_sequence);
     const rawUploadChunks =
@@ -215,7 +219,7 @@ export async function createStoryEntityFromSetup(
 
     ctx.clearSetupDraft?.();
 
-    if (navigateToOverview && !ctx.isAutopilotProtectedView?.()) {
+    if (navigateToOverview) {
         ctx.setView?.('dashboard');
     }
     ctx.refreshLibrary?.().catch((err) => {
@@ -276,14 +280,14 @@ export async function resolveInitBaseline(
         // A sequel's lore was carried over already organised; it is not distilled again.
         if (isSequelStory(baselineStory)) loreTextToUse = '';
         snapshotsMap[newStoryId] = baselineStory;
-        if (!isAutopilot || !ctx.isAutopilotProtectedView?.()) ctx.setView?.('dashboard');
+        if (!isAutopilot) ctx.setView?.('dashboard');
     } else if (
         opts.fromSetup ||
         ctx.getView?.() === 'setup' ||
         (setupDraft.inputConcept && setupDraft.inputConcept.trim())
     ) {
         const created = await createStoryEntityFromSetup(ctx, {
-            navigateToOverview: !isAutopilot || !ctx.isAutopilotProtectedView?.()
+            navigateToOverview: !isAutopilot || ctx.getView?.() === 'setup'
         });
         if (!created) return null;
         newStoryId = created.storyId;
@@ -339,7 +343,7 @@ export async function resolveInitBaseline(
         if (logHydratedRef) logHydratedRef.current = false;
         usePipelineStore.getState().hydratePromptLog(newStoryId, []);
         ctx.setActiveStoryId?.(newStoryId);
-        if (!isAutopilot || !ctx.isAutopilotProtectedView?.()) ctx.setView?.('dashboard');
+        if (!isAutopilot) ctx.setView?.('dashboard');
         ctx.refreshLibrary?.().catch(() => {});
     }
     return {

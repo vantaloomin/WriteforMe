@@ -4,7 +4,7 @@
  */
 
 import React from 'react';
-import { ArrowUpRight, BookOpen, ChevronRight, Feather, GitBranch, Headphones, Loader2, Pause } from '@/components';
+import { ArrowUpRight, BookOpen, ChevronRight, Feather, GitBranch, Headphones, Loader2, Square } from '@/components';
 import type { PipelineNextUp, PipelineNovelModeProps } from './pipelineTypes';
 
 type PipelineNovelHeroProps = Pick<
@@ -22,7 +22,6 @@ type PipelineNovelHeroProps = Pick<
     | 'inspectActiveElement'
     | 'inspectNextUpElement'
     | 'handleAutopilot'
-    | 'toggleContinuousAutopilot'
     | 'handleToggleAudioAutopilot'
     | 'enterReaderMode'
     | 'setPipelineDisplayMode'
@@ -44,7 +43,6 @@ export const PipelineNovelHero: React.FC<PipelineNovelHeroProps> = ({
     inspectActiveElement,
     inspectNextUpElement,
     handleAutopilot,
-    toggleContinuousAutopilot,
     handleToggleAudioAutopilot,
     enterReaderMode,
     setPipelineDisplayMode,
@@ -69,7 +67,7 @@ export const PipelineNovelHero: React.FC<PipelineNovelHeroProps> = ({
                             </div>
                             <span className="font-mono text-xs font-bold uppercase tracking-wider text-ink-600">
                                 {continuousAutopilot
-                                    ? 'Novel Autopilot Running · View Locked Here'
+                                    ? 'Autopilot is running'
                                     : isNovelGenerating
                                       ? 'Generation Step Active'
                                       : novelProgress.overallPct >= 100
@@ -243,9 +241,7 @@ export const PipelineNovelHero: React.FC<PipelineNovelHeroProps> = ({
                 <div className="flex flex-wrap items-center gap-2.5 pt-1 border-t border-edge-subtle">
                     <button
                         type="button"
-                        onClick={() =>
-                            continuousAutopilot ? toggleContinuousAutopilot() : handleAutopilot({ fromSetup: false })
-                        }
+                        onClick={() => handleAutopilot()}
                         className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 shadow-2xs active:scale-95 cursor-pointer ${
                             continuousAutopilot
                                 ? 'bg-blush-tint border border-blush-edge text-blush-800'
@@ -254,17 +250,13 @@ export const PipelineNovelHero: React.FC<PipelineNovelHeroProps> = ({
                     >
                         {continuousAutopilot ? (
                             <>
-                                <Pause size={13} className="text-blush-600" />
-                                <span>Pause Autopilot</span>
+                                <Square size={11} className="text-blush-600 fill-current" />
+                                <span>Stop Autopilot</span>
                             </>
                         ) : (
                             <>
                                 <Feather size={13} className="text-amber-300" />
-                                <span>
-                                    {novelProgress.overallPct > 0 && novelProgress.overallPct < 100
-                                        ? 'Resume Autopilot'
-                                        : 'Start Continuous Autopilot'}
-                                </span>
+                                <span>Start Autopilot</span>
                             </>
                         )}
                     </button>

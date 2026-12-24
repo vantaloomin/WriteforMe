@@ -25,7 +25,7 @@ export function PipelineAreaView(props: PipelineAreaViewProps) {
         activePipelineWork, audioAutopilotProgress, currentPipelineStep, inspectedStepId, openLogDetailModal,
         pipelineDisplayMode, pipelineViewMode, promptLog, setInspectedStepId, setPipelineDisplayMode,
         setPipelineViewMode, setSelectedScene, setSelectedSequence, setSettingsTab, setView, showToast,
-        toggleContinuousAutopilot, view
+        view
     } = props.shellDomain;
     const { enterReaderMode } = props.readerDomain;
     const {
@@ -56,7 +56,6 @@ export function PipelineAreaView(props: PipelineAreaViewProps) {
             promptLog={handOff(promptLog)}
             continuousAutopilot={continuousAutopilot}
             handleAutopilot={handleAutopilot}
-            toggleContinuousAutopilot={toggleContinuousAutopilot}
             novelProgress={novelProgress}
             audioProgress={handOff(audioProgress)}
             isAudioAutopilotRunning={isAudioAutopilotRunning}

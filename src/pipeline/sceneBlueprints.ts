@@ -15,7 +15,8 @@ import {
     formOf,
     formSequenceCount,
     getRevealSeq,
-    parseActNumber
+    parseActNumber,
+    withScenesAddedMeanwhile
 } from '@/domain/story';
 import {
     renderStorySoFar
@@ -104,6 +105,7 @@ export async function generateScenes(
             subStep: 'Planning Scene Blueprints (Tier 4.1–4.4)',
             startedAt: Date.now()
         });
+        ctx.setGeneratingSceneKey?.(`${seqIdx}`);
         ctx.setLoadingStep(`Planning Scenes for Sequence ${currentSeqNum}...`);
     }
 
@@ -283,7 +285,14 @@ ${scenePlannerFormat(formatArgs)}`,
             };
             const nextScenes = {
                 ...asRecord(rolledBack.scenes),
-                [`${seqIdx}`]: newScenes
+                // Autopilot only plans a sequence that was empty: anything in it now is the author's.
+                [`${seqIdx}`]: isAutopilot
+                    ? withScenesAddedMeanwhile(
+                          newScenes,
+                          asRecord(prev.scenes)[`${seqIdx}`],
+                          currentSeqNum
+                      )
+                    : newScenes
             };
             const nextSoFar = renderStorySoFar(rolledBack.story_memory, {
                 ...rolledBack,
@@ -322,8 +331,9 @@ ${scenePlannerFormat(formatArgs)}`,
     } catch (err) {
         if (isModelStop(err)) throw err;
         console.error(err);
-        ctx.showToast(`Error generating scenes: ${extractErrorMessage(err)}`, 'error');
+        // Autopilot says why it stopped itself.
         if (isAutopilot) throw err;
+        ctx.showToast(`Error generating scenes: ${extractErrorMessage(err)}`, 'error');
         return undefined;
     } finally {
         if (!isAutopilot && !isPrefetch) ctx.setLoading(false);

@@ -1,19 +1,55 @@
 /**
  * @module pipeline/autopilot
- * Continuous Autopilot entry point: interactive activation confirmation
- * (`handleAutopilot`) and re-export of the single-step progression
- * (`runContinuousAutopilotStep`) from `autopilotStepRunner`.
+ * Starting and stopping Continuous Autopilot. Every button goes through `handleAutopilot`,
+ * which asks before a run starts. The steps of a run are in `autopilotStepRunner`.
+ * See `docs/AUTOPILOT.md`.
  */
 
+import { describeAutopilotRun, type AutopilotRunFacts } from '@/domain/autopilot/runSummary';
+import { computeNovelProgressEstimate } from '@/domain/story';
+import { getEffectiveModelConfig } from '@/services/llm';
+import { getFeatureOptions, useSettingsStore, useUiStore } from '@/stores';
 import { asString, type PipelineRuntimeContext } from './context';
+import { nextAutopilotWork, plannedScenesLeft } from './autopilotNextWork';
+import { endFinishedRun, wantsLastCheck } from './autopilotStepRunner';
 import { createStoryEntityFromSetup } from './initStory';
+import { serviceMissingKey } from './modelAccess';
+import { setupTargetWords } from './storySetupBuilder';
 
 export { runContinuousAutopilotStep } from './autopilotStepRunner';
 export interface AutopilotOptions {
     fromSetup?: boolean;
 }
 
-/** Starts or toggles Continuous Autopilot with setup story creation & user confirmation. */
+/** What a run would do from here: for the story on New Story, or for the open one. */
+function runFacts(ctx: PipelineRuntimeContext, isFromSetup: boolean): AutopilotRunFacts {
+    const models = useSettingsStore.getState().getModelSettingsSnapshot();
+    const shared = {
+        planningModel: getEffectiveModelConfig('dev', models).model,
+        writingModel: getEffectiveModelConfig('prose', models).model,
+        pauseAt: getFeatureOptions().autopilotPauseAt
+    };
+    if (isFromSetup) {
+        const draft = ctx.getSetupDraft?.() || {};
+        const wordsLeft = setupTargetWords(draft);
+        const title = asString(draft.inputTitle).trim() || 'My New Story';
+        return { ...shared, title, isStarted: false, scenesLeft: 1, plannedScenesLeft: 0, wordsLeft };
+    }
+    const story = ctx.getStory();
+    const progress = computeNovelProgressEstimate(story);
+    const isWritten = nextAutopilotWork(story, true).kind === 'check';
+    return {
+        ...shared,
+        title: asString(story.title) || 'Untitled Story',
+        isStarted: progress.overallPct > 0,
+        // The estimate is of the length asked for, which the outline need not match.
+        scenesLeft: isWritten ? 0 : Math.max(1, progress.estimatedTotalScenes - progress.completedScenes),
+        plannedScenesLeft: plannedScenesLeft(story),
+        wordsLeft: progress.targetWords - progress.wordsWritten
+    };
+}
+
+/** Starts Continuous Autopilot once the author agrees, or stops the run in progress. */
 export async function handleAutopilot(
     ctx: PipelineRuntimeContext,
     options: AutopilotOptions = {}
@@ -25,16 +61,10 @@ export async function handleAutopilot(
     if (ctx.getImportingLore?.()) return;
 
     const setupDraft = ctx.getSetupDraft?.() || {};
-    const inputConcept = asString(setupDraft.inputConcept);
-    const view = ctx.getView?.() || '';
-    const isFromSetup = Boolean(options?.fromSetup) || (view === 'setup' && Boolean(inputConcept.trim()));
-    const story = ctx.getStory();
-    const conceptToUse = isFromSetup
-        ? inputConcept.trim()
-        : asString(story.concept) || inputConcept;
-
-    if (!conceptToUse) {
-        ctx.showToast('Please enter a story concept first!', 'warning');
+    const inputConcept = asString(setupDraft.inputConcept).trim();
+    const isFromSetup = Boolean(options?.fromSetup) || (ctx.getView?.() === 'setup' && Boolean(inputConcept));
+    if (!(isFromSetup ? inputConcept : asString(ctx.getStory().concept))) {
+        ctx.showToast('Please enter a story concept first', 'warning');
         return;
     }
 
@@ -48,16 +78,27 @@ export async function handleAutopilot(
         ctx.setContinuousAutopilot?.(true);
     };
 
-    if (typeof ctx.requestConfirm === 'function') {
-        ctx.requestConfirm({
-            title: 'Activate Autonomous Autopilot?',
-            message:
-                'Autopilot will autonomously generate your story bible, structure acts and sequences, weave scenes, and write novel prose continuously until complete or stopped.',
-            confirmLabel: 'Start Autopilot',
-            danger: false,
-            onConfirm: startAutopilot
-        });
-    } else {
+    if (typeof ctx.requestConfirm !== 'function') {
         await startAutopilot();
+        return;
     }
+    const missingKey = serviceMissingKey();
+    if (missingKey) {
+        ctx.requestConfirm({
+            title: `Autopilot needs a key for ${missingKey}`,
+            confirmLabel: 'Open Settings',
+            onConfirm: () => useUiStore.getState().openModelSettings()
+        });
+        return;
+    }
+    if (!isFromSetup && nextAutopilotWork(ctx.getStory(), wantsLastCheck(ctx)).kind === 'done') {
+        endFinishedRun(ctx);
+        return;
+    }
+    ctx.requestConfirm({
+        title: 'Start Autopilot?',
+        message: describeAutopilotRun(runFacts(ctx, isFromSetup)),
+        confirmLabel: 'Start Autopilot',
+        onConfirm: startAutopilot
+    });
 }

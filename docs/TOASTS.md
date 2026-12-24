@@ -27,8 +27,11 @@ Rules the store (`src/stores/useUiStore.ts`) applies:
 - At most three wait at once. To make room the oldest that is not an error is dropped.
 - Opening the view by any route removes its toast. Switching story removes them all.
 - A dismissed toast is not raised again for that view until the view has been opened, so a step
-  that repeats (new lore after every scene) does not bring it back.
-- They are not shown in the Reading Room.
+  that repeats (new lore after every scene) does not bring it back. An error is always raised, because
+  it answers something the author just did, and so is a message with `isRunEnd`, which says that
+  an Autopilot run is over.
+- `settings` opens on the model service and its key, whichever tab was open last.
+- They are not shown in the Reading Room, except those with `isRunEnd`.
 - Waiting toasts stack above the passing toast and do not take its slot, so progress messages
   during a long run do not push them away.
 
@@ -40,13 +43,16 @@ progress ("Cooling down...") or a failure with nothing to do elsewhere stays a p
 | Toast | Opens |
 | --- | --- |
 | New lore waiting for review | `lore` |
-| Autopilot paused: no Story Arc; Story Arc comes next after setup | `dashboard` |
-| Autopilot paused: sequences not woven; acts or sequences missing | `structure` |
+| Story Arc comes next after setup | `dashboard` |
+| Acts or sequences missing | `structure` |
+| Autopilot finished the story | `reader` |
+| Autopilot finished the story but its last check failed | `editorial` |
+| Autopilot has no key, or the key or account was refused | `settings` |
 | A scene may give away a secret early | `logs` |
 | No written scene yet (editorial harness, illustration) | `writer` |
 | KoboldCPP not reachable when Autopilot starts | `settings` |
 
-An Autopilot pause on a failed scene has no screen to fix it on, so it is a passing toast with
+Any other end of an Autopilot run has no screen to fix it on, so it is a passing toast with
 `durationMs: 0`: it stays until dismissed or until the next toast.
 
 The imported-book card has its own Read / Listen buttons and is not part of this.

@@ -60,7 +60,6 @@ function makeInitCtx(story: PipelineStory, callAI: ReturnType<typeof vi.fn>) {
         setWorldPrimer: () => {},
         setActiveStoryId: () => {},
         setView: () => {},
-        isAutopilotProtectedView: () => false,
         refreshLibrary: async () => {},
         getSlopConfig: () => ({ enableSlopAudit: false, enableNameBank: false }),
         getEffectiveModelConfig: () => ({ provider: 'gemini' }),

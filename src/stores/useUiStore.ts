@@ -172,11 +172,6 @@ export const useUiStore = create<UiStore>((set, get) => ({
         return next;
     },
 
-    isAutopilotProtectedView: (v) => {
-        const current = v ?? get().view;
-        return current === 'reader' || current === 'pipeline';
-    },
-
     setSelectedAct: (nextOrUpdater) => {
         const next =
             typeof nextOrUpdater === 'function' ? nextOrUpdater(get().selectedAct) : nextOrUpdater;
@@ -242,6 +237,11 @@ export const useUiStore = create<UiStore>((set, get) => ({
         writeStorageValue(STORAGE_KEYS.settingsTab, tab);
     },
 
+    openModelSettings: () => {
+        get().setSettingsTab('models');
+        get().setView('settings');
+    },
+
     setLibraryViewMode: (mode) => {
         set({ libraryViewMode: mode });
         writeStorageValue(STORAGE_KEYS.libraryViewMode, mode);
@@ -262,12 +262,14 @@ export const useUiStore = create<UiStore>((set, get) => ({
     },
 
     showToast: (message, type = 'success', options = null) => {
-        const { goTo, ...opts }: ShowToastOptions =
+        const { goTo, isRunEnd = false, ...opts }: ShowToastOptions =
             options && typeof options === 'object' ? options : {};
         const id = Date.now();
         if (goTo && goTo !== get().view) {
-            if (dismissedActionViews.has(goTo)) return;
-            set({ actionToasts: withActionToast(get().actionToasts, { id, message, type, goTo }) });
+            // An error answers something the author just did, so it is shown like a run that ended.
+            if (type !== 'error' && !isRunEnd && dismissedActionViews.has(goTo)) return;
+            const waiting: ToastState = { id, message, type, goTo, isRunEnd };
+            set({ actionToasts: withActionToast(get().actionToasts, waiting) });
             return;
         }
         clearToastTimer();
@@ -292,7 +294,9 @@ export const useUiStore = create<UiStore>((set, get) => ({
     },
 
     openActionToast: (goTo) => {
-        get().setView(goTo);
+        // A toast only sends the author to Settings about the model service or its key.
+        if (goTo === 'settings') get().openModelSettings();
+        else get().setView(goTo);
     },
 
     clearActionToasts: () => {
@@ -302,7 +306,7 @@ export const useUiStore = create<UiStore>((set, get) => ({
 
     requestConfirm: ({
         title,
-        message,
+        message = '',
         confirmLabel = 'Confirm',
         cancelLabel = 'Cancel',
         secondaryLabel = null,

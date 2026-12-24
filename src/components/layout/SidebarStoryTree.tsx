@@ -3,8 +3,9 @@
  * Story hierarchy tree: acts, sequences, and scenes with audio status and inline navigation.
  */
 
-import { ChevronDown, ChevronRight, Headphones } from '@/components/icons';
+import { ChevronDown, ChevronRight, Headphones, Loader2 } from '@/components/icons';
 import { actForSequence, formOf, parseActNumber } from '@/domain/story';
+import { usePipelineStore } from '@/stores';
 import type { Act, ProseEntry, SceneBlueprint, Sequence } from '@/types';
 import type { StudioSidebarProps } from './StudioSidebar';
 
@@ -24,6 +25,15 @@ type SidebarStoryTreeProps = Pick<
     | 'getSceneAudioStatus'
 >;
 
+/** Marks the row Autopilot, or a step the author started, is working on. */
+function WorkingMark({ label }: { label: string }) {
+    return (
+        <span role="img" aria-label={label} title={label} className="inline-flex shrink-0">
+            <Loader2 size={10} className="animate-spin text-gold-ink" aria-hidden="true" />
+        </span>
+    );
+}
+
 export function SidebarStoryTree({
     view,
     setView,
@@ -38,6 +48,9 @@ export function SidebarStoryTree({
     getSceneProseText,
     getSceneAudioStatus,
 }: SidebarStoryTreeProps) {
+    const working = usePipelineStore((s) => s.generatingSceneKey);
+    const workingSequence = working === null ? null : Number(working.split('-')[0]);
+
     const displayActs: Act[] =
         story.acts && story.acts.length > 0
             ? story.acts
@@ -93,7 +106,11 @@ export function SidebarStoryTree({
                                             className="w-full flex items-center justify-between text-xs text-ink-800 font-bold px-2 py-1.5 rounded-lg hover:bg-wash transition-colors"
                                         >
                                             <span className="truncate">{displayTitle}</span>
-                                            <div className="text-ink-400 shrink-0">
+                                            <div className="text-ink-400 shrink-0 flex items-center gap-1.5">
+                                                {collapsedActs[actIdx] &&
+                                                    actSequences.some((s) => s.origIdx === workingSequence) && (
+                                                        <WorkingMark label="Being worked on now" />
+                                                    )}
                                                 {collapsedActs[actIdx] ? (
                                                     <ChevronRight size={12} />
                                                 ) : (
@@ -140,6 +157,9 @@ export function SidebarStoryTree({
                                                                     {sequence.title || `Sequence ${seqIdx + 1}`}
                                                                 </span>
                                                                 <div className="flex items-center gap-1 shrink-0 ml-1">
+                                                                    {working === `${seqIdx}` && (
+                                                                        <WorkingMark label="Scenes being planned now" />
+                                                                    )}
                                                                     {seqReadyCount > 0 && (
                                                                         <span
                                                                             className="text-[0.59375rem] font-mono px-1 rounded bg-sage-tint text-sage-800 border border-sage-edge"
@@ -200,7 +220,9 @@ export function SidebarStoryTree({
                                                                         }`}
                                                                     >
                                                                         <div className="flex items-center gap-1.5 truncate min-w-0">
-                                                                            {hasProse ? (
+                                                                            {working === sceneKey ? (
+                                                                                <WorkingMark label="Being written now" />
+                                                                            ) : hasProse ? (
                                                                                 <span
                                                                                     className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"
                                                                                     title="Prose written"

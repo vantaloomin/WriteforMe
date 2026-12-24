@@ -30,7 +30,6 @@ export const PipelineNovelMode: React.FC<PipelineNovelModeProps> = ({
     inspectActiveElement,
     inspectNextUpElement,
     handleAutopilot,
-    toggleContinuousAutopilot,
     handleToggleAudioAutopilot,
     enterReaderMode,
     setPipelineDisplayMode,
@@ -59,7 +58,6 @@ export const PipelineNovelMode: React.FC<PipelineNovelModeProps> = ({
                 inspectActiveElement={inspectActiveElement}
                 inspectNextUpElement={inspectNextUpElement}
                 handleAutopilot={handleAutopilot}
-                toggleContinuousAutopilot={toggleContinuousAutopilot}
                 handleToggleAudioAutopilot={handleToggleAudioAutopilot}
                 enterReaderMode={enterReaderMode}
                 setPipelineDisplayMode={setPipelineDisplayMode}

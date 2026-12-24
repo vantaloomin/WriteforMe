@@ -179,6 +179,9 @@ export async function runPipelineScenario({ cdp, exceptions, baseUrl, results, l
 
     await cdp.send('Network.setBlockedURLs', { urls: PIPELINE_BLOCKED_URLS });
     await waitForAppMount(cdp, baseUrl);
+    // Autopilot asks for a key before it starts. The mock answers every call, so any text will do.
+    await cdp.eval(`localStorage.setItem('gemini_api_key', 'golden-mock')`, false);
+    await waitForAppMount(cdp, baseUrl);
     await sleep(600);
 
     await installPipelineMock(cdp);

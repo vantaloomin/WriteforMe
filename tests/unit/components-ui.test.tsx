@@ -302,6 +302,44 @@ describe('components & hooks Phase 4A', () => {
         expect(consoleErrorSpy).not.toHaveBeenCalled();
     });
 
+    it('the confirm dialog takes the focus, keeps it and gives it back; Enter on Cancel cancels', () => {
+        const [onConfirm, onCancel] = [vi.fn(), vi.fn()];
+        const dialog = (isOpen: boolean) => (
+            <div>
+                <button type="button">Opener</button>
+                <StudioConfirmModal isOpen={isOpen} title="Start Autopilot?" onConfirm={onConfirm} onCancel={onCancel} />
+            </div>
+        );
+        const button = (label: string) =>
+            Array.from(container.querySelectorAll('button')).find((b) => b.textContent === label)!;
+        const press = (key: string) =>
+            act(() => {
+                document.activeElement?.dispatchEvent(
+                    new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })
+                );
+            });
+        renderIntoRoot(dialog(false));
+        button('Opener').focus();
+        renderIntoRoot(dialog(true));
+
+        const box = container.querySelector('[role="dialog"]');
+        expect(document.getElementById(box?.getAttribute('aria-labelledby') || '')?.textContent).toBe(
+            'Start Autopilot?'
+        );
+        expect(document.activeElement).toBe(button('Confirm'));
+        press('Tab');
+        expect(document.activeElement?.getAttribute('aria-label')).toBe('Close');
+
+        button('Cancel').focus();
+        press('Enter');
+        expect(onConfirm).not.toHaveBeenCalled();
+        press('Escape');
+        expect(onCancel).toHaveBeenCalledTimes(1);
+
+        renderIntoRoot(dialog(false));
+        expect(document.activeElement).toBe(button('Opener'));
+    });
+
     it('mounts cover art, nav, creation island, reset dropdown, model search, cards, and PIPELINE_STEPS cleanly', () => {
         const onSelectView = vi.fn();
         const onResetStage = vi.fn();

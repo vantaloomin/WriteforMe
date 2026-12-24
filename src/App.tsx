@@ -396,7 +396,6 @@ import { AppViewRouter } from '@/views/AppViewRouter';
                             loading={loading}
                             loadingStep={loadingStep}
                             continuousAutopilot={continuousAutopilot}
-                            setContinuousAutopilot={setContinuousAutopilot}
                             handleAutopilot={handleAutopilot}
                             isAudioAutopilotRunning={isAudioAutopilotRunning}
                             isMcpConnected={isMcpConnected}
@@ -424,7 +423,7 @@ import { AppViewRouter } from '@/views/AppViewRouter';
                         requestSequenceWeaving={requestSequenceWeaving}
                     />
                         {/* TOAST NOTIFICATION */}
-                        <ToastNotification toast={handOff(toast)} actionToasts={view === 'reader' ? [] : actionToasts} onOpenAction={useUiStore.getState().openActionToast} onDismissAction={useUiStore.getState().dismissActionToast} theme={theme} position={view === 'reader' && ttsIsMiniPlayerVisible && !toast?.bookCard ? 'top' : 'bottom'} onDismiss={dismissToast} />
+                        <ToastNotification toast={handOff(toast)} actionToasts={view === 'reader' ? actionToasts.filter((t) => t.isRunEnd) : actionToasts} onOpenAction={useUiStore.getState().openActionToast} onDismissAction={useUiStore.getState().dismissActionToast} theme={theme} position={view === 'reader' && ttsIsMiniPlayerVisible && !toast?.bookCard ? 'top' : 'bottom'} onDismiss={dismissToast} />
                     </div >
                     <AppModalsHost
                         shellDomain={shellDomain}

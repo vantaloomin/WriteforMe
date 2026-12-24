@@ -108,8 +108,6 @@ export function useShellDomain(params: UseShellDomainParams) {
     }), []);
     publishAppGlobal('setView', setView);
     // Views where autonomous background generation must NEVER pull the user away
-    const isAutopilotProtectedView = useUiStore(s => s.isAutopilotProtectedView);
-    publishAppGlobal('isAutopilotProtectedView', isAutopilotProtectedView);
 
     // Master toggle for Narrative Lenses, persisted (Phase 7).
     const [enableNarrativeLenses, setEnableNarrativeLenses] = useNarrativeLensesToggle();
@@ -293,7 +291,7 @@ export function useShellDomain(params: UseShellDomainParams) {
         promptLog, setPromptLog, currentPipelineStep, setCurrentPipelineStep,
         logPipelineDelay, logPipelineValidation, logPipelineError,
         logAudioDramaPipelineStageStart, logAudioDramaPipelineStageComplete, logAudioDramaPipelineStageError,
-        view, setView, viewRef, isAutopilotProtectedView,
+        view, setView, viewRef,
         enableNarrativeLenses, setEnableNarrativeLenses,
         ...slop,
         ...sceneWorkspace,

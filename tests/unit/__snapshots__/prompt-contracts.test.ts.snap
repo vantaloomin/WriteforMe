@@ -3088,6 +3088,7 @@ exports[`prompt contracts > keeps every tag, JSON field, token and marker the ap
       "goal",
       "immediate_friction",
       "narrative_threads",
+      "new_scenes",
       "opening_bridge",
       "scene",
       "scene_events",
@@ -3102,9 +3103,7 @@ exports[`prompt contracts > keeps every tag, JSON field, token and marker the ap
       "turning_point",
       "world_primer",
     ],
-    "requiredFields": [
-      "true",
-    ],
+    "requiredFields": [],
     "requiredTags": [
       "characters_present",
       "exit_hook",

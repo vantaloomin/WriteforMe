@@ -53,8 +53,11 @@ first scene after. The author's title, place, narrator and threads are kept; the
 `SCENE_FILL_FIELDS`. A reply that is cut short or misses a scene is followed by one more call
 for the rest. A restore point is taken first and the toast has Undo.
 
+Autopilot does the same when it reaches a sequence you started by hand, and also adds the scenes
+the sequence still needs around yours: see [AUTOPILOT.md](AUTOPILOT.md).
+
 `src/domain/story/sceneFill.ts` (which scenes, the prompt context, reading the reply),
-`src/pipeline/sceneFill.ts` (`fillEmptyScenes`), prompt `sceneFiller` in
+`src/pipeline/sceneFill.ts` (`fillEmptyScenes`, `planAroundAuthorScenes`), prompt `sceneFiller` in
 `src/prompts/tiers/storyBoard.ts`.
 
 ## Fix what must happen in a sequence

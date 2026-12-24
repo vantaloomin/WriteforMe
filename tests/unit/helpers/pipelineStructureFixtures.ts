@@ -98,7 +98,6 @@ function makeStructureTestContext(
             inputBookType: 'popular'
         }),
         clearSetupDraft: vi.fn(),
-        isAutopilotProtectedView: () => false,
         showToast: (message, variant) => {
             toasts.push({ message, variant });
         },

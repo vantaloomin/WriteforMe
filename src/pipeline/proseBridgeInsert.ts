@@ -17,6 +17,7 @@ import {
     type PipelineRuntimeContext,
     type PipelineStory
 } from './context';
+import { keepSceneOpen } from './openScene';
 
 export async function insertGeneratedBridgeScene(args: {
     ctx: PipelineRuntimeContext;
@@ -356,7 +357,9 @@ export async function insertGeneratedBridgeScene(args: {
         if (bridgedStory.performance_sheets !== undefined) {
             storyToUse.performance_sheets = bridgedStory.performance_sheets;
         }
-        if (!autoP || !ctx.isAutopilotProtectedView?.()) {
+        if (autoP) {
+            keepSceneOpen(seq, (sceneIdx) => (sceneIdx >= s ? sceneIdx + 1 : sceneIdx));
+        } else {
             ctx.setSelectedSequence?.(seq);
             ctx.setSelectedScene?.(s);
         }
