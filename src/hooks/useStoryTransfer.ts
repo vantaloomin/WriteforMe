@@ -54,7 +54,8 @@ export interface UseStoryTransferParams<TStory extends TransferStory = TransferS
 export interface UseStoryTransferResult {
     handleExport: () => void;
     handleExportAudioDramaTxt: () => void;
-    handleExportEpub: () => Promise<void>;
+    /** `appendix` adds the cast and lore after the last chapter. */
+    handleExportEpub: (appendix?: boolean) => Promise<void>;
     handleExportMarkdown: () => void;
     handleExportPdf: () => void;
     handleImport: (event: ChangeEvent<HTMLInputElement>) => Promise<void>;
@@ -124,9 +125,9 @@ export function useStoryTransfer<TStory extends TransferStory = TransferStory>({
         }
     };
 
-    const handleExportEpub = async (): Promise<void> => {
+    const handleExportEpub = async (appendix = false): Promise<void> => {
         try {
-            await exportStoryEpub(story as ExportableStory, { imageStore, audioStore });
+            await exportStoryEpub(story as ExportableStory, { imageStore, audioStore, appendix });
         } catch (e) {
             const msg = errorMessage(e);
             if (msg.startsWith('Could not load the EPUB library')) {
@@ -134,7 +135,7 @@ export function useStoryTransfer<TStory extends TransferStory = TransferStory>({
                 return;
             }
             console.error(e);
-            showToast('EPUB Generation failed: ' + msg, 'error');
+            showToast('Export failed: ' + msg, 'error');
         }
     };
 

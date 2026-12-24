@@ -59,7 +59,7 @@ EllipsisProse now runs best as a **local application**. If you want to use local
 4. **Read, Edit & Export:**
    - Read your manuscript in the **Reading Room** with synchronized audio playback, keyboard shortcuts, and customizable typography, color schemes, and interface sizing.
    - Select any passage in the read view to **Edit** or **Rewrite** just that selection (with redline diffs, change tracking, and undo).
-   - Export your finished work from the **Overview** page's **Export** menu in **EPUB** (portable archive including sequence audio), **PDF** (print-ready), **Markdown**, **MP3**, or **Script** format.
+   - Export your finished work from the **Overview** page's **Export** menu in **EPUB** (portable archive including sequence audio, with or without the cast and lore), **PDF** (print-ready), **Markdown**, **MP3**, or **Script** format.
 
 ---
 

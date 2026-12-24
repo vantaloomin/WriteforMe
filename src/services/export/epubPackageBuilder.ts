@@ -14,10 +14,10 @@ import type {
 import type { StoryExportInput } from './audioDramaTxtExport';
 
 export function writeNavigationDocument(ctx: EpubBuildContext): void {
-    // 4.2 EPUB 3 Navigation Document (nav.xhtml)
+    // nav.xhtml sits in Text/ beside the pages, so its links are bare file names.
     const navListItems = ctx.navItems
         .map(
-            (item) => `    <li class="level-${item.level}"><a href="${item.href}">${escapeXml(item.heading)}</a></li>`
+            (item) => `    <li class="level-${item.level}"><a href="${item.file}">${escapeXml(item.heading)}</a></li>`
         )
         .join('\n');
     const navHtml = `<?xml version="1.0" encoding="utf-8"?>
@@ -92,7 +92,7 @@ export function writeNcx(ctx: EpubBuildContext, story: StoryExportInput): void {
 <ncx xmlns="http://www.daisy.org/z3986/2005/ncx/" version="2005-1">
    <head>
       <meta name="dtb:uid" content="urn:ellipsisprose:${escapeXml(story.id || 'untitled')}"/>
-      <meta name="dtb:depth" content="2"/>
+      <meta name="dtb:depth" content="3"/>
       <meta name="dtb:totalPageCount" content="0"/>
       <meta name="dtb:maxPageNumber" content="0"/>
    </head>
@@ -107,15 +107,17 @@ export function writeNcx(ctx: EpubBuildContext, story: StoryExportInput): void {
 export function writeOpfPackage(
     ctx: EpubBuildContext,
     story: StoryExportInput,
-    imagesMap: Record<string, string>
+    imagesMap: Record<string, string>,
+    modified: Date
 ): void {
     // 6. OPF
     let opfMetadata = `
       <dc:title>${escapeXml(story.title || 'Untitled Story')}</dc:title>
-      <dc:creator opf:role="aut">${escapeXml(story.author || 'EllipsisProse User')}</dc:creator>
       <dc:language>en</dc:language>
+      <meta property="dcterms:modified">${modified.toISOString().replace(/\.\d+Z$/, 'Z')}</meta>
       <dc:identifier id="BookId">urn:ellipsisprose:${escapeXml(story.id || 'untitled')}</dc:identifier>
 `;
+    if (story.author) opfMetadata += `      <dc:creator>${escapeXml(story.author)}</dc:creator>\n`;
     if (imagesMap.cover) {
         opfMetadata += `      <meta name="cover" content="cover-image"/>\n`;
     }

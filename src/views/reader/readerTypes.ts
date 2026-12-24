@@ -30,7 +30,6 @@ export interface ReaderChapterEntry {
     summary?: string;
     hasAnyProse?: boolean;
     totalWords: number;
-    totalReadingTime?: number;
     scenes: ReaderSceneEntry[];
 }
 
@@ -101,7 +100,6 @@ export interface ReaderViewProps {
         dir?: string,
         isProgrammatic?: boolean
     ) => void;
-    goToNextReaderChapter: () => void;
     goToPrevReaderChapter?: () => void;
     readerSettings: ReaderSettings;
     updateReaderSetting: (key: string, val: unknown) => void;
@@ -109,6 +107,8 @@ export interface ReaderViewProps {
     readerPageIndexRef?: React.MutableRefObject<number>;
     readerTotalPages: number;
     readerContainerWidth: number;
+    /** The step that is running, or '' while nothing is. */
+    runningStep?: string;
     readingProgress: ReaderProgressState;
     saveReadingProgress: (
         seqIdx: number,
@@ -167,7 +167,6 @@ export interface ReaderViewProps {
     initTtsEngine?: (forceDevice?: string | null) => void;
     showToast?: (message: string, type?: string) => void;
     changeTtsVoice?: (voiceId: string) => void;
-    scrollReaderToElement?: (targetEl: HTMLElement, smooth?: boolean) => void;
     visibleScrollSceneRef?: React.MutableRefObject<{ seqIdx: number; sceneIdx: number } | null>;
     isProgrammaticScrollRef?: React.MutableRefObject<boolean>;
     audioDramaSettings?: {

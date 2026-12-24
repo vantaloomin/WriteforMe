@@ -283,7 +283,7 @@ export interface DashboardViewProps {
         scopeSceneId: string;
         useLLM?: boolean;
     }) => void | Promise<void>;
-    handleExportEpub: () => void | Promise<void>;
+    handleExportEpub: (appendix?: boolean) => void | Promise<void>;
     handleDownloadStoryAudio: () => void | Promise<void>;
     handleExportAudioDramaTxt: () => void | Promise<void>;
     handleExportMarkdown: () => void;

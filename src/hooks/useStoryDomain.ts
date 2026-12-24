@@ -25,6 +25,7 @@ import { exportSceneAudioDramaTxt, type StoryExportInput } from '@/services/expo
 import { storyStore } from '@/services/storage';
 import { useUiStore } from '@/stores';
 import type { UnifiedStoryMemory } from '@/types';
+import type { UseReaderControllerResult } from './readerControllerTypes';
 import { useActiveStory } from './useActiveStory';
 import { useCustomNarrativeModes } from './useCustomNarrativeModes';
 import { useEpistemicEditors } from './useEpistemicEditors';
@@ -48,7 +49,7 @@ export interface UseStoryDomainParams {
      * Late-bound reader-mode entry (the reader composer is built below this
      * call site). Read when a library story is opened in the reader.
      */
-    enterReaderMode: () => void;
+    enterReaderMode: UseReaderControllerResult['enterReaderMode'];
 }
 
 export function useStoryDomain(params: UseStoryDomainParams) {
@@ -214,7 +215,7 @@ export function useStoryDomain(params: UseStoryDomainParams) {
         setActiveStoryId(targetItem.id);
         setStory(handOff(prepareLibraryStorySelection(handOff(targetData), targetItem.id)));
         if (targetView === 'reader') {
-            params.enterReaderMode();
+            params.enterReaderMode(null, null, { id: targetItem.id, story: targetData });
         } else {
             setView(targetView);
         }

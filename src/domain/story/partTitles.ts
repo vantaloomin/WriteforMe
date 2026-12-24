@@ -28,3 +28,9 @@ export function shortSequenceName(number: number, title: unknown): string {
     const own = sequenceTitle(title);
     return own ? `Seq ${number}: ${own}` : `Seq ${number}`;
 }
+
+/** "Chapter 3: Tide", or "Chapter 3" when it has no title of its own. */
+export function chapterHeading(number: number | string, title: unknown): string {
+    const own = sequenceTitle(title);
+    return own ? `Chapter ${number}: ${own}` : `Chapter ${number}`;
+}

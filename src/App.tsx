@@ -45,7 +45,7 @@ import { AppViewRouter } from '@/views/AppViewRouter';
                 // Declared further down; read when a canon import runs.
                 syncStoryCanon: (target) => syncStoryCanon(target as typeof story, { compilePrimer: true }),
                 // Declared further down; read when a library story opens in the reader.
-                enterReaderMode: () => enterReaderMode()
+                enterReaderMode: (seqIdx, scIdx, opened) => enterReaderMode(seqIdx, scIdx, opened)
             });
             const {
                 activeStoryId, setActiveStoryId,
