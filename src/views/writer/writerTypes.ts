@@ -13,6 +13,7 @@ import type {
 } from '@/types';
 import type { PassageRewriteRequest, PassageRewriteResult } from '@/pipeline/passageRewritePipeline';
 import type { PassageDiffPart } from '@/domain/editing';
+import type { SlopHitGroup } from '@/domain/slop';
 
 export interface WriterTargetEpistemicDelta {
     holder: string;
@@ -229,10 +230,6 @@ export interface WriterViewProps {
     writerSlopAudit: SlopAuditReport | null;
     slopAuditDrawerOpen: boolean;
     setSlopAuditDrawerOpen: React.Dispatch<React.SetStateAction<boolean>>;
-    slopAuditFilter: string;
-    setSlopAuditFilter: (filter: string) => void;
-    slopAllowlistExpanded: boolean;
-    setSlopAllowlistExpanded: React.Dispatch<React.SetStateAction<boolean>>;
     getSceneAudioStatus: (seqIdx: number, sceneIdx: number) => WriterAudioStatus;
     updateSceneBlueprint: (seqIdx: number, sceneIdx: number, updates: Record<string, unknown>) => void;
     updateCharacterStateForScene: (charName: string, updates: Record<string, unknown>) => void;
@@ -274,7 +271,7 @@ export interface WriterViewProps {
         useLLM?: boolean;
     }) => void | Promise<void>;
     setEditorialScopeSceneId: (sceneId: string) => void;
-    handleRunManualSlopClean: (seqIdx: number, sceneIdx: number) => void | Promise<void>;
+    handleRunManualSlopClean: (seqIdx: number, sceneIdx: number, group?: SlopHitGroup) => void | Promise<void>;
     /** Rewrites only the selected passage of the editor's draft; absent where no model is wired. */
     handleRewritePassage?: (request: PassageRewriteRequest) => Promise<PassageRewriteResult>;
     handleAddStoryAllowlistItem: (term: string) => void;
@@ -328,10 +325,6 @@ export interface WriterManuscriptPaneProps {
     writerSlopAudit: SlopAuditReport | null;
     slopAuditDrawerOpen: boolean;
     setSlopAuditDrawerOpen: React.Dispatch<React.SetStateAction<boolean>>;
-    slopAuditFilter: string;
-    setSlopAuditFilter: (filter: string) => void;
-    slopAllowlistExpanded: boolean;
-    setSlopAllowlistExpanded: React.Dispatch<React.SetStateAction<boolean>>;
     handleAutoGenerateScene: (
         seqIdx: number,
         sceneIdx: number,
@@ -350,7 +343,7 @@ export interface WriterManuscriptPaneProps {
     generateBeatImage: (seqIdx: number, sceneIdx: number, beatIdx: number) => void | Promise<void>;
     deleteSceneImage: (seqIdx: number, sceneIdx: number) => void;
     deleteBeatImage: (seqIdx: number, sceneIdx: number, beatIdx: number) => void;
-    handleRunManualSlopClean: (seqIdx: number, sceneIdx: number) => void | Promise<void>;
+    handleRunManualSlopClean: (seqIdx: number, sceneIdx: number, group?: SlopHitGroup) => void | Promise<void>;
     /** Rewrites only the selected passage of the editor's draft; absent where no model is wired. */
     handleRewritePassage?: (request: PassageRewriteRequest) => Promise<PassageRewriteResult>;
     handleAddStoryAllowlistItem: (term: string) => void;

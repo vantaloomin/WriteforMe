@@ -4,19 +4,19 @@
  */
 
 import { useRef } from 'react';
-import { AlertTriangle, Check, CheckCircle2, Edit3, Highlighter, Image, Loader2 } from '@/components';
+import { AlertTriangle, Check, Edit3, Highlighter, Image, Loader2 } from '@/components';
 import { useKeepsPlace } from '@/hooks';
 import { useProseEditor } from '@/hooks/useProseEditor';
 import { useSceneChanges } from '@/hooks/useSceneChanges';
 import { useSceneWritingStore } from '@/stores';
 import { countWords, formatReaderProse, readingMinutes } from '@/utils';
-import { ManuscriptReviewDrawer } from './ManuscriptReviewDrawer';
 import { PassageSelectionPopover } from './PassageSelectionPopover';
 import { ProseEditorBox } from './ProseEditorBox';
 import { SceneIllustration } from './SceneIllustration';
 import { SceneWithoutText } from './SceneWithoutText';
 import { SceneWritingStatus, useIsSceneBeingWritten } from './SceneWritingStatus';
 import { SecretLeakBanner } from './SecretLeakBanner';
+import { SlopAuditButton, SlopAuditDrawer } from './SlopAuditDrawer';
 import type { WriterManuscriptPaneProps, WriterProseRecord } from './writerTypes';
 
 type ManuscriptProseAreaProps = Pick<
@@ -31,7 +31,6 @@ type ManuscriptProseAreaProps = Pick<
     | 'loadingImages'
     | 'loadedImages'
     | 'writerSlopAudit'
-    | 'slopAuditFilter'
     | 'setSlopAuditDrawerOpen'
     | 'generateSceneImage'
     | 'handleRewritePassage'
@@ -39,9 +38,6 @@ type ManuscriptProseAreaProps = Pick<
     | 'deleteSceneImage'
     | 'isRunningManualSlopClean'
     | 'slopAuditDrawerOpen'
-    | 'setSlopAuditFilter'
-    | 'slopAllowlistExpanded'
-    | 'setSlopAllowlistExpanded'
     | 'handleRunManualSlopClean'
     | 'handleAddStoryAllowlistItem'
     | 'handleRemoveStoryAllowlistItem'
@@ -60,7 +56,6 @@ export function ManuscriptProseArea({
     loadingImages,
     loadedImages,
     writerSlopAudit,
-    slopAuditFilter,
     setSlopAuditDrawerOpen,
     generateSceneImage,
     handleRewritePassage,
@@ -68,9 +63,6 @@ export function ManuscriptProseArea({
     deleteSceneImage,
     isRunningManualSlopClean,
     slopAuditDrawerOpen,
-    setSlopAuditFilter,
-    slopAllowlistExpanded,
-    setSlopAllowlistExpanded,
     handleRunManualSlopClean,
     handleAddStoryAllowlistItem,
     handleRemoveStoryAllowlistItem,
@@ -114,26 +106,6 @@ export function ManuscriptProseArea({
                             const wordCount = countWords(editor.isEditing ? editor.draft : proseText);
                             const readingTime = readingMinutes(wordCount);
 
-                            const rawHits = Array.isArray(writerSlopAudit?.allHits)
-                                ? writerSlopAudit.allHits
-                                : [];
-
-                            const hCount = writerSlopAudit?.summary?.hardCount || 0;
-                            const cCount = writerSlopAudit?.summary?.closerCount || 0;
-                            const fCount = rawHits.filter((h) => h.severity === 'flag').length;
-                            const pillClass =
-                                hCount > 0 || cCount > 0
-                                    ? 'bg-blush-tint border-blush-edge text-blush-700 hover:bg-blush-tint-strong'
-                                    : fCount > 0
-                                      ? 'bg-surface border-gold/50 text-gold-ink hover:bg-lift'
-                                      : 'bg-sage-tint border-sage-edge text-sage-800 hover:opacity-90';
-                            const pillLabel =
-                                hCount > 0 || cCount > 0
-                                    ? `${hCount + cCount} Hard${fCount > 0 ? ` · ${fCount} Flag` : ''}`
-                                    : fCount > 0
-                                      ? `${fCount} Flag${fCount === 1 ? '' : 's'}`
-                                      : 'Slop Clean';
-
                             return (
                                 <div className="relative animate-fade-in min-h-[55vh]">
                                     {/* Clean Manuscript Utility Bar */}
@@ -156,30 +128,17 @@ export function ManuscriptProseArea({
                                                         <span className="hidden sm:inline">~{readingTime} min read</span>
                                                     </>
                                                 )}
-                                                {sceneProseObj.final && !editor.isEditing && (
-                                                    <span className="hidden md:inline-flex px-2 py-0.2 rounded-full bg-sage-tint border border-sage-edge text-sage-800 text-[0.625rem] font-bold uppercase tracking-wider">
-                                                        Final Polish
-                                                    </span>
-                                                )}
                                             </div>
                                         </div>
 
                                         <div className={isBeingRewritten ? 'hidden' : 'flex flex-wrap items-center gap-1.5 shrink-0'}>
                                             {writerSlopAudit && (
-                                                <button
-                                                    type="button"
-                                                    data-testid="writer-slop-badge"
-                                                    onClick={() => setSlopAuditDrawerOpen((v) => !v)}
-                                                    className={`px-2.5 py-1 min-h-11 md:min-h-0 rounded-lg text-[0.6875rem] font-bold border flex items-center gap-1.5 transition-all cursor-pointer active:scale-95 whitespace-nowrap ${pillClass}`}
-                                                    title="Inspect live AI Slop Audit details & run surgical clean"
-                                                >
-                                                    {hCount > 0 || cCount > 0 || fCount > 0 ? (
-                                                        <AlertTriangle size={12} className="w-3 h-3 shrink-0" />
-                                                    ) : (
-                                                        <CheckCircle2 size={12} className="w-3 h-3 shrink-0" />
-                                                    )}
-                                                    <span>{pillLabel}</span>
-                                                </button>
+                                                <SlopAuditButton
+                                                    audit={writerSlopAudit}
+                                                    allowlist={story.slop_allowlist}
+                                                    isOpen={slopAuditDrawerOpen}
+                                                    onToggle={() => setSlopAuditDrawerOpen((v) => !v)}
+                                                />
                                             )}
                                             {sceneChanges.available && (
                                                 <button
@@ -235,8 +194,7 @@ export function ManuscriptProseArea({
                                         </div>
                                     </div>
 
-                                    {/* Inline Scene Slop Audit Drawer */}
-                                    <ManuscriptReviewDrawer
+                                    <SlopAuditDrawer
                                         selectedSequence={selectedSequence}
                                         selectedScene={selectedScene}
                                         story={story}
@@ -244,10 +202,6 @@ export function ManuscriptProseArea({
                                         writerSlopAudit={writerSlopAudit}
                                         slopAuditDrawerOpen={slopAuditDrawerOpen}
                                         setSlopAuditDrawerOpen={setSlopAuditDrawerOpen}
-                                        slopAuditFilter={slopAuditFilter}
-                                        setSlopAuditFilter={setSlopAuditFilter}
-                                        slopAllowlistExpanded={slopAllowlistExpanded}
-                                        setSlopAllowlistExpanded={setSlopAllowlistExpanded}
                                         handleRunManualSlopClean={handleRunManualSlopClean}
                                         handleAddStoryAllowlistItem={handleAddStoryAllowlistItem}
                                         handleRemoveStoryAllowlistItem={handleRemoveStoryAllowlistItem}
@@ -274,9 +228,8 @@ export function ManuscriptProseArea({
                                                     openCritiqueModal('Scene', String(sceneProseObj.critique || ''))
                                                 }
                                                 className="mb-6 text-xs bg-blush-tint border border-blush-edge text-blush-700 hover:bg-blush-tint-strong px-3 py-1 rounded-full font-bold transition-all flex items-center gap-1.5 cursor-pointer"
-                                                title="View Reviewer Critique"
                                             >
-                                                <AlertTriangle size={12} /> Review Validation Warning: View Objections
+                                                <AlertTriangle size={12} /> The reviewer still objects
                                             </button>
                                         )}
 

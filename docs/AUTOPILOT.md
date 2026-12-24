@@ -39,6 +39,14 @@ Reading Room; if the last check failed, it says that instead of claiming it was 
 Steps do not raise their own error when Autopilot runs them. They throw, and the runner says it
 once.
 
+## Audio Autopilot
+
+It asks first too: how many scenes get audio, about how long that is to listen to, which of them
+replace older audio, and with which voices (`describeAudioRun` in `src/domain/audio/audioRun.ts`).
+While the writing Autopilot runs, the button puts the audio in line behind it instead, without a
+question. When every scene seems to have audio it starts at once: the run checks the files, and
+records again those that turned out silent.
+
 ## Where the code is
 
 - `src/pipeline/autopilot.ts`: starting, stopping and the question.

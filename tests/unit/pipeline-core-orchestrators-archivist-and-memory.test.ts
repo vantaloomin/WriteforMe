@@ -190,6 +190,11 @@ describe('pipeline core orchestrators: archivist & story memory', () => {
         expect(rebuilt.story_so_far).toContain('[Sequence 1 — Opening]:');
         expect(rebuilt.story_so_far).not.toContain('TERMINAL SPATIAL & INTERACTION STATE');
         expect(String(rebuilt.story_so_far).length).toBeLessThan(String(legacyBloated.story_so_far).length);
-        expect(toasts.some((t) => t.message.includes('Compressed Story So Far'))).toBe(true);
+        expect(toasts.at(-1)?.message).toBe('Story so far summed up');
+
+        // An edited version is replaced too, so it says where that one went.
+        const edited = { ...legacyBloated, story_memory: { manualBaseText: 'My own words.' } } as PipelineStory;
+        await rebuildStorySoFar(ctx, edited, true);
+        expect(toasts.at(-1)?.message).toContain('Your edited version is in History');
     });
 });

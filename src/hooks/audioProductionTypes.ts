@@ -37,6 +37,9 @@ export interface StoryAudioSummaryInfo {
     staleCount: number;
     totalDrafted: number;
     totalScenes: number;
+    /** Written scenes without audio that matches their text, and the words in them. */
+    scenesToRecord: number;
+    wordsToRecord: number;
 }
 
 export interface AudioAutopilotErrorEntry {

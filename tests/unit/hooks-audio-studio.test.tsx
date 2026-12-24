@@ -154,6 +154,7 @@ describe('hooks Phase 6E-2 (useVoiceManagement, useAudioProduction)', () => {
         const stableStory = { ...castStory, id: '' };
         const showToast = vi.fn();
         const setLoading = vi.fn();
+        const requestConfirm = vi.fn();
         const params = {
             story: stableStory,
             storyRef: makeRef<AudioStoryRecord | null>(stableStory),
@@ -164,7 +165,7 @@ describe('hooks Phase 6E-2 (useVoiceManagement, useAudioProduction)', () => {
             audioDramaSettingsRef: makeRef({ backend: 'system' } as never),
             getLlmKeys: () => ({ apiKey: '', openRouterKey: '' }),
             showToast,
-            requestConfirm: vi.fn(),
+            requestConfirm,
             setLoading,
             setLoadingStep: vi.fn(),
             continuousAutopilot: false,
@@ -183,16 +184,24 @@ describe('hooks Phase 6E-2 (useVoiceManagement, useAudioProduction)', () => {
             readyCount: 0,
             staleCount: 0,
             totalDrafted: 2,
-            totalScenes: 2
+            totalScenes: 2,
+            scenesToRecord: 2,
+            wordsToRecord: expect.any(Number)
         });
 
+        act(() => hook.current.handleToggleAudioAutopilot());
+        const question = requestConfirm.mock.calls[0][0];
+        expect(question.message).toMatch(/^2 scenes, about 1 minute of audio\./);
+        expect(question.message).toContain('Voices: System Voices');
+        expect(hook.current.isAudioAutopilotRunning).toBe(false);
+
         await act(async () => {
-            hook.current.handleToggleAudioAutopilot();
+            void question.onConfirm();
             await new Promise((resolve) => setTimeout(resolve, 20));
         });
         expect(setLoading).toHaveBeenCalledWith(true);
         expect(showToast).toHaveBeenCalledWith(
-            'Audio Autopilot: Scene 1.1 error: Cannot generate scene audio without an active story ID.',
+            'Scene 1.1 got no audio: Cannot generate scene audio without an active story ID.',
             'warning'
         );
         expect(hook.current.isAudioAutopilotRunning).toBe(false);

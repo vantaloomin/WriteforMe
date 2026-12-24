@@ -170,8 +170,6 @@ const WriterHarness: React.FC<HarnessOptions> = ({
     const [sceneBlueprintDraft, setSceneBlueprintDraft] = useState<SceneBlueprintDraft | null>(null);
     const [enableNarrativeLenses, setEnableNarrativeLenses] = useState<boolean>(true);
     const [slopAuditDrawerOpen, setSlopAuditDrawerOpen] = useState<boolean>(false);
-    const [slopAuditFilter, setSlopAuditFilter] = useState<string>('all');
-    const [slopAllowlistExpanded, setSlopAllowlistExpanded] = useState<boolean>(false);
 
     return (
         <WriterView
@@ -216,10 +214,6 @@ const WriterHarness: React.FC<HarnessOptions> = ({
             writerSlopAudit={sampleSlopAudit}
             slopAuditDrawerOpen={slopAuditDrawerOpen}
             setSlopAuditDrawerOpen={setSlopAuditDrawerOpen}
-            slopAuditFilter={slopAuditFilter}
-            setSlopAuditFilter={setSlopAuditFilter}
-            slopAllowlistExpanded={slopAllowlistExpanded}
-            setSlopAllowlistExpanded={setSlopAllowlistExpanded}
             getSceneAudioStatus={() => ({ status: audioStatus })}
             updateSceneBlueprint={onUpdateSceneBlueprint}
             updateCharacterStateForScene={vi.fn()}

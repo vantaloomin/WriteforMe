@@ -156,7 +156,7 @@ describe('Phase 5F: WriterView', () => {
         expect(findButton('Regen Audio').disabled).toBe(true);
     });
 
-    it('handles WriterView Manuscript Slop Audit drawer, Allowlist, Surgical Clean, and Inline Serif Editor', () => {
+    it('opens the slop audit, allows a word, rewrites the hits and edits the text', () => {
         const handleRunManualSlopClean = vi.fn();
         const handleAddStoryAllowlistItem = vi.fn();
         const showToast = vi.fn();
@@ -182,17 +182,9 @@ describe('Phase 5F: WriterView', () => {
         expect(drawer).toBeTruthy();
         expect(drawer?.textContent).toContain('eyes widened');
 
-        // Filter to Closer only
-        act(() => {
-            findButton('Closer (1)').click();
-        });
+        expect(slopBadge.textContent).toBe('Slop Audit · 2');
         expect(drawer?.textContent).toContain('Everything would change.');
-        expect(drawer?.textContent).not.toContain('eyes widened');
 
-        // Reset filter to All & allow item + run clean
-        act(() => {
-            findButton('All (2)').click();
-        });
         const allowBtn = container.querySelector('[data-testid="slop-allow-btn"]') as HTMLButtonElement;
         act(() => {
             allowBtn.click();
@@ -200,9 +192,13 @@ describe('Phase 5F: WriterView', () => {
         expect(handleAddStoryAllowlistItem).toHaveBeenCalledWith('eyes widened');
 
         act(() => {
-            findButton('Surgical Clean').click();
+            findButton('Rewrite all 2').click();
         });
-        expect(handleRunManualSlopClean).toHaveBeenCalledWith(0, 0);
+        expect(handleRunManualSlopClean).toHaveBeenCalledWith(0, 0, 'main');
+
+        act(() => drawer!.querySelector<HTMLButtonElement>('[aria-label="Close"]')!.click());
+        expect(container.querySelector('[data-testid="writer-slop-drawer"]')).toBeNull();
+        expect(document.activeElement).toBe(slopBadge);
 
         // The whole text opens in one box and closes with Done
         const button = (label: string) =>

@@ -22,7 +22,6 @@ import { sweepDuplicateEntitiesAtSequenceBoundary } from '@/domain/memory';
 import { formOf, parseActNumber } from '@/domain/story';
 import { storyStore } from '@/services/storage';
 import type { StoryMemory, UnifiedStoryMemory } from '@/types';
-import { countWords } from '@/utils';
 import {
     asArray,
     asRecord,
@@ -32,6 +31,7 @@ import {
 } from './context';
 import { reportStepFailure } from './stepNotices';
 import { condenseDueCastEvents } from './castDigest';
+import { markRestorePoint } from './restorePoint';
 import {
     backfillDraftedSceneDeltas,
     compressCompletedAct,
@@ -198,14 +198,16 @@ export async function rebuildStorySoFar(
     isAutopilot = false
 ): Promise<PipelineStory> {
     const baseStory = targetStory || ctx.getStory();
-    const beforeWords = countWords(asString(baseStory?.story_so_far));
 
     const proseMap = asRecord(baseStory?.prose);
     const hasDrafted = Object.values(proseMap).some((p) => Boolean(extractProseText(p)));
     if (!hasDrafted) {
-        ctx.showToast?.('Draft at least one scene before compressing Story So Far.', 'info');
+        ctx.showToast?.('There is no text to sum up yet', 'info');
         return baseStory;
     }
+
+    const isEdited = Boolean(ensureStoryMemory(baseStory.story_memory).manualBaseText);
+    if (isEdited) await markRestorePoint(ctx, 'Before summing up the story so far', baseStory);
 
     if (!isAutopilot) ctx.setLoading(true);
     ctx.setLoadingStep('Summing up the story so far');
@@ -277,7 +279,6 @@ export async function rebuildStorySoFar(
         }
 
         const nextSoFar = renderStorySoFar(memory, workingStory);
-        const afterWords = countWords(nextSoFar);
 
         const committed = ctx.setStory((prev) => ({
             ...prev,
@@ -295,9 +296,9 @@ export async function rebuildStorySoFar(
         }
 
         ctx.showToast(
-            beforeWords > afterWords && beforeWords > 0
-                ? `Compressed Story So Far from ${beforeWords.toLocaleString()} to ${afterWords.toLocaleString()} words!`
-                : `Rebuilt Story So Far (${afterWords.toLocaleString()} words).`,
+            isEdited
+                ? 'Story so far summed up. Your edited version is in History'
+                : 'Story so far summed up',
             'success'
         );
 

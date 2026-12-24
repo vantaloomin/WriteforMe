@@ -33,8 +33,8 @@ export function WriterAreaView(props: WriterAreaViewProps) {
         sceneWorkspaceTab, selectedScene, selectedSequence, setActiveSceneDropdown, setBlueprintActiveTab,
         setEnableNarrativeLenses, setIsBlueprintCollapsed, 
         setIsEditingSceneBlueprint, setIsSceneSplitView, setSceneBlueprintDraft, setSceneWorkspaceTab,
-        setSelectedScene, setSlopAllowlistExpanded, setSlopAuditDrawerOpen, setSlopAuditFilter, setView,
-        showToast, slopAllowlistExpanded, slopAuditDrawerOpen, slopAuditFilter, toggleBeatAnalysis, toggleBeats,
+        setSelectedScene, setSlopAuditDrawerOpen, setView,
+        showToast, slopAuditDrawerOpen, toggleBeatAnalysis, toggleBeats,
         view, writerSlopAudit
     } = props.shellDomain;
     const { enterReaderMode } = props.readerDomain;
@@ -91,10 +91,6 @@ export function WriterAreaView(props: WriterAreaViewProps) {
             writerSlopAudit={writerSlopAudit}
             slopAuditDrawerOpen={slopAuditDrawerOpen}
             setSlopAuditDrawerOpen={setSlopAuditDrawerOpen}
-            slopAuditFilter={slopAuditFilter}
-            setSlopAuditFilter={setSlopAuditFilter}
-            slopAllowlistExpanded={slopAllowlistExpanded}
-            setSlopAllowlistExpanded={setSlopAllowlistExpanded}
             getSceneAudioStatus={handOff(getSceneAudioStatus)}
             updateSceneBlueprint={updateSceneBlueprint}
             updateCharacterStateForScene={updateCharacterStateForScene}

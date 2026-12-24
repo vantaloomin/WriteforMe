@@ -45,13 +45,8 @@ export interface UseSceneWorkspaceStateResult {
     setActiveSceneDropdown: Setter<SceneActionDropdown>;
     slopAuditDrawerOpen: boolean;
     setSlopAuditDrawerOpen: Setter<boolean>;
-    /** 'all' | 'hard' | 'flag' | 'closer' | 'rhetoric' */
-    slopAuditFilter: string;
-    setSlopAuditFilter: Setter<string>;
     isRunningManualSlopClean: boolean;
     setIsRunningManualSlopClean: Setter<boolean>;
-    slopAllowlistExpanded: boolean;
-    setSlopAllowlistExpanded: Setter<boolean>;
 }
 
 export function useSceneWorkspaceState({
@@ -60,9 +55,7 @@ export function useSceneWorkspaceState({
     view
 }: UseSceneWorkspaceStateParams): UseSceneWorkspaceStateResult {
     const [slopAuditDrawerOpen, setSlopAuditDrawerOpen] = useState(false);
-    const [slopAuditFilter, setSlopAuditFilter] = useState('all');
     const [isRunningManualSlopClean, setIsRunningManualSlopClean] = useState(false);
-    const [slopAllowlistExpanded, setSlopAllowlistExpanded] = useState(false);
 
     const [isWriterFocusMode, setIsWriterFocusMode] = useState(false);
 
@@ -121,11 +114,7 @@ export function useSceneWorkspaceState({
         setActiveSceneDropdown,
         slopAuditDrawerOpen,
         setSlopAuditDrawerOpen,
-        slopAuditFilter,
-        setSlopAuditFilter,
         isRunningManualSlopClean,
         setIsRunningManualSlopClean,
-        slopAllowlistExpanded,
-        setSlopAllowlistExpanded
     };
 }
