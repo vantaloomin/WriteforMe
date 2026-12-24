@@ -7,89 +7,14 @@
 import React from 'react';
 import { EditorialSubNav } from '@/components';
 import { STRUCTURAL_MODALITIES } from '@/config';
-import { cleanCharacterNames } from '@/domain/continuity/characterNames';
 import { parseValueShiftInput } from '@/domain/story';
-import type { SceneBlueprintDraft, WriterPlotCommitment, WriterProseRecord, WriterRelationshipChange, WriterSceneRecord, WriterTargetEpistemicDelta, WriterViewProps } from './writerTypes';
+import { buildDraftFromScene, extractCleanNames } from './sceneBlueprintDraft';
+import type { SceneBlueprintDraft, WriterProseRecord, WriterSceneRecord, WriterViewProps } from './writerTypes';
 import { WriterSceneStepper } from './WriterSceneStepper';
 import { WriterSceneActions } from './WriterSceneActions';
 import { WriterSceneBento } from './WriterSceneBento';
 import { WriterWorkspaceBar } from './WriterWorkspaceBar';
 import { WriterWorkspacePanes } from './WriterWorkspacePanes';
-
-function extractCleanNames(raw: unknown): string[] {
-    return Array.isArray(raw) ? cleanCharacterNames(raw) : [];
-}
-
-function buildDraftFromScene(sc: WriterSceneRecord): SceneBlueprintDraft {
-    const vs = parseValueShiftInput(sc.value_shift);
-    const chars = extractCleanNames(sc.characters_present);
-
-    const deltas: WriterTargetEpistemicDelta[] = Array.isArray(sc.target_epistemic_deltas)
-        ? sc.target_epistemic_deltas.map((d) => ({
-              holder: d?.holder || '',
-              proposition_id: d?.proposition_id || d?.proposition || '',
-              operation: d?.operation || 'ELEVATE_SUSPICION',
-              to_stance: d?.to_stance || 'SUSPECTS_TRUE',
-              to_confidence: d?.to_confidence ?? 0.45,
-              trigger_clue: d?.trigger_clue || ''
-          }))
-        : [];
-
-    const commitments: WriterPlotCommitment[] = Array.isArray(sc.plot_commitments)
-        ? sc.plot_commitments.map((pc) =>
-              typeof pc === 'object' && pc !== null ? { ...pc } : String(pc || '')
-          )
-        : typeof sc.plot_commitments === 'string' && sc.plot_commitments.trim()
-          ? [sc.plot_commitments.trim()]
-          : [];
-
-    const mapRel = (rc: WriterRelationshipChange | string): WriterRelationshipChange =>
-        typeof rc === 'object' && rc !== null
-            ? { ...rc }
-            : { from: '', to: '', feeling: String(rc || ''), trigger: '' };
-
-    const rels: WriterRelationshipChange[] =
-        Array.isArray(sc.relationship_changes) && sc.relationship_changes.length > 0
-            ? sc.relationship_changes.map(mapRel)
-            : Array.isArray(sc.relationship_shifts)
-              ? sc.relationship_shifts.map(mapRel)
-              : [];
-
-    return {
-        title: sc.title || '',
-        scene_type: String(sc.scene_type || 'PROACTIVE').toUpperCase(),
-        pov_character: sc.pov_character || '',
-        setting: sc.setting || '',
-        transition_jump: sc.transition_jump || '',
-        dominant_narrative_mode: sc.dominant_narrative_mode || 'BASELINE_NEUTRAL',
-        characters_present: chars,
-        objective: sc.objective || sc.goal || '',
-        scene_events: sc.scene_events || '',
-        value_shift_start: vs.start_state || '',
-        value_shift_end: vs.end_state || '',
-        exit_hook: sc.exit_hook || '',
-        surface_activity: sc.surface_activity || '',
-        the_hinge_moment: sc.the_hinge_moment || '',
-        main_character_heart: sc.main_character_heart || '',
-        other_character_heart: sc.other_character_heart || '',
-        atmospheric_overview: sc.atmospheric_overview || '',
-        modality_hand: Array.isArray(sc.modality_hand) ? [...sc.modality_hand] : [],
-        entrance_conditions: sc.entrance_conditions || sc.entrance_condition || '',
-        exit_conditions: sc.exit_conditions || sc.exit_condition || '',
-        micro_conflict_and_tactic: sc.micro_conflict_and_tactic || '',
-        sensory_palette: sc.sensory_palette || '',
-        scene_pacing_tempo: sc.scene_pacing_tempo || '',
-        character_voice_directives: sc.character_voice_directives || '',
-        epistemic_friction_level: sc.epistemic_friction_level || '',
-        target_epistemic_deltas: deltas,
-        active_thread_ids_text: Array.isArray(sc.active_thread_ids)
-            ? sc.active_thread_ids.join(', ')
-            : '',
-        thread_weaving_notes: sc.thread_weaving_notes || '',
-        plot_commitments: commitments,
-        relationship_changes: rels
-    };
-}
 
 export const WriterView: React.FC<WriterViewProps> = ({
     view,
@@ -114,10 +39,6 @@ export const WriterView: React.FC<WriterViewProps> = ({
     setIsEditingSceneBlueprint,
     sceneBlueprintDraft,
     setSceneBlueprintDraft,
-    isEditingProseInline,
-    setIsEditingProseInline,
-    inlineProseDraft,
-    setInlineProseDraft,
     allNarrativeModes,
     enableNarrativeLenses,
     setEnableNarrativeLenses,
@@ -316,10 +237,6 @@ export const WriterView: React.FC<WriterViewProps> = ({
                     setIsEditingSceneBlueprint={setIsEditingSceneBlueprint}
                     sceneBlueprintDraft={sceneBlueprintDraft}
                     setSceneBlueprintDraft={setSceneBlueprintDraft}
-                    isEditingProseInline={isEditingProseInline}
-                    setIsEditingProseInline={setIsEditingProseInline}
-                    inlineProseDraft={inlineProseDraft}
-                    setInlineProseDraft={setInlineProseDraft}
                     collapsedBeats={collapsedBeats}
                     toggleBeats={toggleBeats}
                     expandedBeatAnalysis={expandedBeatAnalysis}

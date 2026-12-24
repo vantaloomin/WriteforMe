@@ -1,8 +1,8 @@
 /**
  * @module views/writer/PassageRewriteBar
  * Sits under the inline editor: select a passage in the text box, say what you want (or nothing),
- * and only that passage is rewritten. The result lands in the draft, not the story, so Save
- * Changes keeps it and Undo Rewrite or Cancel throws it away.
+ * and only that passage is rewritten. The result lands in the box like typed text; Undo Rewrite
+ * takes it out again.
  */
 
 import React, { useState } from 'react';
@@ -18,6 +18,8 @@ export interface PassageRewriteBarProps {
     textareaRef: React.RefObject<HTMLTextAreaElement | null>;
     onRewrite: (request: PassageRewriteRequest) => Promise<PassageRewriteResult>;
     disabled?: boolean;
+    /** True while a rewrite runs, so the text box can wait for it. */
+    onBusyChange?: (isBusy: boolean) => void;
 }
 
 export const PassageRewriteBar: React.FC<PassageRewriteBarProps> = ({
@@ -27,7 +29,8 @@ export const PassageRewriteBar: React.FC<PassageRewriteBarProps> = ({
     setDraft,
     textareaRef,
     onRewrite,
-    disabled = false
+    disabled = false,
+    onBusyChange
 }) => {
     const [instruction, setInstruction] = useState('');
     const [busy, setBusy] = useState(false);
@@ -42,10 +45,13 @@ export const PassageRewriteBar: React.FC<PassageRewriteBarProps> = ({
         const start = box.selectionStart ?? 0;
         const end = box.selectionEnd ?? 0;
         setBusy(true);
+        onBusyChange?.(true);
         setMessage('');
         setIsError(false);
         try {
             const result = await onRewrite({ seqIdx, sceneIdx, text: draft, start, end, instruction });
+            // The box was closed meanwhile; the one that may be open now holds other text.
+            if (textareaRef.current !== box) return;
             if (!result.ok) {
                 setIsError(true);
                 setMessage(result.problem);
@@ -54,7 +60,7 @@ export const PassageRewriteBar: React.FC<PassageRewriteBarProps> = ({
             setUndo({ before: draft, after: result.text });
             setDraft(result.text);
             setMessage(
-                `Rewrote ${countWords(result.original).toLocaleString()} words as ${countWords(result.rewrite).toLocaleString()}. Save Changes keeps it.`
+                `Rewrote ${countWords(result.original).toLocaleString()} words as ${countWords(result.rewrite).toLocaleString()}`
             );
             // Show what changed once the new text is in the box.
             setTimeout(() => {
@@ -65,6 +71,7 @@ export const PassageRewriteBar: React.FC<PassageRewriteBarProps> = ({
             }, 0);
         } finally {
             setBusy(false);
+            onBusyChange?.(false);
         }
     };
 

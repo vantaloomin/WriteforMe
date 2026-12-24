@@ -189,7 +189,7 @@ export const PassageSelectionPopover: React.FC<PassageSelectionPopoverProps> = (
         setPassageMark('passage-target', marked ? [marked] : null);
         return () => setPassageMark('passage-target', null);
     }, [marked]);
-    // With the Edits switch on, everything changed in the scene is marked; without it, only
+    // With the Changes switch on, everything changed in the scene is marked; without it, only
     // the change just saved, until it is put away.
     const justSaved = target && stage.kind === 'kept' ? stage.added : null;
     useEffect(() => {

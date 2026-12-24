@@ -92,6 +92,7 @@ export interface WriterSceneRecord extends SceneBlueprint {
 export interface WriterProseStaleInfo {
     reason?: string;
     changedFields?: string[];
+    moved_from?: string;
 }
 
 export interface WriterProseRecord extends ProseEntry {
@@ -180,7 +181,11 @@ export type WriterOpenEditModalFn = (
     onSave: (val: string) => void
 ) => void;
 
-export type WriterShowToastFn = (message: string, type?: string) => void;
+export type WriterShowToastFn = (
+    message: string,
+    type?: string,
+    options?: { actionLabel?: string; onAction?: () => void }
+) => void;
 
 export interface WriterViewProps {
     view: string;
@@ -205,10 +210,6 @@ export interface WriterViewProps {
     setIsEditingSceneBlueprint: (editing: boolean) => void;
     sceneBlueprintDraft: SceneBlueprintDraft | null;
     setSceneBlueprintDraft: React.Dispatch<React.SetStateAction<SceneBlueprintDraft | null>>;
-    isEditingProseInline: boolean;
-    setIsEditingProseInline: (editing: boolean) => void;
-    inlineProseDraft: string;
-    setInlineProseDraft: (draft: string) => void;
     allNarrativeModes: Record<string, unknown>;
     enableNarrativeLenses: boolean;
     setEnableNarrativeLenses: (enabled: boolean) => void;
@@ -331,10 +332,6 @@ export interface WriterManuscriptPaneProps {
     setSlopAuditFilter: (filter: string) => void;
     slopAllowlistExpanded: boolean;
     setSlopAllowlistExpanded: React.Dispatch<React.SetStateAction<boolean>>;
-    isEditingProseInline: boolean;
-    setIsEditingProseInline: (editing: boolean) => void;
-    inlineProseDraft: string;
-    setInlineProseDraft: (draft: string) => void;
     handleAutoGenerateScene: (
         seqIdx: number,
         sceneIdx: number,

@@ -36,8 +36,9 @@ The view id is `board` and its name is `VIEW_LABELS.board`.
   last and both sequences renumber; in another row it takes that row's thread (first in
   `active_thread_ids`) or narrator. Beats and prose travel with it.
 - **Alt and an arrow key** on a card move it one sequence or one row.
-- The toast after a move has **Undo**. Giving a written scene a new narrator asks first, since
-  its prose keeps the old voice.
+- The toast after a move has **Undo**, and a scene that is already written is marked as moved in
+  the Writer. Giving a written scene a new narrator asks first, since its prose keeps the old
+  voice.
 - **The plus in a cell** starts a scene there and opens it. Closed without a change, the scene
   is not kept. With a mouse the plus shows on hover; on a touch screen it shows in empty cells.
 

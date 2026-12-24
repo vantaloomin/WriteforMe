@@ -26,10 +26,6 @@ export interface UseSceneWorkspaceStateParams {
 export interface UseSceneWorkspaceStateResult {
     isWriterFocusMode: boolean;
     setIsWriterFocusMode: Setter<boolean>;
-    isEditingProseInline: boolean;
-    setIsEditingProseInline: Setter<boolean>;
-    inlineProseDraft: string;
-    setInlineProseDraft: Setter<string>;
     /** 'narrative' | 'sandbox' | 'atmosphere' | 'continuity' */
     blueprintActiveTab: string;
     setBlueprintActiveTab: Setter<string>;
@@ -69,8 +65,6 @@ export function useSceneWorkspaceState({
     const [slopAllowlistExpanded, setSlopAllowlistExpanded] = useState(false);
 
     const [isWriterFocusMode, setIsWriterFocusMode] = useState(false);
-    const [isEditingProseInline, setIsEditingProseInline] = useState(false);
-    const [inlineProseDraft, setInlineProseDraft] = useState('');
 
     const [blueprintActiveTab, setBlueprintActiveTab] = useState('narrative');
     const [isBlueprintCollapsed, setIsBlueprintCollapsed] = useState(false);
@@ -82,7 +76,6 @@ export function useSceneWorkspaceState({
 
     // Leaving a scene or view abandons unsaved inline edits and closes transient panels.
     useEffect(() => {
-        setIsEditingProseInline(false);
         setIsEditingSceneBlueprint(false);
         setSceneBlueprintDraft(null);
         setActiveSceneDropdown(null);
@@ -112,10 +105,6 @@ export function useSceneWorkspaceState({
     return {
         isWriterFocusMode,
         setIsWriterFocusMode,
-        isEditingProseInline,
-        setIsEditingProseInline,
-        inlineProseDraft,
-        setInlineProseDraft,
         blueprintActiveTab,
         setBlueprintActiveTab,
         isBlueprintCollapsed,

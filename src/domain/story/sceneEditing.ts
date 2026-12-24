@@ -16,6 +16,9 @@ import {
     type SceneEditableStory
 } from './beatEditing';
 
+/** Why a scene's text wants a look after its plan was edited. */
+export const BLUEPRINT_EDITED_REASON = 'Scene blueprint was manually edited.';
+
 // ───────────────────────────── Scenes ─────────────────────────────
 
 /**
@@ -348,13 +351,15 @@ export function applySceneBlueprintUpdate<T extends SceneEditableStory>(
             (existingProse as { prose?: unknown }).prose ||
             (existingProse as { draft?: unknown }).draft);
     if (changedFields.length > 0 && options.markStale !== false && hasWrittenProse) {
+        const marked = (existingProse as { stale?: Partial<ProseStaleInfo> }).stale;
         nextProse[sceneKey] = {
             ...(typeof existingProse === 'object' ? existingProse : { final: String(existingProse) }),
             stale: {
-                reason: 'Scene blueprint was manually edited.',
-                changedFields,
-                at: now
-            }
+                reason: BLUEPRINT_EDITED_REASON,
+                changedFields: [...new Set([...(marked?.changedFields ?? []), ...changedFields])],
+                at: now,
+                ...(marked?.moved_from ? { moved_from: marked.moved_from } : {})
+            } satisfies ProseStaleInfo
         };
     }
 
@@ -381,11 +386,21 @@ export function dismissStaleProse<T extends SceneEditableStory>(story: T, sequen
     };
 }
 
+/** Why a scene's text may no longer fit its plan or its place. */
+export interface ProseStaleInfo {
+    reason: string;
+    /** Plan fields edited since the text was written. */
+    changedFields: string[];
+    at: number;
+    /** Where the scene stood when it was written ("sequence-scene"), once it has been moved. */
+    moved_from?: string;
+}
+
 /** The text a scene's prose entry holds, whichever shape it was stored in. */
-function proseEntryText(entry: unknown): string {
+export function proseEntryText(entry: unknown): string {
     if (typeof entry === 'string') return entry;
-    const final = (entry as { final?: unknown } | null | undefined)?.final;
-    return typeof final === 'string' ? final : '';
+    const { final, prose, draft } = (entry || {}) as Record<string, unknown>;
+    return [final, prose, draft].find((text): text is string => typeof text === 'string' && text !== '') ?? '';
 }
 
 /**

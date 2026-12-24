@@ -32,6 +32,7 @@ export * from './directivePlanBuilder';
 export * from './beatEditing';
 export * from './characterNameSanitizer';
 export * from './sceneEditing';
+export * from './sceneMoves';
 export * from './customNarrativeModes';
 export * from './logDetail';
 export * from './outlineExpansion';

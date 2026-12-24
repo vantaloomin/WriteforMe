@@ -110,7 +110,25 @@ describe('Phase 5F: WriterView', () => {
                 pov_character: 'Nora Vale'
             })
         );
-        expect(showToast).toHaveBeenCalledWith('Scene Blueprint saved.', 'success');
+        expect(showToast).toHaveBeenCalledWith('Scene 1 blueprint saved', 'success');
+
+        // Cancel with nothing changed just closes; with a changed title it asks first
+        act(() => findButton('Edit').click());
+        act(() => findButton('Cancel').click());
+        expect(container.querySelector('input[type="text"]')).toBeNull();
+
+        act(() => findButton('Edit').click());
+        const box = container.querySelector('input[type="text"]') as HTMLInputElement;
+        act(() => {
+            Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(box, 'Beacon');
+            box.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+        act(() => findButton('Cancel').click());
+        expect(document.body.textContent).toContain('Save your changes?');
+        const discard = [...document.body.querySelectorAll('button')].find((b) => b.textContent === 'Discard')!;
+        act(() => discard.click());
+        expect(updateSceneBlueprint).toHaveBeenCalledTimes(1);
+        expect(container.querySelector('input[type="text"]')).toBeNull();
     });
 
     it('offers Regen Audio when a scene has prose but no finished audio, and holds it while audio plays', () => {
@@ -186,14 +204,34 @@ describe('Phase 5F: WriterView', () => {
         });
         expect(handleRunManualSlopClean).toHaveBeenCalledWith(0, 0);
 
-        // Inline Serif Editor save
+        // The whole text opens in one box and closes with Done
+        const button = (label: string) =>
+            Array.from(container.querySelectorAll('button')).find((b) => b.textContent === label);
+        act(() => button('Edit')!.click());
+        expect(container.querySelector('textarea[aria-label="Scene text"]')).toBeTruthy();
+        act(() => button('Done')!.click());
+        expect(container.querySelector('textarea[aria-label="Scene text"]')).toBeNull();
+        expect(showToast).not.toHaveBeenCalled();
+    });
+
+    it('keeps a plan that was being edited when the page is left', () => {
+        const updateSceneBlueprint = vi.fn();
+        const edit = () => {
+            act(() => root.render(<WriterHarness onUpdateSceneBlueprint={updateSceneBlueprint} />));
+            act(() => findButton('Edit').click());
+        };
+        edit();
+        act(() => root.render(<div />));
+        expect(updateSceneBlueprint).not.toHaveBeenCalled();
+
+        edit();
+        const title = Array.from(container.querySelectorAll('input')).find((i) => i.value)!;
         act(() => {
-            findButton('Edit Prose').click();
+            Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(title, 'A new title');
+            title.dispatchEvent(new Event('input', { bubbles: true }));
         });
-        act(() => {
-            findButton('Save Changes').click();
-        });
-        expect(showToast).toHaveBeenCalledWith('Scene prose updated and saved.', 'success');
+        act(() => root.render(<div />));
+        expect(updateSceneBlueprint.mock.calls[0]).toMatchObject([0, 0, { title: 'A new title' }]);
     });
 
 });

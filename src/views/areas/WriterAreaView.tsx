@@ -28,10 +28,10 @@ export function WriterAreaView(props: WriterAreaViewProps) {
     const { isRunningEditorialHarness, setEditorialScopeSceneId } = props.pipelineDomain;
     const {
         activeSceneDropdown, blueprintActiveTab, collapsedBeats, enableNarrativeLenses, expandedBeatAnalysis,
-        inlineProseDraft, isEditingProseInline, isEditingSceneBlueprint, isInspectorMode,
+        isEditingSceneBlueprint, isInspectorMode,
         isRunningManualSlopClean, isSceneSplitView, openCritiqueModal, openEditModal, sceneBlueprintDraft,
         sceneWorkspaceTab, selectedScene, selectedSequence, setActiveSceneDropdown, setBlueprintActiveTab,
-        setEnableNarrativeLenses, setInlineProseDraft, setIsBlueprintCollapsed, setIsEditingProseInline,
+        setEnableNarrativeLenses, setIsBlueprintCollapsed, 
         setIsEditingSceneBlueprint, setIsSceneSplitView, setSceneBlueprintDraft, setSceneWorkspaceTab,
         setSelectedScene, setSlopAllowlistExpanded, setSlopAuditDrawerOpen, setSlopAuditFilter, setView,
         showToast, slopAllowlistExpanded, slopAuditDrawerOpen, slopAuditFilter, toggleBeatAnalysis, toggleBeats,
@@ -72,10 +72,6 @@ export function WriterAreaView(props: WriterAreaViewProps) {
             setIsEditingSceneBlueprint={setIsEditingSceneBlueprint}
             sceneBlueprintDraft={handOff(sceneBlueprintDraft)}
             setSceneBlueprintDraft={handOff(setSceneBlueprintDraft)}
-            isEditingProseInline={isEditingProseInline}
-            setIsEditingProseInline={setIsEditingProseInline}
-            inlineProseDraft={inlineProseDraft}
-            setInlineProseDraft={setInlineProseDraft}
             allNarrativeModes={allNarrativeModes}
             enableNarrativeLenses={enableNarrativeLenses}
             setEnableNarrativeLenses={setEnableNarrativeLenses}

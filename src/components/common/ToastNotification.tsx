@@ -313,7 +313,7 @@ function PassingToast({
                             onDismiss();
                             fn?.();
                         }}
-                        className="px-2.5 py-1 rounded-xl bg-gold text-white text-[0.6875rem] font-bold hover:opacity-90 active:scale-95 transition-all shrink-0 cursor-pointer"
+                        className="px-3 md:px-2.5 py-1 min-h-11 md:min-h-0 rounded-xl bg-gold text-white text-[0.6875rem] font-bold hover:opacity-90 active:scale-95 transition-all shrink-0 cursor-pointer"
                     >
                         {toast.actionLabel}
                     </button>

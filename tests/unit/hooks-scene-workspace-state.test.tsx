@@ -56,8 +56,6 @@ const at = (selectedSequence: number | null, selectedScene: number | null, view 
 
 function openEverything(h: ReturnType<typeof mountWorkspace>) {
     act(() => {
-        h.current().setIsEditingProseInline(true);
-        h.current().setInlineProseDraft('half a sentence');
         h.current().setIsEditingSceneBlueprint(true);
         h.current().setSceneBlueprintDraft({ title: 'draft' });
         h.current().setActiveSceneDropdown('write');
@@ -74,8 +72,6 @@ describe('useSceneWorkspaceState', () => {
     it('starts closed on the blueprint tab', () => {
         expect(mountWorkspace(at(0, 0)).current()).toMatchObject({
             isWriterFocusMode: false,
-            isEditingProseInline: false,
-            inlineProseDraft: '',
             blueprintActiveTab: 'narrative',
             isBlueprintCollapsed: false,
             isEditingSceneBlueprint: false,
@@ -99,18 +95,16 @@ describe('useSceneWorkspaceState', () => {
         openEverything(h);
         h.rerender(next);
         expect(h.current()).toMatchObject({
-            isEditingProseInline: false,
             isEditingSceneBlueprint: false,
             sceneBlueprintDraft: null,
             activeSceneDropdown: null,
             slopAuditDrawerOpen: false,
-            // Not reset: layout and filter preferences, and the (now unused) inline draft text.
+            // Not reset: layout and filter preferences.
             isWriterFocusMode: true,
             isSceneSplitView: true,
             sceneWorkspaceTab: 'manuscript',
             blueprintActiveTab: 'continuity',
-            slopAuditFilter: 'hard',
-            inlineProseDraft: 'half a sentence'
+            slopAuditFilter: 'hard'
         });
     });
 
@@ -118,7 +112,7 @@ describe('useSceneWorkspaceState', () => {
         const h = mountWorkspace(at(0, 0));
         openEverything(h);
         h.rerender(at(0, 0));
-        expect(h.current()).toMatchObject({ isEditingProseInline: true, activeSceneDropdown: 'write', slopAuditDrawerOpen: true });
+        expect(h.current()).toMatchObject({ isEditingSceneBlueprint: true, activeSceneDropdown: 'write', slopAuditDrawerOpen: true });
     });
 
     it('closes the dropdown on Escape and on a click outside its container, not inside', () => {

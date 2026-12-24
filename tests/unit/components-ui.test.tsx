@@ -260,9 +260,7 @@ describe('components & hooks Phase 4A', () => {
         expect(container.textContent).toContain('Sequence Agent Failed');
         expect(container.textContent).toContain('Generated response body');
 
-        const saveBtn = Array.from(container.querySelectorAll('button')).find((b) =>
-            b.textContent?.includes('Save Changes')
-        );
+        const saveBtn = Array.from(container.querySelectorAll('button')).find((b) => b.textContent === 'Save');
         act(() => {
             saveBtn?.click();
         });
