@@ -389,7 +389,6 @@ export function normalizeSceneBlueprint(
         characters_present: castFields.characters_present,
         cast_ids: castFields.cast_ids,
         epistemic_friction_level: String(restScene.epistemic_friction_level || '').trim(),
-        activation_contexts: parseStrList(restScene.activation_contexts),
         target_epistemic_deltas: normalizeDeltas(restScene.target_epistemic_deltas),
         plot_commitments: parseCommitmentList(
             restScene.plot_commitments ?? restScene.story_commitments
@@ -403,6 +402,20 @@ export function normalizeSceneBlueprint(
         relationship_shifts: [...relChanges],
         ...(sanitizedBridgeSnapshot !== undefined
             ? { bridged_to_scene_snapshot: sanitizedBridgeSnapshot }
+            : {}),
+        ...(typeof restScene.transition_from_prev === 'string' && restScene.transition_from_prev.trim()
+            ? { transition_from_prev: restScene.transition_from_prev.trim() }
+            : {}),
+        ...(typeof restScene.setting_id === 'string' && restScene.setting_id.trim()
+            ? { setting_id: restScene.setting_id.trim() }
+            : {}),
+        ...(restScene.timeline_mode === 'linear' ||
+        restScene.timeline_mode === 'flashback' ||
+        restScene.timeline_mode === 'parallel'
+            ? { timeline_mode: restScene.timeline_mode }
+            : {}),
+        ...(Array.isArray(restScene.fact_requests) && restScene.fact_requests.length > 0
+            ? { fact_requests: restScene.fact_requests as SceneBlueprint['fact_requests'] }
             : {}),
         user_edited: Boolean(restScene.user_edited),
         is_bridge_scene: Boolean(restScene.is_bridge_scene)

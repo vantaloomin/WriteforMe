@@ -7,7 +7,8 @@ import {
     formatModalityHand,
     formatWriterStoryPositionXml
 } from '@/config';
-import { normalizeCastBoard } from '@/domain/cast';
+import { normalizeCastBoard, shouldIncludeCharacterInterview } from '@/domain/cast';
+import { projectStoryBeforeCoord } from '@/domain/lifecycle/temporalProjection';
 import { CACHE_POINT } from '@/domain/prompt/cacheLayout';
 import {
     buildEarlierSceneIndexContent,
@@ -32,7 +33,11 @@ import {
 import { getFeatureOptions } from '@/stores/useFeatureOptionsStore';
 import type { CastMember, SceneBlueprint, Sequence, Story } from '@/types';
 import { buildActiveCharacterProfilesBlock, buildCanonicalInterviewsBlock } from './proseCastBlocks';
-import { sanitizeActiveCast, unrevealedSecretsAt } from './proseCastSanitization';
+import {
+    mergeProjectedActiveCast,
+    sanitizeActiveCast,
+    unrevealedSecretsAt
+} from './proseCastSanitization';
 import type { BuildProseContextParams, ProseContextStoryInput } from './proseContextTypes';
 import { buildDialogueTargetBlock } from './proseDialoguePacing';
 import { buildStoryVoiceBlocks } from './proseVoiceBlocks';
@@ -83,13 +88,24 @@ export function buildProseContext({
     recentReviewNotes = '',
     suppressPriorDraftContext = false,
     overusedWordingXml = '',
-    lengthMandateBlock = ''
+    lengthMandateBlock = '',
+    precomputedMemoryPull = null
 }: BuildProseContextParams = {}): string {
     void actData;
     const seqObj = (sequenceData || {}) as Partial<Sequence> & Record<string, unknown>;
     const currentSeqNum = Number(seqObj.number || seq + 1 || 1);
-    const unrevealedSecrets = unrevealedSecretsAt(storyToUse, currentSeqNum);
-    const sanitizedActiveCast = sanitizeActiveCast(activeCast, unrevealedSecrets);
+    const sceneCoord = `${currentSeqNum}.${s + 1}`;
+    storyToUse = projectStoryBeforeCoord(
+        storyToUse as unknown as Record<string, unknown>,
+        sceneCoord,
+        { mode: 'prose' }
+    ) as unknown as typeof storyToUse;
+    const projectedActiveCast = mergeProjectedActiveCast(
+        activeCast,
+        storyToUse.cast as CastMember[] | undefined
+    );
+    const unrevealedSecrets = unrevealedSecretsAt(storyToUse, currentSeqNum, sceneCoord);
+    const sanitizedActiveCast = sanitizeActiveCast(projectedActiveCast, unrevealedSecrets);
     const voiceBlocks = buildStoryVoiceBlocks(storyToUse);
     const povName = String(scene.pov_character || sanitizedActiveCast[0]?.name || '').trim();
 
@@ -102,7 +118,14 @@ export function buildProseContext({
         includeSheets: true,
         includeMandate: true,
         povName,
-        povMode: voiceBlocks.povMode
+        povMode: voiceBlocks.povMode,
+        interviewFilter: (ch) =>
+            shouldIncludeCharacterInterview(
+                storyToUse as Record<string, unknown>,
+                ch as Record<string, unknown>,
+                seq,
+                s
+            )
     }).trim();
     const castBoard = normalizeCastBoard(storyToUse.cast_board);
     const sceneCastXml = buildActiveCharacterProfilesBlock(
@@ -143,6 +166,10 @@ export function buildProseContext({
             ? `<relevant_lore>\n${rawLoreText}\n</relevant_lore>`
             : '';
 
+    const prevCoordForState =
+        previousScene && typeof previousScene.number === 'string' && previousScene.number.includes('.')
+            ? previousScene.number
+            : null;
     const storyStateXml = compileActiveState(
         storyToUse as unknown as ContinuityStoryState,
         scene,
@@ -154,7 +181,10 @@ export function buildProseContext({
             includeRecentEvents: false,
             proseMode: true,
             povMode: voiceBlocks.povMode,
-            povName
+            povName,
+            previousScene,
+            prevCoord: prevCoordForState,
+            precomputedPull: precomputedMemoryPull
         }
     ).trim();
 

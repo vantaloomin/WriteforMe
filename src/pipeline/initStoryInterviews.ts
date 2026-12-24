@@ -32,7 +32,7 @@ import {
     humanizeCornerRoleLabel
 } from '@/domain/story';
 import { PROMPTS } from '@/prompts';
-import { isLocalProvider, type CastMember, type LoreItem, type SlopConfig, type Story } from '@/types';
+import { isLocalProvider, type CastMember, type SlopConfig, type Story } from '@/types';
 import { decodeXmlEntities, extractTag } from '@/utils';
 import {
     asArray,
@@ -43,6 +43,7 @@ import {
     type PipelineStory
 } from './context';
 import { repairBannedEntitiesWithAI } from './continuityPipeline';
+import { retrievePlannerCanon } from './sceneMemoryAssembly';
 
 /** Runs Tier 0.2 character interviews (sequential on local endpoints, staggered elsewhere). */
 export async function runTier02Interviews(args: {
@@ -108,11 +109,11 @@ export async function runTier02Interviews(args: {
             `Interviewing starting cast: ${char.name} (${completedInterviews}/${total} done)...`
         );
 
-        const charLoreDocs = await ctx.retrieveContext(
+        const charLoreDocs = await retrievePlannerCanon(
+            ctx,
+            { ...initialStoryState, lore: indexedUploadedChunks },
             `Character: ${char.name} (${char.role})`,
-            0.6,
-            null,
-            indexedUploadedChunks as unknown as LoreItem[]
+            { limit: 6 }
         );
         const charLoreBlocks = formatLoreForPrompt(primer, charLoreDocs);
 
@@ -176,7 +177,7 @@ ${char.why_it_makes_sense ? `<why_it_makes_sense>${asString(char.why_it_makes_se
 ${buildGenreToneBlocks({ genre_raw: genre, tone_raw: toneAtmosphere })}
 ${interviewGuidance.xmlBlock}
 
-${formatReturningInterviewBlock(char, asNumber(asRecord(baselineStory.series).book_number, 1))}${audioDramaBlock ? `${audioDramaBlock}\n\n` : ''}<instruction>Conduct the dramatized character interview for ${char.name}. ${loreInstruction} ${interviewGuidance.instructionLine}</instruction>
+${formatReturningInterviewBlock(char, asNumber(asRecord(baselineStory.series).book_number, 1))}${audioDramaBlock ? `${audioDramaBlock}\n\n` : ''}<instruction>Conduct the dramatized character interview for ${char.name} at the pre-Scene 1.1 <status_quo> baseline (before any inciting plot events, trips, or calls from <user_concept> occur). Aim for roughly 800–1,000 words of rich, voice-driven spoken answers. ${loreInstruction} ${interviewGuidance.instructionLine}</instruction>
 
 <output_format_description>
 FORMATTING DIRECTIVE: Return your response strictly as XML tags. Do not use YAML or markdown blocks.
@@ -250,7 +251,11 @@ BEGIN DEVELOPING CHARACTER PROFILES`;
         char.voice_sample = spokenSample(interviewText);
         const parsedYearning = extractTag(interviewOutput, 'core_yearning');
         if (parsedYearning && parsedYearning.trim()) {
-            char.core_desire = decodeXmlEntities(parsedYearning.trim());
+            const decodedYearning = decodeXmlEntities(parsedYearning.trim());
+            char.core_desire = decodedYearning;
+            char.initial_core_desire = decodedYearning;
+        } else if (char.initial_core_desire === undefined && typeof char.core_desire === 'string') {
+            char.initial_core_desire = char.core_desire;
         }
         const parsedCanonicalFacts = decodeXmlEntities(
             extractTag(interviewOutput, 'canonical_facts') || ''

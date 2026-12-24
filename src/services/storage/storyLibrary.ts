@@ -52,6 +52,14 @@ export interface LibraryStores {
         saveSequenceAudio(config: SequenceAudioLike & { storyId: string }): Promise<unknown>;
         deleteStoryAudio(storyId: string): Promise<void>;
     } | null;
+    /** Optional: cleans up per-story vector records when a story is deleted. */
+    vectorStore?: {
+        clearStory(storyId: string): Promise<void>;
+    } | null;
+    /** Optional: cleans up per-story scene recall vector records when a story is deleted. */
+    sceneVectorStore?: {
+        clearStory(storyId: string): Promise<void>;
+    } | null;
 }
 
 import { LEGACY_STORY_RECORD_ID } from '@/config';
@@ -194,6 +202,16 @@ export async function deleteStoryRecord(stores: LibraryStores, storyId: string):
         if (stores.audioStore) await stores.audioStore.deleteStoryAudio(storyId);
     } catch (audioDelErr) {
         console.warn('Story audio deletion skipped:', audioDelErr);
+    }
+    try {
+        if (stores.vectorStore) await stores.vectorStore.clearStory(storyId);
+    } catch (vecDelErr) {
+        console.warn('Story vector deletion skipped:', vecDelErr);
+    }
+    try {
+        if (stores.sceneVectorStore) await stores.sceneVectorStore.clearStory(storyId);
+    } catch (sceneVecErr) {
+        console.warn('Story scene-vector deletion skipped:', sceneVecErr);
     }
 }
 

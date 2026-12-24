@@ -7,36 +7,36 @@
 import type {
     CastMember,
     EntityNameAuditReport,
-    LoreItem,
     SlopConfig
 } from '@/types';
 import type { NarrativeModeDefinition } from '@/config';
 import type { PipelineLogMeta } from '@/stores';
 import type {
     EffectiveModelConfig,
+    LlmChatMessage,
     ProviderModelSettings
 } from '@/services/llm';
 import type {
     EmbeddingService,
-    LoreRetrievalResult,
     VectorStore
 } from '@/services/rag';
-import type { GraphManager } from '@/domain/lore';
-import type {
-    ProcessedLoreEntry,
-    WorldUpdatesPayload
-} from '@/domain/continuity';
 import type { DirectivePlan } from '@/domain/story';
 
 export type PipelineStory = Record<string, unknown>;
 export type PipelineRecord = Record<string, unknown>;
+
+export interface CallAiExtraOptions {
+    temperature?: number;
+    messages?: LlmChatMessage[];
+}
 
 export type CallAiFn = (
     prompt: string,
     systemPrompt: string,
     isJson?: boolean,
     logName?: string,
-    modelRoleOrSize?: string
+    modelRoleOrSize?: string,
+    extraOptions?: CallAiExtraOptions
 ) => Promise<string>;
 
 export type StoryUpdater =
@@ -131,29 +131,15 @@ export interface PipelineRuntimeContext {
 
     // RAG & Lore Import Refs
     getVectorStore: () => VectorStore | null;
-    getGraphManager: () => GraphManager | null;
     getEmbeddingService: () => EmbeddingService | null;
     getRagIndexRevision: () => number;
     bumpRagIndexRevision: () => number;
     getLoreImportVersion: () => number;
-    retrieveContext: (
-        query: string,
-        threshold?: number,
-        filterFn?: ((metadata: Record<string, unknown>) => boolean) | null,
-        loreList?: LoreItem[] | null
-    ) => Promise<LoreRetrievalResult[]>;
 
     // Core AI Dispatcher
     callAI: CallAiFn;
 
     // Optional Cross-Layer / Hook Delegates (Populated incrementally across Phase 6)
-    applyWorldUpdates?: (
-        baseStory: PipelineStory,
-        updates: WorldUpdatesPayload,
-        processedLore: ProcessedLoreEntry[],
-        activeActNum?: number | string,
-        activeSceneNum?: number | string
-    ) => PipelineStory;
     auditEntityNamesAndPlaces?: (params: {
         characters?: Array<CastMember | string>;
         places?: Array<{ name?: string } | string>;

@@ -7,14 +7,20 @@ import { isModelStop } from '@/services/llm';
 import { createEmptyStoryMemory } from '@/domain/continuity';
 import {
     computePacingRanges,
-    filterActLoreItems,
     formActCount,
     formOf,
     normalizeSequences,
     storySequenceCount
 } from '@/domain/story';
+import { syncCanonEmbeddings } from '@/services/rag';
 import { storyStore } from '@/services/storage';
-import type { CastMember, LoreItem } from '@/types';
+import type { CastMember, UnifiedStoryMemory } from '@/types';
+import {
+    isStatusQuoTopic,
+    linkTextToEntityIds,
+    resolveCanonSubjectAndFacet,
+    splitStatusQuoChunksWithTopics
+} from '@/domain/memory';
 import {
     asArray,
     asOptionalRecord,
@@ -26,6 +32,7 @@ import {
 } from './context';
 import { bookendsWanted, clearBookends, planDestination, planSpine } from './bookendPipeline';
 import { runActPlannerTier } from './actPlannerTier';
+import { getStoryMemoryForRead, retrievePlannerCanon } from './sceneMemoryAssembly';
 import { planFormSequences } from './sequencePlanning';
 import { chooseStoryForm } from './storyFormChoice';
 
@@ -73,16 +80,9 @@ export async function generateActsAndSequences(
         const cast = asArray<CastMember & Record<string, unknown>>(storyToUse.cast);
         const threadSummary = threads.map((t) => asString(t.name)).filter(Boolean).join(' ');
         const actLoreQuery = `Act Structure Milestones: ${asString(storyToUse.concept)} ${asString(storyToUse.heart_of_the_dilemma)} ${asString(storyToUse.core_thematic_argument)} ${threadSummary}`.trim();
-        const filteredLore = filterActLoreItems(asArray<LoreItem>(storyToUse.lore));
-        const actLoreDocs = await ctx.retrieveContext(
-            actLoreQuery,
-            0.6,
-            (meta) => {
-                const topic = asString(meta?.topic).toLowerCase();
-                return topic !== 'status quo setting' && topic !== 'world bible setting';
-            },
-            filteredLore
-        );
+        const actLoreDocs = await retrievePlannerCanon(ctx, storyToUse, actLoreQuery, {
+            excludeGlobalStatusQuo: true
+        });
         const { formatLoreForPrompt } = await import('@/domain/story');
         const actLoreBlocks = formatLoreForPrompt(
             asString(storyToUse.world_primer) || null,
@@ -110,7 +110,9 @@ export async function generateActsAndSequences(
             ...prev,
             acts: actsData,
             thread_statuses:
-                actResult.parsedData.thread_statuses || prev.thread_statuses || []
+                asArray(actResult.parsedData.thread_statuses).length > 0
+                    ? actResult.parsedData.thread_statuses
+                    : prev.thread_statuses || []
         }));
 
         if (!isAutopilot || !ctx.isAutopilotProtectedView?.()) {
@@ -143,23 +145,16 @@ export async function generateActsAndSequences(
             .filter(Boolean)
             .join(' ');
         const seqLoreQuery = `Sequence Architecture Objectives: ${asString(liveForSeq.concept)} ${asString(liveForSeq.heart_of_the_dilemma)} ${asString(liveForSeq.core_thematic_argument)} ${threadSummary} ${actWorldDevs}`.trim();
-        const filteredSeqLore = filterActLoreItems(asArray<LoreItem>(liveForSeq.lore));
-        const seqLoreDocs = await ctx.retrieveContext(
-            seqLoreQuery,
-            0.6,
-            (meta) => {
-                const topic = asString(meta?.topic).toLowerCase();
-                return topic !== 'status quo setting' && topic !== 'world bible setting';
-            },
-            filteredSeqLore
-        );
+        const seqLoreDocs = await retrievePlannerCanon(ctx, liveForSeq, seqLoreQuery, {
+            excludeGlobalStatusQuo: true
+        });
         const seqLoreBlocks = formatLoreForPrompt(
             asString(liveForSeq.world_primer) || null,
             seqLoreDocs
         );
 
         const plannedSequences = await planFormSequences(ctx, {
-            context: intermediateStoryWithActs,
+            context: liveForSeq,
             isAutopilot,
             loreBlocks: seqLoreBlocks
         });
@@ -176,49 +171,83 @@ export async function generateActsAndSequences(
         });
         ctx.setLoadingStep('Archiving world lore...');
 
-        const worldBibleEntry = {
-            topic: 'Status Quo Setting',
-            detail: asString(storyToUse.status_quo),
-            valid_from_act: 1,
-            valid_from_scene: 1
+        const statusQuoText = asString(storyToUse.status_quo);
+        const updatedMemory: UnifiedStoryMemory = {
+            ...getStoryMemoryForRead(ctx.getStory() || storyToUse),
+            canon_entries: [...getStoryMemoryForRead(ctx.getStory() || storyToUse).canon_entries]
         };
-        const existingWorldBible = asArray<Record<string, unknown>>(storyToUse.lore).find(
-            (l) => l && (l.topic === 'Status Quo Setting' || l.topic === 'World Bible Setting')
-        );
-        let persistedWorldBible: Record<string, unknown> | null = existingWorldBible || null;
+        if (statusQuoText) {
+            const isSqEntry = (c: UnifiedStoryMemory['canon_entries'][number]) =>
+                c.authority === 'user_canon' && isStatusQuoTopic(c.topic);
+            const existingSq = updatedMemory.canon_entries.filter(isSqEntry);
+            const normText = (s: string) => s.replace(/\s+/g, ' ').trim();
+            const joinedExisting = existingSq.map((c) => c.statement).join('\n\n');
+            const alreadyMatches =
+                existingSq.length > 0 && normText(joinedExisting) === normText(statusQuoText);
 
-        if (
-            worldBibleEntry.detail &&
-            (!existingWorldBible || existingWorldBible.detail !== worldBibleEntry.detail)
-        ) {
+            const entriesToSync = alreadyMatches
+                ? existingSq
+                : (() => {
+                      const chunks = splitStatusQuoChunksWithTopics(statusQuoText);
+                      const baseId = existingSq[0]?.id
+                          ? existingSq[0].id.replace(/_p\d+$/, '')
+                          : 'canon_status_quo';
+                      const rebuilt = chunks.map(({ topic: chunkTopic, statement: chunkStmt, facet: chunkFacet }, chunkIdx) => {
+                          const entityIds = linkTextToEntityIds(
+                              updatedMemory,
+                              `${chunkTopic} ${chunkStmt}`
+                          );
+                          const { primaryEntityId, facet, canonKey } = resolveCanonSubjectAndFacet(updatedMemory, {
+                              entity_ids: entityIds,
+                              facet: chunkFacet,
+                              category: 'world_rule',
+                              topic: chunkTopic,
+                              statement: chunkStmt
+                          });
+                          return {
+                              id: chunks.length > 1 ? `${baseId}_p${chunkIdx}` : baseId,
+                              topic: chunkTopic,
+                              statement: chunkStmt,
+                              entity_ids: entityIds,
+                              primary_entity_id: primaryEntityId,
+                              facet,
+                              canon_key: canonKey,
+                              category: 'world_rule',
+                              scope: 'global' as const,
+                              authority: 'user_canon' as const,
+                              salience: 0.95,
+                              created_coord: '0.0',
+                              valid_from_coord: '0.0',
+                              parent_canon_id: null,
+                              status: 'active' as const
+                          };
+                      });
+                      const firstIdx = updatedMemory.canon_entries.findIndex(isSqEntry);
+                      const withoutOld = updatedMemory.canon_entries.filter((c) => !isSqEntry(c));
+                      const insertAt = firstIdx >= 0 ? Math.min(firstIdx, withoutOld.length) : 0;
+                      withoutOld.splice(insertAt, 0, ...rebuilt);
+                      updatedMemory.canon_entries = withoutOld;
+                      return rebuilt;
+                  })();
+
             try {
                 ctx.setRagStatus('indexing_batch');
-                const wbText = `${worldBibleEntry.topic}: ${worldBibleEntry.detail}`;
-                const embService = ctx.getEmbeddingService();
-                const vecStore = ctx.getVectorStore();
-                const emb = embService ? await embService.getEmbedding(wbText) : null;
-                if (emb && vecStore) {
-                    await vecStore.add('lore_world_bible_setting', wbText, emb, {
-                        topic: worldBibleEntry.topic,
-                        valid_from_act: 1,
-                        valid_from_scene: 1,
-                        category: 'General',
-                        detail: worldBibleEntry.detail
-                    });
-                    persistedWorldBible = worldBibleEntry;
-                } else if (!existingWorldBible) {
-                    persistedWorldBible = worldBibleEntry;
-                }
-            } catch (e) {
-                console.warn(
-                    '[generateActsAndSequences] World Bible vector archival failed; will retry on next regeneration:',
-                    e
+                await syncCanonEmbeddings(
+                    asString(storyToUse.id),
+                    entriesToSync,
+                    updatedMemory.entities,
+                    ctx.getEmbeddingService?.() ?? null,
+                    ctx.getVectorStore?.() ?? null
                 );
-                if (!existingWorldBible) persistedWorldBible = worldBibleEntry;
+            } catch (e) {
+                console.warn('[generateActsAndSequences] Status quo canon embedding skipped:', e);
             } finally {
                 ctx.setRagStatus('ready');
             }
         }
+        const persistedWorldBible: Record<string, unknown> | null = statusQuoText
+            ? { topic: 'Status Quo Setting', detail: statusQuoText, valid_from_act: 1, valid_from_scene: 1 }
+            : null;
 
         const currentForPacing = ctx.getStory() || storyToUse;
         const parsedPacing = computePacingRanges(
@@ -243,15 +272,13 @@ export async function generateActsAndSequences(
                 ...prev,
                 acts: asArray(prev.acts).length > 0 ? prev.acts : actsData,
                 sequences: normalizedSequences,
+                memory: updatedMemory,
                 relationships: prev.relationships || nextRels,
                 lore:
                     persistedWorldBible && persistedWorldBible.detail
                         ? [
                               ...prevLore.filter(
-                                  (l) =>
-                                      l &&
-                                      l.topic !== 'Status Quo Setting' &&
-                                      l.topic !== 'World Bible Setting'
+                                  (l) => l && !isStatusQuoTopic(String(l.topic || ''))
                               ),
                               persistedWorldBible
                           ]
@@ -261,9 +288,6 @@ export async function generateActsAndSequences(
                         ? prev.thread_statuses
                         : actResult.parsedData.thread_statuses || [],
                 generation_ranges: parsedPacing,
-                continuity_ledger: Array.isArray(prev.continuity_ledger)
-                    ? prev.continuity_ledger
-                    : [],
                 story_so_far:
                     hasDraftedProseInStory || userEditedStorySoFar
                         ? asString(prev.story_so_far)

@@ -9,14 +9,68 @@ import {
     buildUpcomingBoundaryGuardInfo,
     compileActiveState,
     runContinuityAuditor,
+    scrubSecretFromText,
     type ContinuityStoryState
 } from '@/domain/continuity';
+import { WORLD_SINGLETON_ID } from '@/config/entityRegistry';
+import { isStatusQuoTopic, resolveBlueprintEntities, walkPlaceParentChain } from '@/domain/memory';
 import { formatSlopAuditForPrompt, scanTextForSlop } from '@/domain/slop';
 import { getSurgicalPromptForMode, PROMPTS } from '@/prompts';
 import { getFeatureOptions } from '@/stores';
-import type { CastMember, SceneBlueprint, Sequence, SlopConfig, Story } from '@/types';
+import type { CastMember, SceneBlueprint, Sequence, SlopConfig, Story, UnifiedStoryMemory } from '@/types';
 import { asArray, asString, type PipelineRuntimeContext, type PipelineStory } from './context';
+import { unrevealedSecretsAt } from './proseCastSanitization';
 import { applySurgicalEditsWithRetry } from './surgicalPatch';
+
+function buildAuditorSettingCanonBlock(
+    storyToUse: PipelineStory,
+    scene: Record<string, unknown>,
+    activeCast: Array<Record<string, unknown>>,
+    seqNum: number
+): string {
+    const mem = storyToUse.memory as UnifiedStoryMemory | undefined;
+    if (!mem || mem.version !== 1 || !Array.isArray(mem.canon_entries)) return '';
+    const resolved = resolveBlueprintEntities(
+        mem,
+        asArray<CastMember>(storyToUse.cast).length > 0
+            ? asArray<CastMember>(storyToUse.cast)
+            : (activeCast as unknown as CastMember[]),
+        scene as never
+    );
+    const placeIds = new Set(walkPlaceParentChain(mem, resolved.settingId));
+    const nonStatusQuo = mem.canon_entries.filter(
+        (c) => c && c.status === 'active' && !isStatusQuoTopic(c.topic)
+    );
+    const pool =
+        nonStatusQuo.length > 0
+            ? nonStatusQuo
+            : mem.canon_entries.filter((c) => c && c.status === 'active' && c.authority === 'user_canon');
+    const rankedCanon = pool
+        .sort((a, b) => {
+            const aHit = a.entity_ids.some((id) => id !== WORLD_SINGLETON_ID && placeIds.has(id)) ? 1 : 0;
+            const bHit = b.entity_ids.some((id) => id !== WORLD_SINGLETON_ID && placeIds.has(id)) ? 1 : 0;
+            if (aHit !== bHit) return bHit - aHit;
+            if (a.authority !== b.authority) return a.authority === 'user_canon' ? -1 : 1;
+            return (b.salience || 0) - (a.salience || 0);
+        })
+        .slice(0, 8);
+    if (rankedCanon.length === 0) return '';
+    const secrets = unrevealedSecretsAt(storyToUse as never, seqNum);
+    const castNames = asArray<CastMember>(storyToUse.cast).map((c) => asString(c.name)).filter(Boolean);
+    const lines: string[] = [];
+    let used = 0;
+    for (const c of rankedCanon) {
+        const tag = c.authority === 'user_canon' ? 'Canon' : 'Established';
+        let text = `- [${tag}: ${c.topic || c.category}] ${c.statement}`;
+        for (const sec of secrets) {
+            text = scrubSecretFromText(text, sec, { placeholder: '[Withheld until reveal]', ignoreWords: castNames });
+        }
+        if (used + text.length > 1800) break;
+        lines.push(text);
+        used += text.length + 1;
+    }
+    return lines.join('\n');
+}
 
 export async function runPostWriteAudits(args: {
     ctx: PipelineRuntimeContext;
@@ -217,7 +271,8 @@ ${auditLines}
                     sequence: Number(sequenceData?.number || 1),
                     scene: s + 1,
                     act: asString(sequenceData?.parent_act),
-                    includeRecentEvents: true
+                    includeRecentEvents: true,
+                    previousScene: (previousScene as Record<string, unknown>) || null
                 }
             );
             const upcomingBoundaryForAudit = buildUpcomingBoundaryGuardInfo({
@@ -228,9 +283,16 @@ ${auditLines}
                 sequenceData: sequenceData as Sequence,
                 scenesList: scenesList as unknown as SceneBlueprint[]
             }).auditSummary;
+            const settingCanonForAudit = buildAuditorSettingCanonBlock(
+                storyToUse,
+                scene,
+                activeCast,
+                Number(sequenceData?.number || 1)
+            );
             const auditResult = await runContinuityAuditor({
                 proseText: finalProseText,
                 activeStateBlock: activeStateForAudit,
+                settingCanonBlock: settingCanonForAudit,
                 scene: scene as unknown as SceneBlueprint,
                 previousScene: (previousScene as unknown as SceneBlueprint) || null,
                 previousSceneProseText:

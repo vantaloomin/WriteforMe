@@ -88,7 +88,10 @@ const ALIASES: Record<string, string[]> = {
     actAgent: ['actDivisionPlanner'],
     sequenceAgent: ['sequencePlanner'],
     scenePlannerAgent: ['sceneRosterPlanner', 'sceneRosterAgent', 'sceneExpanderAgent'],
-    sceneReview: ['sceneRosterReview', 'sceneExpanderReview']
+    sceneReview: ['sceneRosterReview', 'sceneExpanderReview'],
+    sequenceCompressorAgent: ['storySoFarAgent'],
+    surgicalEditorStructural: ['surgicalEditorSceneExpansion', 'surgicalMRUChoreographer'],
+    editorialTribunalAgent: ['editorialInvestigatorAgent']
 };
 
 const DESCRIPTIONS: Record<string, [string, string]> = {
@@ -99,18 +102,22 @@ const DESCRIPTIONS: Record<string, [string, string]> = {
     sequenceAgent: ['Sequence planner', 'Breaks each act into its sequences.'],
     scenePlannerAgent: ['Scene planner', 'Plans the scenes of a sequence.'],
     sceneReview: ['Scene reviewer', 'Reviews planned scenes for continuity, pacing, secret keeping, and writer readiness before prose drafting.'],
-    sceneExpanderAgent: ['Scene blueprint writer', 'Expands a planned scene into the beat-by-beat blueprint the Writer follows.'],
     writingAgent: ['The Writer', 'The system prompt for every scene of prose. Audio Drama uses its own.'],
     writingReview: ['Prose reviewer', 'Reviews a drafted scene and decides whether it passes.'],
     styleAndSensoryPolish: ['Style polish', 'The polish pass over a drafted scene.'],
     surgicalProseEditor: ['Surgical editor', 'Makes targeted edits to prose without rewriting the scene.'],
-    storySoFarAgent: ['Story so far', 'Compresses earlier scenes into the running summary.'],
-    archivist: ['Archivist', 'Records what a finished scene changed: cast, lore, knowledge.'],
+    sequenceCompressorAgent: ['Sequence summary', 'Compresses a finished sequence into the running story-so-far summary.'],
+    postSceneMemorySystem: ['Memory archivist system prompt', 'Shared system prompt for the two-call post-scene memory extractor.'],
+    postSceneNarrativeTask: ['Memory archivist narrative pass', 'Call 1 instructions: synopsis, cast updates, relationships, character states, and epistemic beliefs.'],
+    postSceneWorldTask: ['Memory archivist world pass', 'Call 2 instructions: entities, objective state slots, custody, handoff bullets, and emergent canon.'],
+    canonCollisionClassifier: ['Canon conflict gate', 'Classifies ambiguous emergent canon facts as duplicate, refinement, or contradiction.'],
     entityNameRepair: ['Name repair', 'Replaces stock names the name audit flags.'],
     loreDistiller: ['Lore distiller', 'Condenses uploaded lore.'],
     seriesArchitect: ['Series architect', 'Plans the series: question, long arc, per-book roadmap.'],
     contractAuditor: ['Ending contract audit', 'Checks a book closed and kept open what its contract says.'],
-    secretLeakJudge: ['Secret leak judge', 'Reads a finished scene for a secret told before its planned reveal.'],
+    secretLeakJudge: ['Secret leak judge', 'Reads a scene for a secret told before its planned reveal.'],
+    secretBlindCheck: ['Secret blind check', 'Verifies candidate secret leaks without seeing the hidden truth.'],
+    secretRedaction: ['Secret redaction', 'Rewrites only the leaking sentences inside flagged paragraphs.'],
     serialEpisodePlanner: ['Serial episode planner', 'Sent to the scene planner with each episode plan of a serial: how to use the plan.'],
     serialEpisodeWriter: ['Serial episode writer', "Sent to the Writer with the plan of the scene's episode."],
     serialContinuity: ['Serial thread tracking', 'Asks the Archivist to report threads put on hold or kept warm in a scene.'],
