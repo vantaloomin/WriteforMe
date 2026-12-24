@@ -22,6 +22,14 @@ import {
     type PremiseHookTuple,
     type PremiseThemeGroup
 } from '@/config';
+import {
+    hookSuitsAge,
+    isSexualPremise,
+    moodShadeSuitsAge,
+    moodSuitsAge,
+    subGenreSuitsGenreAge,
+    themeSuitsAge
+} from './premiseAgeRules';
 import { buildPremiseTitle } from './premiseTitles';
 
 export interface PremiseAuthorInfluence {
@@ -184,7 +192,7 @@ function pickSubGenre(
         guide.rel.filter((rel) => isUnflinching || !PREMISE_ADULT_GENRES.has(rel))
     );
     const wantsCross = rng() < 0.1 && allowedRel.size > 0;
-    const basePool = SUB_GENRES.filter((s) =>
+    const basePool = SUB_GENRES.filter((s) => subGenreSuitsGenreAge(s.name, genre)).filter((s) =>
         wantsCross
             ? s.parent !== genre && allowedRel.has(s.parent) && isAllowedSubGenre(s, isRestrained, isUnflinching)
             : s.parent === genre && isAllowedSubGenre(s, isRestrained, isUnflinching)
@@ -198,10 +206,11 @@ function pickSubGenre(
 
 function pickThemes(
     genre: PremiseGenreName,
+    sexual: boolean,
     rng: () => number
 ): { theme1: ThemeEntry; theme2: ThemeEntry | null } {
     const guide = PREMISE_GUIDE[genre];
-    const weighted = THEMES.map((t) => ({
+    const weighted = THEMES.filter((t) => themeSuitsAge(t.name, sexual)).map((t) => ({
         value: t,
         weight: guide.t.includes(t.group) ? 2.5 : 1
     }));
@@ -213,12 +222,15 @@ function pickThemes(
 
 function pickMoodAndShade(
     genre: PremiseGenreName,
+    subGenre: string,
     isRestrained: boolean,
     rng: () => number
 ): { primaryMood: string; moodShade: string } {
     const guide = PREMISE_GUIDE[genre];
     const allowedMoods = MOODS.filter(
-        (m) => !(isRestrained && PREMISE_RESTRAINED_EXCLUDED_MOODS.has(m.name))
+        (m) =>
+            !(isRestrained && PREMISE_RESTRAINED_EXCLUDED_MOODS.has(m.name)) &&
+            moodSuitsAge(m.name, subGenre)
     );
     const primaryMood = pickWeighted(
         allowedMoods.map((m) => ({
@@ -230,7 +242,8 @@ function pickMoodAndShade(
     const family = allowedMoods.find((m) => m.name === primaryMood) ?? allowedMoods[0];
     const shadePool =
         rng() < 0.92 ? family.shades : pickRandom(allowedMoods, rng).shades;
-    return { primaryMood, moodShade: pickRandom(shadePool, rng) };
+    const shades = shadePool.filter((shade) => moodShadeSuitsAge(shade, subGenre));
+    return { primaryMood, moodShade: pickRandom(shades, rng) };
 }
 
 function pickHook(
@@ -239,11 +252,13 @@ function pickHook(
     theme1Group: PremiseThemeGroup,
     theme2Group: PremiseThemeGroup | null,
     usedHooks: Set<string>,
+    sexual: boolean,
     rng: () => number
 ): PremiseHookTuple {
     const validGenres = new Set<PremiseGenreName>([genre, subGenreParent]);
-    const genreMatched = PREMISE_HOOKS.filter(([, genres]) =>
-        genres.some((g) => validGenres.has(g))
+    const genreMatched = PREMISE_HOOKS.filter(
+        ([, genres, , , motif]) =>
+            genres.some((g) => validGenres.has(g)) && hookSuitsAge(motif, sexual)
     );
     const pool = genreMatched.length ? genreMatched : PREMISE_HOOKS;
     const fresh = pool.filter(([text]) => !usedHooks.has(text));
@@ -317,14 +332,22 @@ export function dealStoryPremises(
         const subEntry = pickSubGenre(genre, usedSubGenres, isRestrained, isUnflinching, rng);
         usedSubGenres.add(subEntry.name);
 
-        const { theme1, theme2 } = pickThemes(genre, rng);
-        const { primaryMood, moodShade } = pickMoodAndShade(genre, isRestrained, rng);
+        const { primaryMood, moodShade } = pickMoodAndShade(genre, subEntry.name, isRestrained, rng);
+        const sexual = isSexualPremise({
+            genre,
+            subGenre: subEntry.name,
+            subGenreParent: subEntry.parent,
+            primaryMood,
+            moodShade
+        });
+        const { theme1, theme2 } = pickThemes(genre, sexual, rng);
         const hookEntry = pickHook(
             genre,
             subEntry.parent,
             theme1.group,
             theme2?.group ?? null,
             usedHooks,
+            sexual,
             rng
         );
         const [hook, , , anchor, motif] = hookEntry;

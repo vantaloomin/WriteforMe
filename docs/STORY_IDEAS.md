@@ -14,6 +14,7 @@ New Story offers a **Story Ideas** modal (`Need Inspiration? Browse Story Ideas`
 
 - **Batch uniqueness:** All 6 dealt cards use distinct sub-genres, hooks, and lead authors; unfiltered deals spread across distinct primary genres.
 - **Content Dial:** Unfiltered deals exclude `Erotica` and extreme splatter sub-genres unless the Content Dial is set to `Unflinching`. When set to `Restrained`, `Erotica` is omitted from the Genre filter and `Steamy` moods are suppressed.
+- **Young casts:** Sub-genres led by children or teenagers (`PREMISE_YOUNG_CAST_SUBGENRES`) are never dealt as `Erotica` or with a `Steamy` or `Romantic` mood, and sexual ideas never take a childhood theme or a pupil hook. The rules are in `src/domain/story/premiseAgeRules.ts`; add a new school or teen sub-genre, theme or hook to the matching list in `premiseTaxonomy.ts`.
 - **Audio Drama:** When Writing Mode is `Audio Drama`, prose POV and tense are omitted from both the cards and the populated Author's Note.
 
 ## What picking a card fills
@@ -27,6 +28,6 @@ Selecting a card closes the dialog and populates three editable fields on New St
 ## Code
 
 - `src/config/premiseTaxonomy.ts`, `src/config/premiseAuthors.ts`, `src/config/premiseHooks.ts`
-- `src/domain/story/premiseGenerator.ts`, `src/domain/story/premiseTitles.ts`
+- `src/domain/story/premiseGenerator.ts`, `src/domain/story/premiseTitles.ts`, `src/domain/story/premiseAgeRules.ts`
 - `src/views/setup/StoryIdeaPicker.tsx`, `src/views/setup/SetupView.tsx`
 - `tests/unit/domain-premise-generator.test.ts`, `tests/unit/views-story-idea-picker.test.tsx`
