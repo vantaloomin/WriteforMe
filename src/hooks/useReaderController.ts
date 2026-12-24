@@ -8,6 +8,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { DEFAULT_READER_SETTINGS, STORAGE_KEYS, type ReaderSettings } from '@/config';
+import { nextOutlineStep } from '@/domain/story';
 import { safeLocalStorageSet } from '@/utils';
 import { useReaderChapterModel } from './readerChapterModel';
 import { useReaderChapterNavigation } from './readerNavigation';
@@ -131,7 +132,8 @@ export function useReaderController({
         resetReaderHudTimer,
     } = useReaderUiState();
 
-    const saveReadingProgress = useSaveReadingProgress({ activeStoryId, setReadingProgress });
+    const isFinished = nextOutlineStep(story || {}).kind === 'done';
+    const saveReadingProgress = useSaveReadingProgress({ activeStoryId, flatStoryScenesRef, setReadingProgress });
 
     const {
         storyChapters,
@@ -181,7 +183,8 @@ export function useReaderController({
         readerPageIndexRef,
         setReaderPageIndex,
         currentChapterIndex,
-        storyChapters
+        storyChapters,
+        isFinished
     });
 
     const {
@@ -226,11 +229,8 @@ export function useReaderController({
     });
 
     const { enterReaderMode } = useReaderModeEntry({
+        story,
         readingProgress,
-        selectedSequence,
-        selectedScene,
-        readerPageIndex,
-        storyChapters,
         pendingScrollTargetRef,
         pendingTargetPageRef,
         pendingTargetSceneRef,
@@ -292,6 +292,8 @@ export function useReaderController({
             ) {
                 return;
             }
+            // Space presses the button that has the focus.
+            if (e.key === ' ' && targetEl?.closest?.('button, a, [role="button"]')) return;
 
             const isNextPage =
                 e.key === 'ArrowRight' ||

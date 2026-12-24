@@ -14,6 +14,8 @@ export interface EpubExportDependencies {
         Partial<Pick<AudioStore, 'getAllStorySequenceAudioRecords'>>;
     increment?: boolean;
     date?: Date;
+    /** Adds the cast and lore after the last chapter, and links the first mention of each to it. */
+    appendix?: boolean;
 }
 
 export interface EpubExportResult {
@@ -32,7 +34,8 @@ export interface EpubBuildContext {
     manifestItems: string[];
     spineItems: string[];
     tocPoints: string[];
-    navItems: Array<{ href: string; heading: string; level: number }>;
+    /** Pages in `Text/`, by file name, in reading order. */
+    navItems: Array<{ file: string; heading: string; level: number }>;
     playOrder: number;
 }
 export interface EpubAudioManifestItem {

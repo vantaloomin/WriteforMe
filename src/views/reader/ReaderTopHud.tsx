@@ -16,6 +16,7 @@ import {
     Sun,
     Type
 } from '@/components/icons';
+import { chapterHeading } from '@/domain/story';
 import type { ReaderChapterEntry, ReaderViewProps } from './readerTypes';
 
 type ReaderTopHudProps = Pick<
@@ -129,7 +130,7 @@ export function ReaderTopHud({
                     <div className="text-center truncate px-2 max-w-[11.25rem] sm:max-w-[20rem]">
                         <span className="text-[0.6875rem] font-mono font-bold opacity-70 uppercase tracking-wider block truncate">
                             {displayChapter
-                                ? `Chapter ${displayChapter.chapterNumber}: ${displayChapter.title}`
+                                ? chapterHeading(displayChapter.chapterNumber, displayChapter.title)
                                 : story.title || 'Manuscript'}
                         </span>
                     </div>
@@ -160,6 +161,9 @@ export function ReaderTopHud({
                                 ttsStatus === 'loading-library' ||
                                 ttsStatus === 'loading-model' ||
                                 ttsStatus === 'generating';
+                            const isPlayer =
+                                isBusy || isAuditioningVoice || ['playing', 'paused'].includes(ttsStatus);
+                            if (!isPlayer && displayChapter?.hasAnyProse === false) return null;
                             return (
                                 <button
                                     onClick={() =>

@@ -3,7 +3,7 @@
  * Bottom floating chrome: progress bar, TOC drawer, and appearance drawer with manuscript stats.
  */
 
-import { useCallback, useMemo } from 'react';
+import { useMemo } from 'react';
 import { readingMinutes } from '@/utils';
 import { ReaderAppearanceDrawer } from './ReaderAppearanceDrawer';
 import { ReaderTocDrawer } from './ReaderTocDrawer';
@@ -26,20 +26,15 @@ type ReaderBottomChromeProps = Pick<
     | 'readerSettings'
     | 'readerTotalPages'
     | 'readingProgress'
-    | 'saveReadingProgress'
     | 'setIsAppearanceOpen'
     | 'setIsTocOpen'
     | 'setTocSearchQuery'
-    | 'setVisibleScrollChapter'
     | 'stopAllAudioPlayback'
     | 'story'
     | 'storyChapters'
     | 'tocSearchQuery'
     | 'updateReaderSetting'
     | 'visibleScrollChapter'
-    | 'scrollReaderToElement'
-    | 'readerScrollContainerRef'
-    | 'isProgrammaticScrollRef'
 > & {
     activeChapter: ReaderChapterEntry | null;
     activeChapterIdx: number;
@@ -64,51 +59,21 @@ export function ReaderBottomChrome({
     readerSettings,
     readerTotalPages,
     readingProgress,
-    saveReadingProgress,
     setIsAppearanceOpen,
     setIsTocOpen,
     setTocSearchQuery,
-    setVisibleScrollChapter,
     stopAllAudioPlayback,
     story,
     storyChapters = [],
     tocSearchQuery,
     updateReaderSetting,
     visibleScrollChapter = 0,
-    scrollReaderToElement,
-    readerScrollContainerRef,
-    isProgrammaticScrollRef,
     activeChapter,
     activeChapterIdx,
     displayChapter,
     overallProgressPct,
     scrollProgressPct,
 }: ReaderBottomChromeProps) {
-    const scrollToElement = useCallback(
-        (targetEl: HTMLElement, smooth = true) => {
-            if (scrollReaderToElement) {
-                scrollReaderToElement(targetEl, smooth);
-                return;
-            }
-            const container = readerScrollContainerRef?.current;
-            if (!container || !targetEl) return;
-            if (isProgrammaticScrollRef) {
-                isProgrammaticScrollRef.current = true;
-                setTimeout(() => {
-                    isProgrammaticScrollRef.current = false;
-                }, 650);
-            }
-            const containerRect = container.getBoundingClientRect();
-            const targetRect = targetEl.getBoundingClientRect();
-            const targetScrollTop = container.scrollTop + (targetRect.top - containerRect.top) - 30;
-            container.scrollTo({
-                top: Math.max(0, targetScrollTop),
-                behavior: smooth ? 'smooth' : 'auto'
-            });
-        },
-        [scrollReaderToElement, readerScrollContainerRef, isProgrammaticScrollRef]
-    );
-
     const chapterProgressPct =
         readerTotalPages > 1
             ? Math.min(100, Math.round(((readerPageIndex + 1) / readerTotalPages) * 100))
@@ -119,7 +84,12 @@ export function ReaderBottomChrome({
         [storyChapters]
     );
 
-    const totalManuscriptMinutes = readingMinutes(totalManuscriptWords);
+    // Pages count down the chapter; scrolling counts down the book.
+    const isPaginated = readerSettings.readingMode === 'paginated';
+    const wordsLeft = isPaginated
+        ? (activeChapter?.totalWords || 0) * (1 - readerPageIndex / Math.max(1, readerTotalPages))
+        : totalManuscriptWords * (1 - scrollProgressPct / 100);
+    const hasText = isPaginated ? (activeChapter?.totalWords || 0) > 0 : totalManuscriptWords > 0;
 
     return (
         <>
@@ -137,7 +107,7 @@ export function ReaderBottomChrome({
                         paddingRight: 'max(0.75rem, calc(env(safe-area-inset-right, 0px) + 0.5rem))'
                     }}
                 >
-                    <div className="space-y-1">
+                    <div className={hasText ? 'space-y-1' : 'hidden'}>
                         <div
                             className="w-full bg-wash-strong h-1 rounded-full overflow-hidden"
                             title={`Overall Progress: ${
@@ -158,7 +128,7 @@ export function ReaderBottomChrome({
                             />
                         </div>
 
-                        {readerSettings.readingMode === 'paginated' && readerTotalPages > 1 && (
+                        {isPaginated && readerTotalPages > 1 && (
                             <div
                                 className="w-full bg-wash h-0.5 rounded-full overflow-hidden"
                                 title={`Chapter Progress: ${chapterProgressPct}%`}
@@ -177,23 +147,18 @@ export function ReaderBottomChrome({
                             {displayChapter?.chapterNumber || activeChapterIdx + 1}
                         </span>
 
-                        {readerSettings.readingMode === 'paginated' ? (
-                            <span className="font-bold shrink-0 px-2">
-                                Page {readerPageIndex + 1} of {readerTotalPages}
-                            </span>
-                        ) : (
-                            <span className="font-bold shrink-0 px-2">
-                                {scrollProgressPct}% Read
-                            </span>
+                        {hasText && (
+                            <>
+                                <span className="font-bold shrink-0 px-2">
+                                    {isPaginated
+                                        ? `Page ${readerPageIndex + 1} of ${readerTotalPages}`
+                                        : `${scrollProgressPct}% read`}
+                                </span>
+                                <span className="shrink-0 text-right">
+                                    {wordsLeft > 0 && `~${readingMinutes(wordsLeft)} min left`}
+                                </span>
+                            </>
                         )}
-
-                        <span className="shrink-0 text-right">
-                            ~
-                            {readerSettings.readingMode === 'paginated'
-                                ? activeChapter?.totalReadingTime || 1
-                                : totalManuscriptMinutes}{' '}
-                            min left
-                        </span>
                     </div>
                 </div>
             </div>
@@ -207,13 +172,10 @@ export function ReaderBottomChrome({
                 flatStoryScenes={flatStoryScenes}
                 readerSettings={readerSettings}
                 visibleScrollChapter={visibleScrollChapter}
-                setVisibleScrollChapter={setVisibleScrollChapter}
                 activeChapterIdx={activeChapterIdx}
                 readingProgress={readingProgress}
-                saveReadingProgress={saveReadingProgress}
                 jumpToReaderChapter={jumpToReaderChapter}
                 jumpToReaderScene={jumpToReaderScene}
-                scrollToElement={scrollToElement}
                 getSceneAudioStatus={getSceneAudioStatus}
                 availableSceneAudioMap={availableSceneAudioMap}
                 playSceneAudio={playSceneAudio}

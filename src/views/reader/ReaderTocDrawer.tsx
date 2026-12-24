@@ -6,6 +6,7 @@
 
 import { BookOpen, Check, Headphones, Pause, Play, Search, X } from '@/components/icons';
 import type { ReaderSettings } from '@/config';
+import { chapterHeading } from '@/domain/story';
 import type {
     ReaderChapterEntry,
     ReaderPlaySceneAudioFn,
@@ -24,15 +25,8 @@ export interface ReaderTocDrawerProps {
     flatStoryScenes: ReaderSceneEntry[];
     readerSettings: ReaderSettings;
     visibleScrollChapter: number;
-    setVisibleScrollChapter?: (seqIdx: number) => void;
     activeChapterIdx: number;
     readingProgress: ReaderProgressState;
-    saveReadingProgress: (
-        seqIdx: number,
-        sceneIdx: number,
-        pageIdx?: number,
-        scrollRatio?: number
-    ) => void;
     jumpToReaderChapter: (
         chapterIdx: number,
         initialPage?: number,
@@ -45,7 +39,6 @@ export interface ReaderTocDrawerProps {
         dir?: string,
         isProgrammatic?: boolean
     ) => void;
-    scrollToElement: (targetEl: HTMLElement, smooth?: boolean) => void;
     getSceneAudioStatus?: (seqIdx: number, sceneIdx: number) => ReaderSceneAudioStatusResult;
     availableSceneAudioMap?: Record<string, unknown>;
     playSceneAudio?: ReaderPlaySceneAudioFn;
@@ -63,13 +56,10 @@ export function ReaderTocDrawer({
     flatStoryScenes,
     readerSettings,
     visibleScrollChapter,
-    setVisibleScrollChapter,
     activeChapterIdx,
     readingProgress,
-    saveReadingProgress,
     jumpToReaderChapter,
     jumpToReaderScene,
-    scrollToElement,
     getSceneAudioStatus,
     availableSceneAudioMap = {},
     playSceneAudio,
@@ -223,25 +213,13 @@ export function ReaderTocDrawer({
                                     <button
                                         onClick={() => {
                                             onClose();
-                                            if (readerSettings.readingMode === 'scroll') {
-                                                const targetEl = document.getElementById(
-                                                    `reader-chapter-${ch.seqIdx}`
-                                                );
-                                                if (targetEl) {
-                                                    scrollToElement(targetEl, true);
-                                                }
-                                                if (setVisibleScrollChapter)
-                                                    setVisibleScrollChapter(ch.seqIdx);
-                                                saveReadingProgress(ch.seqIdx, 0, 0);
-                                            } else {
-                                                jumpToReaderChapter(ch.seqIdx, 0);
-                                            }
+                                            jumpToReaderChapter(ch.seqIdx, 0);
                                         }}
                                         className="flex items-center gap-2 truncate flex-1 min-w-0 cursor-pointer text-left"
                                     >
                                         <BookOpen size={13} className="text-gold shrink-0" />
                                         <span className="truncate">
-                                            Chapter {ch.chapterNumber}: {ch.title}
+                                            {chapterHeading(ch.chapterNumber, ch.title)}
                                         </span>
                                     </button>
                                     <div className="flex items-center gap-1.5 shrink-0 ml-2">
@@ -315,7 +293,8 @@ export function ReaderTocDrawer({
                                 <div className="space-y-0.5 pl-4">
                                     {ch.scenes.map((sc, scIdx) => {
                                         const sId = sc.sceneKey;
-                                        const isCompleted = !!readingProgress.completedScenes?.[sId];
+                                        const isCompleted =
+                                            sc.hasProse && !!readingProgress.completedScenes?.[sId];
                                         const scAudioStatus = getSceneAudioStatus
                                             ? getSceneAudioStatus(ch.seqIdx, sc.sceneIdx).status
                                             : availableSceneAudioMap?.[`${ch.seqIdx}-${sc.sceneIdx}`]
@@ -328,31 +307,12 @@ export function ReaderTocDrawer({
                                             >
                                                 <button
                                                     type="button"
+                                                    disabled={!sc.hasProse}
                                                     onClick={() => {
                                                         onClose();
-                                                        if (readerSettings.readingMode === 'scroll') {
-                                                            const targetEl =
-                                                                document.getElementById(
-                                                                    `reader-scene-${ch.seqIdx}-${sc.sceneIdx}`
-                                                                ) ||
-                                                                document.getElementById(
-                                                                    `reader-chapter-${ch.seqIdx}`
-                                                                );
-                                                            if (targetEl) {
-                                                                scrollToElement(targetEl, true);
-                                                            }
-                                                            if (setVisibleScrollChapter)
-                                                                setVisibleScrollChapter(ch.seqIdx);
-                                                            saveReadingProgress(
-                                                                ch.seqIdx,
-                                                                sc.sceneIdx,
-                                                                0
-                                                            );
-                                                        } else {
-                                                            jumpToReaderScene(ch.seqIdx, sc.sceneIdx);
-                                                        }
+                                                        jumpToReaderScene(ch.seqIdx, sc.sceneIdx);
                                                     }}
-                                                    className="flex items-center gap-2 truncate flex-1 min-w-0 cursor-pointer text-left"
+                                                    className="flex items-center gap-2 truncate flex-1 min-w-0 cursor-pointer disabled:cursor-default disabled:opacity-60 text-left"
                                                 >
                                                     {isCompleted ? (
                                                         <Check

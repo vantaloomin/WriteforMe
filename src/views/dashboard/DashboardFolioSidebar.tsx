@@ -66,7 +66,7 @@ export interface DashboardFolioSidebarProps {
         scopeSceneId: string;
         useLLM?: boolean;
     }) => void | Promise<void>;
-    handleExportEpub: () => void | Promise<void>;
+    handleExportEpub: (appendix?: boolean) => void | Promise<void>;
     handleDownloadStoryAudio: () => void | Promise<void>;
     handleExportAudioDramaTxt: () => void | Promise<void>;
     handleExportMarkdown: () => void;
@@ -393,7 +393,16 @@ export function DashboardFolioSidebar({
                 <div className="pt-2 border-t border-edge-soft space-y-2.5">
                     <ExportMenu
                         items={[
-                            { id: 'epub', label: 'EPUB', onSelect: handleExportEpub },
+                            { id: 'epub', label: 'EPUB', onSelect: () => handleExportEpub() },
+                            ...(story.cast?.length || story.memory?.canon_entries.length
+                                ? [
+                                      {
+                                          id: 'epub-appendix',
+                                          label: 'EPUB with cast and lore',
+                                          onSelect: () => handleExportEpub(true)
+                                      }
+                                  ]
+                                : []),
                             { id: 'pdf', label: 'PDF', onSelect: handleExportPdf },
                             { id: 'markdown', label: 'Markdown', onSelect: handleExportMarkdown },
                             {

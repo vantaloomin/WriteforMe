@@ -62,6 +62,7 @@ export function AppViewRouter(props: AppViewRouterProps) {
                     shellDomain={shellDomain}
                     readerDomain={readerDomain}
                     audioDomain={audioDomain}
+                    generation={generation}
                 />
             )}
 

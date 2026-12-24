@@ -5,7 +5,10 @@
 
 import type { Dispatch, SetStateAction } from 'react';
 import { useEffect, useMemo, useRef } from 'react';
+import { nextOutlineStep } from '@/domain/story';
+import { READER_TEXT_END_ID } from '@/hooks/readerScrollTarget';
 import { createAudioDramaSpeakerPalette, formatReaderProse } from '@/utils';
+import { ReaderUnwritten } from './ReaderUnwritten';
 import type { ReaderViewProps } from './readerTypes';
 
 type ReaderScrollViewProps = Pick<
@@ -20,6 +23,7 @@ type ReaderScrollViewProps = Pick<
     | 'readerScrollContainerRef'
     | 'readerSettings'
     | 'saveReadingProgress'
+    | 'runningStep'
     | 'setView'
     | 'toggleReaderHud'
     | 'touchHasDraggedRef'
@@ -44,6 +48,7 @@ export function ReaderScrollView({
     readerScrollContainerRef,
     readerSettings,
     saveReadingProgress,
+    runningStep,
     setView,
     toggleReaderHud,
     touchHasDraggedRef,
@@ -279,21 +284,10 @@ export function ReaderScrollView({
                                                 >
                                                     {showDividerBefore && (
                                                         <div
-                                                            className="reader-scene-divider-line my-10 sm:my-14"
+                                                            className="reader-scene-divider-line"
                                                             role="separator"
-                                                            aria-label={`Scene ${scIdx + 1}`}
-                                                        >
-                                                            <div className="flex items-center justify-center gap-3 opacity-70">
-                                                                <div className="h-px w-10 sm:w-16 bg-gold/40" />
-                                                                <span className="text-[0.625rem] font-mono font-bold uppercase tracking-widest text-gold">
-                                                                    Scene {scIdx + 1}
-                                                                    {sc.title
-                                                                        ? ` • ${sc.title}`
-                                                                        : ''}
-                                                                </span>
-                                                                <div className="h-px w-10 sm:w-16 bg-gold/40" />
-                                                            </div>
-                                                        </div>
+                                                            aria-label="Scene break"
+                                                        />
                                                     )}
                                                     <div
                                                         className="reader-text"
@@ -315,27 +309,27 @@ export function ReaderScrollView({
                                         })}
                                     </article>
                                 ))}
-
-                                <div className="pt-20 pb-16 text-center text-xs font-mono opacity-50 uppercase tracking-widest">
-                                    End of Manuscript
-                                </div>
                             </div>
-                        ) : (
-                            <div className="text-center my-auto p-8 rounded-2xl reader-ui-card max-w-md mx-auto space-y-4 border">
-                                <h3 className="text-lg font-bold font-serif">
-                                    Prose Not Yet Drafted
-                                </h3>
-                                <p className="text-xs opacity-70 leading-relaxed">
-                                    No chapters have been drafted yet.
-                                </p>
-                                <button
-                                    onClick={() => setView('writer')}
-                                    className="px-4 py-2 bg-btn text-btn-ink rounded-xl text-xs font-bold cursor-pointer"
-                                >
-                                    Draft in Studio
-                                </button>
-                            </div>
-                        )}
+                        ) : null}
+                        <div
+                            id={READER_TEXT_END_ID}
+                            className={chaptersWithProse.length > 0 ? 'pt-20 pb-16' : 'h-full flex'}
+                        >
+                            {nextOutlineStep(story || {}).kind === 'done' ? (
+                                <p className="text-center font-serif opacity-70">The end</p>
+                            ) : (
+                                <ReaderUnwritten
+                                    story={story}
+                                    setView={setView}
+                                    runningStep={runningStep}
+                                    title={
+                                        chaptersWithProse.length > 0
+                                            ? 'The rest is not written yet'
+                                            : 'Nothing is written yet'
+                                    }
+                                />
+                            )}
+                        </div>
                     </div>
     );
 }

@@ -164,9 +164,13 @@ describe('Phase 5A: domain templates/stats, image API, export/import, and RAG re
             textHash: 'abc123'
         });
 
-        const epubResult = await buildStoryEpubBlob(story, { imageStore, audioStore: mockAudioStore });
+        const epubResult = await buildStoryEpubBlob(story, {
+            imageStore,
+            audioStore: mockAudioStore,
+            appendix: true
+        });
         expect(epubResult.audioCount).toBe(1);
-        expect(epubResult.filename).toMatch(/^ELP_Glass_Meridian_\d{6}_01\.epub$/);
+        expect(epubResult.filename).toMatch(/^ELP_Glass_Meridian_Cast_and_Lore_\d{6}_01\.epub$/);
 
         const JSZip = await ensureJSZip();
         const epubBytes = await epubResult.blob.arrayBuffer();

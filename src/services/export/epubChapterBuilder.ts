@@ -4,17 +4,26 @@
  * scene illustrations, and EPUB 3.0 scene audio drama MP3 embedding.
  */
 
-import { actForSequence, formOf, parseActNumber } from '@/domain/story';
+import {
+    actForSequence,
+    actHeading,
+    chapterHeading,
+    formOf,
+    parseActNumber,
+    sequenceTitle
+} from '@/domain/story';
 import type { SceneAudioRecord } from '@/services/storage';
 import type { Sequence } from '@/types';
 import { escapeXml, parseMarkdown } from '@/utils';
 import type { StoryExportInput } from './audioDramaTxtExport';
 import {
     dataUrlToBlob,
-    ensureXhtmlVoidTags,
     getChaptersForAct,
     getMimeAndExt,
-    isActionScene
+    isActionScene,
+    openNavPoint,
+    toXhtml,
+    XHTML_OPEN
 } from './epubXmlHelpers';
 import type {
     EpubAudioManifestItem,
@@ -22,18 +31,33 @@ import type {
     EpubValidSceneItem
 } from './epubExportTypes';
 
+/** The scenes of a sequence that have text, in order. */
+function writtenScenes(story: StoryExportInput, actIdx: number, seqIdx: number): EpubValidSceneItem[] {
+    const rawSeqScenes =
+        story.scenes?.[`${seqIdx}`] || story.scenes?.[`${actIdx}-${seqIdx}`] || story.scenes?.['0-0'] || [];
+    const written: EpubValidSceneItem[] = [];
+    rawSeqScenes.forEach((scene, sceneIdx) => {
+        const sId = `${seqIdx}-${sceneIdx}`;
+        const beats = story.beats?.[sId] || story.beats?.[`${sId}-0`] || [];
+        const prose = story.prose?.[sId] || story.prose?.[`${sId}-0`];
+        const proseText = typeof prose === 'string' ? prose : String(prose?.final || prose?.draft || '');
+        if (proseText.trim()) written.push({ scene, sceneIdx, sId, beats, prose, proseText });
+    });
+    return written;
+}
+
 export function buildActChapters(
     ctx: EpubBuildContext,
     story: StoryExportInput,
     imagesMap: Record<string, string>,
     audioMap: Record<string, { rec: SceneAudioRecord; buffer: ArrayBuffer }>,
     audioManifest: Record<string, EpubAudioManifestItem>,
-    linkFirstUsesInHtml: (htmlContent: string, chapFilename: string, chapHeading: string) => string
+    linkFirstUsesInHtml?: (htmlContent: string, chapFilename: string, chapHeading: string) => string
 ): void {
+    let chapterCount = 0;
     (story.acts || []).forEach((act, actIdx) => {
         const actNum = parseActNumber(act.number, actIdx + 1);
-        const actTitle = act.title ? act.title.trim() : '';
-        const actHeading = actTitle ? `Act ${actNum} - ${actTitle}` : `Act ${actNum}`;
+        const heading = actHeading(actNum, act.title);
 
         const actChapters = getChaptersForAct(story.chapters, actIdx);
         const seqList: Array<Partial<Sequence> & { origIdx: number }> =
@@ -46,23 +70,24 @@ export function buildActChapters(
                       origIdx: cIdx
                   }));
 
-        const actSequences = seqList.filter(
-            (seq) =>
-                parseActNumber(
-                    seq.parent_act,
-                    actForSequence(Number(seq.number) || seq.origIdx + 1, formOf(story))
-                ) === actNum
-        );
-        if (actSequences.length === 0) return;
+        const parts = seqList
+            .filter(
+                (seq) =>
+                    parseActNumber(
+                        seq.parent_act,
+                        actForSequence(Number(seq.number) || seq.origIdx + 1, formOf(story))
+                    ) === actNum
+            )
+            .map((sequence) => ({ sequence, validScenes: writtenScenes(story, actIdx, sequence.origIdx) }))
+            .filter((part) => part.validScenes.length > 0);
+        if (parts.length === 0) return;
 
         const actFilename = `Act_${actNum}.xhtml`;
-        const actHtml = `<?xml version="1.0" encoding="utf-8"?>
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
-<html xmlns="http://www.w3.org/1999/xhtml">
-<head><title>${escapeXml(actHeading)}</title>
+        const actHtml = `${XHTML_OPEN}
+<head><title>${escapeXml(heading)}</title>
 <style>body { text-align: center; margin-top: 30%; font-family: sans-serif; }</style></head>
 <body>
-<h1>${escapeXml(actHeading)}</h1>
+<h1>${escapeXml(heading)}</h1>
 </body>
 </html>`;
         ctx.textFolder.file(actFilename, actHtml);
@@ -71,53 +96,18 @@ export function buildActChapters(
             `<item id="${actId}" href="Text/${actFilename}" media-type="application/xhtml+xml"/>`
         );
         ctx.spineItems.push(`<itemref idref="${actId}"/>`);
-        ctx.navItems.push({ href: `Text/${actFilename}`, heading: actHeading, level: 1 });
+        ctx.navItems.push({ file: actFilename, heading, level: 1 });
 
-        let actNavPoint = `<navPoint id="navPoint-${ctx.playOrder}" ctx.playOrder="${ctx.playOrder}">
-<navLabel><text>${escapeXml(actHeading)}</text></navLabel>
-<content src="Text/${actFilename}"/>`;
-        ctx.playOrder++;
+        let actNavPoint = openNavPoint(ctx, heading, actFilename);
 
-        actSequences.forEach((sequence, seqInActIdx) => {
+        parts.forEach(({ sequence, validScenes }) => {
             const seqIdx = sequence.origIdx;
-            const partNum = seqInActIdx + 1;
-            const seqTitle = sequence.title ? sequence.title.trim() : '';
-            const partHeading = seqTitle ? `Part ${partNum} - ${seqTitle}` : `Part ${partNum}`;
-
-            const rawSeqScenes =
-                story.scenes?.[`${seqIdx}`] ||
-                story.scenes?.[`${actIdx}-${seqIdx}`] ||
-                story.scenes?.['0-0'] ||
-                [];
-            if (rawSeqScenes.length === 0) return;
-
-            const validScenes: EpubValidSceneItem[] = [];
-            rawSeqScenes.forEach((scene, sceneIdx) => {
-                const sId = `${seqIdx}-${sceneIdx}`;
-                const beats = story.beats?.[sId] || story.beats?.[`${sId}-0`] || [];
-                const prose = story.prose?.[sId] || story.prose?.[`${sId}-0`];
-                const proseText =
-                    typeof prose === 'string'
-                        ? prose
-                        : String(prose?.final || prose?.draft || '');
-                if (proseText && proseText.trim()) {
-                    validScenes.push({
-                        scene,
-                        sceneIdx,
-                        sId,
-                        beats,
-                        prose,
-                        proseText
-                    });
-                }
-            });
-
-            if (validScenes.length === 0) return;
+            const partNum = seqIdx + 1;
+            const seqTitle = sequenceTitle(sequence.title);
+            const partHeading = seqTitle ? `Part ${partNum}: ${seqTitle}` : `Part ${partNum}`;
 
             const seqFilename = `Act_${actNum}_Part_${partNum}.xhtml`;
-            const seqHtml = `<?xml version="1.0" encoding="utf-8"?>
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
-<html xmlns="http://www.w3.org/1999/xhtml">
+            const seqHtml = `${XHTML_OPEN}
 <head><title>${escapeXml(partHeading)}</title>
 <style>body { text-align: center; margin-top: 30%; font-family: sans-serif; }</style></head>
 <body>
@@ -130,13 +120,9 @@ export function buildActChapters(
                 `<item id="${seqFileId}" href="Text/${seqFilename}" media-type="application/xhtml+xml"/>`
             );
             ctx.spineItems.push(`<itemref idref="${seqFileId}"/>`);
-            ctx.navItems.push({ href: `Text/${seqFilename}`, heading: partHeading, level: 2 });
+            ctx.navItems.push({ file: seqFilename, heading: partHeading, level: 2 });
 
-            actNavPoint += `
-<navPoint id="navPoint-${ctx.playOrder}" ctx.playOrder="${ctx.playOrder}">
-<navLabel><text>${escapeXml(partHeading)}</text></navLabel>
-<content src="Text/${seqFilename}"/>`;
-            ctx.playOrder++;
+            actNavPoint += `\n${openNavPoint(ctx, partHeading, seqFilename)}`;
 
             const chapters: Array<{ chapNum: number; title: string; items: EpubValidSceneItem[] }> = [];
             let currentChapter: { chapNum: number; title: string; items: EpubValidSceneItem[] } | null =
@@ -146,7 +132,7 @@ export function buildActChapters(
                 const isAction = isActionScene(item.scene, item.sceneIdx);
                 if (isAction || !currentChapter) {
                     currentChapter = {
-                        chapNum: chapters.length + 1,
+                        chapNum: ++chapterCount,
                         title: item.scene && item.scene.title ? item.scene.title.trim() : '',
                         items: [item]
                     };
@@ -157,10 +143,7 @@ export function buildActChapters(
             });
 
             chapters.forEach((chap) => {
-                const chapTitle = chap.title;
-                const chapHeading = chapTitle
-                    ? `Chapter ${chap.chapNum} - ${chapTitle}`
-                    : `Chapter ${chap.chapNum}`;
+                const chapHeading = chapterHeading(chap.chapNum, chap.title);
                 const chapFilename = `Act_${actNum}_Part_${partNum}_Chap_${chap.chapNum}.xhtml`;
 
                 let chapterBody = '';
@@ -250,7 +233,7 @@ export function buildActChapters(
                             const durSec = Math.round(audioRec.durationSec || 0);
                             const durLabel =
                                 durSec > 0 ? `${Math.floor(durSec / 60)}m ${durSec % 60}s` : 'Performance';
-                            sceneAudioPlayerHtml = `\n<div class="scene-audio-player" style="margin: 1.5em 0; padding: 12px 16px; background: #faf7f2; border: 1px solid #e7dfd4; border-radius: 10px; display: flex; flex-direction: column; gap: 6px;">\n  <div style="font-size: 0.75em; text-transform: uppercase; letter-spacing: 0.05em; font-family: sans-serif; font-weight: bold; color: #8a6d3b;">Scene Audio Drama &bull; ${escapeXml(sTitle)} (${durLabel})</div>\n  <audio controls="controls" preload="metadata" style="width: 100%;">\n    <source src="../Audio/${audioFilename}" type="audio/mpeg" />\n    Your EPUB reader does not support audio playback.\n  </audio>\n</div>\n`;
+                            sceneAudioPlayerHtml = `\n<div class="scene-audio-player" style="margin: 1.5em 0; padding: 12px 16px; background: #faf7f2; border: 1px solid #e7dfd4; border-radius: 10px; display: flex; flex-direction: column; gap: 6px;">\n  <div style="font-size: 0.75em; text-transform: uppercase; letter-spacing: 0.05em; font-family: sans-serif; font-weight: bold; color: #8a6d3b;">Scene Audio Drama • ${escapeXml(sTitle)} (${durLabel})</div>\n  <audio controls="controls" preload="metadata" style="width: 100%;">\n    <source src="../Audio/${audioFilename}" type="audio/mpeg" />\n    Your EPUB reader does not support audio playback.\n  </audio>\n</div>\n`;
                         } catch (aErr) {
                             console.warn('Failed to attach scene audio to EPUB:', aErr);
                         }
@@ -259,12 +242,12 @@ export function buildActChapters(
                     chapterBody += sceneAudioPlayerHtml + sceneIllustrationHtml + sceneProseHtml;
                 });
 
-                chapterBody = linkFirstUsesInHtml(chapterBody, chapFilename, chapHeading);
-                chapterBody = ensureXhtmlVoidTags(chapterBody);
+                if (linkFirstUsesInHtml) {
+                    chapterBody = linkFirstUsesInHtml(chapterBody, chapFilename, chapHeading);
+                }
+                chapterBody = toXhtml(chapterBody);
 
-                const chapterHtml = `<?xml version="1.0" encoding="utf-8"?>
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
-<html xmlns="http://www.w3.org/1999/xhtml">
+                const chapterHtml = `${XHTML_OPEN}
 <head>
 <title>${escapeXml(chapHeading)}</title>
 <style>
@@ -290,14 +273,9 @@ ${chapterBody}
                     `<item id="${chapFileId}" href="Text/${chapFilename}" media-type="application/xhtml+xml"/>`
                 );
                 ctx.spineItems.push(`<itemref idref="${chapFileId}"/>`);
-                ctx.navItems.push({ href: `Text/${chapFilename}`, heading: chapHeading, level: 3 });
+                ctx.navItems.push({ file: chapFilename, heading: chapHeading, level: 3 });
 
-                actNavPoint += `
-<navPoint id="navPoint-${ctx.playOrder}" ctx.playOrder="${ctx.playOrder}">
-<navLabel><text>${escapeXml(chapHeading)}</text></navLabel>
-<content src="Text/${chapFilename}"/>
-</navPoint>`;
-                ctx.playOrder++;
+                actNavPoint += `\n${openNavPoint(ctx, chapHeading, chapFilename)}</navPoint>`;
             });
 
             actNavPoint += `</navPoint>`;

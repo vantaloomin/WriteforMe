@@ -155,14 +155,21 @@ describe('useStoryTransfer', () => {
         const h = mount();
         exportMocks.exportStoryEpub.mockResolvedValueOnce({});
         await h.api().handleExportEpub();
-        expect(Object.keys(exportMocks.exportStoryEpub.mock.calls[0][1])).toEqual(['imageStore', 'audioStore']);
+        expect(exportMocks.exportStoryEpub.mock.calls[0][1]).toMatchObject({
+            imageStore: expect.anything(),
+            audioStore: expect.anything(),
+            appendix: false
+        });
+        exportMocks.exportStoryEpub.mockResolvedValueOnce({});
+        await h.api().handleExportEpub(true);
+        expect(exportMocks.exportStoryEpub.mock.calls[1][1]).toMatchObject({ appendix: true });
         exportMocks.exportStoryEpub.mockRejectedValueOnce(new Error('Could not load the EPUB library (offline).'));
         await h.api().handleExportEpub();
         exportMocks.exportStoryEpub.mockRejectedValueOnce('zip broke');
         await h.api().handleExportEpub();
         expect(h.toasts.map(([m, v]) => [m, v])).toEqual([
             ['Could not load the EPUB library (offline).', 'error'],
-            ['EPUB Generation failed: zip broke', 'error']
+            ['Export failed: zip broke', 'error']
         ]);
     });
 

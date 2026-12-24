@@ -160,6 +160,7 @@ describe('Phase 5E: Dashboard, Directive, and Editorial views', () => {
         );
         expect(exportItems.map((item) => item.textContent)).toEqual([
             'EPUB',
+            'EPUB with cast and lore',
             'PDF',
             'Markdown',
             'MP3'
@@ -172,7 +173,7 @@ describe('Phase 5E: Dashboard, Directive, and Editorial views', () => {
             mode: 'full_pipeline',
             scopeSceneId: 'ALL'
         });
-        expect(handleExportEpub).toHaveBeenCalledTimes(1);
+        expect(handleExportEpub.mock.calls).toEqual([[]]);
         expect(setEpistemicViewTab).toHaveBeenCalledWith('vault');
     });
 

@@ -278,8 +278,7 @@ describe('views/reader', () => {
             summary: 'Priya and Tomas confront the forged log.',
             hasAnyProse: true,
             totalWords: 80,
-            totalReadingTime: 1,
-            scenes: [
+                scenes: [
                 {
                     sceneKey: '0-0',
                     seqIdx: 0,
