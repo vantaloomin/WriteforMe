@@ -161,6 +161,12 @@ export const NO_DERIVATIVE_NAME_CATS = new Set<string>([
     "names_word", "names_overdrawn", "surnames_overdrawn", "places_overdrawn"
 ]);
 
+/** Lists of people's names; their ordinary words also name streets and things. */
+export const PERSON_NAME_CATS = new Set<string>([
+    "names_feminine", "names_masculine", "names_romance_hero", "names_unisex", "names_word",
+    "names_overdrawn", "surnames", "surnames_overdrawn"
+]);
+
 export const PREFIX_DERIVATIVE_NAME_CATS = new Set<string>([
     "names_feminine", "names_masculine", "names_romance_hero", "names_unisex",
     "surnames", "places"

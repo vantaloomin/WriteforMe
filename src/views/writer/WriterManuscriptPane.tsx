@@ -29,10 +29,6 @@ export const WriterManuscriptPane: React.FC<WriterManuscriptPaneProps> = ({
     writerSlopAudit,
     slopAuditDrawerOpen,
     setSlopAuditDrawerOpen,
-    slopAuditFilter,
-    setSlopAuditFilter,
-    slopAllowlistExpanded,
-    setSlopAllowlistExpanded,
     handleAutoGenerateScene,
     handleAddBeat,
     handleBeatChange,
@@ -84,7 +80,6 @@ export const WriterManuscriptPane: React.FC<WriterManuscriptPaneProps> = ({
                     loadingImages={loadingImages}
                     loadedImages={loadedImages}
                     writerSlopAudit={writerSlopAudit}
-                    slopAuditFilter={slopAuditFilter}
                     setSlopAuditDrawerOpen={setSlopAuditDrawerOpen}
                     generateSceneImage={generateSceneImage}
                     handleRewritePassage={handleRewritePassage}
@@ -92,9 +87,6 @@ export const WriterManuscriptPane: React.FC<WriterManuscriptPaneProps> = ({
                     deleteSceneImage={deleteSceneImage}
                     isRunningManualSlopClean={isRunningManualSlopClean}
                     slopAuditDrawerOpen={slopAuditDrawerOpen}
-                    setSlopAuditFilter={setSlopAuditFilter}
-                    slopAllowlistExpanded={slopAllowlistExpanded}
-                    setSlopAllowlistExpanded={setSlopAllowlistExpanded}
                     handleRunManualSlopClean={handleRunManualSlopClean}
                     handleAddStoryAllowlistItem={handleAddStoryAllowlistItem}
                     handleRemoveStoryAllowlistItem={handleRemoveStoryAllowlistItem}

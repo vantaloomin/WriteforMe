@@ -15,6 +15,7 @@ export {
     scanTextForSlop,
     formatSlopAuditForPrompt
 } from './slopPatternScanner';
+export { groupSlopHits, reportOfGroup, type SlopHitGroup } from './slopHitGroups';
 export {
     extractCandidatePlaceNames,
     auditEntityNamesAndPlaces,

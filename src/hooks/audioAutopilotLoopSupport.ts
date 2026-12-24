@@ -184,7 +184,7 @@ export function createPendingFinalizeFlusher(deps: PendingFinalizeFlusherDeps) {
                 );
             }
             showToastRef.current(
-                `Audio Autopilot: Scene ${job.seqIdx + 1}.${job.sceneIdx + 1} error: ${errMessage}`,
+                `Scene ${job.seqIdx + 1}.${job.sceneIdx + 1} got no audio: ${errMessage}`,
                 'warning'
             );
         }

@@ -58,10 +58,6 @@ export const WriterView: React.FC<WriterViewProps> = ({
     writerSlopAudit,
     slopAuditDrawerOpen,
     setSlopAuditDrawerOpen,
-    slopAuditFilter,
-    setSlopAuditFilter,
-    slopAllowlistExpanded,
-    setSlopAllowlistExpanded,
     getSceneAudioStatus,
     updateSceneBlueprint,
     updateCharacterStateForScene,
@@ -248,10 +244,6 @@ export const WriterView: React.FC<WriterViewProps> = ({
                     writerSlopAudit={writerSlopAudit}
                     slopAuditDrawerOpen={slopAuditDrawerOpen}
                     setSlopAuditDrawerOpen={setSlopAuditDrawerOpen}
-                    slopAuditFilter={slopAuditFilter}
-                    setSlopAuditFilter={setSlopAuditFilter}
-                    slopAllowlistExpanded={slopAllowlistExpanded}
-                    setSlopAllowlistExpanded={setSlopAllowlistExpanded}
                     updateSceneBlueprint={updateSceneBlueprint}
                     updateCharacterStateForScene={updateCharacterStateForScene}
                     handleAutoGenerateScene={handleAutoGenerateScene}

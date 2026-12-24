@@ -36,10 +36,6 @@ type WriterWorkspacePanesProps = Pick<
     | 'writerSlopAudit'
     | 'slopAuditDrawerOpen'
     | 'setSlopAuditDrawerOpen'
-    | 'slopAuditFilter'
-    | 'setSlopAuditFilter'
-    | 'slopAllowlistExpanded'
-    | 'setSlopAllowlistExpanded'
     | 'updateSceneBlueprint'
     | 'updateCharacterStateForScene'
     | 'handleAutoGenerateScene'
@@ -91,10 +87,6 @@ export function WriterWorkspacePanes({
     writerSlopAudit,
     slopAuditDrawerOpen,
     setSlopAuditDrawerOpen,
-    slopAuditFilter,
-    setSlopAuditFilter,
-    slopAllowlistExpanded,
-    setSlopAllowlistExpanded,
     updateSceneBlueprint,
     updateCharacterStateForScene,
     handleAutoGenerateScene,
@@ -227,10 +219,6 @@ function parseLooseCharacterList(val: unknown): string[] {
                         writerSlopAudit={writerSlopAudit}
                         slopAuditDrawerOpen={slopAuditDrawerOpen}
                         setSlopAuditDrawerOpen={setSlopAuditDrawerOpen}
-                        slopAuditFilter={slopAuditFilter}
-                        setSlopAuditFilter={setSlopAuditFilter}
-                        slopAllowlistExpanded={slopAllowlistExpanded}
-                        setSlopAllowlistExpanded={setSlopAllowlistExpanded}
                         handleAutoGenerateScene={handleAutoGenerateScene}
                         handleAddBeat={handleAddBeat}
                         handleBeatChange={handleBeatChange}

@@ -12,7 +12,13 @@ import {
     type AppliedSurgicalEdit,
     type SurgicalEditReport
 } from '@/domain/editing';
-import { formatSlopAuditForPrompt, scanTextForSlop } from '@/domain/slop';
+import {
+    formatSlopAuditForPrompt,
+    groupSlopHits,
+    reportOfGroup,
+    scanTextForSlop,
+    type SlopHitGroup
+} from '@/domain/slop';
 import { getSurgicalPromptForMode, PROMPTS } from '@/prompts';
 import { storyStore } from '@/services/storage';
 import type { Story } from '@/types';
@@ -210,11 +216,12 @@ BEGIN SURGICAL PROSE EDIT`;
     };
 }
 
-/** Runs an on-demand AI Slop Audit + Surgical Clean pass on the active scene prose. */
+/** Repairs what the slop audit found in one scene: the hits that count, or the smaller notes. */
 export async function handleRunManualSlopClean(
     ctx: PipelineRuntimeContext,
     sequenceIndex: number,
-    sceneIdx: number
+    sceneIdx: number,
+    group: SlopHitGroup = 'main'
 ): Promise<void> {
     if (ctx.getIsRunningManualSlopClean?.()) return;
     const story = ctx.getStory();
@@ -222,11 +229,11 @@ export async function handleRunManualSlopClean(
     const proseObj = asOptionalRecord(asRecord(story.prose)[sId]);
     const currentProse = asString(proseObj?.final) || asString(proseObj?.draft);
     if (!currentProse.trim()) {
-        ctx.showToast('No prose to clean in this scene.', 'warning');
+        ctx.showToast('This scene has no text yet', 'warning');
         return;
     }
 
-    await markRestorePoint(ctx, `Before cleaning Scene ${sequenceIndex + 1}.${sceneIdx + 1}`, story);
+    await markRestorePoint(ctx, `Before fixing slop in Scene ${sequenceIndex + 1}.${sceneIdx + 1}`, story);
     ctx.setIsRunningManualSlopClean?.(true);
     try {
         const isAudioMode =
@@ -237,12 +244,13 @@ export async function handleRunManualSlopClean(
             story: story as Partial<Story>,
             isAudioDrama: isAudioMode
         });
-        if (!audit || !Array.isArray(audit.allHits) || audit.allHits.length === 0) {
-            ctx.showToast('This scene already passed the AI Slop Audit cleanly.', 'success');
+        const hits = groupSlopHits(audit)[group];
+        if (hits.length === 0) {
+            ctx.showToast('Nothing to fix in this scene', 'success');
             return;
         }
-        const auditLines = formatSlopAuditForPrompt(audit, {
-            maxItems: 20,
+        const auditLines = formatSlopAuditForPrompt(reportOfGroup(audit, group), {
+            maxItems: Math.max(20, hits.length),
             includeSentences: true
         });
         const surgicalPrompt = `\n<original_text>\n${currentProse}\n</original_text>\n\n<banned_words_detected>\n${auditLines}\n</banned_words_detected>\n`;
@@ -284,15 +292,13 @@ export async function handleRunManualSlopClean(
             if (updatedId) {
                 await storyStore.saveStory(updatedId, updatedStory);
             }
-            ctx.showToast(
-                `Surgical Clean applied ${report.applied.length} replacement(s).`,
-                'success'
-            );
+            const fixed = report.applied.length;
+            ctx.showToast(`${fixed} ${fixed === 1 ? 'passage' : 'passages'} rewritten`, 'success');
         } else {
-            ctx.showToast(report.summary || 'No surgical replacements could be applied.', 'info');
+            ctx.showToast('Nothing was changed: no rewrite fitted the text', 'info');
         }
     } catch (err) {
-        ctx.showToast(`Surgical Clean failed: ${extractErrorMessage(err)}`, 'error');
+        ctx.showToast(`The text was not fixed: ${extractErrorMessage(err)}`, 'error');
     } finally {
         ctx.setIsRunningManualSlopClean?.(false);
     }

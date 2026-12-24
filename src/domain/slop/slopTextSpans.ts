@@ -14,6 +14,15 @@ export function isAtSentenceStart(text: string, pos: number): boolean {
     return '.!?\n:'.indexOf(text[i]) !== -1;
 }
 
+const PLACE_WORD =
+    /^\s+(?:Street|St|Road|Rd|Lane|Avenue|Ave|Alley|Row|Way|Drive|Court|Square|Circus|Terrace|Close|Hill|Mount|Bridge|Gate|Quay|Wharf|Dock|Pier|Harbou?r|Bay|Cove|Point|Island|River|Creek|Lake|Park|Green|Common|Wood|Farm|House|Hall|Inn|Church|Chapel|Abbey|School|College|Hospital|Station|Market|Tower)\b/;
+
+/** "Cross Street", "the Stone", "a Knight": the word names a place or a thing here, not a person. */
+export function isPlaceOrThing(text: string, start: number, end: number): boolean {
+    if (PLACE_WORD.test(text.slice(end, end + 16))) return true;
+    return /\b(?:the|an?)\s+$/i.test(text.slice(Math.max(0, start - 5), start));
+}
+
 export function lineOfPos(text: string, pos: number): number {
     let count = 1;
     for (let i = 0; i < pos && i < text.length; i++) {

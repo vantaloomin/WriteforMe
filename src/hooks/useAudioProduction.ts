@@ -9,6 +9,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { AudioDramaSettings } from '@/config';
 import { audioStore, type SceneAudioMeta, type SequenceAudioMeta } from '@/services/storage';
+import { countWords } from '@/utils';
 import { useAudioAutopilotLoop } from './audioAutopilotLoop';
 import { getWindowGlobals } from './audioProductionTypes';
 import type { AudioStoryRecord } from './useVoiceManagement';
@@ -192,6 +193,8 @@ export function useAudioProduction(params: UseAudioProductionParams): UseAudioPr
         let staleCount = 0;
         let totalDrafted = 0;
         let totalScenes = 0;
+        let scenesToRecord = 0;
+        let wordsToRecord = 0;
         const seqs = Array.isArray(story?.sequences) ? story.sequences : [];
         seqs.forEach((_, qIdx) => {
             const scList = story?.scenes?.[`${qIdx}`] || story?.scenes?.[qIdx] || [];
@@ -204,12 +207,16 @@ export function useAudioProduction(params: UseAudioProductionParams): UseAudioPr
                     const st = getSceneAudioStatus(qIdx, sIdx);
                     if (st.status === 'ready') readyCount++;
                     else if (st.status === 'stale') staleCount++;
+                    if (st.status !== 'ready') {
+                        scenesToRecord++;
+                        wordsToRecord += countWords(proseText);
+                    }
                 } else if (availableSceneAudioMap?.[sId]) {
                     readyCount++;
                 }
             });
         });
-        return { readyCount, staleCount, totalDrafted, totalScenes };
+        return { readyCount, staleCount, totalDrafted, totalScenes, scenesToRecord, wordsToRecord };
     }, [story, availableSceneAudioMap, getSceneProseText, getSceneAudioStatus]);
 
     const { generateAndStoreSceneAudio } = useSceneAudioGeneration({
@@ -277,6 +284,7 @@ export function useAudioProduction(params: UseAudioProductionParams): UseAudioPr
         continuousAutopilotRef,
         story,
         storyRef,
+        storyAudioSummary,
         requestConfirm,
         showToastRef,
         warnNoMusic,

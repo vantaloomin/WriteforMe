@@ -15,6 +15,7 @@ import {
     ASSISTANT_NARRATION_ONLY_ITEMS,
     DEFAULT_SLOP_CONFIG,
     NO_DERIVATIVE_NAME_CATS,
+    PERSON_NAME_CATS,
     PREFIX_DERIVATIVE_NAME_CATS
 } from './slopDefaultConfig';
 import { buildEffectiveSlopData, buildStoryGrandfatherSet } from './config';
@@ -24,6 +25,7 @@ import {
     extractTrailingSentenceSpan,
     findBoundaryMatches,
     isAtSentenceStart,
+    isPlaceOrThing,
     lineOfPos,
     snippetAt
 } from './slopTextSpans';
@@ -109,6 +111,7 @@ export function scanTextForSlop(text: string, options?: ScanTextForSlopOptions):
                 if (cat.id === 'names_word' && isAtSentenceStart(rawText, f.start)) continue;
                 if (cat.match === 'name' && AMBIGUOUS_SENTENCE_START_NAMES.has(item) && isAtSentenceStart(rawText, f.start)) continue;
                 if (NO_DERIVATIVE_NAME_CATS.has(cat.id) && f.match.length > item.length) continue;
+                if (PERSON_NAME_CATS.has(cat.id) && AMBIGUOUS_SENTENCE_START_NAMES.has(item) && isPlaceOrThing(rawText, f.start, f.end)) continue;
 
                 const inTrailing = f.start >= trailingSpan.start && f.start < trailingSpan.end;
                 const isCloser = (cat.id === 'scene_closers' && inTrailing);

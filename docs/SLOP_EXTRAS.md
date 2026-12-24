@@ -1,6 +1,6 @@
 # Slop audit extras
 
-Three additions to the slop audit. None of them calls a model.
+Additions to the slop audit. None of them calls a model.
 
 ## 1. Repeated phrases
 
@@ -48,6 +48,17 @@ than", and a few entries that are ordinary in fiction ("quietly", "turning point
 A pattern in the registry or in an imported pack may now have `regex` and `flags`. The scanner
 runs it as written; a regex that does not compile is skipped. Patterns without a regex are still
 the built-in ones matched by id. Exported packs keep the regex.
+
+## What Scene Studio shows
+
+The Slop Audit button counts the hits a text should not keep: the hard ones and the closing lines.
+With none of those it has no number. A scene without any hit has no button, unless the story has
+allowed words, which are taken back in the drawer.
+`groupSlopHits` in `src/domain/slop/slopHitGroups.ts` makes the split. Everything else is a smaller
+note, folded in the drawer, with its own button to rewrite it.
+
+A word that is a surname and also an ordinary word is not a hit where it names a street or a
+thing: "Cross Street", "the Stone" (`isPlaceOrThing` in `slopTextSpans.ts`).
 
 ## Not included
 

@@ -64,7 +64,6 @@ function openEverything(h: ReturnType<typeof mountWorkspace>) {
         h.current().setIsSceneSplitView(true);
         h.current().setSceneWorkspaceTab('manuscript');
         h.current().setBlueprintActiveTab('continuity');
-        h.current().setSlopAuditFilter('hard');
     });
 }
 
@@ -80,9 +79,7 @@ describe('useSceneWorkspaceState', () => {
             isSceneSplitView: false,
             activeSceneDropdown: null,
             slopAuditDrawerOpen: false,
-            slopAuditFilter: 'all',
-            isRunningManualSlopClean: false,
-            slopAllowlistExpanded: false
+            isRunningManualSlopClean: false
         });
     });
 
@@ -99,12 +96,11 @@ describe('useSceneWorkspaceState', () => {
             sceneBlueprintDraft: null,
             activeSceneDropdown: null,
             slopAuditDrawerOpen: false,
-            // Not reset: layout and filter preferences.
+            // Not reset: layout choices.
             isWriterFocusMode: true,
             isSceneSplitView: true,
             sceneWorkspaceTab: 'manuscript',
-            blueprintActiveTab: 'continuity',
-            slopAuditFilter: 'hard'
+            blueprintActiveTab: 'continuity'
         });
     });
 

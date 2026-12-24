@@ -68,11 +68,11 @@ describe('Phase 5E: Dashboard, Directive, and Editorial views', () => {
             ]
         };
 
-        renderIntoRoot(
+        const overview = (shown: typeof story) => (
             <DashboardView
                 view="dashboard"
                 setView={setView}
-                story={story}
+                story={shown}
                 setStory={vi.fn()}
                 theme="light"
                 isInspectorMode={false}
@@ -128,6 +128,13 @@ describe('Phase 5E: Dashboard, Directive, and Editorial views', () => {
                 showToast={vi.fn()}
             />
         );
+        renderIntoRoot(overview({ ...story, prose: {}, story_so_far: '' }));
+        for (const early of ['Start reading', 'Review & Polish', 'Story so far']) {
+            expect(container.textContent).not.toContain(early);
+        }
+
+        act(() => root.render(overview(story)));
+        expect(container.textContent).toContain('Story so far');
 
         expect(container.textContent).toContain('The Salt Observatory');
         expect(container.textContent).toContain('Start reading');

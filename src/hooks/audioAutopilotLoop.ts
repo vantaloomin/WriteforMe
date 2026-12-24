@@ -9,7 +9,7 @@
 
 import { useEffect, useRef } from 'react';
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
-import { TTS_PIPELINE_TIERS, type AudioDramaSettings } from '@/config';
+import { ttsTierLabel, type AudioDramaSettings } from '@/config';
 import { computeSceneProseHash, sceneAudioText } from '@/domain/audio';
 import { removeSilentSequenceAudio, storedAudioHasVoice, type ExportedSceneAudioResult } from '@/services/audio';
 import { audioStore } from '@/services/storage';
@@ -71,18 +71,8 @@ export function useAudioAutopilotLoop({
         audioAutopilotAbortRef.current = abortController;
 
         const runAudioLoop = async () => {
-            showToastRef.current(
-                'Audio Drama Autopilot started. Synthesizing scenes scene-by-scene...',
-                'info'
-            );
             setLoadingRef.current(true);
-            const tiers = Array.isArray(TTS_PIPELINE_TIERS) ? TTS_PIPELINE_TIERS : [];
-            const currentAudioCfg = audioDramaSettingsRef.current;
-            const resolvedTier = tiers.find((t) => t.id === currentAudioCfg?.backend) ||
-                tiers[Number(currentAudioCfg?.pipelineTier)] || {
-                    shortLabel: 'Hybrid Breeze 2 & Drama-3'
-                };
-            const backendLabel = resolvedTier.shortLabel || 'Hybrid Breeze 2 & Drama-3';
+            const backendLabel = ttsTierLabel(audioDramaSettingsRef.current);
             let loopWasCompleted = false;
             const win = getWindowGlobals();
             const activeAudioStore = win.audioStore || audioStore;
@@ -113,10 +103,7 @@ export function useAudioAutopilotLoop({
                 }
 
                 if (totalEligibleScenes === 0) {
-                    showToastRef.current(
-                        'No drafted scenes found in story to generate audio for.',
-                        'warning'
-                    );
+                    showToastRef.current('No scene has text to record yet', 'warning');
                     setIsAudioAutopilotRunning(false);
                     isAudioAutopilotRunningRef.current = false;
                     setLoadingRef.current(false);
@@ -346,7 +333,7 @@ export function useAudioAutopilotLoop({
                                 );
                             }
                             showToastRef.current(
-                                `Audio Autopilot: Scene ${sIdx + 1}.${scIdx + 1} error: ${errMessage}`,
+                                `Scene ${sIdx + 1}.${scIdx + 1} got no audio: ${errMessage}`,
                                 'warning'
                             );
                         }
@@ -363,12 +350,12 @@ export function useAudioAutopilotLoop({
                     loopWasCompleted = true;
                     if (failedScenes > 0) {
                         showToastRef.current(
-                            `Audio Drama Autopilot finished with ${failedScenes} error(s): ${processedScenes} saved, ${skippedScenes} previously cached.`,
+                            `Audio Autopilot ended: ${processedScenes + skippedScenes} of ${processedScenes + skippedScenes + failedScenes} scenes have audio`,
                             'warning'
                         );
                     } else {
                         showToastRef.current(
-                            `🎉 Audio Drama Autopilot Complete! Generated ${processedScenes} scene MP3s (${skippedScenes} previously cached).`,
+                            'Every written scene has audio',
                             'success'
                         );
                     }
@@ -395,7 +382,7 @@ export function useAudioAutopilotLoop({
                             loopErr
                         );
                     }
-                    showToastRef.current(`Audio Autopilot halted: ${errMessage}`, 'error');
+                    showToastRef.current(`Audio Autopilot stopped: ${errMessage}`, 'error');
                 }
             } finally {
                 if (audioAutopilotAbortRef.current === abortController) {

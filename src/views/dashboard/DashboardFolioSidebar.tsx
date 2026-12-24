@@ -262,30 +262,34 @@ export function DashboardFolioSidebar({
                 </div>
 
                 <div className="flex flex-wrap gap-x-5 gap-y-1 text-[0.8125rem] text-ink-600">
-                    <span>
-                        <strong className="text-ink-900">{totalWords.toLocaleString()}</strong>{' '}
-                        words
-                    </span>
-                    <span>
-                        <strong className="text-ink-900">{readingTimeDisplay}</strong> to read
-                    </span>
+                    {totalWords > 0 && (
+                        <>
+                            <span>
+                                <strong className="text-ink-900">{totalWords.toLocaleString()}</strong> words
+                            </span>
+                            <span>
+                                <strong className="text-ink-900">{readingTimeDisplay}</strong> to read
+                            </span>
+                        </>
+                    )}
                     <span>
                         <strong className="text-ink-900">{story.cast?.length || 0}</strong> cast
                     </span>
                 </div>
 
-                {/* Enter Reading Mode Button */}
-                <button
-                    onClick={() => enterReaderMode()}
-                    className="w-full min-h-[2.75rem] py-2.5 px-4 rounded-xl bg-btn hover:bg-btn-hover text-btn-ink font-bold text-sm shadow-sm flex items-center justify-center gap-2 transition-all active:scale-95 cursor-pointer"
-                >
-                    <BookOpen size={14} className="text-btn-accent" />
-                    <span>
-                        {readingProgress.sequenceIndex !== undefined
-                            ? 'Resume reading'
-                            : 'Start reading'}
-                    </span>
-                </button>
+                {totalWords > 0 && (
+                    <button
+                        onClick={() => enterReaderMode()}
+                        className="w-full min-h-[2.75rem] py-2.5 px-4 rounded-xl bg-btn hover:bg-btn-hover text-btn-ink font-bold text-sm shadow-sm flex items-center justify-center gap-2 transition-all active:scale-95 cursor-pointer"
+                    >
+                        <BookOpen size={14} className="text-btn-accent" />
+                        <span>
+                            {readingProgress.sequenceIndex !== undefined
+                                ? 'Resume reading'
+                                : 'Start reading'}
+                        </span>
+                    </button>
+                )}
 
                 {story.generated_world?.draft && (
                     <>
@@ -329,65 +333,64 @@ export function DashboardFolioSidebar({
                     </div>
                 )}
 
-                {/* 1-Click Autonomous Editorial Harness Action */}
-                <div className="pt-2 border-t border-edge-soft space-y-2">
-                    <button
-                        onClick={() => {
-                            setEditorialScopeSceneId('ALL');
-                            setView('editorial');
-                            if (progress.writtenScenes > 0 && !isRunningEditorialHarness) {
+                {progress.writtenScenes > 0 && (
+                    <div className="pt-2 border-t border-edge-soft space-y-2">
+                        <button
+                            onClick={() => {
+                                setEditorialScopeSceneId('ALL');
+                                setView('editorial');
                                 runAutonomousEditorialHarness({
                                     mode: 'full_pipeline',
                                     scopeSceneId: 'ALL'
                                 });
-                            }
-                        }}
-                        disabled={isRunningEditorialHarness || loading}
-                        className="w-full py-2.5 px-3 rounded-xl bg-gold-tint hover:bg-gold/20 border border-gold-edge text-gold-ink font-bold text-xs shadow-2xs flex items-center justify-center gap-2 transition-all active:scale-95 cursor-pointer disabled:opacity-50"
-                        title="Run Developmental Novel Review & Automated Manuscript Polish"
-                    >
-                        {isRunningEditorialHarness ? (
-                            <>
-                                <Loader2 size={14} className="animate-spin text-gold-ink" />
-                                <span>Running Novel Review…</span>
-                            </>
-                        ) : (
-                            <>
-                                <Scale size={14} className="text-gold-ink" />
-                                <span>
-                                    {isInspectorMode
-                                        ? 'Review & Revise Novel (CI/CD)'
-                                        : 'Review & Polish Manuscript'}
-                                </span>
-                            </>
-                        )}
-                    </button>
-                    {story.editorial_harness?.summary && (
-                        <div
-                            onClick={() => setView('editorial')}
-                            className="p-2.5 rounded-xl bg-inset border border-edge-soft flex items-center justify-between text-[0.6875rem] font-mono text-ink-600 cursor-pointer hover:border-gold transition-colors"
+                            }}
+                            disabled={isRunningEditorialHarness || loading}
+                            className="w-full py-2.5 px-3 rounded-xl bg-gold-tint hover:bg-gold/20 border border-gold-edge text-gold-ink font-bold text-xs shadow-2xs flex items-center justify-center gap-2 transition-all active:scale-95 cursor-pointer disabled:opacity-50"
+                            title="Run Developmental Novel Review & Automated Manuscript Polish"
                         >
-                            <span>
-                                {isInspectorMode ? 'D_total:' : 'Divergence:'}{' '}
-                                <strong className="text-ink-900">
-                                    {story.editorial_harness.summary.meanDivergence}
-                                </strong>
-                            </span>
-                            <span>
-                                {isInspectorMode ? 'Tickets:' : 'Notes:'}{' '}
-                                <strong className="text-gold-ink">
-                                    {story.editorial_harness.summary.verifiedTicketsCount}
-                                </strong>
-                            </span>
-                            <span>
-                                {isInspectorMode ? 'Patched:' : 'Refined:'}{' '}
-                                <strong className="text-sage-800">
-                                    {story.editorial_harness.summary.committedTransactions}
-                                </strong>
-                            </span>
-                        </div>
-                    )}
-                </div>
+                            {isRunningEditorialHarness ? (
+                                <>
+                                    <Loader2 size={14} className="animate-spin text-gold-ink" />
+                                    <span>Running Novel Review…</span>
+                                </>
+                            ) : (
+                                <>
+                                    <Scale size={14} className="text-gold-ink" />
+                                    <span>
+                                        {isInspectorMode
+                                            ? 'Review & Revise Novel (CI/CD)'
+                                            : 'Review & Polish Manuscript'}
+                                    </span>
+                                </>
+                            )}
+                        </button>
+                        {story.editorial_harness?.summary && (
+                            <div
+                                onClick={() => setView('editorial')}
+                                className="p-2.5 rounded-xl bg-inset border border-edge-soft flex items-center justify-between text-[0.6875rem] font-mono text-ink-600 cursor-pointer hover:border-gold transition-colors"
+                            >
+                                <span>
+                                    {isInspectorMode ? 'D_total:' : 'Divergence:'}{' '}
+                                    <strong className="text-ink-900">
+                                        {story.editorial_harness.summary.meanDivergence}
+                                    </strong>
+                                </span>
+                                <span>
+                                    {isInspectorMode ? 'Tickets:' : 'Notes:'}{' '}
+                                    <strong className="text-gold-ink">
+                                        {story.editorial_harness.summary.verifiedTicketsCount}
+                                    </strong>
+                                </span>
+                                <span>
+                                    {isInspectorMode ? 'Patched:' : 'Refined:'}{' '}
+                                    <strong className="text-sage-800">
+                                        {story.editorial_harness.summary.committedTransactions}
+                                    </strong>
+                                </span>
+                            </div>
+                        )}
+                    </div>
+                )}
 
                 {/* Manuscript & Audio Export Actions */}
                 <div className="pt-2 border-t border-edge-soft space-y-2.5">

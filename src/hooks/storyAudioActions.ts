@@ -7,7 +7,8 @@
 
 import { useCallback } from 'react';
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
-import { buildStoryAudioExportPlan, type AudioStorageRecordLike } from '@/domain/audio';
+import { ttsTierLabel } from '@/config';
+import { buildStoryAudioExportPlan, describeAudioRun, type AudioStorageRecordLike } from '@/domain/audio';
 import { stitchExportMp3 } from '@/services/audio';
 import { downloadBlob } from '@/services/browser';
 import { buildStoryExportFilename } from '@/services/export';
@@ -18,7 +19,7 @@ import {
     type SequenceAudioMeta
 } from '@/services/storage';
 import { getWindowGlobals } from './audioProductionTypes';
-import type { UseAudioProductionParams } from './audioProductionTypes';
+import type { StoryAudioSummaryInfo, UseAudioProductionParams } from './audioProductionTypes';
 import type { ToastOptionsLike } from './useVoiceManagement';
 
 export type UseStoryAudioActionsParams = Pick<
@@ -31,6 +32,7 @@ export type UseStoryAudioActionsParams = Pick<
     | 'setAudioAutopilotProgress'
     | 'availableSceneAudioMapRef'
 > & {
+    storyAudioSummary: StoryAudioSummaryInfo;
     isExportingStoryAudio: boolean;
     isExportingSequenceAudio: boolean;
     isExportingSceneAudio: boolean;
@@ -68,6 +70,7 @@ export function useStoryAudioActions({
     continuousAutopilotRef,
     story,
     storyRef,
+    storyAudioSummary,
     requestConfirm,
     showToastRef,
     warnNoMusic,
@@ -259,8 +262,25 @@ export function useStoryAudioActions({
             if (isQueued) showToastRef.current('The audio starts when Autopilot finishes', 'info');
             return;
         }
-        setIsAudioAutopilotRunning(true);
-    }, [isAudioAutopilotRunning]);
+        const start = () => setIsAudioAutopilotRunning(true);
+        const { scenesToRecord, staleCount, wordsToRecord } = storyAudioSummary;
+        // Nothing left as far as this can tell: the run looks at the files, says so, or repairs them.
+        if (scenesToRecord === 0) {
+            start();
+            return;
+        }
+        requestConfirm({
+            title: 'Start Audio Autopilot?',
+            message: describeAudioRun({
+                scenes: scenesToRecord,
+                replaced: staleCount,
+                words: wordsToRecord,
+                voices: ttsTierLabel(audioDramaSettingsRef.current)
+            }),
+            confirmLabel: 'Start Audio Autopilot',
+            onConfirm: start
+        });
+    }, [isAudioAutopilotRunning, storyAudioSummary, requestConfirm, audioDramaSettingsRef]);
 
     return { handleDownloadStoryAudio, clearStoryTtsArtifacts, handleToggleAudioAutopilot };
 }

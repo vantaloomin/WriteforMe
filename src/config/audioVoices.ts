@@ -183,6 +183,15 @@ export const TTS_PIPELINE_TIERS: readonly TtsPipelineTier[] = [
     }
 ];
 
+/** The name of the voices these settings pick. */
+export function ttsTierLabel(settings: Partial<AudioDramaSettings> | null | undefined): string {
+    const tier =
+        TTS_PIPELINE_TIERS.find(({ id }) => id === settings?.backend) ||
+        TTS_PIPELINE_TIERS[Number(settings?.pipelineTier)] ||
+        TTS_PIPELINE_TIERS[TTS_PIPELINE_TIERS.length - 1];
+    return tier.shortLabel;
+}
+
 export const DEFAULT_AUDIO_DRAMA_SETTINGS: AudioDramaSettings = {
     enabled: true,
     pipelineTier: 4,
