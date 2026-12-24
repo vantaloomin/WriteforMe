@@ -11,11 +11,11 @@ export function SettingsAudioDramaSystemPanel() {
                     <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
                             <Volume2 size={16} className="text-gold-ink" />
-                            <h4 className="text-xs font-bold text-ink-900 uppercase font-mono tracking-wider">
-                                Device Native System Voices
+                            <h4 className="text-xs font-bold text-ink-900">
+                                Device native system voices
                             </h4>
                         </div>
-                        <span className="text-[0.625rem] font-mono px-2 py-0.5 rounded-full bg-sage-tint border border-sage-edge text-sage-800 font-semibold">
+                        <span className="text-xs px-2 py-0.5 rounded-full bg-sage-tint border border-sage-edge text-sage-800 font-semibold">
                             Zero Download • Instant
                         </span>
                     </div>

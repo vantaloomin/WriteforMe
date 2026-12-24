@@ -70,13 +70,13 @@ export const SettingsAutopilotLimits: React.FC = () => {
     }, [hasBilledKey, readBalances]);
 
     const field =
-        'w-28 px-2.5 py-1.5 rounded-lg border border-edge-strong bg-surface text-xs text-ink-900 font-mono outline-none focus:ring-1 focus:ring-gold-edge';
+        'w-28 px-2.5 py-1.5 rounded-lg border border-edge-strong bg-surface text-xs text-ink-900 outline-none focus:ring-1 focus:ring-gold-edge';
 
     return (
         <div className="p-4 bg-inset border border-edge-strong rounded-xl space-y-4" data-testid="autopilot-limits">
             <div className="space-y-0.5">
-                <span className="text-xs font-bold text-ink-900 uppercase tracking-wider font-mono">
-                    Autopilot Limits
+                <span className="text-xs font-bold text-ink-900">
+                    Autopilot limits
                 </span>
                 <p className="text-xs text-ink-500">
                     Caps are checked between steps, so a run can go past one by up to a step.
@@ -131,7 +131,7 @@ export const SettingsAutopilotLimits: React.FC = () => {
 
             {(meter.calls > 0 || hasBilledKey) && (
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-ink-700">
-                    {meter.calls > 0 && <span className="font-mono">{describeMeter(meter)}</span>}
+                    {meter.calls > 0 && <span className="tabular-nums">{describeMeter(meter)}</span>}
                     {hasBilledKey && (
                         <button
                             type="button"

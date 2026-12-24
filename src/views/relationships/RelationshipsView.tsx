@@ -102,7 +102,7 @@ export function RelationshipsView({
             <div className="bg-surface p-6 sm:p-7 rounded-2xl border border-edge shadow-sm flex flex-col sm:flex-row justify-between sm:items-center gap-4">
                 <div>
                     <h2 className="text-2xl font-bold font-serif text-ink-900 flex items-center gap-2.5 tracking-tight">
-                        <Heart className="text-rose-500 fill-rose-500/20" size={22} />{' '}
+                        <Heart className="text-blush-600 fill-rose-500/20" size={22} />{' '}
                         {VIEW_LABELS.relationships}
                     </h2>
                 </div>

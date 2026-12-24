@@ -101,7 +101,7 @@ export function StructureActSection({
                                     {/* Single Toggle Button beneath Act description & above Sequence list */}
                                     {actSequences.length > 0 && (
                                         <div className="mt-4 pt-3.5 border-t border-edge-soft flex items-center justify-between gap-2 flex-wrap">
-                                            <span className="text-xs text-ink-500 font-mono font-medium">
+                                            <span className="text-xs text-ink-500 tabular-nums font-medium">
                                                 {actSequences.length}{' '}
                                                 {actSequences.length === 1
                                                     ? 'Sequence'

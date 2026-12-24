@@ -23,11 +23,11 @@ export function SettingsAudioDramaOpenRouterPanel({
                     <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
                             <Volume2 size={16} className="text-gold-ink" />
-                            <h4 className="text-xs font-bold text-ink-900 uppercase font-mono tracking-wider">
-                                OpenRouter ElevenLabs v4 Configuration
+                            <h4 className="text-xs font-bold text-ink-900">
+                                OpenRouter ElevenLabs v4 configuration
                             </h4>
                         </div>
-                        <span className="text-[0.625rem] font-mono px-2 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 dark:bg-indigo-950/40 dark:border-indigo-800 dark:text-indigo-300 font-semibold">
+                        <span className="text-xs px-2 py-0.5 rounded-full bg-iris-tint border border-iris-edge text-iris-800 font-semibold">
                             Automated 21-Voice Mapping
                         </span>
                     </div>
@@ -40,8 +40,8 @@ export function SettingsAudioDramaOpenRouterPanel({
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                            <label className="block text-[0.625rem] font-bold text-ink-500 uppercase tracking-wider mb-1 font-mono">
-                                OpenRouter Dedicated API Key (Optional)
+                            <label className="block text-xs font-bold text-ink-500 mb-1">
+                                OpenRouter dedicated API key (optional)
                             </label>
                             <input
                                 type="password"
@@ -52,14 +52,14 @@ export function SettingsAudioDramaOpenRouterPanel({
                                 }
                                 className="w-full bg-surface border border-edge-strong rounded-xl px-3 py-2 text-xs text-ink-800 font-mono outline-none focus:border-gold"
                             />
-                            <span className="text-[0.625rem] text-ink-400 mt-1 block">
+                            <span className="text-xs text-ink-400 mt-1 block">
                                 {openRouterKey
                                     ? 'Using main OpenRouter API key by default.'
                                     : 'Requires an OpenRouter API key.'}
                             </span>
                         </div>
                         <div>
-                            <label className="block text-[0.625rem] font-bold text-ink-500 uppercase tracking-wider mb-1 font-mono">
+                            <label className="block text-xs font-bold text-ink-500 mb-1">
                                 Model
                             </label>
                             <input

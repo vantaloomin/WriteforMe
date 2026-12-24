@@ -260,12 +260,12 @@ export function ReaderScrollView({
                                         )}
 
                                         <div className="reader-chapter-header space-y-2 text-center">
-                                            <div className="inline-block px-3.5 py-1 rounded-full reader-ui-card border reader-ui-border text-[0.6875rem] font-mono font-bold uppercase tracking-widest text-gold shadow-2xs mb-2">
+                                            <div className="inline-block px-3.5 py-1 rounded-full reader-ui-card border reader-ui-border text-xs font-bold text-gold-ink shadow-2xs mb-2">
                                                 <span className="reader-chapter-number">
                                                     Chapter {ch.chapterNumber}
                                                 </span>
                                             </div>
-                                            <h2 className="reader-chapter-title font-serif font-bold text-2xl sm:text-3xl md:text-4xl text-ink-900 dark:text-stone-100 tracking-tight leading-tight">
+                                            <h2 className="reader-chapter-title font-serif font-bold text-2xl sm:text-3xl md:text-4xl text-ink-900 tracking-tight leading-tight">
                                                 {ch.title}
                                             </h2>
                                         </div>

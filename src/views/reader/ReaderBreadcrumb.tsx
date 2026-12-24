@@ -55,21 +55,21 @@ export function ReaderBreadcrumb({
                     aria-label="Show reading controls"
                 >
                     <div className="flex items-center gap-2 min-w-0 truncate">
-                        <span className="text-[0.625rem] font-mono font-bold uppercase tracking-widest text-gold shrink-0">
+                        <span className="text-xs font-bold text-gold-ink shrink-0">
                             Chapter {displayChapter?.chapterNumber || visibleScrollChapter + 1}
                         </span>
                         {displayChapter?.title && (
                             <>
-                                <span className="text-ink-300 dark:text-stone-600 text-[0.625rem] shrink-0">
+                                <span className="text-ink-400 text-xs shrink-0">
                                     •
                                 </span>
-                                <span className="text-[0.71875rem] font-serif font-semibold truncate text-ink-800 dark:text-stone-200">
+                                <span className="text-xs font-serif font-semibold truncate text-ink-800">
                                     {displayChapter.title}
                                 </span>
                             </>
                         )}
                     </div>
-                    <div className="flex items-center gap-1.5 shrink-0 text-[0.625rem] font-mono font-semibold opacity-60 group-hover:opacity-100 transition-opacity">
+                    <div className="flex items-center gap-1.5 shrink-0 text-xs tabular-nums font-semibold opacity-60 group-hover:opacity-100 transition-opacity">
                         <span>{scrollProgressPct}%</span>
                         <ChevronDown size={11} className="text-gold opacity-75" />
                     </div>

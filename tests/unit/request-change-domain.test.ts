@@ -86,8 +86,8 @@ describe('what a change shows', () => {
         const longText = `Maren lies about the ledger. ${'She says it twice. '.repeat(40)}`.trim();
         const action = scene('MODIFY_SCENE', 0, { title: 'The Page', scene_events: longText, exit_hook: 'He leaves the key.' });
         expect(shown(action)).toEqual([
-            ['Scene Events', 'Maren finds the scraped page.', longText],
-            ['Exit Hook', 'Keys at the door.', 'He leaves the key.']
+            ['Scene events', 'Maren finds the scraped page.', longText],
+            ['Exit hook', 'Keys at the door.', 'He leaves the key.']
         ]);
         expect(directiveChangeTitle(action, story)).toBe('Change scene 1.1 · The Page');
     });
@@ -119,7 +119,7 @@ describe('what a change shows', () => {
 
     it('puts code names in the planner’s own words into the words on the page', () => {
         expect(plainPlanText('Update `scene_events` and exit_hook with MODIFY_SCENE.')).toBe(
-            'Update Scene Events and Exit Hook with change a scene.'
+            'Update scene events and exit hook with change a scene.'
         );
         expect(plainPlanText('Maren reads the well-worn page.')).toBe('Maren reads the well-worn page.');
     });

@@ -33,11 +33,11 @@ export function DashboardEpistemicVaultTab({
         <>
                 <div className="space-y-3">
                     {!Array.isArray(story.secret_vault) || story.secret_vault.length === 0 ? (
-                        <div className="p-8 text-center bg-inset/60 rounded-xl border border-edge-dashed">
+                        <div className="p-8 text-center bg-inset/60 rounded-xl border border-dashed border-edge-strong">
                             <p className="text-xs text-ink-500 font-medium">
                                 No secret vault entries defined yet.
                             </p>
-                            <p className="text-[0.6875rem] text-ink-400 mt-1">
+                            <p className="text-xs text-ink-400 mt-1">
                                 Secrets are generated during Story Setup or synchronized from
                                 propositions.
                             </p>
@@ -104,25 +104,25 @@ export function DashboardEpistemicVaultTab({
                                             <span className="text-xs font-semibold text-ink-900 font-sans flex items-center gap-1.5">
                                                 {secretTitle}
                                             </span>
-                                            <span className="px-2 py-0.5 rounded text-[0.625rem] font-mono uppercase bg-mist-100 text-ink-600 border border-edge">
+                                            <span className="inline-block first-letter:uppercase px-2 py-0.5 rounded text-xs bg-mist-100 text-ink-600 border border-edge">
                                                 {categoryLabel}
                                             </span>
                                         </div>
                                         <div className="flex items-center gap-2 shrink-0">
                                             {isRevealed ? (
-                                                <span className="px-2 py-0.5 rounded-full text-[0.625rem] font-mono uppercase bg-emerald-500/10 text-emerald-700 border border-emerald-500/20 flex items-center gap-1">
+                                                <span className="px-2 py-0.5 rounded-full text-xs bg-sage-tint text-sage-800 border border-sage-edge flex items-center gap-1">
                                                     <Unlock size={10} /> Revealed
                                                 </span>
                                             ) : isSeeded ? (
-                                                <span className="px-2 py-0.5 rounded-full text-[0.625rem] font-mono uppercase bg-sky-500/10 text-sky-700 border border-sky-500/20 flex items-center gap-1">
+                                                <span className="px-2 py-0.5 rounded-full text-xs bg-azure-tint text-azure-800 border border-sky-500/20 flex items-center gap-1">
                                                     <Key size={10} /> Seeded
                                                 </span>
                                             ) : (
-                                                <span className="px-2 py-0.5 rounded-full text-[0.625rem] font-mono uppercase bg-amber-500/10 text-amber-700 border border-amber-500/20 flex items-center gap-1">
+                                                <span className="px-2 py-0.5 rounded-full text-xs bg-ember-tint text-ember-800 border border-ember-edge flex items-center gap-1">
                                                     <Lock size={10} /> Dormant
                                                 </span>
                                             )}
-                                            <span className="text-[0.625rem] font-mono text-ink-500">
+                                            <span className="text-xs tabular-nums text-ink-500">
                                                 {typeof sec.reveal_book === 'number' && revSeq >= 99
                                                     ? `Held for Book ${sec.reveal_book}`
                                                     : `Reveal: Act ${revAct}, Seq ${revSeq}`}
@@ -156,28 +156,28 @@ export function DashboardEpistemicVaultTab({
                                     </div>
 
                                     <div className="space-y-1">
-                                        <span className="text-[0.625rem] font-mono uppercase tracking-wider text-ink-400 font-semibold">
-                                            Withheld Truth (Sandboxed)
+                                        <span className="text-xs text-ink-400 font-semibold">
+                                            Withheld truth (sandboxed)
                                         </span>
-                                        <p className="text-xs text-ink-800 font-serif leading-relaxed bg-surface/50 p-2.5 rounded border border-edge/60 break-words">
+                                        <p className="text-xs text-ink-800 font-serif leading-relaxed bg-surface/50 p-2.5 rounded border border-edge break-words">
                                             {secretTruth}
                                         </p>
                                     </div>
 
                                     {(coverStoryText || characterMasks.length > 0) && (
                                         <div className="space-y-1.5">
-                                            <span className="text-[0.625rem] font-mono uppercase tracking-wider text-ink-400 font-semibold">
-                                                Active Cover Story / Public Assumption
+                                            <span className="text-xs text-ink-400 font-semibold">
+                                                Active cover story / public assumption
                                             </span>
                                             {coverStoryText && (
-                                                <p className="text-xs text-ink-700 font-serif italic bg-surface/30 p-2 rounded border border-edge/40 break-words">
+                                                <p className="text-xs text-ink-700 font-serif italic bg-surface/30 p-2 rounded border border-edge break-words">
                                                     {coverStoryText}
                                                 </p>
                                             )}
                                             {characterMasks.length > 0 && (
-                                                <div className="pt-1.5 border-t border-edge/60 space-y-0.5">
-                                                    <span className="text-[0.5625rem] font-mono uppercase text-ink-400">
-                                                        Character Masks:
+                                                <div className="pt-1.5 border-t border-edge space-y-0.5">
+                                                    <span className="text-xs text-ink-400">
+                                                        Character masks:
                                                     </span>
                                                     {characterMasks.map(([cName, mask]) => {
                                                         const maskSummary =
@@ -193,7 +193,7 @@ export function DashboardEpistemicVaultTab({
                                                         return (
                                                             <div
                                                                 key={cName}
-                                                                className="text-[0.625rem] text-ink-600 font-mono break-words"
+                                                                className="text-xs text-ink-600 tabular-nums break-words"
                                                             >
                                                                 • {cName}: {maskSummary}
                                                             </div>
@@ -206,10 +206,10 @@ export function DashboardEpistemicVaultTab({
 
                                     {typeof sec.climax_impact === 'string' && sec.climax_impact.trim() && (
                                         <div className="space-y-1">
-                                            <span className="text-[0.625rem] font-mono uppercase tracking-wider text-ink-400 font-semibold">
-                                                Climax Impact
+                                            <span className="text-xs text-ink-400 font-semibold">
+                                                Climax impact
                                             </span>
-                                            <p className="text-xs text-ink-700 font-serif bg-surface/30 p-2 rounded border border-edge/40 break-words">
+                                            <p className="text-xs text-ink-700 font-serif bg-surface/30 p-2 rounded border border-edge break-words">
                                                 {sec.climax_impact.trim()}
                                             </p>
                                         </div>
@@ -217,8 +217,8 @@ export function DashboardEpistemicVaultTab({
 
                                     {clueList.length > 0 && (
                                         <div className="space-y-1.5 pt-1">
-                                            <span className="text-[0.625rem] font-mono uppercase tracking-wider text-ink-400 font-semibold">
-                                                Scheduled Clue Directives &amp; Breadcrumbs:
+                                            <span className="text-xs text-ink-400 font-semibold">
+                                                Scheduled clue directives &amp; breadcrumbs:
                                             </span>
                                             <div className="space-y-1">
                                                 {clueList.map((clue, cIdx) => {
@@ -269,7 +269,7 @@ export function DashboardEpistemicVaultTab({
                                                             className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-xs p-2 bg-surface/60 rounded border border-edge"
                                                         >
                                                             <div className="flex items-center gap-2 min-w-0 overflow-hidden">
-                                                                <span className="px-1.5 py-0.5 rounded text-[0.625rem] font-mono bg-mist-100 text-ink-600 border border-edge shrink-0">
+                                                                <span className="px-1.5 py-0.5 rounded text-xs tabular-nums bg-mist-100 text-ink-600 border border-edge shrink-0">
                                                                     Seq{' '}
                                                                     {Number(
                                                                         clue.sequence_number || 1
@@ -281,13 +281,13 @@ export function DashboardEpistemicVaultTab({
                                                             </div>
                                                             <div className="flex items-center gap-2 shrink-0 self-end sm:self-auto">
                                                                 {clue.seeded_in_prose ? (
-                                                                    <span className="text-[0.625rem] font-mono text-emerald-600 flex items-center gap-1">
+                                                                    <span className="text-xs tabular-nums text-sage-700 flex items-center gap-1">
                                                                         <CheckCircle2 size={11} />{' '}
                                                                         Seeded in Prose
                                                                     </span>
                                                                 ) : (
                                                                     <div className="flex items-center gap-1.5">
-                                                                        <span className="text-[0.625rem] font-mono text-ink-400">
+                                                                        <span className="text-xs tabular-nums text-ink-400">
                                                                             Pending Draft
                                                                         </span>
                                                                         {hasProseForSeq && (
@@ -301,7 +301,7 @@ export function DashboardEpistemicVaultTab({
                                                                                     )
                                                                                 }
                                                                                 disabled={loading}
-                                                                                className="px-2 py-0.5 rounded text-[0.625rem] font-mono font-medium bg-lift hover:bg-lift-hover text-gold-ink border border-edge shadow-xs transition-colors disabled:opacity-50"
+                                                                                className="px-2 py-0.5 rounded text-xs font-medium bg-lift hover:bg-wash text-gold-ink border border-edge shadow-xs transition-colors disabled:opacity-50"
                                                                                 title="Surgically inject this breadcrumb into existing drafted scene prose for this sequence"
                                                                             >
                                                                                 Seed via RSI

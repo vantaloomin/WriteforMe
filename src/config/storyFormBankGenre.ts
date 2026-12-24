@@ -221,7 +221,7 @@ export const SHORT_FORM_STORY_FORMS: StoryForm[] = [
     form(
         BLANK_STORY_FORM_ID,
         'Blank Board',
-        'Three plain beats to build your own shape from. Name, add and remove beats on the Story Board.',
+        'Three plain beats to build your own shape from. Name, add and remove beats on the Board.',
         [
             [
                 'Beginning',

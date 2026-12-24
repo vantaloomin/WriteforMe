@@ -64,7 +64,7 @@ export function DashboardEpistemicPanel({
                     <button
                         type="button"
                         onClick={() => setEpistemicViewTab('gesm')}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-medium font-mono whitespace-nowrap transition-colors flex items-center gap-1.5 ${
+                        className={`px-3 py-1.5 rounded-lg text-xs font-medium tabular-nums whitespace-nowrap transition-colors flex items-center gap-1.5 ${
                             epistemicViewTab === 'gesm'
                                 ? 'bg-surface text-ink-900 shadow-2xs font-bold border border-edge'
                                 : 'text-ink-600 hover:text-ink-900'
@@ -75,7 +75,7 @@ export function DashboardEpistemicPanel({
                     <button
                         type="button"
                         onClick={() => setEpistemicViewTab('vault')}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-medium font-mono whitespace-nowrap transition-colors flex items-center gap-1.5 ${
+                        className={`px-3 py-1.5 rounded-lg text-xs font-medium tabular-nums whitespace-nowrap transition-colors flex items-center gap-1.5 ${
                             epistemicViewTab === 'vault'
                                 ? 'bg-surface text-ink-900 shadow-2xs font-bold border border-edge'
                                 : 'text-ink-600 hover:text-ink-900'
@@ -87,7 +87,7 @@ export function DashboardEpistemicPanel({
                     <button
                         type="button"
                         onClick={() => setEpistemicViewTab('log')}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-medium font-mono whitespace-nowrap transition-colors flex items-center gap-1.5 ${
+                        className={`px-3 py-1.5 rounded-lg text-xs font-medium tabular-nums whitespace-nowrap transition-colors flex items-center gap-1.5 ${
                             epistemicViewTab === 'log'
                                 ? 'bg-surface text-ink-900 shadow-2xs font-bold border border-edge'
                                 : 'text-ink-600 hover:text-ink-900'
@@ -181,13 +181,13 @@ export function DashboardEpistemicPanel({
                             {/* Scrubber and Filters Controls */}
                             <div className="grid grid-cols-1 md:grid-cols-12 gap-3 p-3.5 bg-inset rounded-xl border border-edge">
                                 <div className="md:col-span-4 space-y-1">
-                                    <label className="text-[0.625rem] font-mono uppercase tracking-wider text-ink-500 font-bold flex items-center gap-1">
-                                        <Clock size={11} /> Scene Timeline Scrubber
+                                    <label className="text-xs text-ink-500 font-bold flex items-center gap-1">
+                                        <Clock size={11} /> Scene timeline scrubber
                                     </label>
                                     <select
                                         value={epistemicScrubberCoord}
                                         onChange={(e) => setEpistemicScrubberCoord(e.target.value)}
-                                        className="w-full text-xs font-mono bg-surface border border-edge rounded-lg px-2.5 py-1.5 text-ink-900 focus:outline-none focus:border-gold-ink"
+                                        className="w-full text-xs tabular-nums bg-surface border border-edge rounded-lg px-2.5 py-1.5 text-ink-900 focus:outline-none focus:border-gold-ink"
                                     >
                                         {availableCoords.map((c) => {
                                             const isBaseline = c === '0.0';
@@ -203,13 +203,13 @@ export function DashboardEpistemicPanel({
                                 </div>
 
                                 <div className="md:col-span-3 space-y-1">
-                                    <label className="text-[0.625rem] font-mono uppercase tracking-wider text-ink-500 font-bold flex items-center gap-1">
-                                        <Users size={11} /> Filter Character
+                                    <label className="text-xs text-ink-500 font-bold flex items-center gap-1">
+                                        <Users size={11} /> Filter character
                                     </label>
                                     <select
                                         value={epistemicFilterChar}
                                         onChange={(e) => setEpistemicFilterChar(e.target.value)}
-                                        className="w-full text-xs font-mono bg-surface border border-edge rounded-lg px-2.5 py-1.5 text-ink-900 focus:outline-none focus:border-gold-ink"
+                                        className="w-full text-xs tabular-nums bg-surface border border-edge rounded-lg px-2.5 py-1.5 text-ink-900 focus:outline-none focus:border-gold-ink"
                                     >
                                         <option value="ALL">All Characters &amp; Reader</option>
                                         <option value="meta_reader">Reader (Dramatic Irony)</option>
@@ -225,8 +225,8 @@ export function DashboardEpistemicPanel({
                                 </div>
 
                                 <div className="md:col-span-3 space-y-1">
-                                    <label className="text-[0.625rem] font-mono uppercase tracking-wider text-ink-500 font-bold flex items-center gap-1">
-                                        <Search size={11} /> Search Claims
+                                    <label className="text-xs text-ink-500 font-bold flex items-center gap-1">
+                                        <Search size={11} /> Search claims
                                     </label>
                                     <input
                                         type="text"
@@ -254,7 +254,7 @@ export function DashboardEpistemicPanel({
                                                 world_valid_to_scene: ''
                                             })
                                         }
-                                        className="w-full px-2.5 py-1.5 rounded-lg text-xs font-medium font-mono bg-btn text-btn-ink hover:opacity-90 transition-opacity flex items-center justify-center gap-1 shadow-2xs"
+                                        className="w-full px-2.5 py-1.5 rounded-lg text-xs font-medium tabular-nums bg-btn text-btn-ink hover:opacity-90 transition-opacity flex items-center justify-center gap-1 shadow-2xs"
                                     >
                                         <Plus size={11} /> New Prop
                                     </button>
@@ -274,7 +274,7 @@ export function DashboardEpistemicPanel({
                                                 invalidated_at_scene: ''
                                             })
                                         }
-                                        className="w-full px-2.5 py-1 rounded-lg text-[0.6875rem] font-medium font-mono bg-surface hover:bg-wash border border-edge text-ink-700 transition-colors flex items-center justify-center gap-1 shadow-2xs"
+                                        className="w-full px-2.5 py-1 rounded-lg text-xs font-medium tabular-nums bg-surface hover:bg-wash border border-edge text-ink-700 transition-colors flex items-center justify-center gap-1 shadow-2xs"
                                     >
                                         <Plus size={10} /> Add Belief
                                     </button>
@@ -282,10 +282,10 @@ export function DashboardEpistemicPanel({
                             </div>
 
                             {/* Scrubber Stat Strip */}
-                            <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-[0.6875rem] font-mono text-ink-500">
+                            <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs tabular-nums text-ink-500">
                                 <div className="flex items-center gap-3">
                                     <span>
-                                        Active At Scene{' '}
+                                        Active at scene{' '}
                                         <strong className="text-ink-900">
                                             {epistemicScrubberCoord}
                                         </strong>
@@ -299,7 +299,7 @@ export function DashboardEpistemicPanel({
                                         {totalActiveBeliefs} Character Beliefs
                                     </span>
                                 </div>
-                                <span className="text-[0.625rem] text-ink-400">
+                                <span className="text-xs text-ink-400">
                                     Total Graph Capacity: {allPropsList.length} propositions,{' '}
                                     {rawEdges.length} belief edges
                                 </span>

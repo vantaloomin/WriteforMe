@@ -50,7 +50,7 @@ export function EditorialTabTelemetry({
                     {nsg && Array.isArray(nsg.threadsLedger) && nsg.threadsLedger.length > 0 && (
                         <div className="bg-surface p-6 rounded-2xl border border-edge shadow-sm space-y-3">
                             <div className="flex items-center justify-between">
-                                <h3 className="text-sm font-bold font-serif text-ink-900 uppercase tracking-wider font-mono flex items-center gap-2">
+                                <h3 className="text-sm font-bold font-serif text-ink-900 flex items-center gap-2">
                                     <GitBranch size={15} className="text-gold-ink" /> Ebbinghaus
                                     Narrative Thread &amp; Clue Memory Retention S(W)
                                 </h3>
@@ -67,7 +67,7 @@ export function EditorialTabTelemetry({
                                 ).map((th, idx) => (
                                     <div
                                         key={idx}
-                                        className={`p-3.5 rounded-xl border ${th.evaporated ? 'bg-blush-tint/40 border-blush-edge' : 'bg-inset border-edge-strong'}`}
+                                        className={`p-3.5 rounded-xl border ${th.evaporated ? 'border-blush-edge' : 'bg-inset border-edge-strong'}`}
                                     >
                                         <div className="flex items-center justify-between text-xs font-mono mb-1">
                                             <span className="font-bold text-ink-900 truncate">
@@ -79,7 +79,7 @@ export function EditorialTabTelemetry({
                                                 S(W) = {th.salience}
                                             </span>
                                         </div>
-                                        <div className="text-[0.6875rem] text-ink-500 font-mono">
+                                        <div className="text-xs text-ink-500 font-mono">
                                             ΔW since reinforcement: {th.wordsSinceLastReinforcement}
                                             w • Type: {th.type}
                                         </div>
@@ -145,7 +145,7 @@ export function EditorialTabTelemetry({
                                         {scTel && (
                                             <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2.5 text-xs">
                                                 <div className="bg-inset p-2.5 rounded-xl border border-edge-soft">
-                                                    <span className="text-[0.625rem] font-mono uppercase text-ink-500 block">
+                                                    <span className="text-xs text-ink-500 block">
                                                         Rhythm CV
                                                     </span>
                                                     <span
@@ -155,51 +155,51 @@ export function EditorialTabTelemetry({
                                                     </span>
                                                 </div>
                                                 <div className="bg-inset p-2.5 rounded-xl border border-edge-soft">
-                                                    <span className="text-[0.625rem] font-mono uppercase text-ink-500 block">
-                                                        Psychic Distance
+                                                    <span className="text-xs text-ink-500 block">
+                                                        Psychic distance
                                                     </span>
                                                     <span className="font-mono font-bold text-ink-900">
                                                         {scTel.meanPsychicDistance}
                                                     </span>
                                                 </div>
                                                 <div className="bg-inset p-2.5 rounded-xl border border-edge-soft">
-                                                    <span className="text-[0.625rem] font-mono uppercase text-ink-500 block">
+                                                    <span className="text-xs text-ink-500 block">
                                                         Filter / 1k
                                                     </span>
                                                     <span
-                                                        className={`font-mono font-bold ${scTel.filterWordDensityPer1k > 8 ? 'text-amber-700' : 'text-ink-900'}`}
+                                                        className={`font-mono font-bold ${scTel.filterWordDensityPer1k > 8 ? 'text-ember-700' : 'text-ink-900'}`}
                                                     >
                                                         {scTel.filterWordDensityPer1k}
                                                     </span>
                                                 </div>
                                                 <div className="bg-inset p-2.5 rounded-xl border border-edge-soft">
-                                                    <span className="text-[0.625rem] font-mono uppercase text-ink-500 block">
-                                                        Lexical Echoes
+                                                    <span className="text-xs text-ink-500 block">
+                                                        Lexical echoes
                                                     </span>
                                                     <span
-                                                        className={`font-mono font-bold ${(scTel.lexicalEchoes || []).length > 0 ? 'text-amber-700' : 'text-sage-800'}`}
+                                                        className={`font-mono font-bold ${(scTel.lexicalEchoes || []).length > 0 ? 'text-ember-700' : 'text-sage-800'}`}
                                                     >
                                                         {(scTel.lexicalEchoes || []).length}
                                                     </span>
                                                 </div>
                                                 <div className="bg-inset p-2.5 rounded-xl border border-edge-soft">
-                                                    <span className="text-[0.625rem] font-mono uppercase text-ink-500 block">
-                                                        White-Room Spans
+                                                    <span className="text-xs text-ink-500 block">
+                                                        White-room spans
                                                     </span>
                                                     <span
-                                                        className={`font-mono font-bold ${(scTel.whiteRoomSpans || []).length > 0 ? 'text-amber-700' : 'text-sage-800'}`}
+                                                        className={`font-mono font-bold ${(scTel.whiteRoomSpans || []).length > 0 ? 'text-ember-700' : 'text-sage-800'}`}
                                                     >
                                                         {(scTel.whiteRoomSpans || []).length}
                                                     </span>
                                                 </div>
                                                 <div className="bg-inset p-2.5 rounded-xl border border-edge-soft">
                                                     <div className="flex items-center justify-between gap-1">
-                                                        <span className="text-[0.625rem] font-mono uppercase text-ink-500">
-                                                            AI Slop Audit
+                                                        <span className="text-xs text-ink-500">
+                                                            AI slop audit
                                                         </span>
                                                         {(scTel.closerViolations || []).length >
                                                             0 && (
-                                                            <span className="px-1.5 py-0.5 rounded bg-blush-tint border border-blush-edge text-[0.5625rem] font-mono font-bold text-blush-700 uppercase">
+                                                            <span className="px-1.5 py-0.5 rounded bg-blush-tint border border-blush-edge text-xs font-bold text-blush-700">
                                                                 Closer{' '}
                                                                 {
                                                                     (scTel.closerViolations || [])
@@ -215,7 +215,7 @@ export function EditorialTabTelemetry({
                                                             {(scTel.hardSlopViolations || []).length}{' '}
                                                             hard
                                                         </span>
-                                                        <span className="text-[0.625rem] font-mono text-ink-500">
+                                                        <span className="text-xs font-mono text-ink-500">
                                                             ·{' '}
                                                             {(scTel.flagSlopViolations || [])
                                                                 .length +
@@ -231,7 +231,7 @@ export function EditorialTabTelemetry({
                                                                 .map((v, vi) => (
                                                                     <span
                                                                         key={vi}
-                                                                        className={`px-1.5 py-0.5 rounded text-[0.5625rem] font-mono truncate max-w-[8.125rem] ${
+                                                                        className={`px-1.5 py-0.5 rounded text-xs font-mono truncate max-w-[8.125rem] ${
                                                                             v.severity === 'hard' ||
                                                                             v.severity ===
                                                                                 'high_closer'
@@ -245,7 +245,7 @@ export function EditorialTabTelemetry({
                                                                 ))}
                                                             {(scTel.slopViolations || []).length >
                                                                 4 && (
-                                                                <span className="text-[0.5625rem] font-mono text-ink-500 px-1">
+                                                                <span className="text-xs font-mono text-ink-500 px-1">
                                                                     +
                                                                     {(scTel.slopViolations || [])
                                                                         .length - 4}
@@ -260,10 +260,10 @@ export function EditorialTabTelemetry({
                                         {l0 && l0.axisScores && (
                                             <div className="bg-inset p-3.5 rounded-xl border border-edge-strong space-y-2 text-xs">
                                                 <div className="flex flex-wrap items-center justify-between gap-2">
-                                                    <span className="font-mono font-bold uppercase text-gold-ink">
-                                                        Layer 0 Blind Reader 5-Axis Divergence
+                                                    <span className="font-bold text-gold-ink">
+                                                        Layer 0 blind reader 5-axis divergence
                                                     </span>
-                                                    <div className="flex flex-wrap gap-2 font-mono text-[0.6875rem]">
+                                                    <div className="flex flex-wrap gap-2 font-mono text-xs">
                                                         <span>
                                                             Causal:{' '}
                                                             <strong>{l0.axisScores.d1_causal}</strong>

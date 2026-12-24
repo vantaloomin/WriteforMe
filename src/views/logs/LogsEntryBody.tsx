@@ -30,28 +30,28 @@ export function LogsEntryBody({
     openLogDetailModal,
 }: LogsEntryBodyProps) {
     return (
-                                <div className="p-4 sm:p-5 space-y-3 text-xs font-mono leading-relaxed">
+                                <div className="p-4 sm:p-5 space-y-3 text-xs tabular-nums leading-relaxed">
                                     {isError && (
-                                        <div className="bg-rose-50/90 dark:bg-rose-950/40 border-2 border-rose-300 dark:border-rose-800 rounded-xl p-3.5 sm:p-4 text-xs font-sans space-y-2.5 text-rose-950 dark:text-rose-100 shadow-2xs">
-                                            <div className="flex items-center gap-1.5 font-bold font-mono text-rose-800 dark:text-rose-300 uppercase tracking-wider text-[0.6875rem]">
+                                        <div className="bg-blush-tint border-2 border-blush-edge rounded-xl p-3.5 sm:p-4 text-xs font-sans space-y-2.5 text-blush-950 shadow-2xs">
+                                            <div className="flex items-center gap-1.5 font-bold text-blush-800 text-xs">
                                                 <AlertOctagon
                                                     size={14}
-                                                    className="text-rose-600 shrink-0"
+                                                    className="text-blush-600 shrink-0"
                                                 />
-                                                <span>Failure / Error Detected</span>
+                                                <span>Error</span>
                                             </div>
-                                            <div className="font-mono text-xs whitespace-pre-wrap leading-relaxed bg-white/85 dark:bg-black/40 p-3 rounded-lg border border-rose-200 dark:border-rose-900/60 text-rose-900 dark:text-rose-200">
+                                            <div className="font-mono text-xs whitespace-pre-wrap leading-relaxed bg-white/85 dark:bg-black/40 p-3 rounded-lg border border-blush-edge text-blush-900">
                                                 {entry.validationSummary || entry.error || entry.prompt}
                                             </div>
                                             {entry.actionTaken && (
-                                                <div className="flex items-start gap-2 text-xs text-amber-950 dark:text-amber-200 bg-amber-50 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-700/70 p-2.5 rounded-lg font-sans font-medium">
+                                                <div className="flex items-start gap-2 text-xs text-ember-950 bg-ember-tint border border-ember-edge p-2.5 rounded-lg font-sans font-medium">
                                                     <ArrowRight
                                                         size={14}
-                                                        className="text-amber-600 shrink-0 mt-0.5"
+                                                        className="text-ember-700 shrink-0 mt-0.5"
                                                     />
                                                     <div>
-                                                        <span className="font-bold text-amber-900 dark:text-amber-100 uppercase tracking-wider text-[0.625rem] font-mono mr-1">
-                                                            [Next Pipeline Action]
+                                                        <span className="font-bold text-ember-900 text-xs mr-1">
+                                                            Next
                                                         </span>
                                                         {entry.actionTaken}
                                                     </div>
@@ -61,19 +61,19 @@ export function LogsEntryBody({
                                     )}
 
                                     {isValidation && isSuccess && (
-                                        <div className="bg-sage-tint/60 border border-sage-edge rounded-xl p-3.5 text-xs font-sans text-sage-950 space-y-1.5 shadow-2xs">
-                                            <div className="flex items-center gap-1.5 font-bold font-mono text-sage-800 uppercase tracking-wider text-[0.6875rem]">
+                                        <div className="border border-sage-edge rounded-xl p-3.5 text-xs font-sans text-sage-900 space-y-1.5 shadow-2xs">
+                                            <div className="flex items-center gap-1.5 font-bold text-sage-800 text-xs">
                                                 <CheckCircle2
                                                     size={13}
                                                     className="text-sage-600 shrink-0"
                                                 />
-                                                <span>Validation Gate Passed</span>
+                                                <span>Passed</span>
                                             </div>
                                             <div className="font-sans text-sage-900 text-xs">
                                                 {entry.validationSummary || entry.prompt}
                                             </div>
                                             {entry.actionTaken && (
-                                                <div className="text-[0.6875rem] font-mono text-sage-700 pt-0.5 flex items-center gap-1">
+                                                <div className="text-xs tabular-nums text-sage-700 pt-0.5 flex items-center gap-1">
                                                     <ArrowRight
                                                         size={11}
                                                         className="text-sage-600 shrink-0"
@@ -94,17 +94,17 @@ export function LogsEntryBody({
                                                     : 'bg-inset border-edge-strong text-ink-800'
                                             }`}
                                         >
-                                            <span className="font-bold uppercase tracking-wider text-[0.625rem] opacity-75 mr-2 font-mono">
-                                                [Step Status]
+                                            <span className="font-bold text-xs opacity-75 mr-2">
+                                                Result
                                             </span>
                                             {entry.validationSummary}
                                         </div>
                                     )}
 
                                     {entry.errors && entry.errors.length > 0 && (
-                                        <div className="bg-amber-50/80 border border-amber-300 rounded-xl p-3 text-xs font-sans text-amber-950 space-y-1">
-                                            <div className="font-bold flex items-center gap-1 text-[0.6875rem] text-amber-900 font-mono">
-                                                <AlertTriangle size={13} className="text-amber-700" />
+                                        <div className="bg-ember-tint border border-ember-edge rounded-xl p-3 text-xs font-sans text-ember-950 space-y-1">
+                                            <div className="font-bold flex items-center gap-1 text-xs text-ember-900 tabular-nums">
+                                                <AlertTriangle size={13} className="text-ember-700" />
                                                 <span>
                                                     Retry History ({entry.errors.length} retry backoff
                                                     event{entry.errors.length > 1 ? 's' : ''}):
@@ -118,7 +118,7 @@ export function LogsEntryBody({
                                                 return (
                                                     <div
                                                         key={eIdx}
-                                                        className="font-mono text-[0.6875rem] pl-4 text-amber-800"
+                                                        className="tabular-nums text-xs pl-4 text-ember-800"
                                                     >
                                                         • Attempt #{normalizedErr.attempt || eIdx + 1}{' '}
                                                         [{normalizedErr.timestamp || 'retry'}]:{' '}
@@ -133,22 +133,22 @@ export function LogsEntryBody({
                                         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-ink-600 bg-inset p-3 rounded-xl border border-edge-strong font-sans">
                                             <div>
                                                 Model:{' '}
-                                                <span className="text-ink-900 font-bold font-mono">
+                                                <span className="text-ink-900 font-bold tabular-nums">
                                                     {entry.modelUsed}
                                                 </span>
                                             </div>
                                             {entry.modelRole && (
                                                 <div>
                                                     Role:{' '}
-                                                    <span className="text-gold-ink font-bold uppercase font-mono">
+                                                    <span className="inline-block first-letter:uppercase text-gold-ink font-bold">
                                                         {entry.modelRole}
                                                     </span>
                                                 </div>
                                             )}
                                             {entry.modelSize && (
                                                 <div>
-                                                    Size Target:{' '}
-                                                    <span className="text-gold-ink font-bold uppercase font-mono">
+                                                    Size target:{' '}
+                                                    <span className="inline-block first-letter:uppercase text-gold-ink font-bold">
                                                         {entry.modelSize}
                                                     </span>
                                                 </div>
@@ -156,7 +156,7 @@ export function LogsEntryBody({
                                             {entry.provider && (
                                                 <div>
                                                     Provider:{' '}
-                                                    <span className="text-ink-800 uppercase font-bold">
+                                                    <span className="inline-block first-letter:uppercase text-ink-800 font-bold">
                                                         {entry.provider}
                                                     </span>
                                                 </div>
@@ -164,7 +164,7 @@ export function LogsEntryBody({
                                             {entry.stepTier && (
                                                 <div>
                                                     Tier:{' '}
-                                                    <span className="text-gold-ink font-bold font-mono">
+                                                    <span className="text-gold-ink font-bold tabular-nums">
                                                         {entry.stepTier}
                                                     </span>
                                                 </div>
@@ -172,7 +172,7 @@ export function LogsEntryBody({
                                             {entry.stepId && (
                                                 <div>
                                                     Step:{' '}
-                                                    <span className="text-ink-900 font-bold font-mono">
+                                                    <span className="text-ink-900 font-bold tabular-nums">
                                                         #{entry.stepId}
                                                         {entry.stepTitle ? ` (${entry.stepTitle})` : ''}
                                                     </span>
@@ -180,8 +180,8 @@ export function LogsEntryBody({
                                             )}
                                             {Boolean(p.maxTokens) && (
                                                 <div>
-                                                    Max Output:{' '}
-                                                    <span className="font-mono font-bold text-ink-800">
+                                                    Max output:{' '}
+                                                    <span className="tabular-nums font-bold text-ink-800">
                                                         {p.maxTokens?.toLocaleString()} tok
                                                     </span>
                                                 </div>
@@ -189,7 +189,7 @@ export function LogsEntryBody({
                                             {p.temperature !== undefined && (
                                                 <div>
                                                     Temp:{' '}
-                                                    <span className="font-mono font-bold text-ink-800">
+                                                    <span className="tabular-nums font-bold text-ink-800">
                                                         {p.temperature}
                                                     </span>
                                                 </div>
@@ -198,7 +198,7 @@ export function LogsEntryBody({
                                                 p.timeoutSeconds > 0 && (
                                                     <div>
                                                         Timeout:{' '}
-                                                        <span className="font-mono font-bold text-ink-800">
+                                                        <span className="tabular-nums font-bold text-ink-800">
                                                             {p.timeoutSeconds}s
                                                         </span>
                                                     </div>
@@ -206,7 +206,7 @@ export function LogsEntryBody({
                                             {p.thinking && p.thinking.enabled && (
                                                 <div className="text-plum-900 font-medium">
                                                     Thinking:{' '}
-                                                    <span className="font-mono font-bold text-plum-800">
+                                                    <span className="tabular-nums font-bold text-plum-800">
                                                         {p.thinking.budget} tok ({p.thinking.effort})
                                                     </span>
                                                 </div>
@@ -218,8 +218,8 @@ export function LogsEntryBody({
                                                             size={12}
                                                             className="text-sage-700"
                                                         />
-                                                        Sent Tokens:{' '}
-                                                        <span className="font-mono text-sage-800">
+                                                        Sent tokens:{' '}
+                                                        <span className="tabular-nums text-sage-800">
                                                             {entry.promptTokens.toLocaleString()}
                                                         </span>
                                                     </div>
@@ -229,8 +229,8 @@ export function LogsEntryBody({
                                             entry.thinkingTokens !== undefined ? (
                                                 <div className="flex items-center gap-1 text-plum-900 font-bold">
                                                     <Brain size={12} className="text-plum-600" />
-                                                    Thinking Tokens:{' '}
-                                                    <span className="font-mono text-plum-800">
+                                                    Thinking tokens:{' '}
+                                                    <span className="tabular-nums text-plum-800">
                                                         {entry.thinkingTokens.toLocaleString()}
                                                     </span>
                                                 </div>
@@ -238,21 +238,21 @@ export function LogsEntryBody({
                                               entry.reasoningTokensUsed !== undefined ? (
                                                 <div className="flex items-center gap-1 text-plum-900 font-bold">
                                                     <Brain size={12} className="text-plum-600" />
-                                                    Thinking Tokens:{' '}
-                                                    <span className="font-mono text-plum-800">
+                                                    Thinking tokens:{' '}
+                                                    <span className="tabular-nums text-plum-800">
                                                         {entry.reasoningTokensUsed.toLocaleString()}
                                                     </span>
                                                 </div>
                                             ) : null}
                                             {entry.responseTokens !== null &&
                                                 entry.responseTokens !== undefined && (
-                                                    <div className="flex items-center gap-1 text-blue-900 font-bold">
+                                                    <div className="flex items-center gap-1 text-azure-900 font-bold">
                                                         <MessageSquare
                                                             size={12}
-                                                            className="text-blue-600"
+                                                            className="text-azure-700"
                                                         />
-                                                        Response Tokens:{' '}
-                                                        <span className="font-mono text-blue-800">
+                                                        Response tokens:{' '}
+                                                        <span className="tabular-nums text-azure-800">
                                                             {entry.responseTokens.toLocaleString()}
                                                         </span>
                                                     </div>
@@ -265,7 +265,7 @@ export function LogsEntryBody({
                                                     <span className="text-ink-500 font-normal">
                                                         Total:
                                                     </span>{' '}
-                                                    <span className="font-mono text-ink-900 font-bold">
+                                                    <span className="tabular-nums text-ink-900 font-bold">
                                                         {(
                                                             entry.tokensUsed ??
                                                             (entry.promptTokens || 0) +
@@ -284,24 +284,26 @@ export function LogsEntryBody({
 
                                     {(entry.response || entry.responseSnippet) && (
                                         <div>
-                                            <div className="text-[0.625rem] text-ink-400 font-bold uppercase mb-1 flex items-center justify-between font-mono">
+                                            <div className="text-xs text-ink-400 font-bold mb-1 flex items-center justify-between">
                                                 <div className="flex items-center gap-1">
                                                     <CheckCircle2
                                                         size={11}
                                                         className="text-sage-600"
                                                     />{' '}
-                                                    Response Output Preview
+                                                    Response
                                                 </div>
                                                 <button
+                                                    type="button"
+                                                    aria-label="Open the response in a window"
                                                     onClick={() =>
                                                         openLogDetailModal('response', entry)
                                                     }
-                                                    className="text-[0.6875rem] text-blue-700 hover:text-blue-900 flex items-center gap-1 font-sans font-bold hover:underline cursor-pointer"
+                                                    className="text-xs text-azure-700 hover:text-azure-900 flex items-center gap-1 font-sans font-bold hover:underline cursor-pointer"
                                                 >
-                                                    Pop-up Response Window <Maximize2 size={11} />
+                                                    Open <Maximize2 size={11} />
                                                 </button>
                                             </div>
-                                            <div className="text-ink-800 text-xs bg-inset p-3 rounded-xl border border-edge-strong whitespace-pre-wrap break-words max-h-36 overflow-y-auto custom-scrollbar">
+                                            <div className="font-mono text-ink-800 text-xs bg-inset p-3 rounded-xl border border-edge-strong whitespace-pre-wrap break-words max-h-36 overflow-y-auto custom-scrollbar">
                                                 {entry.responseSnippet || entry.response}
                                             </div>
                                         </div>
@@ -309,18 +311,20 @@ export function LogsEntryBody({
 
                                     {entry.reasoningText && (
                                         <div>
-                                            <div className="text-[0.625rem] text-ink-400 font-bold uppercase mb-1 flex items-center justify-between font-mono">
+                                            <div className="text-xs text-ink-400 font-bold mb-1 flex items-center justify-between">
                                                 <div className="flex items-center gap-1">
                                                     <Brain size={11} className="text-gold-ink" />{' '}
-                                                    Model Reasoning / Thoughts
+                                                    Thinking
                                                 </div>
                                                 <button
+                                                    type="button"
+                                                    aria-label="Open the thinking in a window"
                                                     onClick={() =>
                                                         openLogDetailModal('thinking', entry)
                                                     }
-                                                    className="text-[0.6875rem] text-plum-700 hover:text-plum-900 flex items-center gap-1 font-sans font-bold hover:underline cursor-pointer"
+                                                    className="text-xs text-plum-700 hover:text-plum-900 flex items-center gap-1 font-sans font-bold hover:underline cursor-pointer"
                                                 >
-                                                    Pop-up Thinking Window <Maximize2 size={11} />
+                                                    Open <Maximize2 size={11} />
                                                 </button>
                                             </div>
                                             <details className="group bg-inset p-3 rounded-xl border border-edge-strong">
@@ -335,7 +339,7 @@ export function LogsEntryBody({
                                                         className="transform transition-transform group-open:rotate-180 text-ink-400"
                                                     />
                                                 </summary>
-                                                <div className="text-ink-700 text-xs whitespace-pre-wrap max-h-60 overflow-y-auto custom-scrollbar border-t border-edge-strong pt-2 leading-relaxed font-mono">
+                                                <div className="font-mono text-ink-700 text-xs whitespace-pre-wrap max-h-60 overflow-y-auto custom-scrollbar border-t border-edge-strong pt-2 leading-relaxed">
                                                     {entry.reasoningText}
                                                 </div>
                                             </details>
@@ -345,12 +349,12 @@ export function LogsEntryBody({
                                     {!isDelay && (entry.prompt || entry.systemPrompt) && (
                                         <div className="space-y-2 pt-1 border-t border-edge-strong">
                                             <div className="flex items-center justify-between">
-                                                <div className="text-[0.625rem] text-ink-400 font-bold uppercase font-mono flex items-center gap-1">
+                                                <div className="text-xs text-ink-400 font-bold flex items-center gap-1">
                                                     <ArrowUpRight
                                                         size={11}
                                                         className="text-sage-600"
                                                     />{' '}
-                                                    Sent Context &amp; Prompts
+                                                    Sent prompt
                                                     {entry.promptTokens !== null &&
                                                         entry.promptTokens !== undefined && (
                                                             <span className="text-sage-800 font-bold ml-1">
@@ -360,22 +364,23 @@ export function LogsEntryBody({
                                                         )}
                                                 </div>
                                                 <button
+                                                    type="button"
+                                                    aria-label="Open the prompt in a window"
                                                     onClick={() =>
                                                         openLogDetailModal('prompt', entry)
                                                     }
-                                                    className="text-[0.6875rem] text-sage-700 hover:text-sage-900 flex items-center gap-1 font-sans font-bold hover:underline cursor-pointer"
+                                                    className="text-xs text-sage-700 hover:text-sage-900 flex items-center gap-1 font-sans font-bold hover:underline cursor-pointer"
                                                 >
-                                                    Pop-up Prompt Window <Maximize2 size={11} />
+                                                    Open <Maximize2 size={11} />
                                                 </button>
                                             </div>
                                             {entry.finalSystemPrompt &&
                                                 entry.finalSystemPrompt !== entry.systemPrompt && (
                                                     <div>
-                                                        <div className="text-[0.625rem] text-ink-400 font-bold uppercase mb-1 font-mono">
-                                                            Effective System Prompt (With Injected
-                                                            Directives)
+                                                        <div className="text-xs text-ink-400 font-bold mb-1">
+                                                            System prompt as sent
                                                         </div>
-                                                        <div className="text-ink-700 whitespace-pre-wrap max-h-28 overflow-y-auto bg-inset p-3 rounded-xl border border-edge-strong custom-scrollbar text-xs leading-relaxed">
+                                                        <div className="font-mono text-ink-700 whitespace-pre-wrap max-h-28 overflow-y-auto bg-inset p-3 rounded-xl border border-edge-strong custom-scrollbar text-xs leading-relaxed">
                                                             {entry.finalSystemPrompt}
                                                         </div>
                                                     </div>
@@ -385,20 +390,20 @@ export function LogsEntryBody({
                                                     entry.finalSystemPrompt ===
                                                         entry.systemPrompt) && (
                                                     <div>
-                                                        <div className="text-[0.625rem] text-ink-400 font-bold uppercase mb-1 font-mono">
-                                                            System Prompt
+                                                        <div className="text-xs text-ink-400 font-bold mb-1">
+                                                            System prompt
                                                         </div>
-                                                        <div className="text-ink-700 whitespace-pre-wrap max-h-28 overflow-y-auto bg-inset p-3 rounded-xl border border-edge-strong custom-scrollbar text-xs leading-relaxed">
+                                                        <div className="font-mono text-ink-700 whitespace-pre-wrap max-h-28 overflow-y-auto bg-inset p-3 rounded-xl border border-edge-strong custom-scrollbar text-xs leading-relaxed">
                                                             {entry.systemPrompt}
                                                         </div>
                                                     </div>
                                                 )}
                                             {entry.prompt && (
                                                 <div>
-                                                    <div className="text-[0.625rem] text-ink-400 font-bold uppercase mb-1 font-mono">
-                                                        User Prompt
+                                                    <div className="text-xs text-ink-400 font-bold mb-1">
+                                                        User prompt
                                                     </div>
-                                                    <div className="text-ink-800 whitespace-pre-wrap max-h-40 overflow-y-auto bg-inset p-3 rounded-xl border border-edge-strong text-xs custom-scrollbar leading-relaxed">
+                                                    <div className="font-mono text-ink-800 whitespace-pre-wrap max-h-40 overflow-y-auto bg-inset p-3 rounded-xl border border-edge-strong text-xs custom-scrollbar leading-relaxed">
                                                         {entry.prompt}
                                                     </div>
                                                 </div>

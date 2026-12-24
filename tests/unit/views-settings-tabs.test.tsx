@@ -316,15 +316,15 @@ describe('Phase 5G: SettingsView across all 5 tabs', () => {
         expect(container.textContent).toContain('Settings');
         expect(container.textContent).toContain('AI service');
         act(() => {
-            findButton('Advanced: Multi-Model Pipeline Routing').click();
+            findButton('Advanced: multi-model pipeline routing').click();
         });
-        expect(container.textContent).toContain('Embedding Provider (RAG)');
+        expect(container.textContent).toContain('Embedding provider (RAG)');
 
         // Tab 2: Pipeline Settings
         act(() => {
             findButton('Pipeline Settings').click();
         });
-        expect(container.textContent).toContain('AI Slop & Naming Audit');
+        expect(container.textContent).toContain('AI slop & naming audit');
         const reviewChoices = Array.from(
             container.querySelectorAll<HTMLInputElement>('[role="radiogroup"][aria-label="Pipeline Review Agents"] input')
         );

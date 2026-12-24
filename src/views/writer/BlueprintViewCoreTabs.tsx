@@ -38,8 +38,8 @@ export function BlueprintViewCoreTabs({
                             <div className="space-y-4">
                                 <div className="bg-inset p-4 rounded-xl border border-edge-strong">
                                     <div className="flex items-center justify-between mb-1.5">
-                                        <span className="text-xs font-mono font-bold uppercase text-ink-500">
-                                            Objective / Dramatic Goal
+                                        <span className="text-xs font-bold text-ink-500">
+                                            Objective / dramatic goal
                                         </span>
                                         <EditButton
                                             title="Objective / Goal"
@@ -68,8 +68,8 @@ export function BlueprintViewCoreTabs({
 
                                 <div className="bg-inset p-4 rounded-xl border border-edge-strong">
                                     <div className="flex items-center justify-between mb-1.5">
-                                        <span className="text-xs font-mono font-bold uppercase text-ink-500 flex items-center gap-1.5">
-                                            <ListPlus size={13} className="text-gold-ink" /> Scene Events & Plot Points
+                                        <span className="text-xs font-bold text-ink-500 flex items-center gap-1.5">
+                                            <ListPlus size={13} className="text-gold-ink" /> Scene events & plot points
                                         </span>
                                         <EditButton
                                             title="Scene Events & Plot Points"
@@ -98,9 +98,9 @@ export function BlueprintViewCoreTabs({
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     <div className="bg-inset p-4 rounded-xl border border-edge-strong">
                                         <div className="flex items-center justify-between mb-2">
-                                            <span className="text-xs font-mono font-bold uppercase text-ink-500 flex items-center gap-1.5">
-                                                <TrendingUp size={13} className="text-gold-ink" /> Stakes Shift (Start ➔
-                                                End)
+                                            <span className="text-xs font-bold text-ink-500 flex items-center gap-1.5">
+                                                <TrendingUp size={13} className="text-gold-ink" /> Stakes shift (start ➔
+                                                end)
                                             </span>
                                             <EditButton
                                                 title="Stakes Shift"
@@ -123,7 +123,7 @@ export function BlueprintViewCoreTabs({
                                                 }
                                             />
                                         </div>
-                                        <div className="flex flex-wrap items-center gap-2 text-sm font-mono font-bold text-ink-900">
+                                        <div className="flex flex-wrap items-center gap-2 text-sm tabular-nums font-bold text-ink-900">
                                             <span className="bg-surface px-2.5 py-1 rounded-lg border border-edge flex items-center gap-1.5">
                                                 <span
                                                     className={parsedVS.start_state ? '' : 'italic font-normal text-ink-400'}
@@ -178,8 +178,8 @@ export function BlueprintViewCoreTabs({
 
                                     <div className="bg-inset p-4 rounded-xl border border-edge-strong">
                                         <div className="flex items-center justify-between mb-1.5">
-                                            <span className="text-xs font-mono font-bold uppercase text-ink-500 flex items-center gap-1.5">
-                                                <LogOut size={13} className="text-ink-400" /> Exit Hook
+                                            <span className="text-xs font-bold text-ink-500 flex items-center gap-1.5">
+                                                <LogOut size={13} className="text-ink-400" /> Exit hook
                                             </span>
                                             <EditButton
                                                 title="Exit Hook"
@@ -205,8 +205,8 @@ export function BlueprintViewCoreTabs({
 
                                 <div className="bg-inset p-4 rounded-xl border border-edge-strong space-y-2.5">
                                     <div className="flex items-center justify-between">
-                                        <span className="text-xs font-mono font-bold uppercase text-ink-500 flex items-center gap-1.5">
-                                            <Layers size={13} className="text-gold-ink" /> Active Threads &amp; Collision
+                                        <span className="text-xs font-bold text-ink-500 flex items-center gap-1.5">
+                                            <Layers size={13} className="text-gold-ink" /> Active threads &amp; collision
                                         </span>
                                         <EditButton
                                             title="Thread Collision"
@@ -229,7 +229,7 @@ export function BlueprintViewCoreTabs({
                                             {currentScene.active_thread_ids.map((tid, tIdx) => (
                                                 <span
                                                     key={tIdx}
-                                                    className="text-xs font-mono font-bold bg-surface border border-edge-strong px-2 py-0.5 rounded-full text-ink-800"
+                                                    className="text-xs tabular-nums font-bold bg-surface border border-edge-strong px-2 py-0.5 rounded-full text-ink-800"
                                                 >
                                                     {tid}
                                                 </span>
@@ -241,7 +241,7 @@ export function BlueprintViewCoreTabs({
                                         <ul className="space-y-1 text-xs text-ink-800 font-serif">
                                             {currentScene.thread_storylines.map((ts, tsIdx) => (
                                                 <li key={tsIdx}>
-                                                    <span className="font-mono font-bold text-ink-900">
+                                                    <span className="font-sans tabular-nums font-bold text-ink-900">
                                                         {ts.thread_id}:
                                                     </span>{' '}
                                                     {ts.scene_storyline}
@@ -251,7 +251,7 @@ export function BlueprintViewCoreTabs({
                                     ) : null}
                                     {currentScene.thread_weaving_notes ? (
                                         <p className="text-xs text-ink-700 font-serif leading-relaxed border-t border-edge-soft pt-2">
-                                            <span className="font-mono font-bold uppercase text-ink-500 mr-1.5">
+                                            <span className="font-sans font-bold text-ink-500 mr-1.5">
                                                 Collision:
                                             </span>
                                             {currentScene.thread_weaving_notes}
@@ -273,7 +273,7 @@ export function BlueprintViewCoreTabs({
                                     return (
                                         <div key={item.field} className="p-4 bg-inset rounded-xl border border-edge-strong">
                                             <div className="flex items-center justify-between mb-1.5">
-                                                <span className={`text-xs font-mono font-bold uppercase ${item.accent}`}>
+                                                <span className={`text-xs font-bold ${item.accent}`}>
                                                     {item.label}
                                                 </span>
                                                 <EditButton
@@ -305,8 +305,8 @@ export function BlueprintViewCoreTabs({
                             <div className="space-y-4">
                                 <div className="bg-inset p-4 rounded-xl border border-edge-strong">
                                     <div className="flex items-center justify-between mb-1.5">
-                                        <span className="text-xs font-mono font-bold uppercase text-ink-500 flex items-center gap-1.5">
-                                            <Compass size={13} className="text-gold-ink" /> Staging &amp; Atmosphere
+                                        <span className="text-xs font-bold text-ink-500 flex items-center gap-1.5">
+                                            <Compass size={13} className="text-gold-ink" /> Staging &amp; atmosphere
                                         </span>
                                         <EditButton
                                             title="Staging & Atmosphere"
@@ -334,8 +334,8 @@ export function BlueprintViewCoreTabs({
 
                                 <div className="bg-inset p-4 rounded-xl border border-edge-strong space-y-2">
                                     <div className="flex items-center justify-between">
-                                        <span className="text-xs font-mono font-bold uppercase text-ink-500 flex items-center gap-1.5">
-                                            <Layers size={13} className="text-gold-ink" /> Scene Dynamics
+                                        <span className="text-xs font-bold text-ink-500 flex items-center gap-1.5">
+                                            <Layers size={13} className="text-gold-ink" /> Scene dynamics
                                         </span>
                                         <EditButton
                                             title="Scene Dynamics"
@@ -359,7 +359,7 @@ export function BlueprintViewCoreTabs({
                                         {modalityHand.map((mod, mIdx) => (
                                             <span
                                                 key={mIdx}
-                                                className="inline-flex items-center gap-1 text-xs font-semibold text-gold-ink bg-gold-tint border border-gold-edge px-2.5 py-1 rounded-full font-mono"
+                                                className="inline-flex items-center gap-1 text-xs font-semibold text-gold-ink bg-gold-tint border border-gold-edge px-2.5 py-1 rounded-full tabular-nums"
                                             >
                                                 <span>{mod}</span>
                                                 <button
@@ -394,7 +394,7 @@ export function BlueprintViewCoreTabs({
                                                     });
                                                 }
                                             }}
-                                            className="text-xs font-mono bg-surface border border-dashed border-edge-strong text-ink-700 rounded-full px-2.5 py-1 outline-none cursor-pointer"
+                                            className="text-xs tabular-nums bg-surface border border-dashed border-edge-strong text-ink-700 rounded-full px-2.5 py-1 outline-none cursor-pointer"
                                         >
                                             <option value="">+ Add Dynamic</option>
                                             {allModalityNames
@@ -419,7 +419,7 @@ export function BlueprintViewCoreTabs({
                                         return (
                                             <div key={item.field} className="p-4 bg-inset rounded-xl border border-edge-strong">
                                                 <div className="flex items-center justify-between mb-1.5">
-                                                    <span className="text-xs font-mono font-bold uppercase text-ink-500">
+                                                    <span className="text-xs font-bold text-ink-500">
                                                         {item.label}
                                                     </span>
                                                     <EditButton

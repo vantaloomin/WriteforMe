@@ -6,7 +6,7 @@
 
 import React from 'react';
 import { VIEW_LABELS } from '@/config';
-import { AlertTriangle, Cpu, FileText, Radio, Sparkles, Workflow } from '@/components';
+import { AlertTriangle, Cpu, FileText, Paintbrush, Radio, Workflow } from '@/components';
 import { SettingsAppearanceTab, SettingsDangerTab } from './SettingsAppearanceDangerTabs';
 import { SettingsAudioDramaTab } from './SettingsAudioDramaTab';
 import { SettingsModelsTab } from './SettingsModelsTab';
@@ -74,7 +74,7 @@ export const SettingsView: React.FC<SettingsViewProps> = (props) => {
                             : 'text-ink-600 hover:text-ink-900 hover:bg-mist-200/60'
                     }`}
                 >
-                    <Radio size={14} className={settingsTab === 'audio_drama' ? 'text-amber-300' : 'text-gold-ink'} />
+                    <Radio size={14} className={settingsTab === 'audio_drama' ? 'text-btn-accent' : 'text-gold-ink'} />
                     <span>Audio Drama</span>
                 </button>
                 <button
@@ -86,7 +86,7 @@ export const SettingsView: React.FC<SettingsViewProps> = (props) => {
                             : 'text-ink-600 hover:text-ink-900 hover:bg-mist-200/60'
                     }`}
                 >
-                    <Sparkles size={14} />
+                    <Paintbrush size={14} />
                     <span>Appearance</span>
                 </button>
                 <button
@@ -95,7 +95,7 @@ export const SettingsView: React.FC<SettingsViewProps> = (props) => {
                     className={`min-w-0 whitespace-nowrap min-h-[2.375rem] py-2 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
                         settingsTab === 'danger'
                             ? 'bg-rose-600 text-white shadow-2xs'
-                            : 'text-blush-700 hover:text-blush-900 hover:bg-blush-tint/60'
+                            : 'text-blush-700 hover:text-blush-900 hover:bg-blush-tint'
                     }`}
                 >
                     <AlertTriangle size={14} />

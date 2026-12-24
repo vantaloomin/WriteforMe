@@ -200,8 +200,8 @@ export function SceneRow({
                     <div
                         className={
                             isStructure
-                                ? 'w-8 h-8 rounded-full bg-mist-100 border border-edge-strong flex items-center justify-center text-xs font-bold font-mono text-ink-700 shrink-0 mt-0.5'
-                                : 'w-8 h-8 rounded-full bg-mist-100 border border-edge-strong flex items-center justify-center text-xs font-bold text-ink-700 shrink-0 font-mono'
+                                ? 'w-8 h-8 rounded-full bg-mist-100 border border-edge-strong flex items-center justify-center text-xs font-bold text-ink-700 shrink-0 mt-0.5'
+                                : 'w-8 h-8 rounded-full bg-mist-100 border border-edge-strong flex items-center justify-center text-xs font-bold text-ink-700 shrink-0 tabular-nums'
                         }
                     >
                         {s.number || `${sequence.number || seqIdx + 1}.${si + 1}`}
@@ -261,7 +261,7 @@ export function SceneRow({
                                     enableNarrativeLenses ? '' : 'opacity-80'
                                 }`}
                             >
-                                <span className="text-xs font-mono uppercase text-ink-500 font-bold">
+                                <span className="text-xs text-ink-500 font-bold">
                                     Lens:
                                 </span>
                                 <SceneLensSelect
@@ -280,7 +280,7 @@ export function SceneRow({
 
                         <div className="flex items-start gap-1.5 text-xs text-ink-800 font-medium">
                             <div className="flex-1 min-w-0">
-                                <span className="text-ink-500 font-bold uppercase font-mono text-xs mr-1.5">
+                                <span className="text-ink-500 font-bold text-xs mr-1.5">
                                     Objective:
                                 </span>
                                 <span className={objectiveText ? '' : 'italic text-ink-400'}>
@@ -353,17 +353,17 @@ export function SceneRow({
 
                         {isStructure && s.causality && (
                             <div className="text-xs text-ember-900 italic bg-ember-tint p-2 rounded-lg border border-ember-edge mt-1">
-                                <span className="font-bold text-ember-800 uppercase not-italic font-mono text-xs mr-1">
+                                <span className="font-bold text-ember-800 not-italic text-xs mr-1">
                                     Causality ({s.causality.interaction_type || 'interaction'}):
                                 </span>
                                 {s.causality.justification || s.causality.rationale}
                             </div>
                         )}
                         {(s.surface_activity || s.the_hinge_moment) && (
-                            <div className="text-xs bg-gold-tint/25 border border-gold-edge/50 p-2.5 rounded-lg mt-1.5 space-y-1">
+                            <div className="text-xs border border-gold-edge p-2.5 rounded-lg mt-1.5 space-y-1">
                                 {s.surface_activity && (
                                     <div className="text-ink-800">
-                                        <span className="font-bold text-gold-ink font-mono text-[0.625rem] uppercase mr-1">
+                                        <span className="font-bold text-gold-ink text-xs mr-1">
                                             Activity:
                                         </span>
                                         <span className="font-serif">{s.surface_activity}</span>
@@ -371,8 +371,8 @@ export function SceneRow({
                                 )}
                                 {s.the_hinge_moment && (
                                     <div className="text-ink-800">
-                                        <span className="font-bold text-gold-ink font-mono text-[0.625rem] uppercase mr-1">
-                                            Hinge Moment:
+                                        <span className="font-bold text-gold-ink text-xs mr-1">
+                                            Hinge moment:
                                         </span>
                                         <span className="font-serif italic">
                                             {s.the_hinge_moment}

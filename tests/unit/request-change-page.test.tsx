@@ -133,7 +133,7 @@ describe('the plan', () => {
         expect(text).toContain('Change scene 1.1 · The Page');
         expect(text).toContain('Keys at the door.');
         expect(text).toContain('He leaves the key on the table.');
-        expect(text).toContain('Maren lies about the Scene Events.');
+        expect(text).toContain('Maren lies about the scene events.');
         expect(text).not.toMatch(/MODIFY_SCENE|scene_events|\*\*/);
         expect(text).not.toContain('Copy it.');
     });
@@ -159,9 +159,9 @@ describe('the plan', () => {
     it('opens the fields it changes, with the others folded', () => {
         render({ ...withPlan(change()), expandedDirectiveActions: { 0: true } });
         const open = [...container.querySelectorAll('li textarea')].filter((el) => !el.closest('details'));
-        expect(open.map((el) => el.getAttribute('aria-label'))).toEqual(['Exit Hook']);
+        expect(open.map((el) => el.getAttribute('aria-label'))).toEqual(['Exit hook']);
         const folded = [...container.querySelectorAll('li details textarea')].map((el) => el.getAttribute('aria-label'));
-        expect(folded).toContain('Scene Events');
+        expect(folded).toContain('Scene events');
         click(button('Remove'));
         expect(props.handleRemoveDirectiveAction).toHaveBeenCalledWith(0);
     });
@@ -193,7 +193,7 @@ describe('the plan', () => {
         const folded = labels('li details dt');
         expect(folded).toContain('Objective');
         expect(labels('li dt').filter((label) => !folded.includes(label))).toEqual([
-            'Place', 'Scene Events', 'POV Character', 'Setting', 'Characters'
+            'Place', 'Scene events', 'POV character', 'Setting', 'Characters'
         ]);
     });
 

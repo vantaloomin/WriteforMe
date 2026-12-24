@@ -4,7 +4,7 @@
  * incident, value-state shift, surprises & reversals, and arc generation.
  */
 
-import { FoldedSection, EditButton, Shuffle, Sparkles } from '@/components';
+import { FoldedSection, EditButton, Shuffle } from '@/components';
 import { parseMarkdown } from '@/utils';
 import type { DashboardViewProps } from './dashboardTypes';
 
@@ -39,7 +39,6 @@ export function DashboardMacroArc({
                                 disabled={loading}
                                 className="text-xs bg-btn hover:bg-btn-hover text-btn-ink font-bold px-4 py-2 rounded-xl flex items-center gap-1.5 transition-all shadow-sm active:scale-95 disabled:opacity-50 self-start sm:self-auto"
                             >
-                                <Sparkles size={13} className="text-amber-300 fill-current" />{' '}
                                 {story.core_thematic_argument ||
                                 story.starting_value_state ||
                                 (story.character_arcs && story.character_arcs.length > 0)
@@ -67,11 +66,10 @@ export function DashboardMacroArc({
                             <div className="space-y-5 pt-1">
                                 {/* Core Thematic Argument */}
                                 {story.core_thematic_argument && (
-                                    <div className="p-5 bg-gold-tint/40 rounded-xl border border-gold-edge space-y-2">
+                                    <div className="p-5 rounded-xl border border-gold-edge space-y-2">
                                         <div className="flex justify-between items-center">
-                                            <span className="text-xs font-bold text-gold-ink uppercase tracking-wider font-mono flex items-center gap-1.5">
-                                                <Sparkles size={12} className="text-amber-500" />{' '}
-                                                Core Thematic Argument (Philosophical Thesis)
+                                            <span className="text-xs font-bold text-gold-ink flex items-center gap-1.5">
+                                                Core thematic argument (philosophical thesis)
                                             </span>
                                             <EditButton
                                                 title="Core Thematic Argument"
@@ -99,8 +97,8 @@ export function DashboardMacroArc({
                                 {story.inciting_incident && (
                                     <div className="p-4 sm:p-5 bg-inset rounded-xl border border-edge-strong space-y-2">
                                         <div className="flex justify-between items-center">
-                                            <span className="text-xs font-bold text-ink-500 uppercase tracking-wider font-mono">
-                                                Inciting Incident (Catalytic Disruption)
+                                            <span className="text-xs font-bold text-ink-500">
+                                                Inciting incident (catalytic disruption)
                                             </span>
                                             <EditButton
                                                 title="Inciting Incident"
@@ -133,9 +131,9 @@ export function DashboardMacroArc({
                                         {story.starting_value_state && (
                                             <div className="p-4 sm:p-5 bg-inset rounded-xl border border-edge-strong space-y-2">
                                                 <div className="flex justify-between items-center">
-                                                    <span className="text-xs font-bold text-blush-700 uppercase tracking-wider font-mono flex items-center gap-1.5">
-                                                        <span className="w-2 h-2 rounded-full bg-blush-500" />{' '}
-                                                        Starting Value State
+                                                    <span className="text-xs font-bold text-blush-700 flex items-center gap-1.5">
+                                                        <span className="w-2 h-2 rounded-full bg-blush-600" />{' '}
+                                                        Starting value state
                                                     </span>
                                                     <EditButton
                                                         title="Starting Value State"
@@ -161,9 +159,9 @@ export function DashboardMacroArc({
                                         {story.ending_value_state && (
                                             <div className="p-4 sm:p-5 bg-inset rounded-xl border border-edge-strong space-y-2">
                                                 <div className="flex justify-between items-center">
-                                                    <span className="text-xs font-bold text-sage-700 uppercase tracking-wider font-mono flex items-center gap-1.5">
-                                                        <span className="w-2 h-2 rounded-full bg-sage-500" />{' '}
-                                                        Ending Value State
+                                                    <span className="text-xs font-bold text-sage-700 flex items-center gap-1.5">
+                                                        <span className="w-2 h-2 rounded-full bg-sage-600" />{' '}
+                                                        Ending value state
                                                     </span>
                                                     <EditButton
                                                         title="Ending Value State"
@@ -193,9 +191,9 @@ export function DashboardMacroArc({
                                 {story.major_surprises_and_twists && (
                                     <div className="p-4 sm:p-5 bg-inset rounded-xl border border-edge-strong space-y-2">
                                         <div className="flex justify-between items-center">
-                                            <span className="text-xs font-bold text-gold-ink uppercase tracking-wider font-mono flex items-center gap-1.5">
+                                            <span className="text-xs font-bold text-gold-ink flex items-center gap-1.5">
                                                 <Shuffle size={12} className="text-gold-ink" />{' '}
-                                                Major Surprises &amp; Reversals
+                                                Major surprises &amp; reversals
                                             </span>
                                             <EditButton
                                                 title="Major Surprises & Reversals"
@@ -231,8 +229,8 @@ export function DashboardMacroArc({
                                         {typeof story.counterforce_engine === 'string' && story.counterforce_engine.trim() && (
                                             <div className="p-4 sm:p-5 bg-inset rounded-xl border border-edge-strong space-y-2">
                                                 <div className="flex justify-between items-center">
-                                                    <span className="text-xs font-bold text-ink-500 uppercase tracking-wider font-mono">
-                                                        Active Counter-Force
+                                                    <span className="text-xs font-bold text-ink-500">
+                                                        Active counter-force
                                                     </span>
                                                     <EditButton
                                                         title="Active Counter-Force"
@@ -261,8 +259,8 @@ export function DashboardMacroArc({
                                         {typeof story.foundational_payoffs === 'string' && story.foundational_payoffs.trim() && (
                                             <div className="p-4 sm:p-5 bg-inset rounded-xl border border-edge-strong space-y-2">
                                                 <div className="flex justify-between items-center">
-                                                    <span className="text-xs font-bold text-ink-500 uppercase tracking-wider font-mono">
-                                                        Foundational Payoffs
+                                                    <span className="text-xs font-bold text-ink-500">
+                                                        Foundational payoffs
                                                     </span>
                                                     <EditButton
                                                         title="Foundational Payoffs"

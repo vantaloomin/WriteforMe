@@ -367,7 +367,7 @@ export function DashboardFolioSidebar({
                         {story.editorial_harness?.summary && (
                             <div
                                 onClick={() => setView('editorial')}
-                                className="p-2.5 rounded-xl bg-inset border border-edge-soft flex items-center justify-between text-[0.6875rem] font-mono text-ink-600 cursor-pointer hover:border-gold transition-colors"
+                                className="p-2.5 rounded-xl bg-inset border border-edge-soft flex items-center justify-between text-xs tabular-nums text-ink-600 cursor-pointer hover:border-gold transition-colors"
                             >
                                 <span>
                                     {isInspectorMode ? 'D_total:' : 'Divergence:'}{' '}

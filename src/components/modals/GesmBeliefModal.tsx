@@ -64,15 +64,15 @@ export const GesmBeliefModal: React.FC<GesmBeliefModalProps> = ({
                 <div className="p-5 space-y-4 max-h-[70vh] overflow-y-auto custom-scrollbar">
                     <div className="grid grid-cols-2 gap-3">
                         <div className="space-y-1">
-                            <label className="text-[0.625rem] font-mono uppercase text-ink-600 font-bold">
-                                Holder Agent
+                            <label className="text-xs text-ink-600 font-bold">
+                                Holder agent
                             </label>
                             <select
                                 value={editingBeliefModal.holder_id}
                                 onChange={(e) =>
                                     setEditingBeliefModal((prev) => ({ ...prev, holder_id: e.target.value }))
                                 }
-                                className="w-full text-xs font-mono bg-inset border border-edge rounded-lg px-2.5 py-1.5 text-ink-900 focus:outline-none focus:border-gold-ink"
+                                className="w-full text-xs bg-inset border border-edge rounded-lg px-2.5 py-1.5 text-ink-900 focus:outline-none focus:border-gold-ink"
                             >
                                 <option value="meta_reader">Reader (Dramatic Irony)</option>
                                 {(story.cast || []).map((c) => (
@@ -83,7 +83,7 @@ export const GesmBeliefModal: React.FC<GesmBeliefModalProps> = ({
                             </select>
                         </div>
                         <div className="space-y-1">
-                            <label className="text-[0.625rem] font-mono uppercase text-ink-600 font-bold">
+                            <label className="text-xs text-ink-600 font-bold">
                                 Proposition
                             </label>
                             <select
@@ -91,7 +91,7 @@ export const GesmBeliefModal: React.FC<GesmBeliefModalProps> = ({
                                 onChange={(e) =>
                                     setEditingBeliefModal((prev) => ({ ...prev, proposition_id: e.target.value }))
                                 }
-                                className="w-full text-xs font-mono bg-inset border border-edge rounded-lg px-2.5 py-1.5 text-ink-900 focus:outline-none focus:border-gold-ink"
+                                className="w-full text-xs bg-inset border border-edge rounded-lg px-2.5 py-1.5 text-ink-900 focus:outline-none focus:border-gold-ink"
                             >
                                 {propositionsList.map((p) => (
                                     <option key={p.id} value={p.id}>
@@ -104,15 +104,15 @@ export const GesmBeliefModal: React.FC<GesmBeliefModalProps> = ({
 
                     <div className="grid grid-cols-2 gap-3">
                         <div className="space-y-1">
-                            <label className="text-[0.625rem] font-mono uppercase text-ink-600 font-bold">
-                                Epistemic Stance
+                            <label className="text-xs text-ink-600 font-bold">
+                                Epistemic stance
                             </label>
                             <select
                                 value={editingBeliefModal.stance}
                                 onChange={(e) =>
                                     setEditingBeliefModal((prev) => ({ ...prev, stance: e.target.value }))
                                 }
-                                className="w-full text-xs font-mono bg-inset border border-edge rounded-lg px-2.5 py-1.5 text-ink-900 focus:outline-none focus:border-gold-ink"
+                                className="w-full text-xs bg-inset border border-edge rounded-lg px-2.5 py-1.5 text-ink-900 focus:outline-none focus:border-gold-ink"
                             >
                                 <option value="BELIEVES_TRUE">BELIEVES_TRUE (Firm Conviction)</option>
                                 <option value="SUSPECTS_TRUE">SUSPECTS_TRUE (Leaning / Gut Feeling)</option>
@@ -122,7 +122,7 @@ export const GesmBeliefModal: React.FC<GesmBeliefModalProps> = ({
                             </select>
                         </div>
                         <div className="space-y-1">
-                            <label className="text-[0.625rem] font-mono uppercase text-ink-600 font-bold">
+                            <label className="text-xs text-ink-600 font-bold">
                                 Confidence: {Math.round(editingBeliefModal.confidence * 100)}%
                             </label>
                             <input
@@ -144,15 +144,15 @@ export const GesmBeliefModal: React.FC<GesmBeliefModalProps> = ({
 
                     <div className="grid grid-cols-2 gap-3">
                         <div className="space-y-1">
-                            <label className="text-[0.625rem] font-mono uppercase text-ink-600 font-bold">
-                                Source Type
+                            <label className="text-xs text-ink-600 font-bold">
+                                Source type
                             </label>
                             <select
                                 value={editingBeliefModal.source_type}
                                 onChange={(e) =>
                                     setEditingBeliefModal((prev) => ({ ...prev, source_type: e.target.value }))
                                 }
-                                className="w-full text-xs font-mono bg-inset border border-edge rounded-lg px-2.5 py-1.5 text-ink-900 focus:outline-none focus:border-gold-ink"
+                                className="w-full text-xs bg-inset border border-edge rounded-lg px-2.5 py-1.5 text-ink-900 focus:outline-none focus:border-gold-ink"
                             >
                                 <option value="DIRECT_OBSERVATION">DIRECT_OBSERVATION (Witnessed directly)</option>
                                 <option value="TOLD_BY_AGENT">TOLD_BY_AGENT (Hearsay / Confession)</option>
@@ -161,15 +161,15 @@ export const GesmBeliefModal: React.FC<GesmBeliefModalProps> = ({
                             </select>
                         </div>
                         <div className="space-y-1">
-                            <label className="text-[0.625rem] font-mono uppercase text-ink-600 font-bold">
-                                Source Agent (if told)
+                            <label className="text-xs text-ink-600 font-bold">
+                                Source agent (if told)
                             </label>
                             <select
                                 value={editingBeliefModal.source_agent_id || ''}
                                 onChange={(e) =>
                                     setEditingBeliefModal((prev) => ({ ...prev, source_agent_id: e.target.value }))
                                 }
-                                className="w-full text-xs font-mono bg-inset border border-edge rounded-lg px-2.5 py-1.5 text-ink-900 focus:outline-none focus:border-gold-ink"
+                                className="w-full text-xs bg-inset border border-edge rounded-lg px-2.5 py-1.5 text-ink-900 focus:outline-none focus:border-gold-ink"
                             >
                                 <option value="">None / Direct</option>
                                 {(story.cast || []).map((c) => (
@@ -183,8 +183,8 @@ export const GesmBeliefModal: React.FC<GesmBeliefModalProps> = ({
 
                     <div className="grid grid-cols-2 gap-3">
                         <div className="space-y-1">
-                            <label className="text-[0.625rem] font-mono uppercase text-ink-600 font-bold">
-                                Acquired At Scene
+                            <label className="text-xs text-ink-600 font-bold">
+                                Acquired at scene
                             </label>
                             <input
                                 type="text"
@@ -196,12 +196,12 @@ export const GesmBeliefModal: React.FC<GesmBeliefModalProps> = ({
                                     }))
                                 }
                                 placeholder="1.1"
-                                className="w-full text-xs font-mono bg-inset border border-edge rounded-lg px-2.5 py-1.5 text-ink-900 focus:outline-none focus:border-gold-ink"
+                                className="w-full text-xs bg-inset border border-edge rounded-lg px-2.5 py-1.5 text-ink-900 focus:outline-none focus:border-gold-ink"
                             />
                         </div>
                         <div className="space-y-1">
-                            <label className="text-[0.625rem] font-mono uppercase text-ink-600 font-bold">
-                                Invalidated At (Optional)
+                            <label className="text-xs text-ink-600 font-bold">
+                                Invalidated at (optional)
                             </label>
                             <input
                                 type="text"
@@ -213,7 +213,7 @@ export const GesmBeliefModal: React.FC<GesmBeliefModalProps> = ({
                                     }))
                                 }
                                 placeholder="leave blank if active"
-                                className="w-full text-xs font-mono bg-inset border border-edge rounded-lg px-2.5 py-1.5 text-ink-900 focus:outline-none focus:border-gold-ink"
+                                className="w-full text-xs bg-inset border border-edge rounded-lg px-2.5 py-1.5 text-ink-900 focus:outline-none focus:border-gold-ink"
                             />
                         </div>
                     </div>

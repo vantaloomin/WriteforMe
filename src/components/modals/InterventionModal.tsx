@@ -39,7 +39,7 @@ export function InterventionModal({
                 <div className="p-4 border-b border-blush-edge flex justify-between items-center bg-blush-tint">
                     <h3 className="text-base font-bold text-blush-950 flex items-center gap-2">
                         <AlertTriangle size={18} className="text-ember-600 animate-pulse" />
-                        Review Intervention: <span className="text-blush-700 font-mono text-xs">{tierName} Failed</span>
+                        Review Intervention: <span className="font-sans text-blush-700 tabular-nums text-xs">{tierName} Failed</span>
                     </h3>
                     <button
                         onClick={onCancel}
@@ -51,8 +51,8 @@ export function InterventionModal({
 
                 <div className="flex-1 p-6 overflow-y-auto space-y-5 text-sm text-ink-700 bg-surface">
                     <div className="bg-ember-tint border border-ember-edge p-4 rounded-xl">
-                        <p className="text-ember-900 font-semibold mb-1 text-xs uppercase tracking-wider">
-                            Escalation Threshold Reached
+                        <p className="text-ember-900 font-semibold mb-1 text-xs">
+                            Escalation threshold reached
                         </p>
                         <p className="text-xs text-ember-800 leading-relaxed">
                             The generative agent failed to pass the reviewer&apos;s validation after 4 attempts (including model escalation).
@@ -61,9 +61,9 @@ export function InterventionModal({
                     </div>
 
                     <div>
-                        <h4 className="font-bold text-xs uppercase tracking-wider text-ink-800 mb-2 flex items-center gap-1.5">
+                        <h4 className="font-bold text-xs text-ink-800 mb-2 flex items-center gap-1.5">
                             <AlertCircle size={14} className="text-blush-600" />
-                            Reviewer Objections:
+                            Reviewer objections:
                         </h4>
                         <ul className="space-y-2 bg-inset p-4 rounded-xl border border-edge-strong text-xs font-light max-h-48 overflow-y-auto">
                             {deviationReasons && deviationReasons.length > 0 ? (
@@ -84,8 +84,8 @@ export function InterventionModal({
 
                     <div className="space-y-3">
                         <div className="flex justify-between items-center">
-                            <h4 className="font-bold text-xs uppercase tracking-wider text-ink-800">
-                                Generated XML Output
+                            <h4 className="font-bold text-xs text-ink-800">
+                                Generated XML output
                             </h4>
                             <button
                                 onClick={() => setShowEditor(!showEditor)}
@@ -103,7 +103,7 @@ export function InterventionModal({
                                     onChange={(e) => setEditedOutput(e.target.value)}
                                     placeholder="Paste or edit XML here..."
                                 />
-                                <span className="text-[0.625rem] text-ink-500 mt-1 italic font-mono">
+                                <span className="text-xs text-ink-500 mt-1 italic">
                                     Warning: Ensure XML tag structure matches expectations.
                                 </span>
                             </div>

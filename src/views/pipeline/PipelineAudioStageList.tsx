@@ -102,10 +102,10 @@ export const PipelineAudioStageList: React.FC<PipelineAudioStageListProps> = ({
     return (
                 <div className="lg:col-span-5 space-y-4">
                     <div className="flex items-center justify-between px-1">
-                        <span className="text-xs font-bold font-mono uppercase tracking-wider text-ink-500">
-                            Audio Production Pipeline
+                        <span className="text-xs font-bold text-ink-500">
+                            Audio production pipeline
                         </span>
-                        <span className="text-xs font-mono font-semibold text-gold-ink">5 Audio Stages</span>
+                        <span className="text-xs tabular-nums font-semibold text-gold-ink">5 Audio Stages</span>
                     </div>
 
                     {audioStagesMeta.map((st) => {
@@ -128,16 +128,16 @@ export const PipelineAudioStageList: React.FC<PipelineAudioStageListProps> = ({
                                 key={st.id}
                                 className={`p-4 rounded-2xl border transition-all shadow-2xs ${
                                     isActive
-                                        ? 'border-gold bg-gold-tint/20 ring-2 ring-gold/20'
+                                        ? 'border-gold ring-2 ring-gold/20'
                                         : stState === 'done'
-                                          ? 'bg-surface border-sage-edge/70'
+                                          ? 'bg-surface border-sage-edge'
                                           : 'bg-surface border-edge'
                                 }`}
                             >
                                 <div className="flex items-start justify-between gap-2 mb-2">
                                     <div className="flex items-center gap-2 min-w-0">
                                         <span
-                                            className={`w-6 h-6 rounded-full font-mono font-bold text-xs flex items-center justify-center border shrink-0 ${
+                                            className={`w-6 h-6 rounded-full tabular-nums font-bold text-xs flex items-center justify-center border shrink-0 ${
                                                 stState === 'done'
                                                     ? 'bg-sage-tint text-sage-800 border-sage-edge'
                                                     : 'bg-gold-tint text-gold-ink border-gold-edge'
@@ -151,7 +151,7 @@ export const PipelineAudioStageList: React.FC<PipelineAudioStageListProps> = ({
                                         </h4>
                                     </div>
                                     <span
-                                        className={`text-[0.625rem] font-mono uppercase px-2 py-0.5 rounded-full font-bold border shrink-0 ${badge.cls}`}
+                                        className={`text-xs px-2 py-0.5 rounded-full font-bold border shrink-0 ${badge.cls}`}
                                     >
                                         {badge.text}
                                     </span>
@@ -161,7 +161,7 @@ export const PipelineAudioStageList: React.FC<PipelineAudioStageListProps> = ({
 
                                 {chunkPct !== null && audioAutopilotProgress && (
                                     <div className="space-y-1 mb-2.5">
-                                        <div className="flex items-center justify-between text-[0.6875rem] font-mono text-ink-500">
+                                        <div className="flex items-center justify-between text-xs tabular-nums text-ink-500">
                                             <span>
                                                 Chunk {audioAutopilotProgress.chunkCurrent}/
                                                 {audioAutopilotProgress.chunkTotal}
@@ -188,15 +188,15 @@ export const PipelineAudioStageList: React.FC<PipelineAudioStageListProps> = ({
                                     </div>
                                 )}
 
-                                <div className="flex items-center justify-between text-xs pt-2 border-t border-edge-subtle/50">
-                                    <span className="text-ink-400 font-mono text-[0.6875rem] truncate">
+                                <div className="flex items-center justify-between text-xs pt-2 border-t border-edge">
+                                    <span className="text-ink-400 tabular-nums text-xs truncate">
                                         {st.footerLeft}
                                     </span>
                                     {st.actionLabel && st.onAction && (
                                         <button
                                             type="button"
                                             onClick={st.onAction}
-                                            className="text-gold-ink hover:underline font-semibold flex items-center gap-1 text-[0.6875rem] cursor-pointer shrink-0"
+                                            className="text-gold-ink hover:underline font-semibold flex items-center gap-1 text-xs cursor-pointer shrink-0"
                                         >
                                             <span>{st.actionLabel}</span>
                                             <ChevronRight size={11} />

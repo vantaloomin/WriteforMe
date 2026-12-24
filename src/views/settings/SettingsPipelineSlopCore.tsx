@@ -52,11 +52,11 @@ export function SettingsPipelineSlopCore({
         <>
                 <div className="space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-                        <label className="block text-xs font-bold text-ink-700 uppercase tracking-wider font-mono">
-                            AI Slop &amp; Naming Audit
+                        <label className="block text-xs font-bold text-ink-700">
+                            AI slop &amp; naming audit
                         </label>
                         <div className="flex flex-wrap items-center gap-2">
-                            <label className="cursor-pointer px-2.5 py-1.5 rounded-lg text-[0.6875rem] font-bold bg-surface hover:bg-lift border border-edge-strong text-ink-800 flex items-center gap-1.5 transition-all">
+                            <label className="cursor-pointer px-2.5 py-1.5 rounded-lg text-xs font-bold bg-surface hover:bg-lift border border-edge-strong text-ink-800 flex items-center gap-1.5 transition-all">
                                 <Upload size={12} />
                                 <span>Import JSON</span>
                                 <input
@@ -74,7 +74,7 @@ export function SettingsPipelineSlopCore({
                             <button
                                 type="button"
                                 onClick={handleExportSlopJson}
-                                className="px-2.5 py-1.5 rounded-lg text-[0.6875rem] font-bold bg-surface hover:bg-lift border border-edge-strong text-ink-800 flex items-center gap-1.5 transition-all cursor-pointer"
+                                className="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-surface hover:bg-lift border border-edge-strong text-ink-800 flex items-center gap-1.5 transition-all cursor-pointer"
                             >
                                 <Download size={12} />
                                 <span>Export JSON</span>
@@ -91,7 +91,7 @@ export function SettingsPipelineSlopCore({
                                         onConfirm: handleResetSlopConfig
                                     });
                                 }}
-                                className="px-2.5 py-1.5 rounded-lg text-[0.6875rem] font-bold text-gold-ink hover:text-[#6B4F20] border border-edge hover:border-gold/40 bg-inset transition-colors cursor-pointer"
+                                className="px-2.5 py-1.5 rounded-lg text-xs font-bold text-gold-ink hover:text-[#6B4F20] border border-edge hover:border-gold/40 bg-inset transition-colors cursor-pointer"
                             >
                                 Restore Defaults
                             </button>
@@ -121,7 +121,7 @@ export function SettingsPipelineSlopCore({
                         />
                         <div>
                             <div className="text-xs font-bold text-ink-900">Enable AI Slop Audit</div>
-                            <div className="text-[0.6875rem] text-ink-500 mt-0.5">
+                            <div className="text-xs text-ink-500 mt-0.5">
                                 Scan drafts, inject audit into Polish, &amp; gate Surgical Editor.
                             </div>
                         </div>
@@ -140,7 +140,7 @@ export function SettingsPipelineSlopCore({
                             }
                         />
                         {stockNamesMode !== 'off' && (
-                            <div className="text-[0.6875rem] text-ink-500">{STOCK_NAMES_HELP[stockNamesMode]}</div>
+                            <div className="text-xs text-ink-500">{STOCK_NAMES_HELP[stockNamesMode]}</div>
                         )}
                     </div>
 
@@ -158,7 +158,7 @@ export function SettingsPipelineSlopCore({
                         />
                         <div>
                             <div className="text-xs font-bold text-ink-900">Real-Name Bank</div>
-                            <div className="text-[0.6875rem] text-ink-500 mt-0.5">
+                            <div className="text-xs text-ink-500 mt-0.5">
                                 Offer real names for the story&apos;s time and place, and flag made-up ones.
                             </div>
                         </div>
@@ -184,7 +184,7 @@ export function SettingsPipelineSlopCore({
                                         role="radio"
                                         aria-checked={active}
                                         onClick={() => setEmDashMode(opt.id)}
-                                        className={`flex-1 whitespace-nowrap px-2 py-1 rounded text-[0.6875rem] font-bold transition-all cursor-pointer ${
+                                        className={`flex-1 whitespace-nowrap px-2 py-1 rounded text-xs font-bold transition-all cursor-pointer ${
                                             active ? 'bg-btn text-btn-ink shadow-2xs' : 'text-ink-600 hover:text-ink-900'
                                         }`}
                                     >
@@ -194,7 +194,7 @@ export function SettingsPipelineSlopCore({
                             })}
                         </div>
                         {(slopConfig?.emDashMode || 'density') === 'density' && (
-                            <label className="flex flex-wrap items-center gap-1.5 text-[0.6875rem] text-ink-500">
+                            <label className="flex flex-wrap items-center gap-1.5 text-xs text-ink-500">
                                 <span>Up to</span>
                                 <input
                                     type="number"
@@ -208,7 +208,7 @@ export function SettingsPipelineSlopCore({
                                             emDashMaxPer1k: n
                                         }));
                                     }}
-                                    className="w-14 bg-surface border border-edge-strong rounded px-1.5 py-0.5 text-center text-xs font-mono text-ink-900"
+                                    className="w-14 bg-surface border border-edge-strong rounded px-1.5 py-0.5 text-center text-xs tabular-nums text-ink-900"
                                 />
                                 <span>per 1,000 words</span>
                             </label>

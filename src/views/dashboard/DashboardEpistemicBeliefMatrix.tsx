@@ -36,12 +36,12 @@ export function DashboardEpistemicBeliefMatrix({
         <>
                                                 {/* Character Belief Matrix */}
                                                 <div className="space-y-1.5 pt-1">
-                                                    <div className="text-[0.625rem] font-mono uppercase text-ink-400 tracking-wider font-semibold">
-                                                        Active Character Beliefs (
+                                                    <div className="text-xs text-ink-400 font-semibold">
+                                                        Active character beliefs (
                                                         {activeBeliefs.length}):
                                                     </div>
                                                     {activeBeliefs.length === 0 ? (
-                                                        <p className="text-[0.6875rem] font-mono text-ink-400 italic">
+                                                        <p className="text-xs tabular-nums text-ink-400 italic">
                                                             No characters or reader currently hold
                                                             an active belief on this proposition at
                                                             Scene {epistemicScrubberCoord}.
@@ -71,7 +71,7 @@ export function DashboardEpistemicBeliefMatrix({
                                                                                 {isReader ? (
                                                                                     <Eye
                                                                                         size={11}
-                                                                                        className="text-purple-600 shrink-0 mt-1"
+                                                                                        className="text-plum-700 shrink-0 mt-1"
                                                                                     />
                                                                                 ) : (
                                                                                     <User
@@ -112,7 +112,7 @@ export function DashboardEpistemicBeliefMatrix({
                                                                                             epistemicScrubberCoord
                                                                                         )
                                                                                     }
-                                                                                    className="p-1 text-ink-400 hover:text-rose-600 transition-colors"
+                                                                                    className="p-1 text-ink-400 hover:text-blush-600 transition-colors"
                                                                                     title="Invalidate belief at current scene"
                                                                                     aria-label="Invalidate belief at current scene"
                                                                                 >
@@ -123,19 +123,19 @@ export function DashboardEpistemicBeliefMatrix({
                                                                             </div>
                                                                         </div>
 
-                                                                        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[0.625rem] font-mono">
+                                                                        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs tabular-nums">
                                                                             <span
                                                                                 className={`px-1.5 py-0.5 rounded font-bold ${
                                                                                     b.stance ===
                                                                                     'BELIEVES_TRUE'
-                                                                                        ? 'bg-emerald-500/10 text-emerald-700'
+                                                                                        ? 'bg-sage-tint text-sage-800'
                                                                                         : b.stance ===
                                                                                             'SUSPECTS_TRUE'
-                                                                                          ? 'bg-sky-500/10 text-sky-700'
+                                                                                          ? 'bg-azure-tint text-azure-800'
                                                                                           : b.stance ===
                                                                                               'DOUBTS'
-                                                                                            ? 'bg-amber-500/10 text-amber-700'
-                                                                                            : 'bg-rose-500/10 text-rose-700'
+                                                                                            ? 'bg-ember-tint text-ember-800'
+                                                                                            : 'bg-blush-tint text-blush-800'
                                                                                 }`}
                                                                             >
                                                                                 {b.stance}
@@ -164,7 +164,7 @@ export function DashboardEpistemicBeliefMatrix({
                                                                             />
                                                                         </div>
 
-                                                                        <div className="text-[0.625rem] font-mono text-ink-400 flex items-center justify-between">
+                                                                        <div className="text-xs tabular-nums text-ink-400 flex items-center justify-between">
                                                                             <span>
                                                                                 Source:{' '}
                                                                                 {b.source_type ||

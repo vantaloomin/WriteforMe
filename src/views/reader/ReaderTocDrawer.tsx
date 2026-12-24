@@ -143,7 +143,7 @@ export function ReaderTocDrawer({
                                         );
                                     }
                                 }}
-                                className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-gold-tint border border-gold-edge text-gold-ink font-semibold text-xs shadow-xs hover:bg-gold-tint/80 active:scale-98 transition-all cursor-pointer"
+                                className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-gold-tint border border-gold-edge text-gold-ink font-semibold text-xs shadow-xs hover:border-gold active:scale-98 transition-all cursor-pointer"
                                 title={
                                     isAnyAudioPlaying
                                         ? 'Pause / Stop playing audio'
@@ -160,7 +160,7 @@ export function ReaderTocDrawer({
                                         <Play size={13} className="fill-current text-gold-ink ml-0.5" />
                                         <span>Listen from Start</span>
                                         {savedCount > 0 && (
-                                            <span className="text-[0.625rem] font-mono opacity-75">
+                                            <span className="text-xs tabular-nums opacity-75">
                                                 ({savedCount}/{playableList.length} saved)
                                             </span>
                                         )}
@@ -225,7 +225,7 @@ export function ReaderTocDrawer({
                                     <div className="flex items-center gap-1.5 shrink-0 ml-2">
                                         {chSavedCount > 0 && (
                                             <span
-                                                className="text-[0.59375rem] font-mono px-1.5 py-0.5 rounded bg-sage-tint text-sage-800 border border-sage-edge"
+                                                className="text-xs tabular-nums px-1.5 py-0.5 rounded bg-sage-tint text-sage-800 border border-sage-edge"
                                                 title={`${chSavedCount} of ${chProseScenes.length} scenes saved offline`}
                                             >
                                                 {chSavedCount}/{chProseScenes.length}
@@ -283,7 +283,7 @@ export function ReaderTocDrawer({
                                                 </button>
                                             )}
                                         {ch.totalWords > 0 && (
-                                            <span className="text-[0.625rem] font-mono opacity-60">
+                                            <span className="text-xs tabular-nums opacity-60">
                                                 {ch.totalWords.toLocaleString()}w
                                             </span>
                                         )}
@@ -303,7 +303,7 @@ export function ReaderTocDrawer({
                                         return (
                                             <div
                                                 key={scIdx}
-                                                className="w-full text-left px-2.5 py-1 rounded-lg text-[0.6875rem] flex items-center justify-between hover:bg-wash opacity-80 hover:opacity-100 transition-all group"
+                                                className="w-full text-left px-2.5 py-1 rounded-lg text-xs flex items-center justify-between hover:bg-wash opacity-80 hover:opacity-100 transition-all group"
                                             >
                                                 <button
                                                     type="button"
@@ -330,7 +330,7 @@ export function ReaderTocDrawer({
                                                 </button>
                                                 <div className="flex items-center gap-1.5 shrink-0 ml-1.5">
                                                     {sc.wordCount > 0 && (
-                                                        <span className="text-[0.59375rem] font-mono opacity-50">
+                                                        <span className="text-xs tabular-nums opacity-50">
                                                             {sc.wordCount.toLocaleString()}w
                                                         </span>
                                                     )}
@@ -366,14 +366,14 @@ export function ReaderTocDrawer({
                                                                         );
                                                                     }
                                                                 }}
-                                                                className={`flex items-center gap-1 px-1.5 py-0.5 rounded text-[0.59375rem] font-mono font-bold transition-all cursor-pointer ${
+                                                                className={`flex items-center gap-1 px-1.5 py-0.5 rounded text-xs tabular-nums font-bold transition-all cursor-pointer ${
                                                                     isAnyAudioPlaying
-                                                                        ? 'bg-gold-tint text-gold-ink border border-gold-edge hover:bg-gold-tint/80'
+                                                                        ? 'bg-gold-tint text-gold-ink border border-gold-edge hover:border-gold'
                                                                         : scAudioStatus === 'ready'
                                                                           ? 'bg-sage-tint text-sage-800 border border-sage-edge hover:bg-sage-tint-strong'
                                                                           : scAudioStatus ===
                                                                               'stale'
-                                                                            ? 'bg-amber-500/10 text-amber-700 border border-amber-500/30 hover:bg-amber-500/20'
+                                                                            ? 'bg-ember-tint text-ember-800 border border-ember-edge hover:bg-amber-500/20'
                                                                             : 'text-ink-500 hover:text-gold-ink hover:bg-wash-strong opacity-75 group-hover:opacity-100'
                                                                 }`}
                                                                 title={

@@ -3,7 +3,7 @@
  * Workspace card top bar: pane switcher, split-view toggle, auto-write, and the stale-prose bar.
  */
 
-import { AlertTriangle, Compass, FileText, Layers, RefreshCw, Wand2, X } from '@/components';
+import { AlertTriangle, Compass, FileText, Layers, PenTool, RefreshCw, X } from '@/components';
 import { SCENE_MOVED_REASON } from '@/domain/story';
 import { countWords } from '@/utils';
 import type { WriterProseRecord, WriterProseStaleInfo, WriterViewProps } from './writerTypes';
@@ -110,7 +110,7 @@ export function WriterWorkspaceBar({
                             <span>Manuscript</span>
                             {formattedWordBadge && (
                                 <span
-                                    className={`text-[0.625rem] font-mono px-1.5 py-0.2 rounded-full ${
+                                    className={`text-xs tabular-nums px-1.5 py-0.2 rounded-full ${
                                         sceneWorkspaceTab === 'manuscript' && !isSceneSplitView
                                             ? 'bg-gold-tint text-gold-ink'
                                             : 'bg-mist-200 text-ink-600'
@@ -160,9 +160,9 @@ export function WriterWorkspaceBar({
                                 type="button"
                                 onClick={() => handleCascadeSceneToProse(selectedSequence, selectedScene)}
                                 disabled={loading}
-                                className="bg-surface hover:bg-lift border border-ember-edge text-ink-900 px-2.5 py-1 rounded-lg text-[0.6875rem] font-bold flex items-center gap-1 disabled:opacity-50 cursor-pointer"
+                                className="bg-surface hover:bg-lift border border-ember-edge text-ink-900 px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 disabled:opacity-50 cursor-pointer"
                             >
-                                <Wand2 size={11} className="w-3 h-3 text-gold-ink" /> Patch Prose
+                                <PenTool size={11} className="w-3 h-3 text-gold-ink" /> Patch Prose
                             </button>
                             <button
                                 type="button"
@@ -172,14 +172,14 @@ export function WriterWorkspaceBar({
                                     })
                                 }
                                 disabled={loading}
-                                className="bg-surface hover:bg-lift border border-ember-edge text-ink-900 px-2.5 py-1 rounded-lg text-[0.6875rem] font-bold flex items-center gap-1 disabled:opacity-50 cursor-pointer"
+                                className="bg-surface hover:bg-lift border border-ember-edge text-ink-900 px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 disabled:opacity-50 cursor-pointer"
                             >
                                 <RefreshCw size={11} className="w-3 h-3" /> Re-Write
                             </button>
                             <button
                                 type="button"
                                 onClick={() => handleDismissStaleProse(selectedSequence, selectedScene)}
-                                className="text-ember-800 hover:text-ember-950 p-1 rounded-lg hover:bg-ember-edge/20 cursor-pointer"
+                                className="text-ember-800 hover:text-ember-950 p-1 rounded-lg hover:bg-ember-edge cursor-pointer"
                                 aria-label="Dismiss"
                                 title="Dismiss"
                             >

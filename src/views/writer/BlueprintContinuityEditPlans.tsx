@@ -22,8 +22,8 @@ export function BlueprintContinuityEditPlans({
                                 {/* Editable Plot Commitments */}
                                 <div className="space-y-2">
                                     <div className="flex items-center justify-between">
-                                        <label className="text-xs font-mono font-bold uppercase text-ink-600">
-                                            Planned Plot Commitments ({sceneBlueprintDraft.plot_commitments.length})
+                                        <label className="text-xs font-bold text-ink-600">
+                                            Planned plot commitments ({sceneBlueprintDraft.plot_commitments.length})
                                         </label>
                                         <button
                                             type="button"
@@ -37,7 +37,7 @@ export function BlueprintContinuityEditPlans({
                                                         : prev
                                                 )
                                             }
-                                            className="text-xs font-bold text-gold-ink bg-gold-tint/60 border border-gold-edge px-2.5 py-1 rounded-lg flex items-center gap-1 cursor-pointer"
+                                            className="text-xs font-bold text-gold-ink border border-gold-edge px-2.5 py-1 rounded-lg flex items-center gap-1 cursor-pointer"
                                         >
                                             <Plus size={12} /> Add Commitment
                                         </button>
@@ -183,8 +183,8 @@ export function BlueprintContinuityEditPlans({
                                 {/* Editable Relationship Transformations */}
                                 <div className="space-y-2">
                                     <div className="flex items-center justify-between">
-                                        <label className="text-xs font-mono font-bold uppercase text-ink-600">
-                                            Planned Relationship Transformations (
+                                        <label className="text-xs font-bold text-ink-600">
+                                            Planned relationship transformations (
                                             {sceneBlueprintDraft.relationship_changes.length})
                                         </label>
                                         <button

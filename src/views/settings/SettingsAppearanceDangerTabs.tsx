@@ -92,8 +92,8 @@ export const SettingsAppearanceTab: React.FC<SettingsAppearanceTabProps> = ({
             {/* Story Art Style & Visual Aesthetics */}
             <div className="pt-6 border-t border-edge-strong space-y-4">
                 <div className="flex justify-between items-center">
-                    <label className="block text-xs font-bold text-ink-700 uppercase tracking-wider font-mono">
-                        Story Art Style &amp; Visual Aesthetics
+                    <label className="block text-xs font-bold text-ink-700">
+                        Story art style &amp; visual aesthetics
                     </label>
                 </div>
                 <p className="text-xs text-ink-500">
@@ -103,7 +103,7 @@ export const SettingsAppearanceTab: React.FC<SettingsAppearanceTabProps> = ({
 
                 {/* Story Style Dropdown */}
                 <div className="pt-2">
-                    <label className="block text-xs font-bold text-ink-700 mb-1 font-mono">Story Art Style</label>
+                    <label className="block text-xs font-bold text-ink-700 mb-1 tabular-nums">Story Art Style</label>
                     <div className="relative">
                         <select
                             value={resolvedStyleId}
@@ -155,8 +155,8 @@ export const SettingsAppearanceTab: React.FC<SettingsAppearanceTabProps> = ({
 
                 {/* Custom Styles Manager */}
                 <div className="pt-2 space-y-3">
-                    <label className="block text-xs font-bold text-ink-700 uppercase tracking-wider font-mono">
-                        Add Custom Image Style
+                    <label className="block text-xs font-bold text-ink-700">
+                        Add custom image style
                     </label>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                         <input
@@ -194,8 +194,8 @@ export const SettingsAppearanceTab: React.FC<SettingsAppearanceTabProps> = ({
                     </button>
                     {customImageStyles.length > 0 && (
                         <div className="space-y-1.5 pt-2">
-                            <label className="text-[0.625rem] font-bold text-ink-400 uppercase font-mono">
-                                Manage Custom Styles
+                            <label className="text-xs font-bold text-ink-400">
+                                Manage custom styles
                             </label>
                             <div className="flex flex-col gap-1.5">
                                 {customImageStyles.map((s) => (
@@ -242,8 +242,8 @@ export const SettingsDangerTab: React.FC<SettingsDangerTabProps> = ({
         <div className="bg-surface p-6 md:p-8 rounded-2xl border border-edge space-y-6 shadow-sm animate-fade-in">
             {/* Danger Zone & Data Export */}
             <div className="space-y-4">
-                <label className="block text-xs font-bold text-ink-500 uppercase tracking-wider font-mono mb-2">
-                    Database Backup &amp; Danger Zone
+                <label className="block text-xs font-bold text-ink-500 mb-2">
+                    Database backup &amp; danger zone
                 </label>
                 <div className="bg-surface border border-edge rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>

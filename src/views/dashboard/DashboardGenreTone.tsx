@@ -37,8 +37,8 @@ export function DashboardGenreTone({
                             {/* Primary Narrative Engine */}
                             <div className="p-4 sm:p-5 bg-inset rounded-xl border border-edge-strong space-y-2">
                                 <div className="flex justify-between items-center">
-                                    <span className="text-xs font-bold text-ink-400 uppercase tracking-wider font-mono">
-                                        Primary Narrative Engine / Sub-Genre
+                                    <span className="text-xs font-bold text-ink-400">
+                                        Primary narrative engine / sub-genre
                                     </span>
                                     <EditButton
                                         title="Genre / Narrative Engine"
@@ -82,8 +82,8 @@ export function DashboardGenreTone({
                                     {parsedGenre.playedStraight && (
                                         <div className="p-4 sm:p-5 bg-inset rounded-xl border border-edge-strong space-y-2">
                                             <div className="flex justify-between items-center">
-                                                <span className="text-xs font-bold text-sage-700 uppercase tracking-wider font-mono flex items-center gap-1.5">
-                                                    🎯 Convention Played Straight
+                                                <span className="text-xs font-bold text-sage-700 flex items-center gap-1.5">
+                                                    Convention played straight
                                                 </span>
                                                 <EditButton
                                                     title="Convention Played Straight"
@@ -117,8 +117,8 @@ export function DashboardGenreTone({
                                     {parsedGenre.ruthlesslySubverted && (
                                         <div className="p-4 sm:p-5 bg-inset rounded-xl border border-edge-strong space-y-2">
                                             <div className="flex justify-between items-center">
-                                                <span className="text-xs font-bold text-amber-700 uppercase tracking-wider font-mono flex items-center gap-1.5">
-                                                    ⚡ Convention Ruthlessly Subverted
+                                                <span className="text-xs font-bold text-ember-700 flex items-center gap-1.5">
+                                                    Convention ruthlessly subverted
                                                 </span>
                                                 <EditButton
                                                     title="Convention Ruthlessly Subverted"
@@ -156,8 +156,8 @@ export function DashboardGenreTone({
                             {parsedGenre.boundaries && (
                                 <div className="p-4 sm:p-5 bg-inset rounded-xl border border-edge-strong space-y-2">
                                     <div className="flex justify-between items-center">
-                                        <span className="text-xs font-bold text-blush-700 uppercase tracking-wider font-mono flex items-center gap-1.5">
-                                            📐 Universe Rules &amp; Inviolable Constraints
+                                        <span className="text-xs font-bold text-blush-700 flex items-center gap-1.5">
+                                            Universe rules &amp; inviolable constraints
                                         </span>
                                         <EditButton
                                             title="Universe Rules & Constraints"
@@ -198,8 +198,8 @@ export function DashboardGenreTone({
                             {/* Authorial Triangulation */}
                             <div className="p-4 sm:p-5 bg-inset rounded-xl border border-edge-strong space-y-2">
                                 <div className="flex justify-between items-center">
-                                    <span className="text-xs font-bold text-ink-400 uppercase tracking-wider font-mono">
-                                        Authorial Triangulation (Stylistic Blend)
+                                    <span className="text-xs font-bold text-ink-400">
+                                        Authorial triangulation (stylistic blend)
                                     </span>
                                     <EditButton
                                         title="Authorial Triangulation / Mood"
@@ -243,8 +243,8 @@ export function DashboardGenreTone({
                             {parsedTone.sensoryDirective && (
                                 <div className="p-4 sm:p-5 bg-inset rounded-xl border border-edge-strong space-y-2">
                                     <div className="flex justify-between items-center">
-                                        <span className="text-xs font-bold text-ink-400 uppercase tracking-wider font-mono">
-                                            Sensory Directive &amp; Performer&apos;s Lens
+                                        <span className="text-xs font-bold text-ink-400">
+                                            Sensory directive &amp; performer&apos;s lens
                                         </span>
                                         <EditButton
                                             title="Sensory Directive"

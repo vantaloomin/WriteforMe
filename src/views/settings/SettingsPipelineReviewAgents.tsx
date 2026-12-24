@@ -32,7 +32,7 @@ export function SettingsPipelineReviewAgents({
     return (
             <div className="p-4 bg-inset border border-edge-strong rounded-xl space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-                    <span className="text-xs font-bold text-ink-900 uppercase tracking-wider font-mono">
+                    <span className="text-xs font-bold text-ink-900">
                         {REVIEW_TITLE}
                     </span>
                     <ChoiceBar

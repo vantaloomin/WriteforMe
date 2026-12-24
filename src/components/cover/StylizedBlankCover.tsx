@@ -6,7 +6,7 @@
 import { prefersReducedMotion } from '@/config';
 import type React from 'react';
 import { useEffect, useLayoutEffect, useRef } from 'react';
-import { Sparkles } from '@/components/icons';
+import { Shuffle } from '@/components/icons';
 import { UI_DELAYS_MS } from '@/config';
 import { getAdaptiveCoverTypography, getCoverStyleIndex } from '@/domain/story';
 import { useDebounce } from '@/hooks/useDebounce';
@@ -113,7 +113,7 @@ function CoverComposition({
             className="absolute top-2 right-2 z-20 p-1.5 rounded-full bg-black/20 hover:bg-black/50 text-white/80 hover:text-white backdrop-blur-xs opacity-0 group-hover:opacity-100 transition-opacity shadow-sm"
             title="Cycle Typography & Orientation"
         >
-            <Sparkles size={11} />
+            <Shuffle size={11} />
         </button>
     ) : null;
 

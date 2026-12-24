@@ -1,6 +1,6 @@
-# Story Board
+# Board
 
-The Story Board is the outline as a grid: one tab over from Story Outline, same story, nothing
+The Board is the outline as a grid: one tab over from Outline, same story, nothing
 stored twice.
 
 - **Columns** are the sequences of the story's form (`docs/STORY_FORMS.md`), under their acts. A
@@ -19,7 +19,7 @@ stored twice.
 - The dot on a card is filled once the scene has prose. A card with a dashed edge has a title
   and no plan yet.
 - A card opens the scene in the same reader the outline uses, so edits there save the same way,
-  and **Write** opens it in the Scene Studio.
+  and **Write** opens it in Scenes.
 
 ## Where it lives
 

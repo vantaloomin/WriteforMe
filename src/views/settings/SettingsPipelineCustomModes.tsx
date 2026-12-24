@@ -3,7 +3,7 @@
  * Custom narrative modes: list, edit, delete, and the icon picker.
  */
 
-import { Check, ChevronDown, Edit3, Icon, Plus, Trash2, X } from '@/components';
+import { Check, ChevronDown, Edit3, Icon, Plus, Switch, Trash2, X } from '@/components';
 import { AVAILABLE_ICONS } from '@/config';
 import type { SettingsPipelineTabProps } from './settingsTypes';
 
@@ -45,43 +45,16 @@ export function SettingsPipelineCustomModes({
     handleDeleteCustomMode,
     handleSaveCustomMode,
     handleCancelEditCustomMode,
-    showToast,
 }: SettingsPipelineCustomModesProps) {
     return (
             <div className="pt-6 border-t border-edge-strong space-y-4">
                 <div className="flex justify-between items-center">
                     <div>
-                        <label className="block text-xs font-bold text-ink-700 uppercase tracking-wider font-mono">
-                            Narrative Pacing Lenses
+                        <label className="block text-xs font-bold text-ink-700">
+                            Narrative pacing lenses
                         </label>
                     </div>
-                    <button
-                        type="button"
-                        onClick={() => {
-                            const nextVal = !enableNarrativeLenses;
-                            setEnableNarrativeLenses(nextVal);
-                            showToast(
-                                nextVal
-                                    ? 'Narrative lenses enabled.'
-                                    : 'Narrative lenses disabled for text generation.',
-                                nextVal ? 'success' : 'info'
-                            );
-                        }}
-                        className={`relative inline-flex h-7 w-12 items-center rounded-full transition-colors cursor-pointer p-0.5 ${
-                            enableNarrativeLenses ? 'bg-btn' : 'bg-mist-300'
-                        }`}
-                        title={
-                            enableNarrativeLenses
-                                ? 'Click to temporarily disable narrative lenses'
-                                : 'Click to enable narrative lenses'
-                        }
-                    >
-                        <span
-                            className={`inline-block h-5 w-5 transform rounded-full bg-surface transition-transform shadow-sm ${
-                                enableNarrativeLenses ? 'translate-x-5' : 'translate-x-1'
-                            }`}
-                        />
-                    </button>
+                    <Switch checked={enableNarrativeLenses} onChange={setEnableNarrativeLenses} name="Narrative Pacing Lenses" />
                 </div>
                 <p className="text-xs text-ink-500">
                     {enableNarrativeLenses
@@ -91,8 +64,8 @@ export function SettingsPipelineCustomModes({
 
                 <div className="pt-2 border-t border-edge space-y-3">
                     <div className="flex justify-between items-center">
-                        <label className="block text-[0.6875rem] font-bold text-ink-600 uppercase tracking-wider font-mono">
-                            Custom Mode Library
+                        <label className="block text-xs font-bold text-ink-600">
+                            Custom mode library
                         </label>
                     </div>
                     <p className="text-xs text-ink-500">
@@ -104,8 +77,8 @@ export function SettingsPipelineCustomModes({
                 {/* Custom Mode list */}
                 {Object.keys(customModes).length > 0 && (
                     <div className="space-y-2">
-                        <label className="text-xs font-bold text-ink-400 uppercase font-mono">
-                            Existing Custom Modes
+                        <label className="text-xs font-bold text-ink-400">
+                            Existing custom modes
                         </label>
                         <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
                             {Object.values(customModes).map((mode) => {
@@ -125,11 +98,11 @@ export function SettingsPipelineCustomModes({
                                                     name={mode.icon || 'tag'}
                                                     className="w-3.5 h-3.5 text-gold-ink shrink-0"
                                                 />
-                                                <span className="text-xs font-bold text-gold-ink font-mono">
+                                                <span className="text-xs font-bold text-gold-ink tabular-nums">
                                                     {mode.id}
                                                 </span>
                                                 {isCurrentlyEditing && (
-                                                    <span className="text-xs uppercase font-mono px-2 py-0.5 rounded bg-gold-tint text-gold-ink font-bold">
+                                                    <span className="text-xs px-2 py-0.5 rounded bg-gold-tint text-gold-ink font-bold">
                                                         Editing
                                                     </span>
                                                 )}
@@ -137,7 +110,7 @@ export function SettingsPipelineCustomModes({
                                             <p className="text-xs text-ink-800 font-semibold mb-1 font-serif">
                                                 {mode.context}
                                             </p>
-                                            <p className="text-xs text-ink-500 line-clamp-2 italic font-mono">
+                                            <p className="text-xs text-ink-500 line-clamp-2 italic tabular-nums">
                                                 {mode.prompt}
                                             </p>
                                         </div>
@@ -178,8 +151,8 @@ export function SettingsPipelineCustomModes({
                         <div className="flex justify-between items-center">
                             <div className="flex items-center gap-2">
                                 <span className="w-2 h-2 rounded-full bg-gold animate-pulse"></span>
-                                <h4 className="text-xs font-bold text-gold-ink font-mono uppercase">
-                                    Edit Custom Mode: {editingModeId}
+                                <h4 className="text-xs font-bold text-gold-ink">
+                                    Edit custom mode: {editingModeId}
                                 </h4>
                             </div>
                             <button
@@ -191,10 +164,10 @@ export function SettingsPipelineCustomModes({
                             </button>
                         </div>
                     ) : (
-                        <h4 className="text-xs font-bold text-ink-800 font-mono uppercase">Create Custom Mode</h4>
+                        <h4 className="text-xs font-bold text-ink-800">Create custom mode</h4>
                     )}
                     <div>
-                        <label className="block text-xs font-bold text-ink-500 uppercase font-mono mb-1">
+                        <label className="block text-xs font-bold text-ink-500 mb-1">
                             Mode ID
                             {editingModeId && (
                                 <span className="normal-case font-normal text-ink-400 ml-1.5">
@@ -211,8 +184,8 @@ export function SettingsPipelineCustomModes({
                         />
                     </div>
                     <div>
-                        <label className="block text-xs font-bold text-ink-500 uppercase font-mono mb-1">
-                            Context / Description (for AI Weaver selection)
+                        <label className="block text-xs font-bold text-ink-500 mb-1">
+                            Context / description (for AI weaver selection)
                         </label>
                         <input
                             type="text"
@@ -223,8 +196,8 @@ export function SettingsPipelineCustomModes({
                         />
                     </div>
                     <div>
-                        <label className="block text-xs font-bold text-ink-500 uppercase font-mono mb-1">
-                            Select Mode Icon
+                        <label className="block text-xs font-bold text-ink-500 mb-1">
+                            Select mode icon
                         </label>
                         <button
                             type="button"
@@ -247,8 +220,8 @@ export function SettingsPipelineCustomModes({
                         </button>
                     </div>
                     <div>
-                        <label className="block text-xs font-bold text-ink-500 uppercase font-mono mb-1">
-                            Prompt Injection Instructions (for Writing Agent)
+                        <label className="block text-xs font-bold text-ink-500 mb-1">
+                            Prompt injection instructions (for writing agent)
                         </label>
                         <textarea
                             value={newModePrompt}

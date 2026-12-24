@@ -1,9 +1,9 @@
 /**
  * @module views/writer/ManuscriptBeatAnalysis
- * Per-beat expandable Analysis & Directives block inside the beats list.
+ * Per-beat expandable Analysis & directives block inside the beats list.
  */
 
-import { ChevronDown, ChevronRight, HumanStructuredValue, Sparkles } from '@/components';
+import { ChevronDown, ChevronRight, HumanStructuredValue } from '@/components';
 import type { WriterBeatRecord, WriterManuscriptPaneProps } from './writerTypes';
 
 type ManuscriptBeatAnalysisProps = {
@@ -73,11 +73,10 @@ export function ManuscriptBeatAnalysis({
                                                             <button
                                                                 type="button"
                                                                 onClick={() => toggleBeatAnalysis(bId)}
-                                                                className="w-full flex items-center justify-between px-3.5 py-2 text-xs font-bold uppercase font-mono text-ink-600 hover:text-ink-900 hover:bg-wash transition-colors cursor-pointer"
+                                                                className="w-full flex items-center justify-between px-3.5 py-2 text-xs font-bold text-ink-600 hover:text-ink-900 hover:bg-wash transition-colors cursor-pointer"
                                                             >
                                                                 <span className="flex items-center gap-1.5">
-                                                                    <Sparkles size={12} className="text-gold-ink" />{' '}
-                                                                    Analysis & Directives
+                                                                    Analysis & directives
                                                                 </span>
                                                                 <span className="flex items-center gap-1 text-xs text-gold-ink font-semibold">
                                                                     {isAnalysisExpanded ? (
@@ -92,8 +91,8 @@ export function ManuscriptBeatAnalysis({
                                                                 <div className="p-3.5 pt-2.5 space-y-3 text-xs border-t border-edge-strong bg-surface">
                                                                     {charIntentFormatted && (
                                                                         <div>
-                                                                            <span className="text-xs font-bold text-iris-800 uppercase block mb-1 font-mono">
-                                                                                Character Intent & Speech Acts:
+                                                                            <span className="text-xs font-bold text-iris-800 block mb-1">
+                                                                                Character intent & speech acts:
                                                                             </span>
                                                                             {isInspectorMode ? (
                                                                                 <pre className="text-xs sm:text-sm text-ink-800 bg-iris-tint p-2.5 rounded-lg border border-iris-edge font-sans whitespace-pre-wrap leading-relaxed">
@@ -113,8 +112,8 @@ export function ManuscriptBeatAnalysis({
                                                                     )}
                                                                     {atmosphereFormatted && (
                                                                         <div>
-                                                                            <span className="text-xs font-bold text-lagoon-800 uppercase block mb-1 font-mono">
-                                                                                Atmosphere & Cognitive Filters:
+                                                                            <span className="text-xs font-bold text-lagoon-800 block mb-1">
+                                                                                Atmosphere & cognitive filters:
                                                                             </span>
                                                                             {isInspectorMode ? (
                                                                                 <pre className="text-xs sm:text-sm text-ink-800 bg-lagoon-tint p-2.5 rounded-lg border border-lagoon-edge font-sans whitespace-pre-wrap leading-relaxed">
@@ -134,8 +133,8 @@ export function ManuscriptBeatAnalysis({
                                                                     )}
                                                                     {epistemicFormatted && (
                                                                         <div>
-                                                                            <span className="text-xs font-bold text-plum-800 uppercase block mb-1 font-mono">
-                                                                                Epistemic Boundaries:
+                                                                            <span className="text-xs font-bold text-plum-800 block mb-1">
+                                                                                Epistemic boundaries:
                                                                             </span>
                                                                             {isInspectorMode ? (
                                                                                 <pre className="text-xs sm:text-sm text-ink-800 bg-plum-tint p-2.5 rounded-lg border border-plum-edge font-sans whitespace-pre-wrap leading-relaxed">
@@ -155,8 +154,8 @@ export function ManuscriptBeatAnalysis({
                                                                     )}
                                                                     {authorialFormatted && (
                                                                         <div>
-                                                                            <span className="text-xs font-bold text-blush-800 uppercase block mb-1 font-mono">
-                                                                                Authorial Intent:
+                                                                            <span className="text-xs font-bold text-blush-800 block mb-1">
+                                                                                Authorial intent:
                                                                             </span>
                                                                             {isInspectorMode ? (
                                                                                 <pre className="text-xs sm:text-sm text-ink-800 bg-blush-tint p-2.5 rounded-lg border border-blush-edge font-sans whitespace-pre-wrap leading-relaxed">

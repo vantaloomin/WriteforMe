@@ -17,7 +17,7 @@ import {
     Loader2,
     Plus,
     Search,
-    Sparkles,
+    Shuffle,
     StylizedBlankCover,
     Trash2,
     X
@@ -285,7 +285,7 @@ export function LibraryView({
                                                 className="lib-card-action-btn"
                                                 title="Cycle Typography & Palette"
                                             >
-                                                <Sparkles size={13} />
+                                                <Shuffle size={13} />
                                             </button>
                                         )}
                                         <button
@@ -369,7 +369,7 @@ export function LibraryView({
                                     </div>
                                     {seriesBadge && (
                                         <div
-                                            className="text-xs font-mono text-ink-500 -mt-1 mb-1 truncate"
+                                            className="text-xs tabular-nums text-ink-500 -mt-1 mb-1 truncate"
                                             title={`${seriesBadge} of the series ${seriesTitle}`}
                                         >
                                             <span className="font-bold text-gold-ink">{seriesBadge}</span>
@@ -400,7 +400,7 @@ export function LibraryView({
                                             !isComplete &&
                                             writtenPct === 0 ? (
                                                 <span
-                                                    className="inline-flex items-center gap-1 text-[0.6875rem] font-mono font-semibold text-gold-ink"
+                                                    className="inline-flex items-center gap-1 text-xs tabular-nums font-semibold text-gold-ink"
                                                     title="Initializing Story Bible"
                                                 >
                                                     <Loader2 size={11} className="animate-spin" />
@@ -419,7 +419,7 @@ export function LibraryView({
                                                     className="lib-meta-progress"
                                                     title={`${writtenPct}% written`}
                                                 >
-                                                    <span className="text-xs font-mono font-medium">
+                                                    <span className="text-xs tabular-nums font-medium">
                                                         {writtenPct}%
                                                     </span>
                                                     <span className="lib-progress-track">
@@ -443,7 +443,7 @@ export function LibraryView({
                                                 e.stopPropagation();
                                                 onSelectStory(item, 'reader');
                                             }}
-                                            className="flex-1 py-1 px-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all bg-gold-tint hover:bg-gold-tint border border-gold-edge text-gold-ink active:scale-95 shadow-2xs cursor-pointer"
+                                            className="flex-1 py-1 px-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all bg-gold-tint hover:border-gold border border-gold-edge text-gold-ink active:scale-95 shadow-2xs cursor-pointer"
                                             title="Read Manuscript"
                                         >
                                             <BookOpen size={12} />

@@ -128,7 +128,7 @@ export function ReaderTopHud({
                     </div>
 
                     <div className="text-center truncate px-2 max-w-[11.25rem] sm:max-w-[20rem]">
-                        <span className="text-[0.6875rem] font-mono font-bold opacity-70 uppercase tracking-wider block truncate">
+                        <span className="text-xs font-bold opacity-70 block truncate">
                             {displayChapter
                                 ? chapterHeading(displayChapter.chapterNumber, displayChapter.title)
                                 : story.title || 'Manuscript'}
@@ -173,9 +173,9 @@ export function ReaderTopHud({
                                     }
                                     className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl reader-ui-card text-xs font-bold hover:opacity-80 active:scale-95 transition-all shadow-2xs cursor-pointer border ${
                                         ttsStatus === 'playing' || isAuditioningVoice
-                                            ? 'ring-2 ring-gold bg-gold-tint/30'
+                                            ? 'ring-2 ring-gold'
                                             : isBusy
-                                              ? 'border-gold bg-gold-tint/20'
+                                              ? 'border-gold'
                                               : ''
                                     }`}
                                     title={
@@ -201,7 +201,7 @@ export function ReaderTopHud({
                                     ) : (
                                         <Headphones size={14} />
                                     )}
-                                    <span className="hidden sm:inline text-[0.6875rem] font-mono font-bold">
+                                    <span className="hidden sm:inline text-xs tabular-nums font-bold">
                                         {ttsStatus === 'playing'
                                             ? 'Pause'
                                             : isAuditioningVoice
@@ -224,7 +224,7 @@ export function ReaderTopHud({
                                     )}
                                     {(ttsStatus === 'loading-library' ||
                                         ttsStatus === 'loading-model') && (
-                                        <span className="text-[0.625rem] font-mono text-gold-ink">
+                                        <span className="text-xs tabular-nums text-gold-ink">
                                             {ttsProgress}%
                                         </span>
                                     )}

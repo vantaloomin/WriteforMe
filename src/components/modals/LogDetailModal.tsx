@@ -151,8 +151,8 @@ export function LogDetailModal({
     const getHeaderTheme = () => {
         if (isVerbose) return 'bg-gold-tint border-gold-edge text-gold-ink';
         if (isThinking) return 'bg-plum-tint border-plum-edge text-plum-950';
-        if (isPrompt) return 'bg-sage-tint border-sage-edge text-sage-950';
-        return 'bg-azure-tint border-azure-edge text-blue-950';
+        if (isPrompt) return 'bg-sage-tint border-sage-edge text-sage-900';
+        return 'bg-azure-tint border-azure-edge text-azure-900';
     };
 
     const params = (entry?.parameters || {}) as Record<string, unknown>;
@@ -173,12 +173,12 @@ export function LogDetailModal({
                         <div
                             className={`p-2.5 rounded-xl border shrink-0 ${
                                 isVerbose
-                                    ? 'bg-gold-tint-strong border-gold-edge text-gold-ink'
+                                    ? 'bg-gold-tint border-gold-edge text-gold-ink'
                                     : isThinking
                                       ? 'bg-plum-tint-strong border-plum-edge text-plum-700'
                                       : isPrompt
                                         ? 'bg-sage-tint-strong border-sage-edge text-sage-800'
-                                        : 'bg-blue-100 border-azure-edge text-blue-700'
+                                        : 'bg-azure-tint border-azure-edge text-azure-700'
                             }`}
                         >
                             {isVerbose ? (
@@ -197,13 +197,13 @@ export function LogDetailModal({
                                     {isVerbose ? 'Complete Verbose Dossier' : title || 'Pipeline Step Inspector'}
                                 </h3>
                                 {(entry?.stepTier || entry?.stepId) && (
-                                    <span className="text-[0.6875rem] font-bold font-mono px-2.5 py-0.5 rounded-full bg-gold-tint text-gold-ink border border-gold-edge flex items-center gap-1 shrink-0">
+                                    <span className="text-xs font-bold font-mono px-2.5 py-0.5 rounded-full bg-gold-tint text-gold-ink border border-gold-edge flex items-center gap-1 shrink-0">
                                         <Layers size={11} className="text-gold-ink" />
                                         {entry.stepTier || `Step ${entry.stepId}`}
                                         {entry.stepId && <span className="opacity-70 font-normal">#{entry.stepId}</span>}
                                     </span>
                                 )}
-                                <span className="text-[0.6875rem] font-bold font-mono px-2.5 py-0.5 rounded-full bg-mist-200/90 text-ink-800 border border-edge-300 shrink-0">
+                                <span className="text-xs font-bold font-mono px-2.5 py-0.5 rounded-full bg-mist-200/90 text-ink-800 border border-edge-300 shrink-0">
                                     {functionName || 'AI Step'}
                                 </span>
                                 {entry?.stepTitle && (
@@ -213,22 +213,22 @@ export function LogDetailModal({
                                 )}
                             </div>
                             <div className="flex flex-wrap items-center gap-3 text-xs text-ink-600 mt-1 font-mono">
-                                {timestamp && <span>🕒 {timestamp}</span>}
-                                {entry?.provider && <span>🏢 {entry.provider.toUpperCase()}</span>}
-                                {model && <span>🤖 {model}</span>}
+                                {timestamp && <span>{timestamp}</span>}
+                                {entry?.provider && <span>{entry.provider}</span>}
+                                {model && <span>{model}</span>}
                                 {params.maxTokens !== undefined && params.maxTokens !== null && (
-                                    <span>📦 Max: {String(params.maxTokens)} tok</span>
+                                    <span>Max {String(params.maxTokens)} tok</span>
                                 )}
                                 {tokens !== null && tokens !== undefined && (
                                     <span
                                         className={`font-bold px-2 py-0.5 rounded border ${
                                             isVerbose
-                                                ? 'bg-gold-tint-strong text-gold-ink border-gold-edge'
+                                                ? 'bg-gold-tint text-gold-ink border-gold-edge'
                                                 : isThinking
                                                   ? 'bg-plum-tint-strong text-plum-800 border-plum-edge'
                                                   : isPrompt
                                                     ? 'bg-sage-tint-strong text-sage-800 border-sage-edge'
-                                                    : 'bg-blue-100 text-blue-800 border-blue-300'
+                                                    : 'bg-azure-tint text-azure-800 border-azure-edge'
                                         }`}
                                     >
                                         {isVerbose
@@ -315,7 +315,7 @@ export function LogDetailModal({
                         onClick={() => setActiveTab('response')}
                         className={`px-3 py-1.5 rounded-lg font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
                             activeTab === 'response'
-                                ? 'bg-azure-tint text-blue-900 border border-azure-edge shadow-2xs'
+                                ? 'bg-azure-tint text-azure-900 border border-azure-edge shadow-2xs'
                                 : 'text-ink-600 hover:text-ink-900 hover:bg-lift'
                         }`}
                     >

@@ -1,6 +1,6 @@
 /**
  * @module views/inspector/InspectorView
- * Memory Search (RAG Inspector) view displaying query testing, active World Primer, and match scores.
+ * Memory: displays query testing, active World Primer, and match scores.
  */
 
 import { Book, EditorialSubNav, Loader2, Search, type EditorialSubNavProps } from '@/components';
@@ -55,14 +55,13 @@ export function InspectorView({
                 selectedScene={selectedScene}
             />
             <h2 className="text-2xl sm:text-3xl font-serif font-bold text-ink-900 mb-6 flex items-center gap-2.5">
-                <Search className="text-gold-ink" /> {VIEW_LABELS.inspector}{' '}
-                {isInspectorMode ? '(RAG Inspector)' : ''}
+                <Search className="text-gold-ink" /> {VIEW_LABELS.inspector}
             </h2>
 
             {/* Test Input */}
             <div className="bg-surface p-6 sm:p-7 rounded-2xl border border-edge shadow-sm">
-                <label className="block text-xs font-bold uppercase tracking-wider text-ink-500 mb-2 font-mono">
-                    Test Query
+                <label className="block text-xs font-bold text-ink-500 mb-2">
+                    Search memory
                 </label>
                 <div className="flex gap-2">
                     <input
@@ -85,8 +84,8 @@ export function InspectorView({
             {/* World Primer Status */}
             {worldPrimer && (
                 <div className="bg-inset border border-edge-strong p-5 rounded-2xl space-y-2">
-                    <h3 className="text-xs font-bold text-ink-800 uppercase mb-2 flex items-center gap-2 font-mono">
-                        <Book size={14} className="text-gold-ink" /> Active World Primer
+                    <h3 className="text-xs font-bold text-ink-800 mb-2 flex items-center gap-2">
+                        <Book size={14} className="text-gold-ink" /> Active world primer
                     </h3>
                     <div className="text-xs text-ink-700 max-h-36 overflow-y-auto whitespace-pre-wrap leading-relaxed font-serif">
                         {worldPrimer}
@@ -96,8 +95,8 @@ export function InspectorView({
 
             {/* Results */}
             <div className="space-y-4">
-                <h3 className="text-xs font-bold text-ink-400 uppercase tracking-wider font-mono">
-                    Retrieval Results
+                <h3 className="text-xs font-bold text-ink-400">
+                    Retrieval results
                 </h3>
                 {ragTestResults.length === 0 ? (
                     <div className="text-center text-ink-400 italic py-12 bg-surface rounded-2xl border border-edge shadow-sm">
@@ -111,12 +110,12 @@ export function InspectorView({
                         >
                             <div className="flex justify-between items-start gap-2 flex-wrap">
                                 <div className="flex items-center gap-2 flex-wrap">
-                                    <div className="text-xs font-bold text-sage-800 bg-sage-tint border border-sage-edge px-2.5 py-0.5 rounded-full font-mono">
+                                    <div className="text-xs font-bold text-sage-800 bg-sage-tint border border-sage-edge px-2.5 py-0.5 rounded-full tabular-nums">
                                         Score: {(res.score * 100).toFixed(1)}%
                                     </div>
                                     {typeof res.metadata.authority === 'string' && (
                                         <span
-                                            className={`text-xs font-mono px-2 py-0.5 rounded-full border ${
+                                            className={`text-xs tabular-nums px-2 py-0.5 rounded-full border ${
                                                 res.metadata.authority === 'user_canon'
                                                     ? 'bg-gold-tint border-gold-edge text-gold-ink'
                                                     : 'bg-inset border-edge-strong text-ink-600'
@@ -126,12 +125,12 @@ export function InspectorView({
                                         </span>
                                     )}
                                     {typeof res.metadata.category === 'string' && (
-                                        <span className="text-xs font-mono text-ink-500 uppercase">
+                                        <span className="inline-block first-letter:uppercase text-xs text-ink-500">
                                             {res.metadata.category}
                                         </span>
                                     )}
                                 </div>
-                                <div className="text-xs text-ink-500 font-mono">
+                                <div className="text-xs text-ink-500 tabular-nums">
                                     Topic: {res.metadata.topic || 'Canon'}
                                 </div>
                             </div>

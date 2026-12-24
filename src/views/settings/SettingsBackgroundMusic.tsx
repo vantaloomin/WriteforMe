@@ -29,7 +29,7 @@ export const SettingsBackgroundMusic: React.FC<Props> = ({ audioDramaSettings, u
         <div className="p-4 sm:p-5 rounded-xl border border-edge-strong bg-surface space-y-4">
             <div className="space-y-1">
                 <div className="flex items-center justify-between gap-3">
-                    <h4 className="text-xs font-bold text-ink-900 uppercase font-mono tracking-wider">
+                    <h4 className="text-xs font-bold text-ink-900">
                         {BACKGROUND_MUSIC_LABEL}
                     </h4>
                     <Switch
@@ -46,7 +46,7 @@ export const SettingsBackgroundMusic: React.FC<Props> = ({ audioDramaSettings, u
                 <div>
                     <div className="flex items-center justify-between text-xs mb-1">
                         <span className="font-semibold text-ink-700">Volume</span>
-                        <span className="font-mono text-gold-ink font-bold">{musicVolumePercent(volume)}%</span>
+                        <span className="tabular-nums text-gold-ink font-bold">{musicVolumePercent(volume)}%</span>
                     </div>
                     <input
                         type="range"

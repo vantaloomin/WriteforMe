@@ -1,6 +1,7 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { VIEW_LABELS } from '@/config';
 import { EditorialSubNav } from '@/components';
 import { nextOutlineStep, sceneNumber, sceneToOpen, storySequenceCount } from '@/domain/story';
 import { useSceneToShow, type SceneToShowParams } from '@/hooks';
@@ -221,9 +222,9 @@ describe('SceneWithoutText', () => {
     });
 });
 
-it('has no Scene Studio to open while there are no scenes', () => {
+it('has no scene to open while there are no scenes', () => {
     const tab = () =>
-        [...host.querySelectorAll('button')].find((b) => b.textContent?.includes('Scene Studio'))!;
+        [...host.querySelectorAll('button')].find((b) => b.textContent?.includes(VIEW_LABELS.writer))!;
     const onSelectView = vi.fn();
     const show = (story: unknown) =>
         act(() =>

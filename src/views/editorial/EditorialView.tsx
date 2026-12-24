@@ -150,7 +150,7 @@ export function EditorialView({
                         >
                             <TabIcon
                                 size={14}
-                                className={isActive ? 'text-amber-300' : 'text-gold-ink'}
+                                className={isActive ? 'text-btn-accent' : 'text-gold-ink'}
                             />
                             <span>{tab.label}</span>
                         </button>
@@ -219,15 +219,15 @@ export function EditorialView({
             {logs.length > 0 && (
                 <div className="bg-surface p-5 rounded-2xl border border-edge shadow-sm space-y-3">
                     <div className="flex items-center justify-between border-b border-edge-soft pb-2">
-                        <h4 className="text-xs font-bold font-mono uppercase tracking-wider text-ink-700 flex items-center gap-1.5">
-                            <Terminal size={14} className="text-gold-ink" /> Editorial Harness
+                        <h4 className="text-xs font-bold text-ink-700 flex items-center gap-1.5">
+                            <Terminal size={14} className="text-gold-ink" /> Editorial harness
                             Execution Stream
                         </h4>
-                        <span className="text-xs font-mono text-ink-400">
+                        <span className="text-xs tabular-nums text-ink-400">
                             {logs.length} events
                         </span>
                     </div>
-                    <div className="bg-inset p-4 rounded-xl border border-edge-strong font-mono text-xs max-h-48 overflow-y-auto space-y-1.5">
+                    <div className="bg-inset p-4 rounded-xl border border-edge-strong tabular-nums text-xs max-h-48 overflow-y-auto space-y-1.5">
                         {logs.map((l) => (
                             <div key={l.id} className="flex items-start gap-2">
                                 <span className="text-ink-400 shrink-0">[{l.timestamp}]</span>
@@ -237,7 +237,7 @@ export function EditorialView({
                                         l.status === 'error'
                                             ? 'text-blush-700 font-bold'
                                             : l.status === 'warning'
-                                              ? 'text-amber-700'
+                                              ? 'text-ember-700'
                                               : 'text-ink-800'
                                     }
                                 >

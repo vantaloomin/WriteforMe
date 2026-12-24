@@ -8,3 +8,4 @@ export * from './LoreFileCard';
 export * from './SceneRow';
 export * from './SceneReader';
 export * from './sceneReaderParts';
+export * from './SceneLensSelect';

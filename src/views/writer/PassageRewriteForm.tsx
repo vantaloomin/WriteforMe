@@ -112,7 +112,7 @@ export function PassageRewriteForm({
                                 )}
                             </div>
                             {stage.kind === 'ask' && stage.problem && (
-                                <p role="status" className="text-xs text-rose-700">
+                                <p role="status" className="text-xs text-blush-700">
                                     {stage.problem}
                                 </p>
                             )}

@@ -86,7 +86,7 @@ export function SetupLore({
                         <button
                             type="button"
                             onClick={clearImportedLore}
-                            className="min-h-11 md:min-h-0 text-xs font-semibold text-ink-600 hover:text-rose-700 cursor-pointer"
+                            className="min-h-11 md:min-h-0 text-xs font-semibold text-ink-600 hover:text-blush-700 cursor-pointer"
                         >
                             Remove all
                         </button>

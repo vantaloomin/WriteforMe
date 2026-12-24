@@ -110,7 +110,7 @@ export function DashboardStorySoFar({
                             </div>
                             {story.author_note && (
                                 <CollapsibleProse
-                                    className="font-serif text-[0.96875rem] text-ink-800 leading-[1.75] prose max-w-none bg-gold-tint/35 border-l-2 border-gold pl-4 py-2.5 rounded-r-xl"
+                                    className="font-serif text-[0.96875rem] text-ink-800 leading-[1.75] prose max-w-none border-l-2 border-gold pl-4 py-2.5 rounded-r-xl"
                                     html={parseMarkdown(story.author_note)}
                                 />
                             )}

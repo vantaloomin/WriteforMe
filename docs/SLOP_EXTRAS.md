@@ -49,7 +49,7 @@ A pattern in the registry or in an imported pack may now have `regex` and `flags
 runs it as written; a regex that does not compile is skipped. Patterns without a regex are still
 the built-in ones matched by id. Exported packs keep the regex.
 
-## What Scene Studio shows
+## What a scene's page shows
 
 The Slop Audit button counts the hits a text should not keep: the hard ones and the closing lines.
 With none of those it has no number. A scene without any hit has no button, unless the story has

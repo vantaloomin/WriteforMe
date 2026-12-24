@@ -126,10 +126,10 @@ export async function runCoreSuite({ cdp, exceptions, badStaticResponses, baseUr
     assert('View [dashboard] renders cleanly', mainLen > 100, `len=${mainLen}`);
 
     for (const [viewKey, label] of [
-        ['cast', 'Cast & Characters'],
-        ['relationships', 'Character Dynamics'],
-        ['lore', 'World & Archives'],
-        ['inspector', 'Memory Search']
+        ['cast', 'Cast'],
+        ['relationships', 'Dynamics'],
+        ['lore', 'World'],
+        ['inspector', 'Memory']
     ]) {
         const res = await clickButton(label, 'text');
         await sleep(250);
@@ -167,8 +167,8 @@ export async function runCoreSuite({ cdp, exceptions, badStaticResponses, baseUr
     await capture('writer_light');
 
     for (const [viewKey, label] of [
-        ['directive', 'Request Change'],
-        ['editorial', 'Developmental Polish']
+        ['directive', 'Change'],
+        ['editorial', 'Polish']
     ]) {
         const res = await clickButton(label, 'text');
         await sleep(250);

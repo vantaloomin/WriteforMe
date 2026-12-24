@@ -1,7 +1,7 @@
 # Restore points and daily backups
 
 A model can rewrite a scene worse than it was, and a reset throws work away on purpose. Until now
-the only ways back were the Revert button of Request Change and the rolling files the local disk
+the only ways back were the Revert button on the Change page and the rolling files the local disk
 vault keeps, which the app has no screen for. Restore points give every story a way back that
 works in the browser alone.
 

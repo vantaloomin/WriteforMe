@@ -104,7 +104,7 @@ export function ReaderAudioControls({
                         type="button"
                         onClick={togglePlayback}
                         aria-keyshortcuts="Space"
-                        className="w-9 h-9 sm:w-8 sm:h-8 rounded-full bg-gold text-white flex items-center justify-center shadow-sm hover:opacity-90 active:scale-95 transition-all cursor-pointer mx-0.5"
+                        className="w-9 h-9 sm:w-8 sm:h-8 rounded-full bg-gold-ink text-surface flex items-center justify-center shadow-sm hover:opacity-90 active:scale-95 transition-all cursor-pointer mx-0.5"
                         title={`${
                             ttsStatus === 'playing'
                                 ? 'Pause'
@@ -145,7 +145,7 @@ export function ReaderAudioControls({
                 </div>
 
                 <div className="flex-1 min-w-0 px-1 sm:px-2 text-center">
-                    <div className="hidden sm:flex text-[0.6875rem] font-serif font-semibold truncate items-center justify-center gap-1.5">
+                    <div className="hidden sm:flex text-xs font-serif font-semibold truncate items-center justify-center gap-1.5">
                         <span className="truncate">{playingTitle}</span>
                         {ttsStatus === 'playing' && (
                             <span
@@ -158,7 +158,7 @@ export function ReaderAudioControls({
                             </span>
                         )}
                     </div>
-                    <div className="hidden sm:block text-[0.625rem] font-mono opacity-65 truncate">
+                    <div className="hidden sm:block text-xs tabular-nums opacity-65 truncate">
                         {statusSubtitle}
                     </div>
                 </div>
@@ -168,7 +168,7 @@ export function ReaderAudioControls({
                         <button
                             type="button"
                             onClick={returnToActiveAudio}
-                            className="px-2 py-1 rounded-full bg-gold-tint hover:bg-gold-tint/80 border border-gold-edge text-[0.65625rem] font-mono font-bold text-gold-ink flex items-center gap-1 cursor-pointer transition-all shadow-2xs"
+                            className="px-2 py-1 rounded-full bg-gold-tint hover:border-gold border border-gold-edge text-xs font-bold text-gold-ink flex items-center gap-1 cursor-pointer transition-all shadow-2xs"
                             title="Return to audio"
                             aria-label="Return to audio"
                         >
@@ -182,7 +182,7 @@ export function ReaderAudioControls({
                         onClick={() =>
                             updateReaderSetting('ttsSpeed', nextTtsSpeed(playbackSpeed))
                         }
-                        className="min-w-[3.25rem] px-2 py-1 rounded-xl bg-wash hover:bg-wash-strong border reader-ui-border text-[0.6875rem] font-mono font-bold tabular-nums transition-colors cursor-pointer"
+                        className="min-w-[3.25rem] px-2 py-1 rounded-xl bg-wash hover:bg-wash-strong border reader-ui-border text-xs tabular-nums font-bold transition-colors cursor-pointer"
                         title="Playback speed"
                         aria-label={`Playback speed, ${playbackSpeed}×`}
                     >

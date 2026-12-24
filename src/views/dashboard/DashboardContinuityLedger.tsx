@@ -124,7 +124,7 @@ export function DashboardContinuityLedger({
         <>
             <FoldedSection title="World State & Pinned Flags" summary={summary}>
                 <div className="flex flex-wrap justify-between items-center gap-3">
-                    <span className="text-xs font-mono text-ink-500">
+                    <span className="text-xs tabular-nums text-ink-500">
                         Story clock: {clockLabel}
                     </span>
                     <div className="flex flex-wrap items-center gap-2">
@@ -160,7 +160,7 @@ export function DashboardContinuityLedger({
                             return (
                                 <span
                                     key={slot.id}
-                                    className="text-xs font-mono bg-inset border border-edge-strong rounded-lg px-2.5 py-1 text-ink-800"
+                                    className="text-xs tabular-nums bg-inset border border-edge-strong rounded-lg px-2.5 py-1 text-ink-800"
                                 >
                                     <span className="font-bold">{entName}</span>.{slot.slot_key}:{' '}
                                     <span className="text-gold-ink">{slot.value}</span>
@@ -185,17 +185,17 @@ export function DashboardContinuityLedger({
                                 >
                                     <div className="flex justify-between items-start gap-2">
                                         <div className="flex items-center gap-2 flex-wrap">
-                                            <span className="text-xs font-bold uppercase px-2 py-0.5 rounded-md font-mono border bg-gold-tint text-gold-ink border-gold-edge">
+                                            <span className="text-xs font-bold px-2 py-0.5 rounded-md border bg-gold-tint text-gold-ink border-gold-edge">
                                                 {entName}
                                             </span>
                                             {flag.flag_kind && (
-                                                <span className="text-xs font-mono uppercase px-1.5 py-0.5 rounded bg-surface border border-edge-strong text-ink-600">
+                                                <span className="inline-block first-letter:uppercase text-xs px-1.5 py-0.5 rounded bg-surface border border-edge-strong text-ink-600">
                                                     {flag.flag_kind}
                                                 </span>
                                             )}
                                             {typeof flag.due_day === 'number' && (
                                                 <span
-                                                    className={`text-xs font-mono px-1.5 py-0.5 rounded border ${
+                                                    className={`text-xs tabular-nums px-1.5 py-0.5 rounded border ${
                                                         flag.due_day < currentDay
                                                             ? 'bg-blush-tint border-blush-edge text-blush-700 font-bold'
                                                             : 'bg-surface border-edge-strong text-ink-500'
@@ -207,7 +207,7 @@ export function DashboardContinuityLedger({
                                                 </span>
                                             )}
                                             {flag.created_coord && flag.created_coord !== '0.0' && (
-                                                <span className="text-xs font-mono text-ink-400">
+                                                <span className="text-xs tabular-nums text-ink-400">
                                                     (Scene {flag.created_coord})
                                                 </span>
                                             )}

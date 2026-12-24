@@ -117,8 +117,8 @@ export function CharacterCard({
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="bg-inset p-5 rounded-xl border border-edge-strong">
                         <div className="flex justify-between items-center gap-2 mb-1.5">
-                            <div className="text-xs text-ink-500 font-bold uppercase tracking-wider font-mono">
-                                Current Status &amp; Arc
+                            <div className="text-xs text-ink-500 font-bold">
+                                Current status &amp; arc
                             </div>
                             {onEdit && (
                                 <EditButton
@@ -142,8 +142,8 @@ export function CharacterCard({
 
                     <div className="bg-inset p-5 rounded-xl border border-edge-strong">
                         <div className="flex justify-between items-center gap-2 mb-1.5">
-                            <div className="text-xs text-ink-500 font-bold uppercase tracking-wider font-mono">
-                                Core Yearning &amp; Motivation
+                            <div className="text-xs text-ink-500 font-bold">
+                                Core yearning &amp; motivation
                             </div>
                             {onEdit && (
                                 <EditButton
@@ -167,8 +167,8 @@ export function CharacterCard({
 
                     <div className="bg-inset p-5 rounded-xl border border-edge-strong md:col-span-2">
                         <div className="flex justify-between items-center gap-2 mb-1.5">
-                            <div className="text-xs text-ink-500 font-bold uppercase tracking-wider font-mono">
-                                Safety Habit / Core Flaw
+                            <div className="text-xs text-ink-500 font-bold">
+                                Safety habit / core flaw
                             </div>
                             {onEdit && (
                                 <EditButton
@@ -194,8 +194,8 @@ export function CharacterCard({
                 {c.details?.appearance && (
                     <div className="bg-inset p-4 rounded-xl border border-edge-strong">
                         <div className="flex justify-between items-center gap-2 mb-1">
-                            <div className="text-xs text-ink-500 font-bold uppercase tracking-wider font-mono">
-                                Physical Appearance
+                            <div className="text-xs text-ink-500 font-bold">
+                                Physical appearance
                             </div>
                             {onEdit && (
                                 <EditButton
@@ -217,8 +217,8 @@ export function CharacterCard({
                             {c.human_sympathy && (
                                 <div className="p-2.5 bg-surface/80 rounded-lg border border-edge md:col-span-2">
                                     <div className="flex justify-between items-center mb-0.5">
-                                        <strong className="text-[0.625rem] font-mono uppercase text-ink-500">
-                                            Human Sympathy:
+                                        <strong className="text-xs text-ink-500">
+                                            Human sympathy:
                                         </strong>
                                         {onEdit && (
                                             <EditButton
@@ -247,7 +247,7 @@ export function CharacterCard({
                 {c.details?.history && (
                     <div className="bg-inset p-5 rounded-xl border border-edge-strong">
                         <div className="flex justify-between items-center gap-2 mb-1">
-                            <div className="text-xs text-ink-500 font-bold uppercase tracking-wider font-mono">
+                            <div className="text-xs text-ink-500 font-bold">
                                 {READER_SECTION_TITLES.history}
                             </div>
                             {onEdit && (
@@ -283,8 +283,8 @@ export function CharacterCard({
 
                 {c.voice_sample && (
                     <div className="bg-ember-tint p-5 rounded-xl border border-ember-edge italic text-ember-950 text-xs font-serif leading-relaxed">
-                        <span className="text-xs not-italic font-bold font-mono text-gold-ink uppercase mr-1.5 block mb-0.5">
-                            Dialogue Sample (Interview Excerpt):
+                        <span className="font-sans text-xs not-italic font-bold text-gold-ink mr-1.5 block mb-0.5">
+                            Dialogue sample (interview excerpt):
                         </span>
                         &quot;{c.voice_sample}&quot;
                     </div>

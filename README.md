@@ -75,17 +75,17 @@ Choose between **Novel**, **Full-Cast Novel**, and **Audio Drama**, set target l
 
 ![New Story Setup](docs/screenshots/new-story.png)
 
-### Story Outline & Scene Studio
-Plan multi-act structures with sequence tactical questions, then open any scene in **Scene Studio** to manage its blueprint, POV, narrative lens, cast present, value shift, and manuscript prose:
+### Outline & Scenes
+Plan multi-act structures with sequence tactical questions, then open any scene in **Scenes** to manage its blueprint, POV, narrative lens, cast present, value shift, and manuscript prose:
 
-![Story Outline](docs/screenshots/structure.png)
+![Outline](docs/screenshots/structure.png)
 
-![Scene Studio](docs/screenshots/writer.png)
+![Scenes](docs/screenshots/writer.png)
 
-### Cast & Characters
-Browse the quick-jump **Cast Directory**, edit character roles and details in place, and run model-free **Cast Board & Checks**:
+### Cast
+Browse the quick-jump **Cast directory**, edit character roles and details in place, and run model-free **Cast Board & Checks**:
 
-![Cast & Characters](docs/screenshots/cast.png)
+![Cast](docs/screenshots/cast.png)
 
 ### Reading Room
 Read your finished chapters in a distraction-free literary layout with typography controls and integrated **Audio Playback**:

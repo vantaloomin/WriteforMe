@@ -116,7 +116,7 @@ export const PipelineView: React.FC<PipelineViewProps> = ({
                                 <span className="font-normal">Queued</span>
                             ) : audioProgress.totalDrafted > 0 ? (
                                 <span
-                                    className={`text-[0.625rem] font-mono px-1.5 py-0.5 rounded-full ${
+                                    className={`text-xs tabular-nums px-1.5 py-0.5 rounded-full ${
                                         pipelineDisplayMode === 'audio'
                                             ? 'bg-white/15 text-btn-ink'
                                             : 'bg-surface text-ink-600 border border-edge'

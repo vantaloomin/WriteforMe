@@ -108,7 +108,7 @@ export async function fillEmptyScenes(ctx: PipelineRuntimeContext): Promise<numb
     const total = [...todo.values()].reduce((sum, n) => sum + n, 0);
     if (total === 0) return 0;
     const before = ctx.getStory();
-    await markRestorePoint(ctx, 'Before planning the scenes started on the Story Board', before);
+    await markRestorePoint(ctx, 'Before planning the scenes started on the Board', before);
     ctx.setLoading(true);
     let filled = 0;
     try {

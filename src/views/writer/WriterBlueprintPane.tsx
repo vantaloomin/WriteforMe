@@ -57,10 +57,10 @@ export const WriterBlueprintPane: React.FC<WriterBlueprintPaneProps> = ({
             <div className="px-3 sm:px-5 pt-2.5 border-b border-edge bg-mist-50/30 flex flex-wrap items-center justify-between gap-x-2">
                 <div className="flex items-center gap-0.5 sm:gap-1 min-w-0">
                     {[
-                        { id: 'narrative', label: '1. Narrative' },
-                        { id: 'sandbox', label: '2. Hearts' },
-                        { id: 'atmosphere', label: '3. Craft' },
-                        { id: 'continuity', label: `4. Cast (${activeStates.length})` }
+                        { id: 'narrative', label: 'Narrative' },
+                        { id: 'sandbox', label: 'Hearts' },
+                        { id: 'atmosphere', label: 'Craft' },
+                        { id: 'continuity', label: `Cast (${activeStates.length})` }
                     ].map((tab) => {
                         const active = blueprintActiveTab === tab.id;
                         return (
@@ -68,7 +68,7 @@ export const WriterBlueprintPane: React.FC<WriterBlueprintPaneProps> = ({
                                 key={tab.id}
                                 type="button"
                                 onClick={() => setBlueprintActiveTab(tab.id)}
-                                className={`px-1.5 sm:px-2.5 pt-1.5 pb-2 text-[0.6875rem] sm:text-xs font-bold whitespace-nowrap border-b-2 transition-colors cursor-pointer ${
+                                className={`px-1.5 sm:px-2.5 pt-1.5 pb-2 text-xs font-bold whitespace-nowrap border-b-2 transition-colors cursor-pointer ${
                                     active
                                         ? 'text-gold-ink border-gold'
                                         : 'text-ink-500 hover:text-ink-900 border-transparent'
@@ -86,7 +86,7 @@ export const WriterBlueprintPane: React.FC<WriterBlueprintPaneProps> = ({
                             <button
                                 type="button"
                                 onClick={handleSaveBlueprintDraft}
-                                className="bg-sage-tint hover:bg-sage-tint-strong border border-sage-edge text-sage-900 px-2.5 py-1 rounded-lg text-[0.6875rem] font-bold flex items-center gap-1 cursor-pointer"
+                                className="bg-sage-tint hover:bg-sage-tint-strong border border-sage-edge text-sage-900 px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 cursor-pointer"
                             >
                                 <Check size={12} className="w-3 h-3" /> Save
                             </button>
@@ -97,7 +97,7 @@ export const WriterBlueprintPane: React.FC<WriterBlueprintPaneProps> = ({
                                         ? setIsAsking(true)
                                         : discard()
                                 }
-                                className="bg-surface hover:bg-lift border border-edge-strong text-ink-700 px-2 py-1 rounded-lg text-[0.6875rem] font-bold cursor-pointer"
+                                className="bg-surface hover:bg-lift border border-edge-strong text-ink-700 px-2 py-1 rounded-lg text-xs font-bold cursor-pointer"
                             >
                                 Cancel
                             </button>
@@ -106,7 +106,7 @@ export const WriterBlueprintPane: React.FC<WriterBlueprintPaneProps> = ({
                         <button
                             type="button"
                             onClick={() => enterBlueprintEditMode(blueprintActiveTab)}
-                            className="text-[0.6875rem] font-bold text-gold-ink bg-gold-tint hover:bg-gold/25 border border-gold-edge px-2 py-1 rounded-lg flex items-center gap-1 transition-colors cursor-pointer"
+                            className="text-xs font-bold text-gold-ink bg-gold-tint hover:bg-gold/25 border border-gold-edge px-2 py-1 rounded-lg flex items-center gap-1 transition-colors cursor-pointer"
                         >
                             <Edit3 size={11} className="w-3 h-3" /> Edit
                         </button>

@@ -43,7 +43,7 @@ export function EditorialTabTools({
 
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                         <div>
-                            <label className="block text-xs font-mono font-bold uppercase text-ink-500 mb-1">
+                            <label className="block text-xs font-bold text-ink-500 mb-1">
                                 Select Inspection Tool
                             </label>
                             <select
@@ -60,7 +60,7 @@ export function EditorialTabTools({
                         </div>
 
                         <div>
-                            <label className="block text-xs font-mono font-bold uppercase text-ink-500 mb-1">
+                            <label className="block text-xs font-bold text-ink-500 mb-1">
                                 Scene Coordinate (scene_id)
                             </label>
                             <select
@@ -83,7 +83,7 @@ export function EditorialTabTools({
                         </div>
 
                         <div>
-                            <label className="block text-xs font-mono font-bold uppercase text-ink-500 mb-1">
+                            <label className="block text-xs font-bold text-ink-500 mb-1">
                                 Query / Pattern / Character / Topic
                             </label>
                             <div className="flex gap-2">

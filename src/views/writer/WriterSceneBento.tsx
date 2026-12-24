@@ -3,7 +3,7 @@
  * Director card row 3: symmetrical 6-cell bento grid for narrative modes, cast, and scene metadata.
  */
 
-import { ChevronRight, InlineChoiceField, Shuffle, X } from '@/components';
+import { ChevronRight, InlineChoiceField, Shuffle, X, lensLabel } from '@/components';
 import { groupNarrativeModesForSelect, resolveNarrativeModeId } from '@/config';
 import { isSerializationPlaceholder } from '@/utils';
 import type { WriterSceneRecord, WriterViewProps } from './writerTypes';
@@ -55,15 +55,15 @@ export function WriterSceneBento({
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
                     {/* Cell 1: Scene Type (Dotless Toggle) */}
                     <div className="bg-inset border border-edge-strong rounded-xl px-2.5 py-1.5 min-h-[2.875rem] flex flex-col justify-between min-w-0">
-                        <span className="text-[0.59375rem] font-mono font-bold uppercase tracking-wider text-ink-400">
-                            Scene Type
+                        <span className="text-xs text-ink-400">
+                            Scene type
                         </span>
                         <button
                             type="button"
                             onClick={() => {
                                 const nextType = isProactiveScene ? 'REACTIVE' : 'PROACTIVE';
                                 updateSceneBlueprint(selectedSequence, selectedScene, { scene_type: nextType });
-                                showToast(`Scene type set to ${nextType}`, 'info');
+                                showToast(`Scene type set to ${nextType.toLowerCase()}`, 'info');
                             }}
                             className={`w-full text-left text-xs font-bold flex items-center justify-between gap-1 pt-0.5 cursor-pointer truncate ${
                                 isProactiveScene ? 'text-sage-700' : 'text-ember-700'
@@ -79,8 +79,8 @@ export function WriterSceneBento({
 
                     {/* Cell 2: POV Character (Unified Selector) */}
                     <div className="bg-inset border border-edge-strong rounded-xl px-2.5 py-1.5 min-h-[2.875rem] flex flex-col justify-between min-w-0">
-                        <span className="text-[0.59375rem] font-mono font-bold uppercase tracking-wider text-ink-400">
-                            POV Character
+                        <span className="text-xs text-ink-400">
+                            POV character
                         </span>
                         <InlineChoiceField
                             label="POV character"
@@ -102,7 +102,7 @@ export function WriterSceneBento({
                         }`}
                     >
                         <div className="flex items-center justify-between gap-1">
-                            <span className="text-[0.59375rem] font-mono font-bold uppercase tracking-wider text-ink-400 truncate">
+                            <span className="text-xs text-ink-400 truncate">
                                 Lens
                             </span>
                             <button
@@ -117,7 +117,7 @@ export function WriterSceneBento({
                                         nextVal ? 'success' : 'info'
                                     );
                                 }}
-                                className={`shrink-0 text-[0.5625rem] uppercase font-mono px-1.5 py-0 rounded font-bold cursor-pointer border ${
+                                className={`shrink-0 text-xs px-1.5 py-0 rounded font-bold cursor-pointer border ${
                                     enableNarrativeLenses
                                         ? 'bg-gold-tint border-gold-edge text-gold-ink'
                                         : 'bg-mist-200 border-edge text-ink-500'
@@ -152,13 +152,13 @@ export function WriterSceneBento({
                                         updateSceneBlueprint(selectedSequence, selectedScene, {
                                             dominant_narrative_mode: e.target.value
                                         });
-                                        showToast(`Scene lens set to ${e.target.value}`, 'info');
+                                        showToast(`Scene lens set to ${lensLabel(e.target.value)}`, 'info');
                                     }}
                                     className="w-full bg-transparent text-ink-900 font-semibold text-xs outline-none cursor-pointer pt-0.5 truncate"
                                 >
                                     {hasMissingCurrent && (
                                         <option value={resolvedLens} className="bg-surface text-ink-900">
-                                            {resolvedLens.replace(/_/g, ' ')}
+                                            {lensLabel(resolvedLens)}
                                         </option>
                                     )}
                                     {hasCategories ? (
@@ -175,7 +175,7 @@ export function WriterSceneBento({
                                                             value={modeKey}
                                                             className="bg-surface text-ink-900"
                                                         >
-                                                            {modeKey.replace(/_/g, ' ')}
+                                                            {lensLabel(modeKey)}
                                                         </option>
                                                     ))}
                                                 </optgroup>
@@ -191,7 +191,7 @@ export function WriterSceneBento({
                                                             value={modeKey}
                                                             className="bg-surface text-ink-900"
                                                         >
-                                                            {modeKey.replace(/_/g, ' ')}
+                                                            {lensLabel(modeKey)}
                                                         </option>
                                                     ))}
                                                 </optgroup>
@@ -200,7 +200,7 @@ export function WriterSceneBento({
                                     ) : (
                                         Object.keys(allNarrativeModes).map((modeKey) => (
                                             <option key={modeKey} value={modeKey} className="bg-surface text-ink-900">
-                                                {modeKey.replace(/_/g, ' ')}
+                                                {lensLabel(modeKey)}
                                             </option>
                                         ))
                                     )}
@@ -211,8 +211,8 @@ export function WriterSceneBento({
 
                     {/* Cell 4: Transition Jump */}
                     <div className="bg-inset border border-edge-strong rounded-xl px-2.5 py-1.5 min-h-[2.875rem] flex flex-col justify-between min-w-0">
-                        <span className="text-[0.59375rem] font-mono font-bold uppercase tracking-wider text-ink-400">
-                            Transition Jump
+                        <span className="text-xs text-ink-400">
+                            Transition jump
                         </span>
                         <button
                             type="button"
@@ -226,7 +226,7 @@ export function WriterSceneBento({
                         >
                             <span
                                 className={`truncate ${
-                                    currentScene.transition_jump ? 'text-ink-900 font-semibold' : 'text-ink-400'
+                                    currentScene.transition_jump ? 'text-ink-900 font-semibold' : 'text-ink-400 italic'
                                 }`}
                             >
                                 {currentScene.transition_jump || 'Unset'}
@@ -237,8 +237,8 @@ export function WriterSceneBento({
 
                     {/* Cell 5: Stage Setting */}
                     <div className="col-span-2 bg-inset border border-edge-strong rounded-xl px-2.5 py-1.5 min-h-[2.875rem] flex flex-col justify-between min-w-0">
-                        <span className="text-[0.59375rem] font-mono font-bold uppercase tracking-wider text-ink-400">
-                            Stage Setting
+                        <span className="text-xs text-ink-400">
+                            Stage setting
                         </span>
                         <InlineChoiceField
                             label="Stage setting"
@@ -249,21 +249,21 @@ export function WriterSceneBento({
                                 updateSceneBlueprint(selectedSequence, selectedScene, { setting: val })
                             }
                             className={`text-xs font-medium [&>span]:truncate ${
-                                currentScene.setting ? 'text-ink-900' : 'text-ink-400'
+                                currentScene.setting ? 'text-ink-900 font-semibold' : 'text-ink-400 italic'
                             }`}
                         />
                     </div>
 
                     {/* Cell 6: Cast Present (Compact height & non-stretching inline + Add) */}
                     <div className="col-span-2 bg-inset border border-edge-strong rounded-xl px-2.5 py-1.5 min-h-[2.875rem] flex flex-col justify-between min-w-0">
-                        <span className="text-[0.59375rem] font-mono font-bold uppercase tracking-wider text-ink-400">
-                            Cast Present ({presentCharList.length})
+                        <span className="text-xs text-ink-400">
+                            Cast present ({presentCharList.length})
                         </span>
                         <div className="flex flex-wrap items-center gap-1 pt-0.5">
                             {presentCharList.map((charName, cIdx) => (
                                 <span
                                     key={cIdx}
-                                    className="inline-flex items-center gap-1 text-[0.6875rem] leading-[1.125rem] bg-surface border border-edge-strong text-ink-900 px-2 py-0 rounded-full font-semibold"
+                                    className="inline-flex items-center gap-1 text-xs leading-[1.125rem] bg-surface border border-edge-strong text-ink-900 px-2 py-0 rounded-full font-semibold"
                                 >
                                     <span>{charName}</span>
                                     <button
@@ -314,7 +314,7 @@ export function WriterSceneBento({
                                         });
                                     }
                                 }}
-                                className="w-auto max-w-[6.25rem] shrink-0 text-[0.65625rem] leading-[1.125rem] font-mono font-semibold bg-transparent hover:bg-wash border border-dashed border-gold-edge text-gold-ink rounded-full px-2 py-0 outline-none cursor-pointer"
+                                className="w-auto max-w-[6.25rem] shrink-0 text-xs leading-[1.125rem] tabular-nums font-semibold bg-transparent hover:bg-wash border border-dashed border-gold-edge text-gold-ink rounded-full px-2 py-0 outline-none cursor-pointer"
                                 title="Add character present in scene"
                             >
                                 <option value="">+ Add</option>

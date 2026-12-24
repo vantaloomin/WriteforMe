@@ -112,14 +112,14 @@ export function ManuscriptProseArea({
                                     <div className="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-6 py-2.5 border-b border-edge bg-inset text-xs">
                                         <div className="min-w-0">
                                             <SceneWritingStatus sceneKey={writerBeatKey} text="Rewriting this scene" />
-                                            <div className={isBeingRewritten ? 'hidden' : 'flex items-center gap-2.5 font-mono text-[0.6875rem] text-ink-500 whitespace-nowrap'}>
+                                            <div className={isBeingRewritten ? 'hidden' : 'flex items-center gap-2.5 tabular-nums text-xs text-ink-500 whitespace-nowrap'}>
                                                 <span className="font-bold text-ink-800">
                                                     {wordCount.toLocaleString()} words
                                                 </span>
                                                 <span role="status" className="empty:hidden">
                                                     {editor.saveState === 'saved' && 'Saved'}
                                                     {editor.saveState === 'failed' && (
-                                                        <span className="font-bold text-rose-600">Not saved</span>
+                                                        <span className="font-bold text-blush-600">Not saved</span>
                                                     )}
                                                 </span>
                                                 {!editor.isEditing && (
@@ -147,7 +147,7 @@ export function ManuscriptProseArea({
                                                     aria-pressed={sceneChanges.shown}
                                                     aria-keyshortcuts="E"
                                                     onClick={sceneChanges.toggle}
-                                                    className={`px-2.5 py-1 min-h-11 md:min-h-0 rounded-lg text-[0.6875rem] font-bold border flex items-center gap-1.5 transition-all cursor-pointer active:scale-95 whitespace-nowrap ${sceneChanges.shown ? 'bg-btn border-transparent text-btn-ink' : 'bg-surface hover:bg-lift border-edge-strong hover:border-gold/50 text-ink-800'}`}
+                                                    className={`px-2.5 py-1 min-h-11 md:min-h-0 rounded-lg text-xs font-bold border flex items-center gap-1.5 transition-all cursor-pointer active:scale-95 whitespace-nowrap ${sceneChanges.shown ? 'bg-btn border-transparent text-btn-ink' : 'bg-surface hover:bg-lift border-edge-strong hover:border-gold/50 text-ink-800'}`}
                                                     title="Show changes (E)"
                                                 >
                                                     <Highlighter
@@ -161,7 +161,7 @@ export function ManuscriptProseArea({
                                                 ref={editButtonRef}
                                                 type="button"
                                                 onClick={() => (editor.isEditing ? editor.close() : editor.open(proseText))}
-                                                className={`px-2.5 py-1 min-h-11 md:min-h-0 rounded-lg text-[0.6875rem] font-bold border flex items-center gap-1.5 transition-all cursor-pointer active:scale-95 whitespace-nowrap ${editor.isEditing ? 'bg-btn hover:bg-btn-hover border-transparent text-btn-ink' : 'bg-surface hover:bg-lift border-edge-strong hover:border-gold/50 text-ink-800'}`}
+                                                className={`px-2.5 py-1 min-h-11 md:min-h-0 rounded-lg text-xs font-bold border flex items-center gap-1.5 transition-all cursor-pointer active:scale-95 whitespace-nowrap ${editor.isEditing ? 'bg-btn hover:bg-btn-hover border-transparent text-btn-ink' : 'bg-surface hover:bg-lift border-edge-strong hover:border-gold/50 text-ink-800'}`}
                                             >
                                                 {editor.isEditing ? (
                                                     <Check size={12} className="w-3 h-3 shrink-0" />
@@ -174,7 +174,7 @@ export function ManuscriptProseArea({
                                                 type="button"
                                                 onClick={() => generateSceneImage(selectedSequence, selectedScene)}
                                                 disabled={Boolean(loadingImages[`scene_${writerBeatKey}`] || loading)}
-                                                className="px-2.5 py-1 min-h-11 md:min-h-0 rounded-lg text-[0.6875rem] font-bold bg-surface hover:bg-lift border border-edge-strong hover:border-gold/50 text-ink-800 flex items-center gap-1.5 transition-all cursor-pointer active:scale-95 disabled:opacity-45 whitespace-nowrap"
+                                                className="px-2.5 py-1 min-h-11 md:min-h-0 rounded-lg text-xs font-bold bg-surface hover:bg-lift border border-edge-strong hover:border-gold/50 text-ink-800 flex items-center gap-1.5 transition-all cursor-pointer active:scale-95 disabled:opacity-45 whitespace-nowrap"
                                                 title={
                                                     loadedImages[`scene_${writerBeatKey}`]
                                                         ? 'Regenerate Scene Illustration'

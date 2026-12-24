@@ -179,7 +179,7 @@ export function StoryHistoryDialog({
                                             type="button"
                                             onClick={() => setDeleting(point)}
                                             aria-label={`Delete ${point.label}`}
-                                            className={`${rowButton} text-ink-500 hover:text-rose-600`}
+                                            className={`${rowButton} text-ink-500 hover:text-blush-600`}
                                         >
                                             <Trash2 size={14} />
                                         </button>

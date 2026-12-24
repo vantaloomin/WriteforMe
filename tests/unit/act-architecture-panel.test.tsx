@@ -82,7 +82,7 @@ describe('ActArchitecturePanel & Structure view size budgets', () => {
             />
         );
 
-        expect(host.textContent).toContain('Act Blueprint');
+        expect(host.textContent).toContain('Act blueprint');
         expect(host.textContent).not.toContain('Dov seals the outer breakwater.');
         const toggleBtn = host.querySelector('button[aria-expanded]') as HTMLButtonElement;
         expect(toggleBtn.getAttribute('aria-expanded')).toBe('false');

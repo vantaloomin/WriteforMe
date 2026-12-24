@@ -199,7 +199,7 @@ describe('the record on the Cast page', () => {
         };
         const render = (): void => act(() => root.render(<DeadRecordPanel story={current} setStory={setStory} />));
         render();
-        expect(host.textContent).toContain('Who Is Dead (4)');
+        expect(host.textContent).toContain('Who is dead (4)');
         expect(host.textContent).toContain('Pell: dead, you marked them dead');
         expect(host.textContent).toContain('Dov Hale: dead, the story state says so');
         expect(host.textContent).toContain('Ines Roe: alive');

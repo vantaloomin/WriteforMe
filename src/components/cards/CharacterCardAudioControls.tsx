@@ -24,7 +24,7 @@ import { InlineChoiceField } from '../common/InlineChoiceField';
 import type { CharacterCardProps } from './CharacterCard';
 
 const SEED_CLASS =
-    'text-[0.5625rem] font-mono px-1.5 py-0.5 rounded bg-gold-tint border border-gold-edge text-gold-ink font-semibold';
+    'text-xs tabular-nums px-1.5 py-0.5 rounded bg-gold-tint border border-gold-edge text-gold-ink font-semibold';
 
 type CharacterCardAudioControlsProps = Pick<
     CharacterCardProps,
@@ -77,8 +77,8 @@ if (!c) return null;
                     <div className="flex flex-wrap justify-between items-center gap-2 mb-2">
                         <div className="flex items-center gap-2 flex-wrap">
                             <Volume2 size={13} className="text-gold-ink shrink-0" />
-                            <span className="text-[0.5625rem] text-ink-500 font-bold uppercase tracking-wider font-mono">
-                                Voice Profile (Breeze 2 Instruct)
+                            <span className="text-xs text-ink-500 font-bold">
+                                Voice profile (Breeze 2 Instruct)
                             </span>
                             {onEditInline ? (
                                 <InlineChoiceField
@@ -97,14 +97,14 @@ if (!c) return null;
                             )}
                             {resolvedSigHash && (
                                 <span
-                                    className="text-[0.5625rem] font-mono px-1.5 py-0.5 rounded bg-surface border border-edge text-ink-600 font-semibold"
+                                    className="text-xs tabular-nums px-1.5 py-0.5 rounded bg-surface border border-edge text-ink-600 font-semibold"
                                     title={`Active Voice Signature Hash: ${resolvedSigHash} (updates whenever profile, seed, or reference transcript changes)`}
                                 >
                                     Sig: {resolvedSigHash}
                                 </span>
                             )}
                             {c.audio_voice_id && (
-                                <span className="text-[0.5625rem] font-mono px-1.5 py-0.5 rounded bg-surface border border-edge text-ink-600 font-semibold">
+                                <span className="text-xs tabular-nums px-1.5 py-0.5 rounded bg-surface border border-edge text-ink-600 font-semibold">
                                     Voice: {c.audio_voice_id}
                                 </span>
                             )}
@@ -114,7 +114,7 @@ if (!c) return null;
                                 <button
                                     type="button"
                                     onClick={() => onRerollVoiceSeed(c)}
-                                    className="px-2 py-1 rounded-lg border border-edge-strong bg-surface hover:bg-wash text-ink-700 hover:text-ink-900 text-[0.625rem] font-semibold transition-all shadow-2xs active:scale-95 cursor-pointer flex items-center gap-1"
+                                    className="px-2 py-1 rounded-lg border border-edge-strong bg-surface hover:bg-wash text-ink-700 hover:text-ink-900 text-xs font-semibold transition-all shadow-2xs active:scale-95 cursor-pointer flex items-center gap-1"
                                     title={`Re-roll Voice Seed for ${c.name}`}
                                 >
                                     <RotateCcw size={11} className="text-gold-ink" /> Seed
@@ -129,7 +129,7 @@ if (!c) return null;
                                             ? onRecalibrateVoice(c)
                                             : onAuditionVoice?.(c, { forceRecalibrate: true })
                                     }
-                                    className="px-2 py-1 rounded-lg border border-edge-strong bg-surface hover:bg-wash text-ink-700 hover:text-ink-900 text-[0.625rem] font-semibold transition-all shadow-2xs active:scale-95 cursor-pointer disabled:opacity-50 flex items-center gap-1"
+                                    className="px-2 py-1 rounded-lg border border-edge-strong bg-surface hover:bg-wash text-ink-700 hover:text-ink-900 text-xs font-semibold transition-all shadow-2xs active:scale-95 cursor-pointer disabled:opacity-50 flex items-center gap-1"
                                     title={`Force Breeze 2 to recalibrate a fresh Master WAV for ${c.name} and play it`}
                                 >
                                     <RefreshCw size={11} className="text-gold-ink" /> Recalibrate
@@ -143,7 +143,7 @@ if (!c) return null;
                                             ? stopAllAudioPlayback()
                                             : onAuditionVoice(c)
                                     }
-                                    className="px-2.5 py-1 rounded-lg border border-gold-edge bg-gold-tint hover:bg-gold-tint/80 text-gold-ink text-[0.625rem] font-bold transition-all shadow-2xs active:scale-95 cursor-pointer flex items-center gap-1"
+                                    className="px-2.5 py-1 rounded-lg border border-gold-edge bg-gold-tint hover:border-gold text-gold-ink text-xs font-bold transition-all shadow-2xs active:scale-95 cursor-pointer flex items-center gap-1"
                                     title={
                                         isAnyAudioPlaying
                                             ? 'Stop playing audio'
@@ -180,7 +180,7 @@ if (!c) return null;
                     <div className="text-xs text-ink-800 leading-relaxed font-serif italic">
                         &quot;{resolvedVoiceProfile}&quot;
                     </div>
-                    <div className="text-[0.625rem] text-ink-400 font-mono mt-1.5">
+                    <div className="text-xs text-ink-400 mt-1.5">
                         7 Dimensions: Gender • Age • Pitch • Pace • Emotion • Characteristics • Use Case (15–40 words, objective acoustic traits, no character names)
                     </div>
                 </div>
@@ -189,14 +189,14 @@ if (!c) return null;
                     <div className="flex flex-wrap justify-between items-center gap-2 mb-2">
                         <div className="flex items-center gap-2 flex-wrap">
                             <MessageSquare size={13} className="text-gold-ink shrink-0" />
-                            <span className="text-[0.5625rem] text-ink-500 font-bold uppercase tracking-wider font-mono">
-                                Voice Reference Transcript (TTS Anchor)
+                            <span className="text-xs text-ink-500 font-bold">
+                                Voice reference transcript (TTS anchor)
                             </span>
-                            <span className="text-[0.5625rem] font-mono px-1.5 py-0.5 rounded bg-mist-200 text-ink-700 font-semibold">
+                            <span className="text-xs tabular-nums px-1.5 py-0.5 rounded bg-mist-200 text-ink-700 font-semibold">
                                 ~{resolvedReferenceSeconds}s • {resolvedReferenceWords} words
                             </span>
                             <span
-                                className={`text-[0.5625rem] font-mono px-1.5 py-0.5 rounded border font-semibold ${
+                                className={`text-xs tabular-nums px-1.5 py-0.5 rounded border font-semibold ${
                                     isCustomReferenceText
                                         ? 'bg-gold-tint border-gold-edge text-gold-ink'
                                         : 'bg-surface border-edge text-ink-500'
@@ -210,7 +210,7 @@ if (!c) return null;
                             </span>
                             {isRefMatchingProfile && (
                                 <span
-                                    className="text-[0.5625rem] font-mono px-1.5 py-0.5 rounded bg-ember-tint border border-ember-edge text-ember-800 font-semibold"
+                                    className="text-xs px-1.5 py-0.5 rounded bg-ember-tint border border-ember-edge text-ember-800 font-semibold"
                                     title="Reference transcript is identical to the Voice Profile description, so Breeze 2 speaks the description aloud as the cloning anchor."
                                 >
                                     Matches voice profile
@@ -228,7 +228,7 @@ if (!c) return null;
                                             ''
                                         )
                                     }
-                                    className="px-2 py-1 rounded-lg border border-edge-strong bg-surface hover:bg-wash text-ink-700 hover:text-ink-900 text-[0.625rem] font-semibold transition-all shadow-2xs active:scale-95 cursor-pointer flex items-center gap-1"
+                                    className="px-2 py-1 rounded-lg border border-edge-strong bg-surface hover:bg-wash text-ink-700 hover:text-ink-900 text-xs font-semibold transition-all shadow-2xs active:scale-95 cursor-pointer flex items-center gap-1"
                                     title={
                                         hasInterviewSource
                                             ? `Reset ${c.name}'s reference text to the auto-extracted interview excerpt`
@@ -257,7 +257,7 @@ if (!c) return null;
                     <div className="text-xs text-ink-800 leading-relaxed font-serif">
                         {resolvedReferenceText}
                     </div>
-                    <div className="text-[0.625rem] text-ink-400 font-mono mt-1.5">
+                    <div className="text-xs text-ink-400 mt-1.5">
                         Spoken by Breeze 2 to calibrate this character&apos;s master voice (~15–20s full sentences from interview, quotation marks stripped).
                     </div>
                 </div>

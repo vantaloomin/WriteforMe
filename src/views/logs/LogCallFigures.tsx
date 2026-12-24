@@ -28,7 +28,7 @@ export function LogCost({ entry }: { entry: CountedEntry }) {
     if (!cost) return null;
     return (
         <span
-            className="font-mono text-gold-ink font-bold whitespace-nowrap border-l border-edge-strong pl-2 ml-1"
+            className="tabular-nums text-gold-ink font-bold whitespace-nowrap border-l border-edge-strong pl-2 ml-1"
             title={cost.exact ? COST_BILLED : COST_ESTIMATED}
             data-testid="log-entry-cost"
         >
@@ -58,7 +58,7 @@ export function LogCacheTokens({ entry }: { entry: CountedEntry }) {
                     data-testid="log-entry-cache-read"
                 >
                     Cache read:{' '}
-                    <span className="font-mono">
+                    <span className="tabular-nums">
                         {read.toLocaleString()}
                         {shareOf(read, entry.promptTokens)}
                     </span>
@@ -71,7 +71,7 @@ export function LogCacheTokens({ entry }: { entry: CountedEntry }) {
                     data-testid="log-entry-cache-write"
                 >
                     Cache write:{' '}
-                    <span className="font-mono">
+                    <span className="tabular-nums">
                         {written.toLocaleString()}
                         {shareOf(written, entry.promptTokens)}
                     </span>

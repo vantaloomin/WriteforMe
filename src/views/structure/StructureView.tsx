@@ -293,7 +293,7 @@ export function StructureView({
                 {dashScenes.length > 0 && (
                     <div className="bg-surface rounded-2xl border border-edge shadow-sm overflow-hidden">
                         <div className="p-4 sm:p-5 bg-mist-50/60 border-b border-edge-strong flex items-center justify-between gap-3">
-                            <h3 className="text-xs font-bold text-ink-500 uppercase tracking-wider font-mono">
+                            <h3 className="text-xs font-bold text-ink-500">
                                 Scenes ({dashScenes.length})
                             </h3>
                             <button

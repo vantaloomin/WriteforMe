@@ -41,12 +41,12 @@ export function DashboardEpistemicPropositionsList({
         <>
                             {/* Active Propositions Cards List */}
                             {activeProps.length === 0 ? (
-                                <div className="p-8 text-center bg-inset/60 rounded-xl border border-edge-dashed space-y-2">
+                                <div className="p-8 text-center bg-inset/60 rounded-xl border border-dashed border-edge-strong space-y-2">
                                     <p className="text-xs text-ink-500 font-medium">
                                         No propositions active at Scene {epistemicScrubberCoord}{' '}
                                         matching current filter.
                                     </p>
-                                    <p className="text-[0.6875rem] text-ink-400">
+                                    <p className="text-xs text-ink-400">
                                         Click &quot;+ New Prop&quot; above to declare a world fact,
                                         secret, or lie at this coordinate.
                                     </p>
@@ -97,28 +97,28 @@ export function DashboardEpistemicPropositionsList({
                                                 key={p.id}
                                                 className="bg-inset rounded-xl p-4 border border-edge space-y-3 hover:border-edge-strong transition-colors"
                                             >
-                                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-edge/60">
+                                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-edge">
                                                     <div className="flex flex-wrap items-center gap-2 min-w-0">
                                                         <span
-                                                            className={`px-2 py-0.5 rounded-full text-[0.625rem] font-mono font-bold uppercase ${
+                                                            className={`px-2 py-0.5 rounded-full text-xs font-bold ${
                                                                 p.objective_truth === 'TRUE'
-                                                                    ? 'bg-emerald-500/10 text-emerald-700 border border-emerald-500/20'
+                                                                    ? 'bg-sage-tint text-sage-800 border border-sage-edge'
                                                                     : p.objective_truth === 'FALSE'
-                                                                      ? 'bg-rose-500/10 text-rose-700 border border-rose-500/20'
-                                                                      : 'bg-amber-500/10 text-amber-700 border border-amber-500/20'
+                                                                      ? 'bg-blush-tint text-blush-800 border border-blush-edge'
+                                                                      : 'bg-ember-tint text-ember-800 border border-ember-edge'
                                                             }`}
                                                         >
                                                             {p.objective_truth}
                                                         </span>
-                                                        <span className="px-2 py-0.5 rounded text-[0.625rem] font-mono bg-surface text-ink-600 border border-edge">
+                                                        <span className="min-w-0 break-words px-2 py-0.5 rounded text-xs bg-surface text-ink-600 border border-edge">
                                                             {resolveEntityDisplayName(
                                                                 p.subject_id,
                                                                 story as unknown as ContinuityStoryState
                                                             )}{' '}
-                                                            · [{p.predicate}] ·{' '}
+                                                            · {String(p.predicate || '').replace(/_/g, ' ').toLowerCase()} ·{' '}
                                                             {p.object_id || 'world'}
                                                         </span>
-                                                        <span className="text-[0.625rem] font-mono text-ink-400">
+                                                        <span className="text-xs tabular-nums text-ink-400">
                                                             Valid:{' '}
                                                             {p.world_valid_from_scene || '0.0'} →{' '}
                                                             {p.world_valid_to_scene || 'Present'}
@@ -146,7 +146,7 @@ export function DashboardEpistemicPropositionsList({
                                                                     invalidated_at_scene: ''
                                                                 })
                                                             }
-                                                            className="px-2 py-0.5 rounded text-[0.625rem] font-mono bg-surface hover:bg-wash border border-edge text-ink-600 hover:text-ink-900 transition-colors"
+                                                            className="px-2 py-0.5 rounded text-xs bg-surface hover:bg-wash border border-edge text-ink-600 hover:text-ink-900 transition-colors"
                                                             title="Add character belief for this proposition"
                                                         >
                                                             + Belief
@@ -170,7 +170,7 @@ export function DashboardEpistemicPropositionsList({
                                                             onClick={() =>
                                                                 handleDeleteProposition(p.id)
                                                             }
-                                                            className="p-1 text-ink-400 hover:text-rose-600 transition-colors"
+                                                            className="p-1 text-ink-400 hover:text-blush-600 transition-colors"
                                                             title="Delete Proposition"
                                                         >
                                                             <Trash2 size={12} />
@@ -185,10 +185,10 @@ export function DashboardEpistemicPropositionsList({
 
                                                 {/* Dramatic Irony Badge */}
                                                 {hasIrony && (
-                                                    <div className="text-[0.625rem] font-mono text-purple-700 bg-purple-500/10 px-2.5 py-1 rounded-md border border-purple-500/20 flex items-center gap-1.5">
+                                                    <div className="text-xs tabular-nums text-plum-700 bg-plum-tint px-2.5 py-1 rounded-md border border-plum-edge flex items-center gap-1.5">
                                                         <Eye
                                                             size={11}
-                                                            className="text-purple-600 shrink-0"
+                                                            className="text-plum-700 shrink-0"
                                                         />
                                                         <span>
                                                             <strong>Dramatic Irony:</strong> Reader

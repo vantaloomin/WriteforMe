@@ -4,7 +4,7 @@
  */
 
 import React from 'react';
-import { AlertTriangle, ArrowUpRight, Brain, CheckCircle2, Clock, Copy, Download, FileText, Layers, MessageSquare, RefreshCw, Sparkles, XCircle } from '@/components/icons';
+import { AlertTriangle, ArrowUpRight, Brain, CheckCircle2, Clock, Copy, Download, FileText, Layers, MessageSquare, RefreshCw, XCircle } from '@/components/icons';
 import { formatVerboseLogEntry } from '@/domain/story';
 import { copyVerboseLogToClipboard, downloadVerboseLogFile } from '@/services/browser';
 import { LogsEntryBody } from './LogsEntryBody';
@@ -53,7 +53,7 @@ export function LogsEntryRow({
                                     isError
                                         ? 'border-2 border-rose-300 dark:border-rose-800/80 border-l-[6px] border-l-rose-600 shadow-md bg-gradient-to-b from-rose-50/50 via-surface to-surface dark:from-rose-950/25 dark:via-surface dark:to-surface'
                                         : isAudio
-                                          ? 'border-plum-edge/80 border-l-[5px] border-l-plum-600 bg-gradient-to-b from-plum-tint/25 to-surface shadow-xs'
+                                          ? 'border-plum-edge border-l-[5px] border-l-plum-600 bg-gradient-to-b from-plum-tint to-surface shadow-xs'
                                           : isDelay
                                             ? 'border-azure-edge bg-gradient-to-b from-blue-50/20 to-surface'
                                             : isValidation
@@ -66,18 +66,18 @@ export function LogsEntryRow({
                                 <div
                                     className={`p-4 sm:p-5 border-b flex flex-wrap justify-between items-center gap-2 ${
                                         isError
-                                            ? 'bg-rose-50/90 dark:bg-rose-950/45 border-rose-200 dark:border-rose-900/60'
+                                            ? 'bg-blush-tint border-blush-edge'
                                             : 'bg-mist-50/70 border-edge-strong'
                                     }`}
                                 >
                                     <div className="flex flex-wrap items-center gap-2.5">
-                                        <span className="text-xs font-mono text-ink-500">
+                                        <span className="text-xs tabular-nums text-ink-500">
                                             {entry.timestamp}
                                         </span>
 
                                         {(entry.stepTier || entry.stepId) && (
                                             <span
-                                                className="text-[0.6875rem] font-mono font-bold px-2.5 py-0.5 rounded-full border bg-gold-tint text-gold-ink border-gold-edge flex items-center gap-1 shadow-2xs shrink-0"
+                                                className="text-xs tabular-nums font-bold px-2.5 py-0.5 rounded-full border bg-gold-tint text-gold-ink border-gold-edge flex items-center gap-1 shadow-2xs shrink-0"
                                                 title={
                                                     entry.stepTitle
                                                         ? `Step ${entry.stepId || ''}: ${entry.stepTitle}`
@@ -95,9 +95,9 @@ export function LogsEntryRow({
                                         )}
 
                                         <span
-                                            className={`text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border font-mono flex items-center gap-1.5 ${
+                                            className={`text-xs font-bold px-2.5 py-0.5 rounded-full border flex items-center gap-1.5 ${
                                                 isError
-                                                    ? 'text-rose-950 dark:text-rose-100 bg-rose-100/90 dark:bg-rose-900/60 border-rose-300 dark:border-rose-700'
+                                                    ? 'text-blush-950 bg-blush-tint-strong border-blush-edge'
                                                     : 'text-ink-800 bg-mist-200/80 border-edge-300'
                                             }`}
                                             title={
@@ -109,7 +109,7 @@ export function LogsEntryRow({
                                             {isError && (
                                                 <AlertTriangle
                                                     size={12}
-                                                    className="text-rose-600 shrink-0"
+                                                    className="text-blush-600 shrink-0"
                                                 />
                                             )}
                                             {entry.function}
@@ -117,19 +117,16 @@ export function LogsEntryRow({
 
                                         {attemptNum !== null && !Number.isNaN(attemptNum) && (
                                             <span
-                                                className={`text-[0.6875rem] font-mono font-bold px-2.5 py-0.5 rounded-full border flex items-center gap-1 ${
+                                                className={`text-xs tabular-nums font-bold px-2.5 py-0.5 rounded-full border flex items-center gap-1 ${
                                                     attemptNum === 1
                                                         ? 'text-ink-700 bg-mist-200/90 border-edge-300'
                                                         : attemptNum === 2
-                                                          ? 'text-amber-900 bg-amber-100 border-amber-300'
-                                                          : 'text-rose-950 bg-rose-100 border-rose-300'
+                                                          ? 'text-ember-900 bg-ember-tint-strong border-ember-edge'
+                                                          : 'text-blush-950 bg-blush-tint-strong border-blush-edge'
                                                 }`}
                                             >
                                                 {attemptNum === 2 && (
-                                                    <RefreshCw size={10} className="text-amber-700" />
-                                                )}
-                                                {attemptNum >= 3 && (
-                                                    <Sparkles size={10} className="text-rose-600" />
+                                                    <RefreshCw size={10} className="text-ember-700" />
                                                 )}
                                                 Attempt {attemptNum}/{maxAttempts}{' '}
                                                 {attemptNum === 2
@@ -142,27 +139,27 @@ export function LogsEntryRow({
 
                                         {entry.durationSec !== null &&
                                             entry.durationSec !== undefined && (
-                                                <span className="text-xs font-mono text-sage-800 bg-sage-tint px-2.5 py-0.5 rounded-full border border-sage-edge flex items-center gap-1 font-bold">
+                                                <span className="text-xs tabular-nums text-sage-800 bg-sage-tint px-2.5 py-0.5 rounded-full border border-sage-edge flex items-center gap-1 font-bold">
                                                     <Clock size={11} /> {entry.durationSec}s{' '}
                                                     {entry.durationMs ? `(${entry.durationMs}ms)` : ''}
                                                 </span>
                                             )}
 
                                         {Number(entry.attempts) > 1 && (
-                                            <span className="text-[0.6875rem] font-mono font-bold text-amber-800 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-300">
+                                            <span className="text-xs tabular-nums font-bold text-ember-800 bg-ember-tint px-2.5 py-0.5 rounded-full border border-ember-edge">
                                                 API Retry {entry.attempts}/{entry.maxRetries || 3}
                                             </span>
                                         )}
 
                                         {isDelay && (
-                                            <span className="text-[0.6875rem] font-bold text-azure-800 bg-azure-tint px-2.5 py-0.5 rounded-full border border-azure-edge font-mono">
-                                                ⏱️ DELAY TIMER
+                                            <span className="text-xs font-bold text-azure-800 bg-azure-tint px-2.5 py-0.5 rounded-full border border-azure-edge">
+                                                Waiting
                                             </span>
                                         )}
 
                                         {isValidation && (
                                             <span
-                                                className={`text-[0.6875rem] font-bold px-2.5 py-0.5 rounded-full border font-mono flex items-center gap-1 ${
+                                                className={`text-xs font-bold px-2.5 py-0.5 rounded-full border tabular-nums flex items-center gap-1 ${
                                                     isSuccess
                                                         ? 'text-sage-800 bg-sage-tint border-sage-edge'
                                                         : 'text-white bg-rose-600 border-rose-700 shadow-2xs'
@@ -173,13 +170,13 @@ export function LogsEntryRow({
                                                 ) : (
                                                     <XCircle size={11} />
                                                 )}
-                                                {isSuccess ? '✓ PASS GATE' : '✗ FAIL GATE'}
+                                                {isSuccess ? 'Passed' : 'Failed'}
                                             </span>
                                         )}
 
                                         {!isDelay && !isValidation && (
                                             <span
-                                                className={`text-[0.6875rem] font-bold px-2.5 py-0.5 rounded-full border font-mono flex items-center gap-1 ${
+                                                className={`text-xs font-bold px-2.5 py-0.5 rounded-full border tabular-nums flex items-center gap-1 ${
                                                     entry.status === 'pending'
                                                         ? 'text-ember-800 bg-ember-tint border-ember-edge'
                                                         : isError
@@ -189,10 +186,10 @@ export function LogsEntryRow({
                                             >
                                                 {isError && <XCircle size={11} />}
                                                 {entry.status === 'pending'
-                                                    ? 'RUNNING...'
+                                                    ? 'Running'
                                                     : isError
-                                                      ? 'ERROR'
-                                                      : 'VALID RESPONSE'}
+                                                      ? 'Error'
+                                                      : 'Done'}
                                             </span>
                                         )}
                                     </div>
@@ -213,7 +210,7 @@ export function LogsEntryRow({
                                                     onClick={() => openLogDetailModal('prompt', entry)}
                                                     className={`text-xs flex items-center gap-1 px-2.5 py-1.5 rounded-xl font-bold font-sans transition-all border shadow-2xs cursor-pointer ${
                                                         entry.prompt || entry.systemPrompt
-                                                            ? 'bg-sage-tint hover:bg-emerald-100 text-sage-900 border-sage-edge hover:border-emerald-300'
+                                                            ? 'bg-sage-tint hover:bg-wash text-sage-900 border-sage-edge hover:border-sage-600'
                                                             : 'bg-mist-100 text-ink-500 border-edge-strong hover:bg-mist-200/80 hover:text-ink-700'
                                                     }`}
                                                     title="View Full Prompt & Context Sent to AI in Pop-up Window"
@@ -229,7 +226,7 @@ export function LogsEntryRow({
                                                     <span>Sent Prompt</span>
                                                     {entry.promptTokens !== null &&
                                                         entry.promptTokens !== undefined && (
-                                                            <span className="text-[0.625rem] font-mono font-normal opacity-85">
+                                                            <span className="text-xs tabular-nums font-normal opacity-85">
                                                                 ({entry.promptTokens.toLocaleString()} tok)
                                                             </span>
                                                         )}
@@ -262,7 +259,7 @@ export function LogsEntryRow({
                                                     {entry.thinkingTokens !== null &&
                                                         entry.thinkingTokens !== undefined &&
                                                         entry.thinkingTokens > 0 && (
-                                                            <span className="text-[0.625rem] font-mono font-normal opacity-85">
+                                                            <span className="text-xs tabular-nums font-normal opacity-85">
                                                                 ({entry.thinkingTokens} tok)
                                                             </span>
                                                         )}
@@ -274,7 +271,7 @@ export function LogsEntryRow({
                                                     }
                                                     className={`text-xs flex items-center gap-1 px-2.5 py-1.5 rounded-xl font-bold font-sans transition-all border shadow-2xs cursor-pointer ${
                                                         entry.response || entry.responseSnippet
-                                                            ? 'bg-azure-tint hover:bg-blue-100 text-blue-900 border-azure-edge hover:border-blue-300'
+                                                            ? 'bg-azure-tint hover:bg-wash text-azure-900 border-azure-edge hover:border-azure-700'
                                                             : 'bg-mist-100 text-ink-500 border-edge-strong hover:bg-mist-200/80 hover:text-ink-700'
                                                     }`}
                                                     title="View Full AI Response in Pop-up Window"
@@ -283,14 +280,14 @@ export function LogsEntryRow({
                                                         size={12}
                                                         className={
                                                             entry.response || entry.responseSnippet
-                                                                ? 'text-blue-600'
+                                                                ? 'text-azure-700'
                                                                 : 'text-ink-400'
                                                         }
                                                     />
                                                     <span>Response</span>
                                                     {entry.responseTokens !== null &&
                                                         entry.responseTokens !== undefined && (
-                                                            <span className="text-[0.625rem] font-mono font-normal opacity-85">
+                                                            <span className="text-xs tabular-nums font-normal opacity-85">
                                                                 ({entry.responseTokens} tok)
                                                             </span>
                                                         )}

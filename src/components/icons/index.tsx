@@ -424,7 +424,6 @@ export {
     SkipForward,
     Sliders,
     SlidersHorizontal,
-    Sparkles,
     Square,
     Sun,
     Target,

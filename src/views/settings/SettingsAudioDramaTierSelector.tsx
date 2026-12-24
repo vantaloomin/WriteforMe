@@ -41,8 +41,8 @@ export function SettingsAudioDramaTierSelector({
                     <div>
                         <div className="flex items-center gap-2">
                             <Sliders size={16} className="text-gold-ink" />
-                            <h4 className="text-xs font-bold text-ink-900 font-mono uppercase tracking-wider">
-                                TTS Generation Pipeline
+                            <h4 className="text-xs font-bold text-ink-900">
+                                TTS generation pipeline
                             </h4>
                         </div>
                         <p className="text-xs text-ink-500 mt-0.5">
@@ -76,7 +76,7 @@ export function SettingsAudioDramaTierSelector({
                                 >
                                     <span className="text-xs font-bold">{t.label.split(':')[0]}</span>
                                     <span
-                                        className={`text-[0.625rem] font-mono ${selected ? 'opacity-70' : 'text-ink-400'}`}
+                                        className={`text-xs tabular-nums ${selected ? 'opacity-70' : 'text-ink-400'}`}
                                     >
                                         {t.shortLabel}
                                     </span>
@@ -86,11 +86,11 @@ export function SettingsAudioDramaTierSelector({
                     </div>
 
                     {/* Active Tier Summary Card */}
-                    <div className="p-3.5 rounded-xl border border-gold-edge bg-gold-tint/20 flex flex-col xl:flex-row xl:items-center justify-between gap-2.5">
+                    <div className="p-3.5 rounded-xl border border-gold-edge flex flex-col xl:flex-row xl:items-center justify-between gap-2.5">
                         <div className="space-y-0.5">
-                            <p className="text-[0.6875rem] text-ink-600">{activeTier.desc}</p>
+                            <p className="text-xs text-ink-600">{activeTier.desc}</p>
                         </div>
-                        <div className="text-[0.625rem] font-mono text-gold-ink shrink-0 bg-surface/80 px-2 py-1 rounded-md border border-gold-edge/60">
+                        <div className="text-xs tabular-nums text-gold-ink shrink-0 bg-surface/80 px-2 py-1 rounded-md border border-gold-edge">
                             {activeTier.tier === 0
                                 ? 'Zero setup required'
                                 : `Smart fallback → ${
