@@ -71,7 +71,8 @@ export function walkPlaceParentChain(
 }
 
 const ALWAYS_VISIBLE_OBJECT_SUBTYPES = new Set(['key_item', 'weapon', 'artifact']);
-const NON_HELD_CUSTODY_VALUES = new Set(['stored', 'dropped', 'lost', 'hidden', 'confiscated']);
+/** `custody_state` values of an object its holder does not have on them. */
+export const NON_HELD_CUSTODY_VALUES = new Set(['stored', 'dropped', 'lost', 'hidden', 'confiscated']);
 
 function parseNumericCoord(coord: string | null | undefined): [number, number] | null {
     const m = /^(\d+)\.(\d+)$/.exec(String(coord || '').trim());
