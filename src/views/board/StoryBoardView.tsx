@@ -7,7 +7,7 @@
  * `buildStoryBoard` and the changes from `boardEdit`; see `docs/STORY_BOARD.md`.
  */
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
     EditorialSubNav,
@@ -174,20 +174,21 @@ export function StoryBoardView({
         moveCard(card.key, { seqIdx, laneId: board.lanes[laneAt].id }, true);
     };
     // A scene started from the board and closed untouched was a stray press: it is not kept.
-    const [fresh, setFresh] = useState<string | null>(null);
+    // A ref: leaving a field saves it and the close that follows must already know.
+    const fresh = useRef<string | null>(null);
     const addScene = (cell: BoardCell) => {
         const result = addBoardScene(story as SceneEditableStory, mode, cell);
         if (!result.changed) return;
         const key = `${result.at.seqIdx}-${result.at.sceneIdx}`;
         setStory((prev) => addBoardScene(prev, mode, cell).story);
-        setFresh(key);
+        fresh.current = key;
         setOpenKey(key);
     };
     const closeReader = () => {
-        if (open && fresh === open.key) {
+        if (open && fresh.current === open.key) {
             setStory((prev) => removeSceneAt(prev, open.seqIdx, open.sceneIdx));
         }
-        setFresh(null);
+        fresh.current = null;
         setOpenKey(null);
     };
 
@@ -373,8 +374,9 @@ export function StoryBoardView({
                     scene={openScene}
                     number={open.number}
                     onClose={closeReader}
+                    isNew={fresh.current === open.key}
                     onStep={(delta) => {
-                        setFresh(null);
+                        fresh.current = null;
                         setOpenKey(board.cards[openAt + delta]?.key ?? open.key);
                     }}
                     hasPrevious={openAt > 0}
@@ -382,13 +384,13 @@ export function StoryBoardView({
                     allNarrativeModes={allNarrativeModes}
                     enableNarrativeLenses={enableNarrativeLenses}
                     onPatch={(patch, toast) => {
-                        setFresh(null);
+                        fresh.current = null;
                         updateSceneBlueprint(open.seqIdx, open.sceneIdx, patch);
                         showToast(toast);
                     }}
                     openEditModal={openEditModal}
                     onWrite={() => {
-                        setFresh(null);
+                        fresh.current = null;
                         setSelectedSequence(open.seqIdx);
                         setSelectedScene(open.sceneIdx);
                         setView('writer');

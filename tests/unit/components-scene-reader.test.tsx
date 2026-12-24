@@ -102,13 +102,49 @@ describe('SceneRow reader', () => {
         expect(reader()?.textContent).toContain('She lets go of the rail.');
 
         // Tab does not leave the dialog for the page behind it.
-        const stops = reader()!.querySelectorAll<HTMLElement>('button:not(:disabled), select');
+        const stops = reader()!.querySelectorAll<HTMLElement>('button:not(:disabled), textarea, select');
         const last = stops[stops.length - 1];
         last.focus();
         act(() => {
             last.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
         });
         expect(document.activeElement).toBe(stops[0]);
+    });
+
+    it('renames the scene in its title, and keeps the name when it is emptied', () => {
+        click(host.querySelector('h4 button'));
+        const title = inReader('[aria-label="Scene title"]') as HTMLTextAreaElement;
+        expect(title.value).toBe('The Pier');
+        const type = (value: string) =>
+            act(() => {
+                title.focus();
+                Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!.call(
+                    title,
+                    value
+                );
+                title.dispatchEvent(new Event('input', { bubbles: true }));
+            });
+        type('The Jetty');
+        act(() => title.blur());
+        expect(onUpdateField).toHaveBeenCalledWith(2, 0, { title: 'The Jetty' });
+        onUpdateField.mockClear();
+        type('  ');
+        act(() => title.blur());
+        expect(title.value).toBe('The Pier');
+        // Escape gives the old name back and leaves the reader open.
+        type('A slip');
+        act(() => {
+            title.dispatchEvent(
+                new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
+            );
+        });
+        expect(reader()).not.toBeNull();
+        expect(title.value).toBe('The Pier');
+        expect(onUpdateField).not.toHaveBeenCalled();
+        // Write leaves the field first: a press on a button does not on every phone.
+        type('The Jetty');
+        click(inReader('footer button'));
+        expect(onUpdateField).toHaveBeenCalledWith(2, 0, { title: 'The Jetty' });
     });
 
     it('picks the scene type and edits the shift where they are read', () => {
