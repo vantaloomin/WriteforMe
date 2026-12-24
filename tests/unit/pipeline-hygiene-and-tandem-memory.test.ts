@@ -230,8 +230,6 @@ describe('Workstream 5: Multi-Action Directive Indexing & Bridge Cap', () => {
             s: 1,
             autoP: true,
             isManualOrForceRewrite: false,
-            initSceneLabel: '1.2',
-            initSceneTitle: 'Next',
             initialSceneSetting: 'Porch',
             initialSceneTransitionJump: '',
             initialSceneEntrance: '',

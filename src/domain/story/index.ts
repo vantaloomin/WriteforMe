@@ -21,6 +21,8 @@ export * from './directiveActionPreview';
 export * from './progressFormatters';
 export * from './runningWork';
 export * from './novelProgressEstimator';
+export * from './partTitles';
+export * from './storySteps';
 export * from './audioProgressEstimator';
 export * from './coverTypography';
 export * from './logFormatter';

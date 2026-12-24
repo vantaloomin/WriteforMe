@@ -66,7 +66,7 @@ function titleOf(work: RunningWork): string {
         case 'scene':
             return `${work.isRewrite ? 'Rewriting' : 'Writing'} scene ${work.sceneLabel || ''}`.trim();
         case 'editorial':
-            return 'Editing the story';
+            return 'Running the last check';
         default:
             return '';
     }

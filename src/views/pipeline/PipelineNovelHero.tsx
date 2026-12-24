@@ -1,301 +1,119 @@
 /**
  * @module views/pipeline/PipelineNovelHero
- * Hero control card: full novel progress, current work, autopilot controls, and next-up actions.
+ * How much of the story is written, what runs now or comes next, and the one button that moves it on.
  */
 
-import React from 'react';
-import { ArrowUpRight, BookOpen, ChevronRight, Feather, GitBranch, Headphones, Square } from '@/components';
-import type { PipelineNextUp, PipelineNovelModeProps } from './pipelineTypes';
+import { BookOpen, ChevronRight, Feather, Square } from '@/components';
+import { VIEW_LABELS } from '@/config';
+import { describeWrittenScenes } from '@/domain/story';
+import type { PipelineNovelModeProps } from './pipelineTypes';
 
 type PipelineNovelHeroProps = Pick<
     PipelineNovelModeProps,
-    | 'story'
     | 'runningText'
     | 'isNovelGenerating'
     | 'activePipelineWork'
     | 'continuousAutopilot'
-    | 'novelProgress'
+    | 'storyProgress'
     | 'isAudioAutopilotRunning'
-    | 'isAudioAutopilotQueued'
-    | 'inspectActiveElement'
-    | 'inspectNextUpElement'
+    | 'openWork'
     | 'handleAutopilot'
-    | 'handleToggleAudioAutopilot'
     | 'enterReaderMode'
-    | 'setPipelineDisplayMode'
-> & {
-    nextUp: PipelineNextUp | undefined;
-};
+>;
 
-export const PipelineNovelHero: React.FC<PipelineNovelHeroProps> = ({
-    story,
+const MAIN_BUTTON =
+    'max-sm:w-full min-h-11 md:min-h-10 px-4 rounded-xl text-sm font-bold bg-btn hover:bg-btn-hover text-btn-ink shadow-sm flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
+
+export function PipelineNovelHero({
     runningText,
     isNovelGenerating,
     activePipelineWork,
     continuousAutopilot,
-    novelProgress,
+    storyProgress,
     isAudioAutopilotRunning,
-    isAudioAutopilotQueued,
-    inspectActiveElement,
-    inspectNextUpElement,
+    openWork,
     handleAutopilot,
-    handleToggleAudioAutopilot,
-    enterReaderMode,
-    setPipelineDisplayMode,
-    nextUp,
-}) => {
+    enterReaderMode
+}: PipelineNovelHeroProps) {
+    const { writtenPct, writtenScenes, wordsWritten, targetWords, nextUp } = storyProgress;
+    const work = runningText ? activePipelineWork : nextUp;
+    const title = runningText?.title || nextUp?.title || '';
+
     return (
-            <div className="p-5 sm:p-6 rounded-2xl bg-surface border border-edge shadow-sm space-y-5">
-                <div className="flex flex-wrap items-start justify-between gap-4">
-                    <div className="space-y-1.5 min-w-0 flex-1">
-                        <div className="flex items-center gap-2.5">
-                            <div className="relative flex items-center justify-center w-4 h-4 shrink-0">
-                                <span
-                                    className={`animate-ping absolute inline-flex h-full w-full rounded-full ${
-                                        isNovelGenerating ? 'bg-gold opacity-75' : 'bg-emerald-500 opacity-30'
-                                    }`}
-                                />
-                                <span
-                                    className={`relative inline-flex rounded-full h-2.5 w-2.5 ${
-                                        isNovelGenerating ? 'bg-gold' : 'bg-emerald-500'
-                                    }`}
-                                />
-                            </div>
-                            <span className="font-mono text-xs font-bold uppercase tracking-wider text-ink-600">
-                                {continuousAutopilot
-                                    ? 'Autopilot is running'
-                                    : isNovelGenerating
-                                      ? 'Generation Step Active'
-                                      : novelProgress.overallPct >= 100
-                                        ? 'Novel Complete'
-                                        : 'Control Center Standing By'}
-                            </span>
-                        </div>
-                        <h3 className="font-serif font-bold text-xl sm:text-2xl text-ink-900 tracking-tight">
-                            {story.title || 'Untitled Novel'}
-                        </h3>
-                        <p className="text-xs text-ink-500">
-                            Estimated Full Novel Completion — weighted across Concept &amp; Arc, Cast Bible, Story
-                            Architecture, Scene Drafting
-                            {novelProgress.enableEditorialHarness ? ', and Editorial Polish' : ''}.
+        <section className="p-5 sm:p-6 rounded-2xl bg-surface border border-edge shadow-sm space-y-4">
+            {writtenScenes > 0 && (
+                <>
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+                        <p className="text-ink-600 text-sm">
+                            <strong className="text-2xl sm:text-3xl font-serif text-ink-900 tabular-nums">
+                                {writtenPct}%
+                            </strong>{' '}
+                            written · {describeWrittenScenes(storyProgress)}
+                        </p>
+                        <p className="text-ink-600 text-sm tabular-nums">
+                            {wordsWritten.toLocaleString()}
+                            {writtenPct < 100 && ` of ${targetWords.toLocaleString()}`} words
                         </p>
                     </div>
-
-                    <div className="flex items-baseline gap-2 bg-inset border border-edge-strong rounded-2xl px-4 py-3 shrink-0">
-                        <span className="text-3xl sm:text-4xl font-serif font-bold text-gold-ink tabular-nums">
-                            {novelProgress.overallPct}%
-                        </span>
-                        <span className="text-[0.6875rem] font-mono uppercase tracking-wider text-ink-500 font-semibold">
-                            Complete
-                        </span>
-                    </div>
-                </div>
-
-                {/* Overall Novel Progress Bar */}
-                <div className="space-y-2">
-                    <div className="w-full h-2.5 bg-mist-200 rounded-full overflow-hidden">
+                    <div className="w-full h-2 bg-mist-200 rounded-full overflow-hidden">
                         <div
                             className="h-full bg-gold rounded-full transition-all duration-700 ease-out"
-                            style={{
-                                width: `${Math.max(novelProgress.overallPct, novelProgress.overallPct > 0 ? 3 : 0)}%`
-                            }}
+                            style={{ width: `${writtenPct}%` }}
                         />
                     </div>
+                </>
+            )}
 
-                    {/* 4 KPI Summary Pills */}
-                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
-                        <div className="p-3 rounded-xl bg-inset border border-edge">
-                            <div className="text-[0.625rem] font-mono uppercase tracking-wider text-ink-500 font-bold">
-                                Scenes Drafted
-                            </div>
-                            <div className="text-sm font-serif font-bold text-ink-900 mt-0.5 tabular-nums">
-                                {novelProgress.completedScenes} / {novelProgress.isSceneCountEstimated ? '~' : ''}
-                                {novelProgress.estimatedTotalScenes}
-                            </div>
-                            <div className="text-[0.6875rem] text-ink-500 font-mono">
-                                {novelProgress.plannedTotalScenes} planned
-                                {novelProgress.isSceneCountEstimated ? ' · est. total' : ''}
-                            </div>
-                        </div>
-                        <div className="p-3 rounded-xl bg-inset border border-edge">
-                            <div className="text-[0.625rem] font-mono uppercase tracking-wider text-ink-500 font-bold">
-                                Manuscript Words
-                            </div>
-                            <div className="text-sm font-serif font-bold text-ink-900 mt-0.5 tabular-nums">
-                                {novelProgress.wordsWritten.toLocaleString()}
-                            </div>
-                            <div className="text-[0.6875rem] text-ink-500 font-mono">
-                                of {novelProgress.targetWords.toLocaleString()} target
-                            </div>
-                        </div>
-                        <div className="p-3 rounded-xl bg-inset border border-edge">
-                            <div className="text-[0.625rem] font-mono uppercase tracking-wider text-ink-500 font-bold">
-                                Story Sequences
-                            </div>
-                            <div className="text-sm font-serif font-bold text-ink-900 mt-0.5 tabular-nums">
-                                {novelProgress.wovenSeqCount} / {novelProgress.formSeqCount} woven
-                            </div>
-                            <div className="text-[0.6875rem] text-ink-500 font-mono">
-                                {novelProgress.actsCount} Acts · {novelProgress.seqCount}/{novelProgress.formSeqCount} mapped
-                            </div>
-                        </div>
-                        <div className="p-3 rounded-xl bg-inset border border-edge">
-                            <div className="text-[0.625rem] font-mono uppercase tracking-wider text-ink-500 font-bold">
-                                Cast &amp; Bible
-                            </div>
-                            <div className="text-sm font-serif font-bold text-ink-900 mt-0.5 tabular-nums">
-                                {novelProgress.castCount} Cast
-                            </div>
-                            <div className="text-[0.6875rem] text-ink-500 font-mono">
-                                {novelProgress.interviewedCount} profiled · {(() => {
-                                    const mem = (story as { memory?: import('@/types').UnifiedStoryMemory }).memory;
-                                    return mem?.version === 1
-                                        ? mem.canon_entries.filter((c) => c.status === 'active').length
-                                        : (story.lore || []).length;
-                                })()} lore
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Working On Right Now / Next Up Focus Box */}
-                {runningText ? (
-                    <div className="p-4 rounded-xl bg-gold-tint/35 border border-gold-edge flex flex-wrap items-center justify-between gap-3">
-                        <div className="min-w-0 flex-1">
-                            <div className="font-serif font-bold text-base text-ink-900 break-words">
-                                {runningText.title}
-                                {activePipelineWork?.sceneTitle && `: ${activePipelineWork.sceneTitle}`}
-                            </div>
-                            {runningText.detail && (
-                                <div className="mt-1 text-xs text-ink-600 break-words">{runningText.detail}</div>
-                            )}
-                        </div>
-                        {activePipelineWork && (
-                            <button
-                                type="button"
-                                onClick={inspectActiveElement}
-                                className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-surface hover:bg-wash border border-gold-edge text-gold-ink flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 shadow-2xs"
-                            >
-                                <span>Open</span>
-                                <ArrowUpRight size={12} />
-                            </button>
-                        )}
-                    </div>
-                ) : (
-                    <div
-                        className={`p-4 rounded-xl border flex flex-wrap items-center justify-between gap-3 ${
-                            nextUp?.elementType === 'complete'
-                                ? 'bg-sage-tint/40 border-sage-edge'
-                                : 'bg-inset border-edge-strong'
-                        }`}
+            <div className="flex flex-wrap items-center justify-between gap-3">
+                {title ? (
+                    <button
+                        type="button"
+                        onClick={() => work && openWork(work)}
+                        disabled={!work}
+                        className="group min-h-11 min-w-0 flex-1 basis-64 text-left cursor-pointer disabled:cursor-default"
                     >
-                        <div className="space-y-1 min-w-0 flex-1">
-                            <div className="flex items-center gap-2">
-                                <span
-                                    className={`text-[0.625rem] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${
-                                        nextUp?.elementType === 'complete'
-                                            ? 'bg-sage-tint text-sage-800 border-sage-edge'
-                                            : 'bg-surface text-ink-600 border-edge-strong'
-                                    }`}
-                                >
-                                    {nextUp?.elementType === 'complete' ? 'All Stages Finished' : 'Next Up in Autopilot'}
-                                </span>
-                            </div>
-                            <div className="font-serif font-bold text-base text-ink-900 truncate">
-                                {nextUp?.title || 'Ready to Draft'}
-                            </div>
-                            <div className="text-xs text-ink-500">
-                                {nextUp?.detail ||
-                                    'Start Autopilot to continue generating from the current checkpoint.'}
-                            </div>
-                        </div>
-                        {nextUp?.elementType !== 'complete' && (
-                            <button
-                                type="button"
-                                onClick={inspectNextUpElement}
-                                className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-surface hover:bg-wash border border-edge-strong text-ink-700 flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 shadow-2xs"
-                            >
-                                <span>Open Target</span>
-                                <ChevronRight size={12} />
-                            </button>
-                        )}
-                    </div>
+                        <span className="flex items-baseline gap-2">
+                            <span className="text-sm text-ink-500 shrink-0">{runningText ? 'Now' : 'Next'}</span>
+                            <span className="font-bold text-ink-900 break-words min-w-0 group-enabled:group-hover:underline">
+                                {title}
+                                {runningText && activePipelineWork?.sceneTitle && `, ${activePipelineWork.sceneTitle}`}
+                            </span>
+                            {work && <ChevronRight size={14} className="text-ink-500 shrink-0 self-center" />}
+                        </span>
+                    </button>
+                ) : (
+                    <p className="font-bold text-ink-900">Finished</p>
                 )}
 
-                {/* Primary Control Actions */}
-                <div className="flex flex-wrap items-center gap-2.5 pt-1 border-t border-edge-subtle">
+                {!title ? (
+                    <button type="button" onClick={() => enterReaderMode()} className={MAIN_BUTTON}>
+                        <BookOpen size={14} className="text-btn-accent" />
+                        Open {VIEW_LABELS.reader}
+                    </button>
+                ) : continuousAutopilot ? (
                     <button
                         type="button"
-                        onClick={() => handleAutopilot()}
-                        disabled={!continuousAutopilot && (isNovelGenerating || isAudioAutopilotRunning)}
-                        className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 shadow-2xs active:scale-95 cursor-pointer disabled:opacity-50 ${
-                            continuousAutopilot
-                                ? 'bg-blush-tint border border-blush-edge text-blush-800'
-                                : 'bg-btn hover:bg-btn-hover text-btn-ink'
-                        }`}
+                        onClick={() => void handleAutopilot()}
+                        className="max-sm:w-full min-h-11 md:min-h-10 px-4 rounded-xl text-sm font-bold bg-surface hover:bg-wash border border-edge-strong text-ink-800 flex items-center justify-center gap-2 transition-colors cursor-pointer"
                     >
-                        {continuousAutopilot ? (
-                            <>
-                                <Square size={11} className="text-blush-600 fill-current" />
-                                <span>Stop Autopilot</span>
-                            </>
-                        ) : (
-                            <>
-                                <Feather size={13} className="text-amber-300" />
-                                <span>Start Autopilot</span>
-                            </>
-                        )}
+                        <Square size={11} className="fill-current" />
+                        Stop Autopilot
                     </button>
-
-                    {isAudioAutopilotRunning ? (
+                ) : (
+                    // One step on its own, or a run that is stopping: the header has its Stop.
+                    !isNovelGenerating && (
                         <button
                             type="button"
-                            onClick={() => setPipelineDisplayMode('audio')}
-                            className="px-4 py-2 rounded-xl text-xs font-bold bg-gold-tint hover:bg-gold-tint-strong border border-gold-edge text-gold-ink transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer"
+                            onClick={() => void handleAutopilot()}
+                            disabled={isAudioAutopilotRunning}
+                            className={MAIN_BUTTON}
                         >
-                            <Headphones size={13} />
-                            <span>Watch Audio Production</span>
+                            <Feather size={14} className="text-btn-accent" />
+                            Start Autopilot
                         </button>
-                    ) : (
-                        <button
-                            type="button"
-                            onClick={handleToggleAudioAutopilot}
-                            disabled={isNovelGenerating && !continuousAutopilot}
-                            className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer disabled:opacity-50 ${
-                                isAudioAutopilotQueued
-                                    ? 'bg-ember-tint border-ember-edge text-ember-800'
-                                    : 'bg-surface hover:bg-wash border-edge-strong text-ink-800'
-                            }`}
-                        >
-                            <Headphones size={13} className="text-plum-600" />
-                            <span>
-                                {isAudioAutopilotQueued
-                                    ? 'Audio Queued (Click to Cancel)'
-                                    : continuousAutopilot
-                                      ? 'Queue Audio After Novel'
-                                      : 'Audio Autopilot'}
-                            </span>
-                        </button>
-                    )}
-
-                    <button
-                        type="button"
-                        onClick={() => enterReaderMode()}
-                        className="px-4 py-2 rounded-xl text-xs font-semibold bg-surface hover:bg-wash border border-edge-strong text-ink-800 transition-all flex items-center gap-1.5 active:scale-95 shadow-2xs cursor-pointer"
-                    >
-                        <BookOpen size={13} />
-                        <span>Reading Room</span>
-                    </button>
-
-                    <button
-                        type="button"
-                        onClick={() => setPipelineDisplayMode('graph')}
-                        className="px-3 py-2 rounded-xl text-xs font-semibold text-ink-600 hover:text-ink-900 transition-colors ml-auto flex items-center gap-1 cursor-pointer"
-                    >
-                        <GitBranch size={13} />
-                        <span>View 22-Step Graph</span>
-                    </button>
-                </div>
+                    )
+                )}
             </div>
+        </section>
     );
-};
+}

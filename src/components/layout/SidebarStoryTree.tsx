@@ -3,8 +3,9 @@
  * Story hierarchy tree: acts, sequences, and scenes with audio status and inline navigation.
  */
 
-import { ChevronDown, ChevronRight, Headphones, Loader2 } from '@/components/icons';
-import { actForSequence, formOf, parseActNumber } from '@/domain/story';
+import { WorkingMark } from '@/components/common/WorkingMark';
+import { ChevronDown, ChevronRight, Headphones } from '@/components/icons';
+import { actForSequence, actHeading, formOf, parseActNumber, shortSequenceName } from '@/domain/story';
 import { useSceneWritingStore } from '@/stores';
 import type { Act, ProseEntry, SceneBlueprint, Sequence } from '@/types';
 import type { StudioSidebarProps } from './StudioSidebar';
@@ -24,15 +25,6 @@ type SidebarStoryTreeProps = Pick<
     | 'getSceneProseText'
     | 'getSceneAudioStatus'
 >;
-
-/** Marks the row Autopilot, or a step the author started, is working on. */
-function WorkingMark({ label }: { label: string }) {
-    return (
-        <span role="img" aria-label={label} title={label} className="inline-flex shrink-0">
-            <Loader2 size={10} className="animate-spin text-gold-ink" aria-hidden="true" />
-        </span>
-    );
-}
 
 export function SidebarStoryTree({
     view,
@@ -88,24 +80,13 @@ export function SidebarStoryTree({
                                         );
                                         return parentAct === actNum;
                                     });
-                                const cleanTitle = act.title
-                                    ? act.title.replace(/^Act\s+[0-9IVXLCDM]+[:\s-]*/i, '').trim()
-                                    : '';
-                                const displayTitle = cleanTitle
-                                    ? `Act ${actNum}: ${cleanTitle}`
-                                    : act.title
-                                      ? /^Act\s+/i.test(act.title)
-                                          ? act.title
-                                          : `Act ${actNum}: ${act.title}`
-                                      : `Act ${actNum}`;
-
                                 return (
                                     <div key={actIdx} className="ml-1">
                                         <button
                                             onClick={() => toggleAct(actIdx)}
                                             className="w-full flex items-center justify-between text-xs text-ink-800 font-bold px-2 py-1.5 rounded-lg hover:bg-wash transition-colors"
                                         >
-                                            <span className="truncate">{displayTitle}</span>
+                                            <span className="truncate">{actHeading(actNum, act.title)}</span>
                                             <div className="text-ink-400 shrink-0 flex items-center gap-1.5">
                                                 {collapsedActs[actIdx] &&
                                                     actSequences.some((s) => s.origIdx === workingSequence) && (
@@ -153,8 +134,7 @@ export function SidebarStoryTree({
                                                                 }`}
                                                             >
                                                                 <span className="truncate">
-                                                                    Seq {sequence.number || seqIdx + 1}:{' '}
-                                                                    {sequence.title || `Sequence ${seqIdx + 1}`}
+                                                                    {shortSequenceName(sequence.number || seqIdx + 1, sequence.title)}
                                                                 </span>
                                                                 <div className="flex items-center gap-1 shrink-0 ml-1">
                                                                     {working === `${seqIdx}` && (
@@ -172,7 +152,7 @@ export function SidebarStoryTree({
                                                                         </span>
                                                                     )}
                                                                     <span className="text-xs font-mono text-ink-400 font-medium">
-                                                                        {sceneList.length}
+                                                                        {sceneList.length || ''}
                                                                     </span>
                                                                 </div>
                                                             </button>

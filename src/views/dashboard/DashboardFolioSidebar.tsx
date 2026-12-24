@@ -23,7 +23,12 @@ import {
     type StylizedBlankCoverProps
 } from '@/components';
 import type { StoryResetStageKey } from '@/domain/lifecycle';
-import { findNextUnwrittenScene, getCoverStyleIndex } from '@/domain/story';
+import {
+    describeWrittenScenes,
+    findNextUnwrittenScene,
+    getCoverStyleIndex,
+    type NovelProgressEstimate
+} from '@/domain/story';
 import { useUiStore } from '@/stores';
 import { storyStore } from '@/services/storage';
 import { ExportMenu } from './ExportMenu';
@@ -74,8 +79,7 @@ export interface DashboardFolioSidebarProps {
     handleToggleAudioAutopilot: () => void;
     handleResetStoryStage: (stage: StoryResetStageKey) => void;
     showToast: (msg: string, type?: string) => void;
-    progressPercent: number;
-    draftedScenesCount: number;
+    progress: NovelProgressEstimate;
     allScenesCount: number;
     totalWords: number;
     readingTimeDisplay: string;
@@ -114,8 +118,7 @@ export function DashboardFolioSidebar({
     handleToggleAudioAutopilot,
     handleResetStoryStage,
     showToast,
-    progressPercent,
-    draftedScenesCount,
+    progress,
     allScenesCount,
     totalWords,
     readingTimeDisplay
@@ -247,14 +250,14 @@ export function DashboardFolioSidebar({
                 className={`${allScenesCount > 0 ? '-order-2' : ''} xl:order-none bg-surface p-5 rounded-2xl border border-edge shadow-sm space-y-4`}
             >
                 <div className="text-sm text-ink-600">
-                    <strong className="text-ink-900">{progressPercent}%</strong> written ·{' '}
-                    {draftedScenesCount} of {allScenesCount} scenes
+                    <strong className="text-ink-900">{progress.writtenPct}%</strong> written ·{' '}
+                    {describeWrittenScenes(progress)}
                 </div>
 
                 <div className="w-full bg-mist-100 h-2 rounded-full overflow-hidden">
                     <div
                         className="h-full bg-gold rounded-full transition-all duration-500"
-                        style={{ width: `${progressPercent}%` }}
+                        style={{ width: `${progress.writtenPct}%` }}
                     />
                 </div>
 
@@ -332,7 +335,7 @@ export function DashboardFolioSidebar({
                         onClick={() => {
                             setEditorialScopeSceneId('ALL');
                             setView('editorial');
-                            if (draftedScenesCount > 0 && !isRunningEditorialHarness) {
+                            if (progress.writtenScenes > 0 && !isRunningEditorialHarness) {
                                 runAutonomousEditorialHarness({
                                     mode: 'full_pipeline',
                                     scopeSceneId: 'ALL'

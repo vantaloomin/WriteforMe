@@ -121,8 +121,6 @@ describe('Pipeline data capture, persistence, and downstream handoff invariants'
             s: 1,
             autoP: true,
             isManualOrForceRewrite: false,
-            initSceneLabel: '1.2',
-            initSceneTitle: 'S2',
             initialSceneSetting: '',
             initialSceneTransitionJump: '',
             initialSceneEntrance: '',

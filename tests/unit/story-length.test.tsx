@@ -78,7 +78,7 @@ describe('a book comes out about as long as the author asked', () => {
         expect(plan.justification).toContain('(Hook)');
         expect(buildSceneCountTargetBlock(plan, 0)).toContain('Exactly 1 scene');
         expect(formatSequenceStoryScale(story, form('short_story'))).toContain('a single scene');
-        expect(computeNovelProgressEstimate(story)).toMatchObject({ targetWords: 6000, estimatedTotalScenes: 5 });
+        expect(computeNovelProgressEstimate(story)).toMatchObject({ targetWords: 6000, totalScenes: 5 });
     });
 
     it('a short book is only offered forms its words can fill', () => {
