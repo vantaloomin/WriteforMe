@@ -83,6 +83,12 @@ describe('ActArchitecturePanel & Structure view size budgets', () => {
         );
 
         expect(host.textContent).toContain('Act Blueprint');
+        expect(host.textContent).not.toContain('Dov seals the outer breakwater.');
+        const toggleBtn = host.querySelector('button[aria-expanded]') as HTMLButtonElement;
+        expect(toggleBtn.getAttribute('aria-expanded')).toBe('false');
+        act(() => {
+            toggleBtn.click();
+        });
         expect(host.textContent).toContain('Dov seals the outer breakwater.');
         expect(host.textContent).toContain('Floodgate Guild curfew enforced.');
         expect(host.textContent).toContain('Manifest theft alerts Dov.');
@@ -91,7 +97,6 @@ describe('ActArchitecturePanel & Structure view size budgets', () => {
         expect(host.textContent).toContain('Mara cuts the harbor chain.');
         expect(host.textContent).toContain('Alarm sounded');
 
-        const toggleBtn = host.querySelector('button[aria-expanded]') as HTMLButtonElement;
         expect(toggleBtn.getAttribute('aria-expanded')).toBe('true');
         act(() => {
             toggleBtn.click();

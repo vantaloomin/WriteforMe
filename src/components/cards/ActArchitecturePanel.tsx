@@ -140,7 +140,7 @@ export function ActArchitecturePanel({
     onUpdateAct,
     openEditModal
 }: ActArchitecturePanelProps) {
-    const [expanded, setExpanded] = useState(true);
+    const [expanded, setExpanded] = useState(false);
 
     const opposition = str(act.opposition_and_counterpressure);
     const worldDev = str(act.world_building_developments);
@@ -198,7 +198,7 @@ export function ActArchitecturePanel({
                                     Opposition &amp; Counter-Pressure
                                 </span>
                                 <EditButton
-                                    title={`Edit Act ${actNum} Opposition`}
+                                    title={`Act ${actNum} Opposition`}
                                     value={opposition}
                                     onSave={() =>
                                         openEditModal(
@@ -220,7 +220,7 @@ export function ActArchitecturePanel({
                                     World Developments
                                 </span>
                                 <EditButton
-                                    title={`Edit Act ${actNum} World Developments`}
+                                    title={`Act ${actNum} World Developments`}
                                     value={worldDev}
                                     onSave={() =>
                                         openEditModal(
@@ -242,7 +242,7 @@ export function ActArchitecturePanel({
                                     Thread Knots
                                 </span>
                                 <EditButton
-                                    title={`Edit Act ${actNum} Thread Knots`}
+                                    title={`Act ${actNum} Thread Knots`}
                                     value={serializeKnots(knots)}
                                     onSave={() =>
                                         openEditModal(
@@ -284,7 +284,7 @@ export function ActArchitecturePanel({
                                     Setups &amp; Payoffs
                                 </span>
                                 <EditButton
-                                    title={`Edit Act ${actNum} Setups & Payoffs`}
+                                    title={`Act ${actNum} Setups & Payoffs`}
                                     value={serializeSetups(setups)}
                                     onSave={() =>
                                         openEditModal(
@@ -325,7 +325,7 @@ export function ActArchitecturePanel({
                                     Target Relationship Shifts
                                 </span>
                                 <EditButton
-                                    title={`Edit Act ${actNum} Relationship Shifts`}
+                                    title={`Act ${actNum} Relationship Shifts`}
                                     value={serializeShifts(shifts)}
                                     onSave={() =>
                                         openEditModal(
@@ -361,7 +361,7 @@ export function ActArchitecturePanel({
                                     End-of-Act Handoff
                                 </span>
                                 <EditButton
-                                    title={`Edit Act ${actNum} Point of No Return`}
+                                    title={`Act ${actNum} Point of No Return`}
                                     value={pnr}
                                     onSave={() =>
                                         openEditModal(

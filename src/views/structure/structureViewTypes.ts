@@ -91,6 +91,10 @@ export interface StructureViewProps {
     toggleSequence: (seqIdx: number) => void;
     toggleAllSequencesInAct: (actIdx: number, shouldExpand: boolean, seqIndices: number[]) => void;
     loading: boolean;
+    /** The step that is running, in words; '' while nothing runs. */
+    runningStep: string;
+    /** Opens the scene in Scene Studio and starts writing it. */
+    writeScene: (seqIdx: number, sceneIdx: number) => void;
     enableNarrativeLenses: boolean;
     allNarrativeModes: Record<string, unknown>;
     getModeIcon: (modeKey: string) => string;

@@ -78,12 +78,12 @@ describe('Phase 5F: WriterView', () => {
         });
         expect(handleCascadeSceneToProse).toHaveBeenCalledWith(0, 0);
 
-        // Open Write popover & click Re-Write Prose
+        // Open Write popover & click Re-Write Scene
         act(() => {
             findButton('Write').click();
         });
         act(() => {
-            findButton('Re-Write Prose').click();
+            findButton('Re-Write Scene').click();
         });
         expect(handleAutoGenerateScene).toHaveBeenCalledWith(0, 0, { forceFullRewrite: true });
 

@@ -52,7 +52,7 @@ export function WriterSceneBento({
     return (
         <>
                 {/* Row 3: Symmetrical 6-Cell Bento Metadata Grid (Dotless Scene Type + Compact Cast Height) */}
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 pt-3.5">
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
                     {/* Cell 1: Scene Type (Dotless Toggle) */}
                     <div className="bg-inset border border-edge-strong rounded-xl px-2.5 py-1.5 min-h-[2.875rem] flex flex-col justify-between min-w-0">
                         <span className="text-[0.59375rem] font-mono font-bold uppercase tracking-wider text-ink-400">

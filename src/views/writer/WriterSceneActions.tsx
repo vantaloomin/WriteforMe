@@ -81,7 +81,7 @@ export function WriterSceneActions({
     return (
         <>
                 {/* Row 2: Title Left + 3 Square High-Priority Action Tiles Right (Write | Audio | Read) */}
-                <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5 pb-3.5 border-b border-edge">
+                <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
                     <h2 className="text-2xl sm:text-3xl font-serif font-bold text-ink-900 tracking-tight min-w-0 flex-1">
                         <InlineChoiceField
                             label="Scene title"
@@ -173,7 +173,7 @@ export function WriterSceneActions({
                                     className="w-full px-3 py-2 rounded-xl text-left text-xs font-bold text-ink-900 hover:bg-wash flex items-center gap-2.5 disabled:opacity-45 cursor-pointer"
                                 >
                                     <Feather size={14} className="w-3.5 h-3.5 text-gold-ink shrink-0" />
-                                    <span>{hasSceneProse ? 'Re-Write Prose' : 'Write Prose'}</span>
+                                    <span>{hasSceneProse ? 'Re-Write Scene' : 'Write Scene'}</span>
                                 </button>
                                 <button
                                     type="button"

@@ -53,3 +53,5 @@ export * from './useKeyState';
 export * from './mainService';
 export * from './useIdeaPick';
 export * from './useOpensAtTop';
+export * from './useSceneToShow';
+export * from './useKeepsPlace';

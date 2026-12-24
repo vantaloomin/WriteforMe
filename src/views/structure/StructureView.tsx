@@ -5,7 +5,7 @@
  */
 
 import type React from 'react';
-import { EditorialSubNav, Layers, Plus, SceneRow, Sparkles, type EditorialSubNavProps } from '@/components';
+import { EditorialSubNav, Plus, SceneRow, type EditorialSubNavProps } from '@/components';
 import { actForSequence, formOf, parseActNumber } from '@/domain/story';
 import { getStaleMeta, hasSceneProseEntry } from './structureViewHelpers';
 import { StructureActSection } from './StructureActSection';
@@ -30,6 +30,8 @@ export function StructureView({
     toggleSequence,
     toggleAllSequencesInAct,
     loading,
+    runningStep,
+    writeScene,
     enableNarrativeLenses,
     allNarrativeModes,
     getModeIcon,
@@ -104,43 +106,19 @@ export function StructureView({
                 />
                 <StructureHeaderView
                     story={story}
+                    setView={setView}
                     loading={loading}
+                    runningStep={runningStep}
                     availableSceneAudioMap={availableSceneAudioMap}
                     generateActsAndSequences={generateActsAndSequences}
                     handleResetStoryStage={handleResetStoryStage}
                     requestConfirm={requestConfirm}
                     requestSequenceWeaving={requestSequenceWeaving}
+                    requestSceneWeaving={requestSceneWeaving}
+                    writeScene={writeScene}
+                    enterReaderMode={enterReaderMode}
                     hasStructure={hasStructure}
                 />
-
-                {/* Empty Acts Callout Banner when no acts exist */}
-                {!hasStructure && (
-                    <div className="p-12 bg-surface rounded-2xl border border-edge text-center space-y-4 shadow-sm animate-fade-in">
-                        <div className="w-14 h-14 rounded-2xl bg-gold-tint border border-gold-edge flex items-center justify-center mx-auto text-gold-ink shadow-sm">
-                            <Layers size={26} />
-                        </div>
-                        <div className="space-y-1.5">
-                            <h3 className="text-xl font-bold font-serif text-ink-900">
-                                No Acts Structured Yet
-                            </h3>
-                            <p className="text-xs text-ink-500 max-w-md mx-auto leading-relaxed">
-                                Your story overview is ready. Generate the 3-Act narrative
-                                architecture (Tier 2.1) and sequences (Tier 2.2) to structure the
-                                novel.
-                            </p>
-                        </div>
-                        <div className="pt-2">
-                            <button
-                                onClick={() => generateActsAndSequences()}
-                                disabled={loading}
-                                className="bg-btn hover:bg-btn-hover text-btn-ink font-bold px-6 py-3 rounded-xl text-xs shadow-md transition-all active:scale-95 inline-flex items-center gap-2 disabled:opacity-50"
-                            >
-                                <Sparkles size={14} className="text-amber-300 fill-current" />{' '}
-                                Generate Acts &amp; Sequences (Tier 2.1 &amp; 2.2)
-                            </button>
-                        </div>
-                    </div>
-                )}
 
                 {/* Connected Act Timeline Tabs */}
                 {hasStructure && (
@@ -198,11 +176,8 @@ export function StructureView({
                         const actDesc = act.description || act.act_mandate || '';
                         return (
                             <StructureActSection
-                                story={story}
                                 setStory={setStory}
                                 toggleAllSequencesInAct={toggleAllSequencesInAct}
-                                loading={loading}
-                                requestSequenceWeaving={requestSequenceWeaving}
                                 openEditModal={openEditModal}
                                 act={act}
                                 idx={idx}
@@ -377,22 +352,13 @@ export function StructureView({
 
                 {dashScenes.length === 0 && (
                     <div className="text-center py-20 bg-surface rounded-2xl border border-edge p-8 shadow-sm space-y-4">
-                        <Sparkles className="w-12 h-12 text-gold/50 mx-auto" />
-                        <div>
-                            <p className="font-serif text-lg font-bold text-ink-800">
-                                No scenes yet
-                            </p>
-                            <p className="text-ink-500 text-xs mt-1">
-                                Click &quot;Weave Scenes&quot; above to generate 4–12 scenes, or add
-                                one manually.
-                            </p>
-                        </div>
+                        <p className="font-serif text-lg font-bold text-ink-800">No scenes yet</p>
                         <button
                             type="button"
                             onClick={() => handleAddScene(selectedSequence)}
                             className="inline-flex items-center gap-1.5 bg-surface hover:bg-lift border border-edge-strong text-ink-800 px-4 py-2 rounded-xl font-bold text-xs shadow-2xs transition-all cursor-pointer"
                         >
-                            <Plus size={14} className="text-gold-ink" /> Add Scene Manually
+                            <Plus size={14} className="text-gold-ink" /> Add Scene
                         </button>
                     </div>
                 )}

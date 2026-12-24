@@ -56,3 +56,4 @@ export * from './premiseFit';
 export * from './premiseGenerator';
 export * from './premiseTitles';
 export * from './setupSummary';
+export * from './nextStep';

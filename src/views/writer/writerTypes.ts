@@ -213,7 +213,7 @@ export interface WriterViewProps {
     allNarrativeModes: Record<string, unknown>;
     enableNarrativeLenses: boolean;
     setEnableNarrativeLenses: (enabled: boolean) => void;
-    collapsedBeats: Record<string, boolean>;
+    openBeats: Record<string, boolean>;
     toggleBeats: (beatKey: string) => void;
     expandedBeatAnalysis: Record<string, boolean>;
     toggleBeatAnalysis: (beatId: string) => void;
@@ -317,7 +317,7 @@ export interface WriterManuscriptPaneProps {
     storyRef: React.MutableRefObject<WriterStory>;
     setStory: React.Dispatch<React.SetStateAction<WriterStory>>;
     isInspectorMode: boolean;
-    collapsedBeats: Record<string, boolean>;
+    openBeats: Record<string, boolean>;
     toggleBeats: (beatKey: string) => void;
     expandedBeatAnalysis: Record<string, boolean>;
     toggleBeatAnalysis: (beatId: string) => void;

@@ -390,7 +390,7 @@ describe('Phase 5D: Extracted core Studio views', () => {
         expect(openFormModal).toHaveBeenCalledTimes(1);
     });
 
-    it('renders StructureView outline & sequence_dashboard and handles expand & Add Scene Manually', () => {
+    it('renders StructureView outline & sequence_dashboard and handles expand & Add Scene', () => {
         const toggleSequence = vi.fn();
         const handleAddScene = vi.fn();
 
@@ -418,6 +418,8 @@ describe('Phase 5D: Extracted core Studio views', () => {
             toggleSequence,
             toggleAllSequencesInAct: vi.fn(),
             loading: false,
+            runningStep: '',
+            writeScene: vi.fn(),
             enableNarrativeLenses: false,
             allNarrativeModes: {},
             getModeIcon: () => 'Feather',
@@ -463,7 +465,7 @@ describe('Phase 5D: Extracted core Studio views', () => {
             />
         );
         const manualBtn = Array.from(container.querySelectorAll('button')).find((b) =>
-            b.textContent?.includes('Add Scene Manually')
+            b.textContent?.includes('Add Scene')
         );
         act(() => {
             manualBtn?.click();

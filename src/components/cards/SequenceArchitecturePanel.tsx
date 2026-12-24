@@ -203,7 +203,7 @@ export function SequenceArchitecturePanel({
                                     Canonical Locations
                                 </span>
                                 <EditButton
-                                    title={`Edit Sequence ${seqNum} Canonical Locations`}
+                                    title={`Sequence ${seqNum} Canonical Locations`}
                                     value={serializeLocations(locs)}
                                     onSave={() =>
                                         openEditModal(
@@ -237,7 +237,7 @@ export function SequenceArchitecturePanel({
                                     Opposition & Counter-Pressure
                                 </span>
                                 <EditButton
-                                    title={`Edit Sequence ${seqNum} Opposition Move`}
+                                    title={`Sequence ${seqNum} Opposition Move`}
                                     value={oppMove}
                                     onSave={() =>
                                         openEditModal(
@@ -259,7 +259,7 @@ export function SequenceArchitecturePanel({
                                     Thread Weaving
                                 </span>
                                 <EditButton
-                                    title={`Edit Sequence ${seqNum} Thread Weaving`}
+                                    title={`Sequence ${seqNum} Thread Weaving`}
                                     value={serializeThreadStorylines(storylines)}
                                     onSave={() =>
                                         openEditModal(
@@ -301,7 +301,7 @@ export function SequenceArchitecturePanel({
                                     Setups & Payoffs
                                 </span>
                                 <EditButton
-                                    title={`Edit Sequence ${seqNum} Setups & Payoffs`}
+                                    title={`Sequence ${seqNum} Setups & Payoffs`}
                                     value={serializeSetups(setups)}
                                     onSave={() =>
                                         openEditModal(
@@ -349,7 +349,7 @@ export function SequenceArchitecturePanel({
                                     Relationship Shifts
                                 </span>
                                 <EditButton
-                                    title={`Edit Sequence ${seqNum} Relationship Shifts`}
+                                    title={`Sequence ${seqNum} Relationship Shifts`}
                                     value={serializeShifts(shifts)}
                                     onSave={() =>
                                         openEditModal(

@@ -13,7 +13,7 @@ type ManuscriptBeatsSectionProps = Pick<
     | 'story'
     | 'writerBeatKey'
     | 'toggleBeats'
-    | 'collapsedBeats'
+    | 'openBeats'
     | 'expandedBeatAnalysis'
     | 'toggleBeatAnalysis'
     | 'isInspectorMode'
@@ -35,7 +35,7 @@ export function ManuscriptBeatsSection({
     story,
     writerBeatKey,
     toggleBeats,
-    collapsedBeats,
+    openBeats,
     expandedBeatAnalysis,
     toggleBeatAnalysis,
     isInspectorMode,
@@ -56,7 +56,7 @@ export function ManuscriptBeatsSection({
     const beatsList: WriterBeatRecord[] = Array.isArray(rawBeats)
         ? (rawBeats as WriterBeatRecord[])
         : [];
-    const isBeatsCollapsed = Boolean(collapsedBeats[writerBeatKey]);
+    const isBeatsCollapsed = !openBeats[writerBeatKey];
 
     return (
         <>
@@ -64,6 +64,7 @@ export function ManuscriptBeatsSection({
                     <div className="px-4 sm:px-6 pt-4">
                         {isBeatsCollapsed ? (
                             <button
+                                aria-expanded={false}
                                 onClick={() => toggleBeats(writerBeatKey)}
                                 className="w-full flex items-center justify-between gap-3 bg-inset hover:border-gold/50 border border-edge-strong px-4 py-2.5 rounded-xl transition-all group cursor-pointer"
                                 title="Expand Beats panel"
@@ -91,6 +92,7 @@ export function ManuscriptBeatsSection({
                                         </span>
                                     </div>
                                     <button
+                                        aria-expanded={true}
                                         onClick={() => toggleBeats(writerBeatKey)}
                                         className="text-xs text-ink-500 hover:text-ink-900 flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface hover:bg-lift border border-edge-strong transition-colors font-medium cursor-pointer shadow-2xs"
                                         title="Collapse Beats panel"

@@ -164,7 +164,7 @@ export async function applySurgicalProsePatch(
     const currentProse = asString(proseObj.final);
     if (!currentProse.trim()) {
         throw new Error(
-            `Scene ${sceneIdx + 1} has no written prose yet. Generate prose first or use Write Prose.`
+            `Scene ${sceneIdx + 1} has no written prose yet. Write the scene first.`
         );
     }
 

@@ -94,7 +94,7 @@ export function useOrchestrationDomain(params: UseOrchestrationDomainParams) {
     } = params.pipelineDomain;
     const {
         slopConfig, bannedPhrases, enableNarrativeLenses,
-        setCurrentPipelineStep, setActivePipelineWork, setGeneratingSceneKey,
+        setCurrentPipelineStep, setActivePipelineWork, setGeneratingSceneKey, setGeneratingSceneDraft,
         setPromptLog, isLogHydrated, view, viewRef, setView,
         logPipelineDelay, logPipelineValidation, logPipelineError,
         continuousAutopilotRef, isAutopilotStepRunningRef, prefetchCacheRef, toggleContinuousAutopilot,
@@ -154,6 +154,7 @@ export function useOrchestrationDomain(params: UseOrchestrationDomainParams) {
         setCurrentPipelineStep,
         setActivePipelineWork,
         setGeneratingSceneKey,
+        setGeneratingSceneDraft,
         setWorldPrimer,
         setRagStatus: (s) => { ragStatusRef.current = s; setRagStatus(s); },
         getRagStatus: () => ragStatusRef.current,

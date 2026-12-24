@@ -37,9 +37,16 @@ export function StructureAreaView(props: StructureAreaViewProps) {
         isExportingSequenceAudio, isExportingStoryAudio, playSceneAudio, playStoredOrLiveSceneAudio,
         stopAllAudioPlayback
     } = props.audioDomain;
-    const { fillEmptyScenes, generateActsAndSequences, handleResetStoryStage } = props.orchestrationDomain;
-    const { loading } = props.generation;
+    const { fillEmptyScenes, generateActsAndSequences, handleAutoGenerateScene, handleResetStoryStage } =
+        props.orchestrationDomain;
+    const { continuousAutopilot, loading, loadingStep } = props.generation;
     const { requestSceneWeaving, requestSequenceWeaving } = props;
+    const writeScene = (seqIdx: number, sceneIdx: number): void => {
+        setSelectedSequence(seqIdx);
+        setSelectedScene(sceneIdx);
+        setView('writer');
+        void handleAutoGenerateScene(seqIdx, sceneIdx, { forceFullRewrite: false });
+    };
     return (
         <OutlineViews
             view={view}
@@ -57,6 +64,8 @@ export function StructureAreaView(props: StructureAreaViewProps) {
             toggleSequence={toggleSequence}
             toggleAllSequencesInAct={toggleAllSequencesInAct}
             loading={loading}
+            runningStep={loading || continuousAutopilot ? loadingStep || 'Working' : ''}
+            writeScene={writeScene}
             enableNarrativeLenses={enableNarrativeLenses}
             allNarrativeModes={allNarrativeModes}
             getModeIcon={getModeIcon}

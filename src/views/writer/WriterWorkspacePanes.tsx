@@ -25,7 +25,7 @@ type WriterWorkspacePanesProps = Pick<
     | 'setIsEditingSceneBlueprint'
     | 'sceneBlueprintDraft'
     | 'setSceneBlueprintDraft'
-    | 'collapsedBeats'
+    | 'openBeats'
     | 'toggleBeats'
     | 'expandedBeatAnalysis'
     | 'toggleBeatAnalysis'
@@ -80,7 +80,7 @@ export function WriterWorkspacePanes({
     setIsEditingSceneBlueprint,
     sceneBlueprintDraft,
     setSceneBlueprintDraft,
-    collapsedBeats,
+    openBeats,
     toggleBeats,
     expandedBeatAnalysis,
     toggleBeatAnalysis,
@@ -216,7 +216,7 @@ function parseLooseCharacterList(val: unknown): string[] {
                         storyRef={storyRef}
                         setStory={setStory}
                         isInspectorMode={isInspectorMode}
-                        collapsedBeats={collapsedBeats}
+                        openBeats={openBeats}
                         toggleBeats={toggleBeats}
                         expandedBeatAnalysis={expandedBeatAnalysis}
                         toggleBeatAnalysis={toggleBeatAnalysis}
