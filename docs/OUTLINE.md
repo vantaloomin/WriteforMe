@@ -23,7 +23,7 @@ Stored plans name threads and secrets by code (`T1`, `sec_1`) and head every act
 | --- | --- |
 | `text` | The text editor. `draft` gives the editor other words than the page, such as places one to a line. |
 | `choice` | A small form with one menu. |
-| `list` | A small form for one entry, with Delete, which asks first. The plus adds one. |
+| `list` | A small form for one entry, with Delete, which asks first. The button under the entries adds one. |
 
 To show a new planned field, add an entry there; `PlanParts` (`src/components/plan`) draws it. A part with nothing in it is not drawn; a button under the others adds it.
 

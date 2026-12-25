@@ -1,7 +1,7 @@
 /**
  * @module views/writer/WriterScenePlan
- * The plan of the scene: its facts, what happens in it, the rest behind Details, and how everyone
- * in it is. Each part has its own pencil. The parts are listed in `domain/story/scenePlan`.
+ * The plan of the scene: what happens in it, its facts, the rest behind Details, and how everyone
+ * in it is now. Each part has its own pencil. The parts are listed in `domain/story/scenePlan`.
  */
 
 import { PlanEntries, PlanFold, PlanParts, SceneFacts, type AskFirst, type OpenPlanForm } from '@/components';
@@ -51,6 +51,7 @@ export function WriterScenePlan(props: WriterScenePlanProps) {
 
     return (
         <div className={props.isVisible ? 'min-w-0 p-4 sm:p-5 space-y-5' : 'hidden'}>
+            <PlanParts {...editing} parts={SCENE_PLAN} />
             <SceneFacts
                 scene={currentScene}
                 people={names.people.map(({ name }) => name)}
@@ -58,19 +59,14 @@ export function WriterScenePlan(props: WriterScenePlanProps) {
                 enableNarrativeLenses={props.enableNarrativeLenses}
                 onPatch={(patch) => updateSceneBlueprint(selectedSequence, selectedScene, patch)}
                 isWide={!isNarrow}
-                className="pb-5 border-b border-edge"
+                className="pt-4 border-t border-edge"
             />
-            <PlanParts {...editing} parts={SCENE_PLAN} />
             <div className="border-t border-edge divide-y divide-edge">
                 <PlanFold title="Details" line={plannedParts(SCENE_DETAILS, currentScene, names)}>
-                    <PlanParts
-                        {...editing}
-                        parts={SCENE_DETAILS}
-                        offered={[...SCENE_PLAN, ...SCENE_DETAILS]}
-                    />
+                    <PlanParts {...editing} parts={SCENE_DETAILS} />
                 </PlanFold>
                 {people.length > 0 && (
-                    <PlanFold title="How everyone is" line={people.map(({ name }) => name).join(', ')}>
+                    <PlanFold title="How everyone is now" line={people.map(({ name }) => name).join(', ')}>
                         <PlanEntries
                             noun="state"
                             entries={people.map(({ name, state }) => stateEntry(name, state))}

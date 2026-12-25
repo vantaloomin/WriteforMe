@@ -1,6 +1,6 @@
 /**
  * @module components/plan/PlanParts
- * The parts a plan has, each with its pencil, and a button for every part it could still have.
+ * The parts a plan has, each with its pencil, and a button for every one it does not have yet.
  * What the parts are comes from the domain: `ACT_PLAN`, `SEQUENCE_PLAN`, `SCENE_PLAN`.
  */
 
@@ -52,8 +52,6 @@ export interface PlanEditing<P> {
 
 export interface PlanPartsProps<P> extends PlanEditing<P> {
     parts: ReadonlyArray<PlanPart<P>>;
-    /** Offers a button for each of these the plan does not have. */
-    offered?: ReadonlyArray<PlanPart<P>>;
 }
 
 type WrittenPart<P> = Exclude<PlanPart<P>, PlanListPart<P>>;
@@ -62,7 +60,7 @@ const trimmed = (values: Record<string, string>): Record<string, string> =>
     Object.fromEntries(Object.entries(values).map(([key, value]) => [key, (value || '').trim()]));
 
 export function PlanParts<P>(props: PlanPartsProps<P>) {
-    const { parts, offered = [], plan, about, names, onChange, openEditModal, openForm, askFirst } = props;
+    const { parts, plan, about, names, onChange, openEditModal, openForm, askFirst } = props;
     const has = (part: PlanPart<P>) => isPlanned(part, plan, names);
     const isDrawn = (part: PlanPart<P>) => has(part) || (part.kind === 'text' && Boolean(part.isKept));
 
@@ -106,7 +104,9 @@ export function PlanParts<P>(props: PlanPartsProps<P>) {
     const add = (part: PlanPart<P>) =>
         part.kind === 'list' ? openEntry(part) : editorOf(part)(`${about}: ${part.label}`, '', saveOf(part));
 
-    const missing = offered.filter((part) => !isDrawn(part));
+    /** A thread cannot be added to a story without threads. */
+    const canAdd = (part: PlanPart<P>) => part.kind !== 'list' || !part.needs || names[part.needs].length > 0;
+    const missing = parts.filter((part) => !isDrawn(part) && canAdd(part));
     return (
         <div className={props.isNarrow ? 'space-y-5' : PLAN_GRID}>
             {parts
@@ -119,7 +119,7 @@ export function PlanParts<P>(props: PlanPartsProps<P>) {
                             noun={part.noun}
                             entries={part.read(plan, names) || []}
                             onEdit={(index) => openEntry(part, index)}
-                            onAdd={() => openEntry(part)}
+                            onAdd={canAdd(part) ? () => openEntry(part) : undefined}
                         />
                     ) : (
                         <PlanField
@@ -143,7 +143,7 @@ export function PlanParts<P>(props: PlanPartsProps<P>) {
                             type="button"
                             aria-label={`Add ${part.label}`}
                             onClick={() => add(part)}
-                            className="min-h-11 md:min-h-8 px-3 rounded-full border border-edge-strong bg-surface hover:bg-lift text-xs font-semibold text-ink-700 inline-flex items-center gap-1.5 text-left cursor-pointer transition-colors"
+                            className="min-h-11 lg:min-h-8 px-3 rounded-full border border-edge-strong bg-surface hover:bg-lift text-xs font-semibold text-ink-700 inline-flex items-center gap-1.5 text-left cursor-pointer transition-colors"
                         >
                             <Plus size={12} aria-hidden="true" className="shrink-0 text-ink-500" />
                             {part.label}

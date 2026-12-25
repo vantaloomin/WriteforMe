@@ -30,11 +30,11 @@ export interface PlanFieldProps {
 }
 
 /** The icon is small beside text; on a phone the area around it takes the touch. */
-export const PLAN_TOUCH = 'shrink-0 max-md:w-11 max-md:h-11 max-md:-my-3 max-md:-mr-3';
+export const PLAN_TOUCH = 'shrink-0 max-lg:w-11 max-lg:h-11 max-lg:-my-3 max-lg:-mr-3';
 
-/** Planned text: smaller than the story's own, and close under its label. */
+/** Planned text: smaller than the story's own, close under its label, and no wider than reads well. */
 export const PLAN_TEXT =
-    'text-sm text-ink-800 leading-relaxed font-serif prose max-w-none break-words [&_p]:!text-sm [&_p]:!leading-relaxed [&>:last-child]:!mb-0';
+    'text-sm text-ink-800 leading-relaxed font-serif prose !max-w-2xl break-words [&_p]:!text-sm [&_p]:!leading-relaxed [&>:last-child]:!mb-0';
 
 /** Two fields to a row where there is room. */
 export const PLAN_GRID = 'grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-5';

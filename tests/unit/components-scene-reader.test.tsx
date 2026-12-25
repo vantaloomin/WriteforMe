@@ -149,7 +149,19 @@ describe('SceneRow reader', () => {
         click(host.querySelector('h4 button'));
         click(inReader('[aria-label="Kind"] input:not(:checked)'));
         expect(onUpdateField).toHaveBeenCalledWith(2, 0, { scene_type: 'REACTIVE' });
-        expect(inReader('[aria-label^="Edit Before and after"]')?.textContent).toBe('Calm → Panic');
+        expect(inReader('[aria-label="Edit Before: Calm"]')).not.toBeNull();
+        click(inReader('[aria-label="Edit After: Panic"]'));
+        const after = inReader('input[aria-label="After"]') as HTMLInputElement;
+        act(() => {
+            Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(after, 'Resolve, shaken');
+            after.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+        act(() => {
+            after.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+        });
+        expect(onUpdateField).toHaveBeenLastCalledWith(2, 0, {
+            value_shift: { start_state: 'Calm', end_state: 'Resolve, shaken' }
+        });
     });
 
     it('stays open while its own controls are used, and edits the scene it shows', () => {

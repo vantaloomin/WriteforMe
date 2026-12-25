@@ -192,6 +192,10 @@ describe('sceneEditing: blueprint edits', () => {
         expect(same.changedFields).toEqual([]);
         expect(same.story.prose?.['0-1']).toEqual({ final: 'Prose B' });
 
+        const thread = { thread_id: 'T1', scene_storyline: 'It burns.' };
+        const woven = applySceneBlueprintUpdate(story, 0, 1, { thread_storylines: [thread], active_thread_ids: ['T1'] });
+        expect(woven.changedFields).toEqual(['active_thread_ids', 'thread_storylines']);
+
         const quiet = applySceneBlueprintUpdate(story, 0, 1, { setting: 'Cellar' }, { markStale: false, markUserEdited: false });
         expect(quiet.story.prose?.['0-1']).toEqual({ final: 'Prose B' });
         expect(quiet.story.scenes?.['0'][1].user_edited).toBe(false);

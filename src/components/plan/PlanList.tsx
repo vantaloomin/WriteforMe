@@ -1,7 +1,7 @@
 /**
  * @module components/plan/PlanList
  * One part of a plan that holds several entries, such as setups or relationships. Each entry has
- * one pencil, which opens a form; the plus adds one.
+ * one pencil, which opens a form; the button after the last one adds another.
  */
 
 import type { PlanEntry } from '@/domain/story';
@@ -15,27 +15,25 @@ export interface PlanListProps {
     noun: string;
     entries: PlanEntry[];
     onEdit: (index: number) => void;
-    onAdd: () => void;
+    /** Left out when the story has nothing to add. */
+    onAdd?: () => void;
 }
 
 export function PlanList({ label, noun, entries, onEdit, onAdd }: PlanListProps) {
     return (
         <div className="min-w-0 md:col-span-2">
-            <div className="flex items-center gap-2">
-                <h4 className="min-w-0 flex-1 break-words text-xs font-semibold text-ink-500">{label}</h4>
+            <h4 className="mb-1 break-words text-xs font-semibold text-ink-500">{label}</h4>
+            <PlanEntries noun={noun} entries={entries} onEdit={onEdit} />
+            {onAdd && (
                 <button
                     type="button"
-                    title={`Add ${noun}`}
-                    aria-label={`Add ${noun}`}
                     onClick={onAdd}
-                    className={`w-5 h-5 flex items-center justify-center rounded transition-colors cursor-pointer text-ink-400 hover:text-ember-800 hover:bg-ember-tint-strong ${PLAN_TOUCH}`}
+                    className="mt-1 -ml-1 px-1 min-h-11 lg:min-h-8 rounded-md text-xs font-semibold text-ink-600 hover:text-ink-900 inline-flex items-center gap-1.5 cursor-pointer transition-colors"
                 >
-                    <Plus size={13} />
+                    <Plus size={12} aria-hidden="true" className="shrink-0 text-ink-500" />
+                    Add {noun}
                 </button>
-            </div>
-            <div className="mt-1">
-                <PlanEntries noun={noun} entries={entries} onEdit={onEdit} />
-            </div>
+            )}
         </div>
     );
 }

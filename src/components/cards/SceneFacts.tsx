@@ -43,7 +43,7 @@ export function SceneFacts(props: SceneFactsProps) {
     const cast = sceneCastNames(scene);
     const others = people.filter((name) => !cast.some((present) => isSame(present, name)));
     const type = isProactiveScene(scene) ? 'PROACTIVE' : 'REACTIVE';
-    const shift = valueShiftLabel(scene.value_shift);
+    const { start_state: before, end_state: after } = parseValueShiftInput(scene.value_shift);
 
     const short = (
         label: string,
@@ -100,9 +100,36 @@ export function SceneFacts(props: SceneFactsProps) {
             {short(SCENE_LABELS.transition_jump, scene.transition_jump || '', (value) => ({
                 transition_jump: value
             }))}
-            {short(SCENE_LABELS.value_shift, shift, (value) => ({
-                value_shift: parseValueShiftInput(value)
-            }))}
+            <dt className={LABEL}>{SCENE_LABELS.value_shift}</dt>
+            <dd className={`${VALUE} gap-x-1.5`}>
+                {onPatch ? (
+                    <>
+                        <InlineChoiceField
+                            label="Before"
+                            value={before}
+                            placeholder="Before"
+                            allowEmpty
+                            onCommit={(value) =>
+                                onPatch({ value_shift: { start_state: value, end_state: after } })
+                            }
+                        />
+                        <span aria-hidden="true" className="text-ink-500">
+                            →
+                        </span>
+                        <InlineChoiceField
+                            label="After"
+                            value={after}
+                            placeholder="After"
+                            allowEmpty
+                            onCommit={(value) =>
+                                onPatch({ value_shift: { start_state: before, end_state: value } })
+                            }
+                        />
+                    </>
+                ) : (
+                    valueShiftLabel(scene.value_shift) || SCENE_FIELD_UNSET
+                )}
+            </dd>
             {Object.keys(allNarrativeModes).length > 0 && (
                 <>
                     <dt className={LABEL}>{SCENE_LABELS.dominant_narrative_mode}</dt>

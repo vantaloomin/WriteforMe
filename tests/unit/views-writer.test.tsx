@@ -100,9 +100,15 @@ describe('the scene page', () => {
         expect(updateSceneBlueprint).toHaveBeenLastCalledWith(0, 0, { characters_present: [] });
 
         // What the plan does not have yet is offered, what it has is not.
-        const offered = [...container.querySelectorAll('[aria-label^="Add "]')].map((b) => b.textContent);
-        expect(offered).toContain('Pace');
+        const offeredIn = (place: ParentNode) =>
+            [...place.querySelectorAll('[aria-label^="Add "]')].map((b) => b.textContent);
+        const offered = offeredIn(container);
         expect(offered).toContain('What stands in the way');
+        const details = offeredIn(container.querySelector('details')!);
+        expect(details).toContain('Pace');
+        expect(details).not.toContain('What stands in the way');
+        // The story has no threads to pick from.
+        expect(offered).not.toContain('Threads');
         expect(offered).not.toContain('Goal');
         expect(offered).not.toContain('Place and mood');
         press('Add Risk to the secrets');

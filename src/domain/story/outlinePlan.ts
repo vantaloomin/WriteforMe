@@ -126,6 +126,7 @@ export const ACT_PLAN: ReadonlyArray<PlanPart<PlannedAct>> = [
     listPart({
         label: OUTLINE_LABELS.collisions,
         noun: 'collision',
+        needs: 'threads',
         get: (act) => act.knots,
         set: (_, knots) => ({ knots }),
         show: (knot, names) => ({
@@ -176,6 +177,7 @@ export const ACT_PLAN: ReadonlyArray<PlanPart<PlannedAct>> = [
     listPart({
         label: OUTLINE_LABELS.threadsAtEnd,
         noun: 'thread',
+        needs: 'threads',
         get: (act) => act.act_end_handoff?.thread_positions,
         set: (act, thread_positions) => ({
             act_end_handoff: {
@@ -212,6 +214,7 @@ export const SEQUENCE_PLAN: ReadonlyArray<PlanPart<PlannedSequence>> = [
     listPart({
         label: OUTLINE_LABELS.threads,
         noun: 'thread',
+        needs: 'threads',
         get: (sequence) => sequence.thread_storylines,
         set: (_, thread_storylines) => ({ thread_storylines }),
         show: (storyline, names) => ({

@@ -66,7 +66,7 @@ describe('the plan of a scene', () => {
         const shown = ALL.map((one) => one.read(SCENE, NAMES)).filter(Boolean);
         expect(JSON.stringify(shown)).not.toMatch(/\bT\d|sec_|"c1"|MODERATE|SUSPECTS|ELEVATE/);
         expect(plannedParts(SCENE_DETAILS, SCENE, NAMES)).toBe(
-            'How it plays, what it sets up, relationships, risk to the secrets, who learns what'
+            'Styles, what it sets up, relationships, risk to the secrets, who learns what'
         );
     });
 
@@ -118,6 +118,10 @@ describe('the plan of a scene', () => {
         expect(read('prop_flood')).toBe('The flood was planned.');
         expect(read('prop_long_gone')).toBe('Something no longer in the story');
         expect(read('the bell was cracked')).toBe('the bell was cracked');
+        // Something the story does not know yet can be typed.
+        const [, , about] = discoveries.fields(SCENE, NAMES);
+        expect(about).toMatchObject({ type: 'text', required: true, defaultValue: '' });
+        expect(about.options!.map(({ label }) => label)).toEqual(['Who cut the page', 'The flood was planned.']);
     });
 
     it('reads setups and relationships written as plain lines', () => {
@@ -128,6 +132,14 @@ describe('the plan of a scene', () => {
         ]);
         expect(setups.remove(SCENE, 0).plot_commitments).toEqual([
             { description: 'A bell rings.', exact_terms: 'Twice.' }
+        ]);
+        // The cover a planner repeated as the exact words stays the same as them.
+        const covered: PlannedScene = {
+            plot_commitments: [{ description: 'The count.', exact_terms: 'Forty-two.', cover: 'Forty-two.' }]
+        };
+        const values = { ...valuesOf('What it sets up', covered, 0), exact_terms: 'Forty-three.' };
+        expect(setups.change(covered, values, 0).plot_commitments).toEqual([
+            { description: 'The count.', exact_terms: 'Forty-three.', cover: 'Forty-three.', consequence: '' }
         ]);
         const changed = list('Relationships').change(SCENE, valuesOf('Relationships', SCENE, 0), 0);
         expect(changed.relationship_changes).toEqual(changed.relationship_shifts);
@@ -140,12 +152,12 @@ describe('the plan of a scene', () => {
     });
 
     it('offers every style with its own words and keeps one it does not know', () => {
-        const styles = list('How it plays');
+        const styles = list('Styles');
         expect(styles.read(SCENE, NAMES)!.map((entry) => entry.heading)).toEqual([
             'Subtextual evasion',
             'Slow burn'
         ]);
-        expect(valuesOf('How it plays', SCENE, 1)).toEqual({ style: 'Slow burn' });
+        expect(valuesOf('Styles', SCENE, 1)).toEqual({ style: 'Slow burn' });
         // The same one twice is one.
         expect(styles.change(SCENE, { style: 'Slow burn' }, 0)).toEqual({ modality_hand: ['Slow burn'] });
     });
@@ -168,6 +180,7 @@ describe('the plan of a scene', () => {
             'Who is there',
             'Title'
         ]);
+        expect(changedPartNames(['active_thread_ids', 'thread_storylines'])).toEqual(['Threads']);
     });
 });
 

@@ -1,6 +1,6 @@
 /**
  * @module views/writer/WriterSceneActions
- * The scene's title and what can be done with the scene. Only what works for it now is listed.
+ * The scene's number and title, and what can be done with the scene. Only what works for it now is listed.
  */
 
 import type { ReactNode } from 'react';
@@ -33,10 +33,10 @@ type WriterSceneActionsProps = WriterViewProps & {
 
 const BUTTON =
     'min-h-11 md:min-h-[2.375rem] px-4 rounded-xl text-xs font-bold flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-50';
-const PLAIN = `${BUTTON} bg-surface hover:bg-lift border border-edge-strong text-ink-800`;
+const PLAIN = `${BUTTON} bg-surface hover:bg-lift aria-expanded:bg-wash border border-edge-strong text-ink-800`;
 const MAIN = `${BUTTON} bg-btn hover:bg-btn-hover text-btn-ink shadow-sm`;
 const MENU =
-    'absolute top-full mt-1.5 left-0 lg:left-auto lg:right-0 w-60 z-40 bg-surface border border-edge-strong rounded-2xl p-1.5 shadow-xl animate-fade-in';
+    'absolute top-full mt-1.5 inset-x-0 sm:right-auto sm:w-60 lg:left-auto lg:right-0 z-40 bg-surface border border-edge-strong rounded-2xl p-1.5 shadow-xl animate-fade-in';
 
 interface ActionRowProps {
     icon: ReactNode;
@@ -97,11 +97,12 @@ export function WriterSceneActions(props: WriterSceneActionsProps) {
 
     return (
         <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-            <h2 className="min-w-0 flex-1 basis-80 text-2xl sm:text-3xl font-serif font-bold text-ink-900 tracking-tight">
+            <h2 className="min-w-0 flex-1 basis-80 text-2xl sm:text-3xl font-serif font-bold text-ink-900 tracking-tight flex items-baseline gap-2.5">
+                <span className="shrink-0 font-normal text-ink-500 tabular-nums">{props.sceneNumber}</span>
                 <InlineChoiceField
                     label="Scene title"
                     value={currentScene.title || ''}
-                    placeholder={`Scene ${props.sceneNumber}`}
+                    placeholder="No title"
                     onCommit={(title) =>
                         props.updateSceneBlueprint(selectedSequence, selectedScene, { title })
                     }
@@ -126,25 +127,124 @@ export function WriterSceneActions(props: WriterSceneActionsProps) {
                     </button>
                 )}
                 {hasSceneProse && (
-                    <button
-                        type="button"
-                        onClick={() => toggle('write')}
-                        aria-expanded={activeSceneDropdown === 'write'}
-                        className={PLAIN}
-                    >
-                        More <ChevronDown size={13} aria-hidden="true" className="text-ink-500" />
-                    </button>
+                    <div className="sm:relative">
+                        <button
+                            type="button"
+                            onClick={() => toggle('write')}
+                            aria-expanded={activeSceneDropdown === 'write'}
+                            className={PLAIN}
+                        >
+                            More <ChevronDown size={13} aria-hidden="true" className="text-ink-500" />
+                        </button>
+                        {activeSceneDropdown === 'write' && (
+                            <div className={MENU}>
+                                <ActionRow
+                                    icon={<Feather size={14} />}
+                                    label="Write again"
+                                    disabled={loading}
+                                    onClick={run(write)}
+                                />
+                                <ActionRow
+                                    icon={<Scale size={14} />}
+                                    label="Polish this scene"
+                                    onClick={run(() => {
+                                        props.setEditorialScopeSceneId(
+                                            `sc_${selectedSequence}_${selectedScene}`
+                                        );
+                                        props.setView('editorial');
+                                    })}
+                                />
+                                <ActionRow
+                                    icon={<Image size={14} />}
+                                    label={props.loadedImages[pictureKey] ? 'Illustrate again' : 'Illustrate'}
+                                    isBusy={props.loadingImages[pictureKey]}
+                                    disabled={loading}
+                                    onClick={run(illustrate)}
+                                />
+                                {props.handleRearchiveSceneMemory && (
+                                    <ActionRow
+                                        icon={<RefreshCw size={14} />}
+                                        label="Update Memory"
+                                        isOld={isMemoryOld}
+                                        disabled={loading}
+                                        onClick={run(() =>
+                                            props.handleRearchiveSceneMemory?.(
+                                                selectedSequence,
+                                                selectedScene
+                                            )
+                                        )}
+                                    />
+                                )}
+                                <ActionRow
+                                    icon={isDrama ? <Download size={14} /> : <Copy size={14} />}
+                                    label={isDrama ? 'Save the script' : 'Copy the text'}
+                                    onClick={run(props.copyFullScene)}
+                                />
+                            </div>
+                        )}
+                    </div>
                 )}
                 {(hasSceneProse || hasAudio) && (
-                    <button
-                        type="button"
-                        onClick={() => toggle('audio')}
-                        aria-expanded={activeSceneDropdown === 'audio'}
-                        className={PLAIN}
-                    >
-                        <Headphones size={13} aria-hidden="true" className="text-gold-ink" />
-                        Audio <ChevronDown size={13} aria-hidden="true" className="text-ink-500" />
-                    </button>
+                    <div className="sm:relative">
+                        <button
+                            type="button"
+                            onClick={() => toggle('audio')}
+                            aria-expanded={activeSceneDropdown === 'audio'}
+                            className={PLAIN}
+                        >
+                            <Headphones size={13} aria-hidden="true" className="text-gold-ink" />
+                            Audio <ChevronDown size={13} aria-hidden="true" className="text-ink-500" />
+                        </button>
+                        {activeSceneDropdown === 'audio' && (
+                            <div className={MENU}>
+                                <ActionRow
+                                    icon={isAnyAudioPlaying ? <Pause size={14} /> : <Play size={14} />}
+                                    label={isAnyAudioPlaying ? 'Pause' : 'Listen'}
+                                    onClick={run(listen)}
+                                />
+                                {hasSceneProse && (
+                                    <>
+                                        <ActionRow
+                                            icon={<Download size={14} />}
+                                            label="Save as MP3"
+                                            isOld={audio === 'stale'}
+                                            isBusy={props.isExportingSceneAudio}
+                                            disabled={isRecording}
+                                            onClick={run(() =>
+                                                props.handleDownloadSceneAudio(
+                                                    selectedSequence,
+                                                    selectedScene
+                                                )
+                                            )}
+                                        />
+                                        <ActionRow
+                                            icon={<RefreshCw size={14} />}
+                                            label={hasAudio ? 'Record again' : 'Record'}
+                                            isBusy={props.isRegeneratingSceneAudio}
+                                            disabled={isRecording || isAnyAudioPlaying}
+                                            onClick={run(() =>
+                                                props.handleRegenerateSceneAudio(
+                                                    selectedSequence,
+                                                    selectedScene
+                                                )
+                                            )}
+                                        />
+                                    </>
+                                )}
+                                {hasSceneProse && (isDrama || story.writing_mode === 'full_cast') && (
+                                    <ActionRow
+                                        icon={<Mic size={14} />}
+                                        label="Direct the voices"
+                                        isBusy={props.isDirectingVoices}
+                                        disabled={loading}
+                                        onClick={run(() =>
+                                            props.handleDirectSceneVoices(selectedSequence, selectedScene)
+                                        )}
+                                    />
+                                )}
+                            </div>
+                        )}
+                    </div>
                 )}
                 {hasSceneProse && (
                     <button
@@ -160,92 +260,6 @@ export function WriterSceneActions(props: WriterSceneActionsProps) {
                     <button type="button" onClick={write} disabled={loading} className={MAIN}>
                         <Feather size={13} aria-hidden="true" className="text-btn-accent" /> Write scene
                     </button>
-                )}
-
-                {activeSceneDropdown === 'write' && (
-                    <div className={MENU}>
-                        <ActionRow
-                            icon={<Feather size={14} />}
-                            label="Write again"
-                            disabled={loading}
-                            onClick={run(write)}
-                        />
-                        <ActionRow
-                            icon={<Scale size={14} />}
-                            label="Polish this scene"
-                            onClick={run(() => {
-                                props.setEditorialScopeSceneId(`sc_${selectedSequence}_${selectedScene}`);
-                                props.setView('editorial');
-                            })}
-                        />
-                        <ActionRow
-                            icon={<Image size={14} />}
-                            label={props.loadedImages[pictureKey] ? 'Illustrate again' : 'Illustrate'}
-                            isBusy={props.loadingImages[pictureKey]}
-                            disabled={loading}
-                            onClick={run(illustrate)}
-                        />
-                        {props.handleRearchiveSceneMemory && (
-                            <ActionRow
-                                icon={<RefreshCw size={14} />}
-                                label="Update Memory"
-                                isOld={isMemoryOld}
-                                disabled={loading}
-                                onClick={run(() =>
-                                    props.handleRearchiveSceneMemory?.(selectedSequence, selectedScene)
-                                )}
-                            />
-                        )}
-                        <ActionRow
-                            icon={isDrama ? <Download size={14} /> : <Copy size={14} />}
-                            label={isDrama ? 'Save the script' : 'Copy the text'}
-                            onClick={run(props.copyFullScene)}
-                        />
-                    </div>
-                )}
-
-                {activeSceneDropdown === 'audio' && (
-                    <div className={MENU}>
-                        <ActionRow
-                            icon={isAnyAudioPlaying ? <Pause size={14} /> : <Play size={14} />}
-                            label={isAnyAudioPlaying ? 'Pause' : 'Listen'}
-                            onClick={run(listen)}
-                        />
-                        {hasSceneProse && (
-                            <>
-                                <ActionRow
-                                    icon={<Download size={14} />}
-                                    label="Save as MP3"
-                                    isOld={audio === 'stale'}
-                                    isBusy={props.isExportingSceneAudio}
-                                    disabled={isRecording}
-                                    onClick={run(() =>
-                                        props.handleDownloadSceneAudio(selectedSequence, selectedScene)
-                                    )}
-                                />
-                                <ActionRow
-                                    icon={<RefreshCw size={14} />}
-                                    label={hasAudio ? 'Record again' : 'Record'}
-                                    isBusy={props.isRegeneratingSceneAudio}
-                                    disabled={isRecording || isAnyAudioPlaying}
-                                    onClick={run(() =>
-                                        props.handleRegenerateSceneAudio(selectedSequence, selectedScene)
-                                    )}
-                                />
-                            </>
-                        )}
-                        {hasSceneProse && (isDrama || story.writing_mode === 'full_cast') && (
-                            <ActionRow
-                                icon={<Mic size={14} />}
-                                label="Direct the voices"
-                                isBusy={props.isDirectingVoices}
-                                disabled={loading}
-                                onClick={run(() =>
-                                    props.handleDirectSceneVoices(selectedSequence, selectedScene)
-                                )}
-                            />
-                        )}
-                    </div>
                 )}
             </div>
         </div>

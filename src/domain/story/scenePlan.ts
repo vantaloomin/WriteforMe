@@ -12,6 +12,7 @@ import {
     long,
     note,
     personName,
+    pickOrType,
     relationshipPart,
     select,
     selectPerson,
@@ -42,6 +43,8 @@ interface SceneRelationship {
 interface SceneSetup {
     description?: string;
     exact_terms?: string;
+    /** The ordinary story around a secret. A planner may repeat it as the exact words. */
+    cover?: string;
     consequence?: string;
     kind?: unknown;
     target?: unknown;
@@ -189,6 +192,7 @@ export const SCENE_PLAN: ReadonlyArray<PlanPart<PlannedScene>> = [
     listPart<PlannedScene, SceneThread>({
         label: SCENE_LABELS.active_thread_ids,
         noun: 'thread',
+        needs: 'threads',
         get: sceneThreads,
         set: (_, threads) => ({
             thread_storylines: threads,
@@ -236,7 +240,7 @@ export const SCENE_DETAILS: ReadonlyArray<PlanPart<PlannedScene>> = [
         fields: (stored, _, isNew) => [
             select(
                 'style',
-                SCENE_LABELS.modality_hand,
+                'Style',
                 STYLES.map(({ name }) => ({ value: name, label: styleName(name) })),
                 isNew ? STYLES[0].name : styleOf(String(stored))?.name || String(stored)
             )
@@ -252,19 +256,20 @@ export const SCENE_DETAILS: ReadonlyArray<PlanPart<PlannedScene>> = [
             heading: subjectName(str(setup.target), names),
             text: str(setup.description),
             notes: [
-                ...note('In so many words', setup.exact_terms),
+                ...note('Exact words', setup.exact_terms),
                 ...note('What follows from it', setup.consequence)
             ]
         }),
         fields: (setup) => [
             long('description', 'What happens', setup.description, true),
-            long('exact_terms', 'In so many words', setup.exact_terms),
+            long('exact_terms', 'Exact words', setup.exact_terms),
             long('consequence', 'What follows from it', setup.consequence)
         ],
         save: (values, setup) => ({
             ...setup,
             description: values.description,
             exact_terms: values.exact_terms,
+            ...(setup.cover && setup.cover === setup.exact_terms ? { cover: values.exact_terms } : {}),
             consequence: values.consequence
         })
     }),
@@ -309,13 +314,7 @@ export const SCENE_DETAILS: ReadonlyArray<PlanPart<PlannedScene>> = [
                     })),
                     isNew ? 'LEARNS' : discoveryOf(item)
                 ),
-                select(
-                    'about',
-                    'About',
-                    choices,
-                    about || (isNew && choices[0]?.value) || '',
-                    about && discovered(about, names)
-                ),
+                pickOrType('about', 'What it is about', choices, about, about && discovered(about, names)),
                 long('trigger_clue', 'What tells them', item.trigger_clue)
             ];
         },
@@ -345,11 +344,18 @@ export const stateEntry = (name: string, state: Record<string, unknown>): PlanEn
 export const stateFields = (state: Record<string, unknown>): PlanFormField[] =>
     STATE_FIELDS.map(([field, label]) => long(field, label, state[field]));
 
+/** Fields that hold the same part of the plan as another one. */
+const STORED_ALSO_AS: Record<string, string> = {
+    goal: 'objective',
+    cast_ids: 'characters_present',
+    thread_storylines: 'active_thread_ids'
+};
+
 /** What changed in a plan since its text was written, by the names the page uses. */
 export const changedPartNames = (fields: readonly string[]): string[] => [
     ...new Set(
         fields.flatMap((field) => {
-            const name = field === 'goal' ? 'objective' : field === 'cast_ids' ? 'characters_present' : field;
+            const name = STORED_ALSO_AS[field] || field;
             return name === 'title' ? ['Title'] : SCENE_LABELS[name as keyof typeof SCENE_LABELS] || [];
         })
     )

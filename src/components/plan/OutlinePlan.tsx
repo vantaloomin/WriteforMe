@@ -17,7 +17,7 @@ export function OutlinePlan<P>(props: OutlinePlanProps<P>) {
     if (parts.every((part) => part.read(plan, names) === undefined)) return null;
     return (
         <PlanFold title="Details" line={plannedParts(parts, plan, names)}>
-            <PlanParts {...props} offered={parts} />
+            <PlanParts {...props} />
         </PlanFold>
     );
 }

@@ -1,6 +1,6 @@
 /**
  * @module views/writer/WriterSceneStepper
- * Which scene this is: the way back to its sequence, its number, and the scenes beside it.
+ * Where this scene stands: the way back to its sequence, and the scenes beside it.
  */
 
 import { ArrowLeft, ChevronLeft, ChevronRight } from '@/components';
@@ -10,7 +10,6 @@ import type { WriterSceneRecord, WriterViewProps } from './writerTypes';
 type WriterSceneStepperProps = Pick<WriterViewProps, 'setView' | 'setSelectedScene' | 'story'> & {
     sceneCount: number;
     currentScene: WriterSceneRecord;
-    sceneNumber: string;
     selectedSequence: number;
     selectedScene: number;
 };
@@ -37,17 +36,18 @@ export function WriterSceneStepper(props: WriterSceneStepperProps) {
                         {sequence?.title ? `${number}: ${sequence.title}` : number}
                     </span>
                 </button>
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <span className="text-xs text-ink-500 tabular-nums">Scene {props.sceneNumber}</span>
-                    {currentScene.user_edited && (
-                        <span className={`${BADGE} text-gold-ink border-gold-edge`}>Edited by you</span>
-                    )}
-                    {currentScene.is_bridge_scene && (
-                        <span className={`${BADGE} text-plum-800 border-plum-edge`}>
-                            {BRIDGE_SCENE_LABEL}
-                        </span>
-                    )}
-                </div>
+                {(currentScene.user_edited || currentScene.is_bridge_scene) && (
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                        {currentScene.user_edited && (
+                            <span className={`${BADGE} text-gold-ink border-gold-edge`}>Edited by you</span>
+                        )}
+                        {currentScene.is_bridge_scene && (
+                            <span className={`${BADGE} text-plum-800 border-plum-edge`}>
+                                {BRIDGE_SCENE_LABEL}
+                            </span>
+                        )}
+                    </div>
+                )}
             </div>
             {sceneCount > 1 && (
                 <div className="inline-flex items-center rounded-xl border border-edge-strong bg-surface overflow-hidden shrink-0 divide-x divide-edge">

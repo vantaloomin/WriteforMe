@@ -60,6 +60,8 @@ export interface PlanListPart<P> {
     label: string;
     /** One entry, as its form is titled: "Edit setup or payoff". */
     noun: string;
+    /** What the story must have before an entry can be added. */
+    needs?: 'threads' | 'people';
     read: (plan: P, names: PlanNames) => PlanEntry[] | undefined;
     fields: (plan: P, names: PlanNames, index?: number) => PlanFormField[];
     /** Saves a form. Without an index the entry is added. */
@@ -96,6 +98,25 @@ export const select = (
     defaultValue: value
 });
 
+/** A line of text that offers what the story already has. It saves the value of what was picked. */
+export const pickOrType = (
+    key: string,
+    label: string,
+    choices: Choice[],
+    value: string,
+    gone = value
+): PlanFormField => ({
+    key,
+    label,
+    type: 'text',
+    required: true,
+    options:
+        value && !choices.some((choice) => choice.value === value)
+            ? [{ value, label: gone }, ...choices]
+            : choices,
+    defaultValue: value
+});
+
 /** A menu of the story's threads. A new entry starts on the first one. */
 export const selectThread = (
     key: string,
@@ -122,6 +143,7 @@ export const long = (key: string, label: string, value: unknown, required = fals
 export function listPart<P, T>(part: {
     label: string;
     noun: string;
+    needs?: PlanListPart<P>['needs'];
     get: (plan: P) => T[] | undefined;
     set: (plan: P, items: T[]) => Partial<P>;
     show: (item: T, names: PlanNames) => PlanEntry;
@@ -136,6 +158,7 @@ export function listPart<P, T>(part: {
         kind: 'list',
         label: part.label,
         noun: part.noun,
+        needs: part.needs,
         read: (plan, names) =>
             Array.isArray(part.get(plan)) ? items(plan).map((item) => part.show(item, names)) : undefined,
         fields: (plan, names, index) =>
@@ -198,6 +221,7 @@ export const relationshipPart = <P, T extends { from?: string; to?: string }>(pa
     listPart<P, T>({
         label: OUTLINE_LABELS.relationships,
         noun: 'relationship',
+        needs: 'people',
         get: part.get,
         set: part.set,
         show: (item, names) => ({

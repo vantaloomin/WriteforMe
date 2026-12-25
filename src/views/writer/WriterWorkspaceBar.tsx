@@ -3,7 +3,6 @@
  * Turns between the scene's plan and its text, and says when the text is behind the plan.
  */
 
-import { X } from '@/components';
 import { SCENE_MOVED_REASON, changedPartNames } from '@/domain/story';
 import { countWords } from '@/utils';
 import type { WriterProseRecord, WriterProseStaleInfo, WriterViewProps } from './writerTypes';
@@ -56,8 +55,7 @@ export function WriterWorkspaceBar(props: WriterWorkspaceBarProps) {
     const tab = (label: string, isOpen: boolean, open: () => void, more = '', note = '') => (
         <button
             type="button"
-            role="tab"
-            aria-selected={isOpen}
+            aria-pressed={isOpen}
             onClick={() => {
                 props.setActiveSceneDropdown(null);
                 open();
@@ -77,7 +75,7 @@ export function WriterWorkspaceBar(props: WriterWorkspaceBarProps) {
 
     return (
         <>
-            <div role="tablist" className="px-2 sm:px-3 bg-inset border-b border-edge flex items-stretch">
+            <div className="px-2 sm:px-3 bg-inset border-b border-edge flex items-stretch">
                 {tab('Plan', props.sceneWorkspaceTab === 'blueprint' && !isSceneSplitView, show('blueprint'))}
                 {tab(
                     'Text',
@@ -121,11 +119,10 @@ export function WriterWorkspaceBar(props: WriterWorkspaceBarProps) {
                         <button
                             type="button"
                             onClick={() => props.handleDismissStaleProse(selectedSequence, selectedScene)}
-                            className="w-11 h-11 md:w-8 md:h-8 max-sm:ml-auto flex items-center justify-center rounded-lg text-ember-800 hover:bg-ember-edge cursor-pointer transition-colors"
-                            aria-label="Keep the text as it is"
+                            className="min-h-11 md:min-h-8 px-3 max-sm:ml-auto rounded-lg text-xs font-bold text-ember-900 hover:bg-ember-edge cursor-pointer transition-colors"
                             title="Keep the text as it is"
                         >
-                            <X size={14} aria-hidden="true" />
+                            Keep it
                         </button>
                     </div>
                 </div>

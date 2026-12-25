@@ -20,8 +20,12 @@ export interface StudioFormField {
     required?: boolean;
     rows?: number;
     helpText?: string;
+    /** The rows of a menu, or what a text field suggests. */
     options?: StudioFormFieldOption[];
 }
+
+const asChoice = (option: StudioFormFieldOption) =>
+    typeof option === 'object' ? option : { value: option, label: option };
 
 export interface StudioFormModalProps {
     isOpen: boolean;
@@ -128,6 +132,7 @@ export function StudioFormModal({
                 <div className="flex-1 p-6 overflow-y-auto space-y-4">
                     {fields.map((f, idx) => {
                         const currentVal = values[f.key] !== undefined ? values[f.key] : '';
+                        const choices = (f.options || []).map(asChoice);
                         return (
                             <div key={f.key || idx} className="space-y-1.5">
                                 <label htmlFor={`${titleId}-${f.key}`} className="block text-xs font-semibold text-ink-700">
@@ -154,27 +159,40 @@ export function StudioFormModal({
                                         onChange={(e) => handleChange(f.key, e.target.value)}
                                         className="w-full px-3.5 py-2.5 rounded-xl border border-edge-strong bg-inset text-sm text-ink-900 focus:outline-none focus:border-gold transition-all font-sans cursor-pointer"
                                     >
-                                        {(f.options || []).map((opt, oIdx) => {
-                                            const val = typeof opt === 'object' ? opt.value : opt;
-                                            const lbl = typeof opt === 'object' ? opt.label : opt;
-                                            return (
-                                                <option key={oIdx} value={val}>
-                                                    {lbl}
-                                                </option>
-                                            );
-                                        })}
+                                        {choices.map(({ value, label }, oIdx) => (
+                                            <option key={oIdx} value={value}>
+                                                {label}
+                                            </option>
+                                        ))}
                                     </select>
                                 ) : (
-                                    <input
-                                        id={`${titleId}-${f.key}`}
-                                        data-autofocus={idx === 0 || undefined}
-                                        type={f.type || 'text'}
-                                        value={currentVal}
-                                        placeholder={f.placeholder || ''}
-                                        required={f.required}
-                                        onChange={(e) => handleChange(f.key, e.target.value)}
-                                        className="w-full px-3.5 py-2.5 rounded-xl border border-edge-strong bg-inset text-sm text-ink-900 focus:outline-none focus:border-gold transition-all font-sans placeholder:text-ink-400"
-                                    />
+                                    <>
+                                        <input
+                                            id={`${titleId}-${f.key}`}
+                                            data-autofocus={idx === 0 || undefined}
+                                            type={f.type || 'text'}
+                                            list={choices.length ? `${titleId}-${f.key}-choices` : undefined}
+                                            // A suggestion is read by its label and saved as its value.
+                                            value={choices.find(({ value }) => value === currentVal)?.label ?? currentVal}
+                                            placeholder={f.placeholder || ''}
+                                            required={f.required}
+                                            onChange={({ target }) =>
+                                                handleChange(
+                                                    f.key,
+                                                    choices.find(({ label }) => label === target.value)?.value ??
+                                                        target.value
+                                                )
+                                            }
+                                            className="w-full px-3.5 py-2.5 rounded-xl border border-edge-strong bg-inset text-sm text-ink-900 focus:outline-none focus:border-gold transition-all font-sans placeholder:text-ink-400"
+                                        />
+                                        {choices.length > 0 && (
+                                            <datalist id={`${titleId}-${f.key}-choices`}>
+                                                {choices.map(({ value, label }) => (
+                                                    <option key={value} value={label} />
+                                                ))}
+                                            </datalist>
+                                        )}
+                                    </>
                                 )}
                                 {f.helpText && <p className="text-xs text-ink-400 mt-1">{f.helpText}</p>}
                             </div>
