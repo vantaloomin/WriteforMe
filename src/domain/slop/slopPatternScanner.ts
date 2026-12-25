@@ -145,7 +145,7 @@ export function scanTextForSlop(text: string, options?: ScanTextForSlopOptions):
             closerHits.push(makeHit(
                 'high_closer',
                 'scene_closers',
-                'Scene-closing tells',
+                'Stock scene endings',
                 mc[0],
                 absStart,
                 absEnd,

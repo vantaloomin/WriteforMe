@@ -58,14 +58,13 @@ export function SettingsAreaView(props: SettingsAreaViewProps) {
         thinkingBudgetScene, thinkingBudgetStoryArc, thinkingBudgetWriting
     } = props.pipelineDomain;
     const {
-        bannedPhrases, enableNarrativeLenses, expandedSlopCategories, expandedSlopGroups,
-        handleAddBannedPhrase, handleAddSlopCategoryItem, handleExportSlopJson, handleImportSlopJson,
+        bannedPhrases, enableNarrativeLenses,
+        handleAddSlopCategoryItem, handleExportSlopJson, handleImportSlopJson,
         handleRemoveSlopCategoryItem, handleResetSlopConfig, handleSetSlopCategorySeverity,
-        newBannedPhraseInput, newCategoryItemInputs, requestConfirm, setEnableNarrativeLenses,
-        setExpandedSlopCategories, setExpandedSlopGroups, setNewBannedPhraseInput, setNewCategoryItemInputs,
-        setSettingsTab, setShowAdvancedModelRouting, setShowOtherApiKeys, setSlopConfig, setSlopSearchQuery,
+        requestConfirm, setEnableNarrativeLenses,
+        setSettingsTab, setShowAdvancedModelRouting, setShowOtherApiKeys, setSlopConfig,
         setTheme, settingsTab, showAdvancedModelRouting, showOtherApiKeys, showToast, slopConfig,
-        slopSearchQuery, theme, view
+        theme, view
     } = props.shellDomain;
     const {
         audioDramaSettings, availableSceneAudioMap, handleEditCharacterReferenceText, handleEditCharacterSeed,
@@ -254,18 +253,7 @@ export function SettingsAreaView(props: SettingsAreaViewProps) {
             slopConfig={slopConfig}
             setSlopConfig={setSlopConfig}
             bannedPhrases={bannedPhrases}
-            slopSearchQuery={slopSearchQuery}
-            setSlopSearchQuery={setSlopSearchQuery}
-            expandedSlopGroups={expandedSlopGroups}
-            setExpandedSlopGroups={setExpandedSlopGroups}
-            expandedSlopCategories={expandedSlopCategories}
-            setExpandedSlopCategories={setExpandedSlopCategories}
-            newBannedPhraseInput={newBannedPhraseInput}
-            setNewBannedPhraseInput={setNewBannedPhraseInput}
-            newCategoryItemInputs={newCategoryItemInputs}
-            setNewCategoryItemInputs={setNewCategoryItemInputs}
             handleSetSlopCategorySeverity={handleSetSlopCategorySeverity}
-            handleAddBannedPhrase={handleAddBannedPhrase}
             handleAddSlopCategoryItem={handleAddSlopCategoryItem}
             handleRemoveSlopCategoryItem={handleRemoveSlopCategoryItem}
             handleImportSlopJson={handleImportSlopJson}

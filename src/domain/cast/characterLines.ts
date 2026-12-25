@@ -11,7 +11,7 @@ export type CharacterLinesMode = 'off' | 'key' | 'all';
 
 export const CHARACTER_LINES_CHOICES: ReadonlyArray<{ value: CharacterLinesMode; label: string }> = [
     { value: 'off', label: 'Off' },
-    { value: 'key', label: 'Key scenes (the last scene of each sequence)' },
+    { value: 'key', label: 'Sequence endings' },
     { value: 'all', label: 'Every scene' }
 ];
 

@@ -212,7 +212,12 @@ describe('the limits panel', () => {
         document.body.appendChild(host);
         const root = createRoot(host);
         roots.push(root);
-        await act(async () => { root.render(<SettingsAutopilotLimits />); });
+        await act(async () => { root.render(
+                <SettingsAutopilotLimits
+                    enableEditorialHarnessAutopilot={false}
+                    setEnableEditorialHarnessAutopilot={() => {}}
+                />
+            ); });
         await vi.waitFor(() => expect(host.textContent).toContain('OpenRouter: Credits left $12.34 of $50.00'));
 
         act(() => noteModelUsage(4321));

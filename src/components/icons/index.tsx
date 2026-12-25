@@ -365,6 +365,7 @@ export {
     Compass,
     Copy,
     Cpu,
+    Database,
     Download,
     Edit3,
     Eye,

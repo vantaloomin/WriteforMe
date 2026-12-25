@@ -14,7 +14,7 @@ outlines ran straight into the plot.)
 
 ## Where it is
 
-Settings, Pipeline: **Bookends Outline**.
+Settings, Writing: **Bookends outline**.
 
 The switch is read when acts and sequences are planned. The story then remembers how it was
 planned, so turning the switch off later does not change a story that is already outlined. Planning

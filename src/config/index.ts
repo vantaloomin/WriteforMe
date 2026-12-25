@@ -7,6 +7,7 @@ export * from './premiseTaxonomy';
 export * from './premiseAuthors';
 export * from './premiseHooks';
 export * from './modelPresets';
+export * from './settingsTabs';
 export * from './bannedPhrases';
 export * from './readerDefaults';
 export * from './appearance';

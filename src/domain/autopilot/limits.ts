@@ -8,7 +8,7 @@
 export type AutopilotPauseAt = 'never' | 'scene' | 'sequence' | 'act';
 
 export const AUTOPILOT_PAUSE_CHOICES: ReadonlyArray<{ value: AutopilotPauseAt; label: string }> = [
-    { value: 'never', label: 'Never (run to the end)' },
+    { value: 'never', label: 'Never' },
     { value: 'scene', label: 'After every scene' },
     { value: 'sequence', label: 'After every sequence' },
     { value: 'act', label: 'After every act' }

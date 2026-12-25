@@ -8,7 +8,7 @@ Turbo, run by the same audio.cpp server that runs the voices.
 1. Run `Download Audio Models.bat` and choose option 7 (or `"Download Audio Models.bat" music`).
    It downloads one 10.7 GB file to `audiocpp/models/ACE-Step1.5-GGUF/xl-turbo-q8dit/`. The
    desktop app lists the same pack in its Backends window. It is not part of "Download ALL".
-2. Settings, Audio Drama, turn on **Background music**. The volume slider sets how loud the music
+2. Settings, Audio, turn on **Background music**. The volume slider sets how loud the music
    sits between lines (stored as -42 to -18 dB, shown as 0 to 100%).
 3. Export a scene, a sequence or the full story as MP3. The file holds the voices over the music.
 

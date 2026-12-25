@@ -24,7 +24,7 @@ export interface FeatureOptions {
     phraseHabitWatch: CheckMode;
     /** When a new scene names someone the record holds dead; 'fix' has those paragraphs put right. */
     deadCharacterCheck: CheckMode;
-    /** Reviewers report what they find and repair nothing. Only read while Pipeline Review Agents is on. */
+    /** Reviewers report what they find and repair nothing. Only read while the Reviewer is on. */
     reviewFlagOnly: boolean;
     /** Ask the main characters in a scene for their own lines before it is written: 'off', 'key' or 'all'. */
     characterLines: CharacterLinesMode;

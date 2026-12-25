@@ -208,7 +208,7 @@ export interface SettingsModelsTabProps extends SettingsReasoningProps {
     setSettingsTab: (tab: string) => void;
 }
 
-/** How much each pipeline step may think; shown in Model Options. */
+/** How much each pipeline step may think; shown in Models. */
 export interface SettingsReasoningProps {
     thinkingBudgetStoryArc: number;
     setThinkingBudgetStoryArc: (budget: number) => void;
@@ -248,24 +248,13 @@ export interface SettingsPipelineTabProps {
     setIsIconPickerOpen: (open: boolean) => void;
     handleStartEditCustomMode: (mode: SettingsCustomMode) => void;
     handleDeleteCustomMode: (modeId: string) => void;
-    handleSaveCustomMode: () => void;
+    handleSaveCustomMode: () => boolean;
     handleCancelEditCustomMode: () => void;
     slopConfig: SlopConfig;
     setSlopConfig: React.Dispatch<React.SetStateAction<SlopConfig>>;
     bannedPhrases: string[];
-    slopSearchQuery: string;
-    setSlopSearchQuery: (query: string) => void;
-    expandedSlopGroups: Record<string, boolean>;
-    setExpandedSlopGroups: React.Dispatch<React.SetStateAction<Record<string, boolean>>>;
-    expandedSlopCategories: Record<string, boolean>;
-    setExpandedSlopCategories: React.Dispatch<React.SetStateAction<Record<string, boolean>>>;
-    newBannedPhraseInput: string;
-    setNewBannedPhraseInput: (val: string) => void;
-    newCategoryItemInputs: Record<string, string>;
-    setNewCategoryItemInputs: React.Dispatch<React.SetStateAction<Record<string, string>>>;
     handleSetSlopCategorySeverity: (categoryId: string, severity: SlopSeverity) => void;
-    handleAddBannedPhrase: () => void;
-    handleAddSlopCategoryItem: (categoryId: string, item?: string) => void;
+    handleAddSlopCategoryItem: (categoryId: string, item: string) => void;
     handleRemoveSlopCategoryItem: (categoryId: string, item: string) => void;
     handleImportSlopJson: (file: File) => void | Promise<void>;
     handleExportSlopJson: () => void;

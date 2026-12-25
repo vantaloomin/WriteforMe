@@ -61,7 +61,7 @@ function makeInitCtx(story: PipelineStory, callAI: ReturnType<typeof vi.fn>) {
         setActiveStoryId: () => {},
         setView: () => {},
         refreshLibrary: async () => {},
-        getSlopConfig: () => ({ enableSlopAudit: false, enableNameBank: false }),
+        getSlopConfig: () => ({ enableSlopAudit: false, enableUpstreamNameAudit: false, enableNameBank: false }),
         getEffectiveModelConfig: () => ({ provider: 'gemini' }),
         getApiProvider: () => 'gemini',
         getRagEnabled: () => false,

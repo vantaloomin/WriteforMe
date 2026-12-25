@@ -12,6 +12,7 @@ import {
     DEFAULT_MODE_ICON,
     NARRATIVE_MODES,
     STORAGE_KEYS,
+    lensLabel,
     type NarrativeModeDefinition
 } from '@/config';
 import {
@@ -60,7 +61,8 @@ export interface UseCustomNarrativeModesResult {
     setIsIconPickerOpen: Dispatch<SetStateAction<boolean>>;
     handleStartEditCustomMode: (mode: NarrativeModeDefinition) => void;
     handleCancelEditCustomMode: () => void;
-    handleSaveCustomMode: () => void;
+    /** Whether the lens could be saved; the form stays open when not. */
+    handleSaveCustomMode: () => boolean;
     handleDeleteCustomMode: (modeId: string) => void;
 }
 
@@ -90,7 +92,7 @@ export function useCustomNarrativeModes<TStory extends ModeStory = ModeStory>({
 
     const handleStartEditCustomMode = (mode: NarrativeModeDefinition): void => {
         setEditingModeId(mode.id);
-        setNewModeId(mode.id);
+        setNewModeId(lensLabel(mode.id));
         setNewModeContext(mode.context || '');
         setNewModePrompt(mode.prompt || '');
         setNewModeIcon(mode.icon || DEFAULT_MODE_ICON);
@@ -104,7 +106,7 @@ export function useCustomNarrativeModes<TStory extends ModeStory = ModeStory>({
         setNewModeIcon(DEFAULT_MODE_ICON);
     };
 
-    const handleSaveCustomMode = (): void => {
+    const handleSaveCustomMode = (): boolean => {
         const result = validateCustomModeDraft(
             { id: newModeId, context: newModeContext, prompt: newModePrompt, icon: newModeIcon },
             customModes,
@@ -112,7 +114,7 @@ export function useCustomNarrativeModes<TStory extends ModeStory = ModeStory>({
         );
         if (!result.ok) {
             showToast(result.error, 'warning');
-            return;
+            return false;
         }
         const { mode } = result;
 
@@ -121,18 +123,19 @@ export function useCustomNarrativeModes<TStory extends ModeStory = ModeStory>({
             const previousId = editingModeId;
             setCustomModes((prev) => upsertCustomMode(prev, mode, previousId));
             setStory((prev) => renameNarrativeModeInScenes(prev, previousId, mode.id));
-            showToast(`“${mode.id}” saved`, 'success');
+            showToast(`“${lensLabel(mode.id)}” saved`, 'success');
         } else {
             setCustomModes((prev) => upsertCustomMode(prev, mode));
-            showToast(`“${mode.id}” ${editingModeId ? 'saved' : 'added'}`, 'success');
+            showToast(`“${lensLabel(mode.id)}” ${editingModeId ? 'saved' : 'added'}`, 'success');
         }
 
         handleCancelEditCustomMode();
+        return true;
     };
 
     const handleDeleteCustomMode = (modeId: string): void => {
         requestConfirm({
-            title: `Delete “${modeId}”?`,
+            title: `Delete “${lensLabel(modeId)}”?`,
             message: 'New scenes can no longer be written this way. Written scenes stay as they are.',
             confirmLabel: 'Delete',
             danger: true,
@@ -141,7 +144,7 @@ export function useCustomNarrativeModes<TStory extends ModeStory = ModeStory>({
                 if (editingModeId === modeId) {
                     handleCancelEditCustomMode();
                 }
-                showToast(`“${modeId}” deleted`, 'info');
+                showToast(`“${lensLabel(modeId)}” deleted`, 'info');
             }
         });
     };

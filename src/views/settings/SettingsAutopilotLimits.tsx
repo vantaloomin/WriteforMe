@@ -1,12 +1,12 @@
 /**
  * @module views/settings/SettingsAutopilotLimits
- * Autopilot's own brakes, shown in the Pipeline tab: where it pauses, how many tokens or dollars
- * one run may use, and what the account has left. Reads and writes the feature options and
- * settings stores directly, so it needs no props from the shell.
+ * What Autopilot does by itself: where it pauses, how many tokens or dollars one run may use,
+ * whether it ends with a polish, and what the account has left. Reads and writes the feature
+ * options and settings stores directly.
  */
 
 import React, { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
-import { RefreshCw } from '@/components';
+import { RefreshCw, SettingGroup, SettingRow, Switch } from '@/components';
 import { formatUsd } from '@/domain/story';
 import {
     AUTOPILOT_PAUSE_CHOICES,
@@ -24,6 +24,11 @@ import {
 } from '@/services/llm';
 import { useFeatureOptionsStore, useSettingsStore } from '@/stores';
 import { PROVIDER_NAMES, type ProviderId } from '@/types';
+import type { SettingsPipelineTabProps } from './settingsTypes';
+
+const PAUSE = 'Pause';
+const STOP_AT = 'Stop a run at';
+const POLISH = 'Polish the finished story';
 
 const calls = (n: number): string => `${n.toLocaleString()} ${n === 1 ? 'call' : 'calls'}`;
 
@@ -37,7 +42,15 @@ function describeMeter(meter: UsageMeter): string {
     return `${meter.isOpen ? 'This run so far' : 'Last run'}: ${[used, money.join(' + ')].filter(Boolean).join(', ')}`;
 }
 
-export const SettingsAutopilotLimits: React.FC = () => {
+type SettingsAutopilotLimitsProps = Pick<
+    SettingsPipelineTabProps,
+    'enableEditorialHarnessAutopilot' | 'setEnableEditorialHarnessAutopilot'
+>;
+
+export const SettingsAutopilotLimits: React.FC<SettingsAutopilotLimitsProps> = ({
+    enableEditorialHarnessAutopilot,
+    setEnableEditorialHarnessAutopilot
+}) => {
     const options = useFeatureOptionsStore((s) => s.options);
     const setOption = useFeatureOptionsStore((s) => s.setOption);
     const openRouterKey = useSettingsStore((s) => s.openRouterKey);
@@ -70,94 +83,98 @@ export const SettingsAutopilotLimits: React.FC = () => {
     }, [hasBilledKey, readBalances]);
 
     const field =
-        'w-28 px-2.5 py-1.5 rounded-lg border border-edge-strong bg-surface text-xs text-ink-900 outline-none focus:ring-1 focus:ring-gold-edge';
+        'min-h-11 md:min-h-[2.25rem] rounded-lg border border-edge-strong bg-surface text-xs text-ink-900 outline-none focus:ring-1 focus:ring-gold-edge';
 
     return (
-        <div className="p-4 bg-inset border border-edge-strong rounded-xl space-y-4" data-testid="autopilot-limits">
-            <div className="space-y-0.5">
-                <span className="text-xs font-bold text-ink-900">
-                    Autopilot limits
-                </span>
-                <p className="text-xs text-ink-500">
-                    Caps are checked between steps, so a run can go past one by up to a step.
-                </p>
-            </div>
-
-            <div className="grid grid-cols-1 xl:grid-cols-3 gap-3">
-                <label className="space-y-1 text-xs text-ink-700">
-                    <span className="block font-bold">Pause</span>
-                    <select
-                        value={options.autopilotPauseAt}
-                        onChange={(e) => {
-                            if (isAutopilotPauseAt(e.target.value)) setOption('autopilotPauseAt', e.target.value);
-                        }}
-                        aria-label="Where Autopilot pauses"
-                        className="w-full px-2.5 py-1.5 rounded-lg border border-edge-strong bg-surface text-xs text-ink-900 outline-none"
-                    >
-                        {AUTOPILOT_PAUSE_CHOICES.map((choice) => (
-                            <option key={choice.value} value={choice.value}>
-                                {choice.label}
-                            </option>
-                        ))}
-                    </select>
-                </label>
-                <label className="space-y-1 text-xs text-ink-700">
-                    <span className="block font-bold">Token cap per run (thousands)</span>
-                    <input
-                        type="number"
-                        min={0}
-                        step={50}
-                        value={options.autopilotTokenCap || ''}
-                        placeholder="No cap"
-                        onChange={(e) => setOption('autopilotTokenCap', cleanTokenCapK(e.target.value))}
-                        aria-label="Token cap per run, in thousands"
-                        className={field}
-                    />
-                </label>
-                <label className="space-y-1 text-xs text-ink-700">
-                    <span className="block font-bold">Spend cap per run (US dollars)</span>
-                    <input
-                        type="number"
-                        min={0}
-                        step={0.5}
-                        value={options.autopilotSpendCap || ''}
-                        placeholder="No cap"
-                        onChange={(e) => setOption('autopilotSpendCap', cleanSpendCap(e.target.value))}
-                        aria-label="Spend cap per run, in US dollars"
-                        className={field}
-                    />
-                </label>
-            </div>
-
+        <SettingGroup title="Autopilot" testId="autopilot-limits">
+            <SettingRow title={PAUSE}>
+                <select
+                    value={options.autopilotPauseAt}
+                    onChange={(e) => {
+                        if (isAutopilotPauseAt(e.target.value)) setOption('autopilotPauseAt', e.target.value);
+                    }}
+                    aria-label={PAUSE}
+                    className={`${field} px-2.5`}
+                >
+                    {AUTOPILOT_PAUSE_CHOICES.map((choice) => (
+                        <option key={choice.value} value={choice.value}>
+                            {choice.label}
+                        </option>
+                    ))}
+                </select>
+            </SettingRow>
+            <SettingRow title={STOP_AT} help="Looked at between two steps, so a run can go a little over.">
+                <div
+                    role="group"
+                    aria-label={STOP_AT}
+                    className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-ink-700"
+                >
+                    <label className="flex items-center gap-2">
+                        <input
+                            type="number"
+                            min={0}
+                            step={50}
+                            value={options.autopilotTokenCap || ''}
+                            placeholder="No limit"
+                            onChange={(e) => setOption('autopilotTokenCap', cleanTokenCapK(e.target.value))}
+                            className={`${field} w-24 px-2.5`}
+                        />
+                        thousand tokens
+                    </label>
+                    <label className="flex items-center gap-2">
+                        <input
+                            type="number"
+                            min={0}
+                            step={0.5}
+                            value={options.autopilotSpendCap || ''}
+                            placeholder="No limit"
+                            onChange={(e) => setOption('autopilotSpendCap', cleanSpendCap(e.target.value))}
+                            className={`${field} w-24 px-2.5`}
+                        />
+                        US dollars
+                    </label>
+                </div>
+            </SettingRow>
+            <SettingRow title={POLISH} help="Edits the text. Costs money when Polish uses the AI model.">
+                <Switch
+                    checked={enableEditorialHarnessAutopilot}
+                    onChange={setEnableEditorialHarnessAutopilot}
+                    name={POLISH}
+                />
+            </SettingRow>
             {(meter.calls > 0 || hasBilledKey) && (
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-ink-700">
-                    {meter.calls > 0 && <span className="tabular-nums">{describeMeter(meter)}</span>}
+                <div className="py-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-xs text-ink-700">
+                    <div className="space-y-1">
+                        {meter.calls > 0 && <p className="tabular-nums">{describeMeter(meter)}</p>}
+                        {balances.map((balance) => (
+                            <p key={balance.provider} className="tabular-nums">
+                                {PROVIDER_NAMES[balance.provider as ProviderId] || balance.provider}:{' '}
+                                {balance.items
+                                    .map((item) => `${item.label} ${formatBalanceItem(item)}`)
+                                    .join(' · ')}
+                            </p>
+                        ))}
+                        {hasBilledKey && !reading && balances.length === 0 && (
+                            <p className="text-ink-500">The balance of the account could not be read</p>
+                        )}
+                    </div>
                     {hasBilledKey && (
                         <button
                             type="button"
                             onClick={() => void readBalances(true)}
                             disabled={reading}
-                            className="px-2.5 py-1 rounded-lg border border-edge-strong text-ink-700 hover:bg-wash flex items-center gap-1.5 self-start sm:self-auto cursor-pointer disabled:opacity-50"
+                            className={`${field} px-3 font-bold hover:bg-wash flex items-center gap-1.5 cursor-pointer disabled:opacity-50`}
                         >
-                            <RefreshCw size={12} className={reading ? 'animate-spin' : ''} />
-                            Refresh Balance
+                            <RefreshCw
+                                size={12}
+                                aria-hidden="true"
+                                className={reading ? 'animate-spin' : ''}
+                            />
+                            Refresh balance
                         </button>
                     )}
                 </div>
             )}
-            {balances.length > 0 && (
-                <ul className="text-xs text-ink-700 space-y-1" aria-label="Account balances">
-                    {balances.map((balance) => (
-                        <li key={balance.provider}>
-                            <span className="font-bold">{PROVIDER_NAMES[balance.provider as ProviderId] || balance.provider}:</span>{' '}
-                            {balance.items.map((item) => `${item.label} ${formatBalanceItem(item)}`).join(' · ')}
-                        </li>
-                    ))}
-                </ul>
-            )}
-            {hasBilledKey && !reading && balances.length === 0 && (
-                <p className="text-xs text-ink-500 italic">The account balance could not be read just now.</p>
-            )}
-        </div>
+        </SettingGroup>
     );
 };

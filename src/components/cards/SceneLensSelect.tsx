@@ -3,7 +3,7 @@
  * Picks the narrative lens a scene is written through, in the scene reader.
  */
 
-import { groupNarrativeModesForSelect, resolveNarrativeModeId } from '@/config';
+import { groupNarrativeModesForSelect, lensLabel, resolveNarrativeModeId } from '@/config';
 
 export interface SceneLensSelectProps {
     value?: string;
@@ -11,13 +11,6 @@ export interface SceneLensSelectProps {
     /** False while lenses are switched off for generation: the choice is kept but marked. */
     enabled?: boolean;
     onChange: (mode: string) => void;
-}
-
-/** `ENVIRONMENTAL_IMMERSION` in words. */
-export function lensLabel(mode: string): string {
-    if (mode === 'BASELINE_NEUTRAL') return 'None';
-    const words = mode.replace(/_/g, ' ').toLowerCase();
-    return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
 export function SceneLensSelect({

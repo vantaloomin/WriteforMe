@@ -9,7 +9,8 @@ export {
     validateImportedSlopJson,
     buildEffectiveSlopData,
     exportSlopConfigAsJson,
-    buildStoryGrandfatherSet
+    buildStoryGrandfatherSet,
+    type EffectiveSlopData
 } from './config';
 export {
     scanTextForSlop,
@@ -24,13 +25,13 @@ export {
 export {
     isSlopSeverity,
     setSlopCategorySeverity,
-    addCustomSlopPhrase,
     addSlopCategoryItem,
     removeSlopCategoryItem,
     withImportedSlopPack,
     addStoryAllowlistTerm,
     removeStoryAllowlistTerm,
-    type SlopAllowlistStory
+    type SlopAllowlistStory,
+    withDefaultSlopLists
 } from './configEditing';
 export {
     detectDialoguePingPong,
@@ -57,3 +58,10 @@ export {
     buildOverusedWordingBlock,
     type BuildOverusedWordingOptions
 } from './overusedWording';
+export {
+    CUSTOM_SLOP_LIST,
+    ownSlopList,
+    slopListGroups,
+    type SlopListEntry,
+    type SlopListGroup
+} from './slopListGroups';
