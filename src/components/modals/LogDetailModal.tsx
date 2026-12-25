@@ -1,10 +1,10 @@
 /**
  * @module components/modals/LogDetailModal
  * One entry of the Author's Log at full size: why it failed when it did, then the answer, the
- * thinking, the prompt and the facts of the call, one tab each.
+ * thinking, the prompt and the facts of the call, one tab each. See `docs/LOG_ENTRIES.md`.
  */
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ChoiceBar } from '@/components/common/ChoiceBar';
 import { READER_ICON_BUTTON, ReaderDialog } from '@/components/common/ReaderDialog';
 import { Copy, Download } from '@/components/icons';
@@ -13,14 +13,18 @@ import {
     formatVerboseLogEntry,
     logCallName,
     logDuration,
+    logEntryFailed,
     logEntryKind,
     logFacts,
-    logFailureReason,
+    logProblem,
     logStatus,
     logTabs,
+    logTime,
+    type LogProblem,
     type LogTab,
     type LogViewEntry
 } from '@/domain/story';
+import { useOpensAtTop } from '@/hooks/useOpensAtTop';
 import { copyVerboseLogToClipboard, downloadVerboseLogFile } from '@/services/browser';
 
 export interface LogDetailModalProps {
@@ -37,6 +41,29 @@ const FOOTER_BUTTON =
     'min-h-11 md:min-h-9 px-3 rounded-lg text-xs font-bold bg-surface hover:bg-wash text-ink-800 border border-edge-strong transition-colors flex items-center gap-1.5';
 const DETAILS: LogTab = { id: 'details', label: 'Details', parts: [] };
 
+/** Many steps answer in tags or JSON, which only line up in a fixed-width font. */
+const isMarkup = (text: string): boolean => /^\s*(?:[[{<]|```)/.test(text);
+
+function Problem({ problem, failed }: { problem: LogProblem; failed: boolean }) {
+    const [first, ...more] = problem.reasons;
+    return (
+        <div
+            className={`rounded-xl px-4 py-3 text-sm space-y-2 break-words ${failed ? 'bg-blush-tint text-blush-900' : 'bg-inset text-ink-900'}`}
+        >
+            {more.length > 0 ? (
+                <ul className="list-disc pl-4 space-y-1 font-bold">
+                    {problem.reasons.map((reason, i) => (
+                        <li key={i}>{reason}</li>
+                    ))}
+                </ul>
+            ) : (
+                <p className="font-bold whitespace-pre-wrap">{first}</p>
+            )}
+            {problem.next && <p>{problem.next}</p>}
+        </div>
+    );
+}
+
 export function LogDetailModal({ entry, ...rest }: LogDetailModalProps) {
     return entry ? <LogEntryReader entry={entry} {...rest} /> : null;
 }
@@ -44,16 +71,19 @@ export function LogDetailModal({ entry, ...rest }: LogDetailModalProps) {
 function LogEntryReader({ entry, showToast, ...dialog }: LogDetailModalProps & { entry: LogViewEntry }) {
     // Kept while stepping, so one can read the prompt of call after call.
     const [picked, setPicked] = useState<LogTab['id'] | null>(null);
-    const kind = logEntryKind(entry);
-    const tabs = [...logTabs(entry), ...(kind === 'call' ? [DETAILS] : [])];
+    const bodyRef = useRef<HTMLDivElement | null>(null);
+    const tabs = [...logTabs(entry), ...(logEntryKind(entry) === 'call' ? [DETAILS] : [])];
     const tab = tabs.find(({ id }) => id === picked) || tabs[0] || DETAILS;
+    useOpensAtTop(bodyRef, `${entry.id} ${tab.id}`);
+
     const facts = logFacts(entry);
     const name = logCallName(entry.function);
-    const reason = kind === 'check' ? '' : logFailureReason(entry);
+    const problem = logProblem(entry);
+    const status = logStatus(entry);
     const subtitle = [
-        logStatus(entry) !== 'Done' && logStatus(entry),
+        status !== 'Done' && status,
         pipelineStepTitle(entry.stepId),
-        entry.timestamp,
+        logTime(entry),
         logDuration(entry),
         entry.modelUsed
     ].filter(Boolean);
@@ -65,6 +95,7 @@ function LogEntryReader({ entry, showToast, ...dialog }: LogDetailModalProps & {
         tab.id === 'details'
             ? facts.map(({ label, value }) => `${label}: ${value}`).join('\n')
             : tab.parts.map(({ heading, text }) => (heading ? `${heading}\n\n${text}` : text)).join('\n\n');
+    const hasTabs = tabs.length > 1;
 
     return (
         <ReaderDialog
@@ -75,7 +106,7 @@ function LogEntryReader({ entry, showToast, ...dialog }: LogDetailModalProps & {
             title={name}
             subtitle={subtitle.join(' · ')}
             bar={
-                tabs.length > 1 && (
+                hasTabs && (
                     <div className="px-4 md:px-6 py-2 border-b border-edge overflow-x-auto no-scrollbar">
                         <ChoiceBar
                             name="Part of this entry"
@@ -102,57 +133,53 @@ function LogEntryReader({ entry, showToast, ...dialog }: LogDetailModalProps & {
                     >
                         <Download size={16} />
                     </button>
-                    {tabs.length > 1 && (
-                        <button
-                            type="button"
-                            className={FOOTER_BUTTON}
-                            onClick={() => copy(formatVerboseLogEntry(entry), 'whole entry')}
-                        >
-                            <Copy size={13} /> Copy everything
-                        </button>
-                    )}
                     <button
                         type="button"
                         className={FOOTER_BUTTON}
-                        onClick={() => copy(tabText, tab.label.toLowerCase())}
+                        onClick={() => copy(formatVerboseLogEntry(entry), 'whole entry')}
                     >
-                        <Copy size={13} /> Copy {tab.label.toLowerCase()}
+                        <Copy size={13} /> {hasTabs ? 'Copy everything' : 'Copy'}
                     </button>
+                    {hasTabs && (
+                        <button
+                            type="button"
+                            className={FOOTER_BUTTON}
+                            onClick={() => copy(tabText, tab.label.toLowerCase())}
+                        >
+                            <Copy size={13} /> Copy {tab.label.toLowerCase()}
+                        </button>
+                    )}
                 </footer>
             }
         >
-            <div className="flex-1 min-w-0 overflow-y-auto px-4 md:px-6 py-4 space-y-4">
-                {reason && (
-                    <div
-                        className={`rounded-xl px-4 py-3 text-sm space-y-1 break-words ${entry.isStopped ? 'bg-inset text-ink-900' : 'bg-blush-tint text-blush-900'}`}
-                    >
-                        <p className="font-bold whitespace-pre-wrap">{reason}</p>
-                        {entry.actionTaken && <p>{entry.actionTaken}</p>}
-                    </div>
-                )}
-                {tab.id === 'details' ? (
+            <div ref={bodyRef} className="flex-1 min-w-0 overflow-y-auto px-4 md:px-6 py-4 space-y-4">
+                {problem && <Problem problem={problem} failed={logEntryFailed(entry)} />}
+                {tab.id === 'details' && (!problem || hasTabs) && (
                     <dl className="grid grid-cols-1 md:grid-cols-[10rem_minmax(0,1fr)] gap-x-4 md:gap-y-2 text-sm">
                         {facts.map(({ label, value }, i) => (
                             <div key={`${label}-${i}`} className="contents">
                                 <dt className="text-ink-500">{label}</dt>
-                                <dd className="text-ink-900 tabular-nums whitespace-pre-wrap break-words mb-2 md:mb-0">
+                                <dd className="text-ink-900 whitespace-pre-wrap break-words mb-2 md:mb-0">
                                     {value}
                                 </dd>
                             </div>
                         ))}
                     </dl>
-                ) : (
-                    tab.parts.map(({ heading, text }) => (
-                        <section key={heading || tab.id} className="space-y-1">
-                            {heading && <h3 className="text-sm font-bold text-ink-900">{heading}</h3>}
-                            <p
-                                className={`leading-relaxed text-ink-800 whitespace-pre-wrap break-words ${kind === 'check' ? 'text-sm' : 'font-mono text-xs'}`}
-                            >
-                                {text}
-                            </p>
-                        </section>
-                    ))
                 )}
+                {tab.parts.map(({ heading, text }) => (
+                    <section key={heading || tab.id} className="space-y-1">
+                        {heading && <h3 className="text-sm font-bold text-ink-900">{heading}</h3>}
+                        <p
+                            className={`leading-relaxed text-ink-800 whitespace-pre-wrap break-words ${
+                                tab.id === 'prompt' || isMarkup(text)
+                                    ? 'font-mono text-xs'
+                                    : 'text-sm max-w-prose'
+                            }`}
+                        >
+                            {text}
+                        </p>
+                    </section>
+                ))}
             </div>
         </ReaderDialog>
     );

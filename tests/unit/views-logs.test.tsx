@@ -149,7 +149,7 @@ describe('views/logs and reader metrics', () => {
         expect(usagePart('output')).toBe('180');
         // A row says what ran and what it used, and the reason when it failed; not what was sent.
         const rows = Array.from(container.querySelectorAll('[data-testid="log-entries"] li'));
-        expect(rows[0].textContent).toBe('Writing Agent10:00:01 AM800 tokens');
+        expect(rows[0].textContent).toBe('Writing Agent 10:00:01 AM800 tokens');
         expect(rows[1].textContent).toContain('Failed');
         expect(rows[1].textContent).toContain('Bridge offline');
         act(() => rows[0].querySelector('button')?.click());

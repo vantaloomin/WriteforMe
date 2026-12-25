@@ -9,8 +9,9 @@ import {
     logEntryFailed,
     logEntryKind,
     logFacts,
-    logFailureReason,
+    logProblem,
     logTabs,
+    logTime,
     logWaitText
 } from './logEntryView';
 import { summarizeUsage } from './usageSummary';
@@ -83,6 +84,8 @@ export interface VerboseLogEntry {
     error?: string;
     lastError?: string;
     errorDetails?: string;
+    /** The start of an answer that could not be read. */
+    rawOutputSnippet?: string | null;
     parameters?: VerboseLogParameters;
     requestParameters?: VerboseLogParameters;
 }
@@ -94,14 +97,16 @@ const LABEL_WIDTH = 18;
 export function formatVerboseLogEntry(entry: VerboseLogEntry | null | undefined): string {
     if (!entry) return '(Empty log entry)';
     const lines = [RULE, logCallName(entry.function), RULE];
-    for (const { label, value } of logFacts(entry)) lines.push(`${`${label}:`.padEnd(LABEL_WIDTH)}${value}`);
+    const name = entry.function !== logCallName(entry.function) && entry.function;
+    const facts = [...logFacts(entry), ...(name ? [{ label: 'Name in the code', value: name }] : [])];
+    for (const { label, value } of facts) lines.push(`${`${label}:`.padEnd(LABEL_WIDTH)}${value}`);
 
     if (logEntryKind(entry) === 'wait') return [...lines, logWaitText(entry), ''].join('\n');
 
-    const reason = logEntryKind(entry) === 'check' ? '' : logFailureReason(entry);
-    if (reason) {
-        lines.push('', '--- Why it failed ---', reason);
-        if (entry.actionTaken) lines.push(entry.actionTaken);
+    const problem = logProblem(entry);
+    if (problem) {
+        lines.push('', `--- Why it ${logEntryFailed(entry) ? 'failed' : 'stopped'} ---`, ...problem.reasons);
+        if (problem.next) lines.push('', problem.next);
     }
     for (const tab of logTabs(entry)) {
         for (const { heading, text } of tab.parts) lines.push('', `--- ${heading || tab.label} ---`, text);
@@ -134,7 +139,7 @@ export function formatAllVerboseLogs(
                 : [logCallName(entry.function), logDuration(entry), logEntryFailed(entry) ? 'failed' : '']
                       .filter(Boolean)
                       .join(', ');
-        return `${String(i + 1).padStart(3)}. ${entry.timestamp || ''} ${what}`;
+        return `${String(i + 1).padStart(3)}. ${logTime(entry)}  ${what}`;
     });
     return [
         ...facts.map(([label, value]) => `${`${label}:`.padEnd(LABEL_WIDTH)}${value}`),

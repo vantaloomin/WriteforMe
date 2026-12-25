@@ -7,11 +7,14 @@ import {
     formatVerboseLogEntry,
     logCallName,
     logDuration,
+    logEntryFailed,
     logEntryKind,
     logFacts,
-    logFailureReason,
+    logProblem,
+    logProblemLine,
     logStatus,
     logTabs,
+    logTime,
     logWaitText,
     settleInterruptedCalls,
     type LogViewEntry
@@ -81,72 +84,136 @@ describe('what the log says about an entry', () => {
     });
 
     it('says why an entry failed, whichever way the step stored it', () => {
-        expect(logFailureReason(call())).toBe('');
-        expect(logFailureReason(failed)).toBe('The model is not available for this key.');
-        expect(logFailureReason({ ...failed, error: undefined })).toBe('[400] INVALID_ARGUMENT');
-        expect(logFailureReason(check)).toBe('No opposition (and 1 more)');
-        const older = { ...check, errors: [], prompt: '', validationSummary: '[Validation Gate] FAIL: Too short' };
-        expect(logFailureReason(older)).toBe('Too short');
-        expect([call(), failed, check, call({ status: 'pending' }), call({ status: 'error', isStopped: true })].map(logStatus)).toEqual(
-            ['Done', 'Failed', 'Failed', 'Running', 'Stopped']
+        expect(logProblem(call())).toBeNull();
+        expect(logProblemLine(call())).toBe('');
+        expect(logProblemLine(failed)).toBe('The model is not available for this key.');
+        expect(logProblemLine({ ...failed, error: undefined })).toBe('[400] INVALID_ARGUMENT');
+        expect(logProblemLine(call({ status: 'error' }))).toBe('No reason was given.');
+        expect(logProblemLine(check)).toBe('No opposition (and 1 more)');
+        expect(logProblem(check)).toEqual({
+            reasons: ['No opposition', 'Repeats itself'],
+            next: 'Writing the plan again'
+        });
+        const older = {
+            ...check,
+            errors: [],
+            prompt: '',
+            validationSummary: '[Validation Gate] FAIL: Too short'
+        };
+        expect(logProblemLine(older)).toBe('Too short');
+        const entries = [
+            call(),
+            failed,
+            check,
+            call({ status: 'pending' }),
+            { isAudio: true, status: 'running' }
+        ];
+        expect(entries.map(logStatus)).toEqual(['Done', 'Failed', 'Failed', 'Running', 'Started']);
+    });
+
+    it('does not call a stop a failure, also one stored by an older version', () => {
+        const stops = [
+            call({ status: 'error', isStopped: true, validationSummary: 'You stopped it.' }),
+            call({ status: 'error', validationSummary: 'Stopped by you before the model finished.' })
+        ];
+        for (const stop of stops) {
+            expect(logStatus(stop)).toBe('Stopped');
+            expect(logEntryFailed(stop)).toBe(false);
+            expect(logProblemLine(stop)).toBe(stop.validationSummary);
+            expect(formatVerboseLogEntry(stop)).toContain('--- Why it stopped ---');
+        }
+    });
+
+    it('names the day of an entry that is not from today', () => {
+        const now = new Date();
+        expect(logTime({ isoTimestamp: now.toISOString() })).toBe(
+            now.toLocaleString([], { hour: 'numeric', minute: '2-digit' })
         );
+        expect(logTime({ isoTimestamp: new Date(2026, 2, 5, 9, 4).toISOString() })).toMatch(/5.*4/);
+        expect(logTime({ timestamp: '10:00:01 AM' })).toBe('10:00:01 AM');
     });
 
     it('lists what is known about a call, with the shares of the cache', () => {
-        const entry = call({ parameters: { thinking: { enabled: true, budget: 16_000, effort: 'high' }, timeoutMs: 600_000 } });
+        const entry = call({
+            parameters: { thinking: { enabled: true, budget: 16_000, effort: 'high' }, timeoutMs: 600_000 }
+        });
         expect(factOf(entry, 'Read from cache')).toBe('6,000 tokens (60%)');
         expect(factOf(entry, 'Written to cache')).toBe('1,000 tokens (10%)');
         expect(factOf(entry, 'Thinking')).toBe('High, up to 16,000 tokens');
         expect(factOf(entry, 'Time limit')).toBe('10 min');
+        // The answer of a call counts its thinking; here each is on its own, so the list adds up.
+        expect(factOf(entry, 'Prompt')).toBe('10,000 tokens');
+        expect(factOf(entry, 'Thinking used')).toBe('500 tokens');
+        expect(factOf(entry, 'Answer')).toBe('1,500 tokens');
         expect(factOf(entry, 'Total')).toBe('12,000 tokens');
+        expect(factOf(entry, 'Service')).toBe('Anthropic');
         expect(factOf(entry, 'Cost')).toBe('≈ $0.042');
         expect(factOf(entry, 'Took')).toBe('1 min 23 s');
         expect(factOf(failed, 'Failed try 1')).toBe('10:00:02: [400] INVALID_ARGUMENT');
         expect(factOf(call({ cachedTokens: null, provider: undefined }), 'Read from cache')).toBeUndefined();
-        expect(logFacts(check).map(({ label }) => label)).toEqual(['Status', 'Name in the code']);
+        expect(logFacts(check).map(({ label }) => label)).toEqual(['Status']);
         expect(logDuration({ durationMs: 400 })).toBe('Under 1 s');
         expect(logDuration({})).toBe('');
     });
 
-    it('gives an answer, a thought and a prompt a tab each, and files what a check found as findings', () => {
+    it('gives an answer, a thought and a prompt a tab each, and shows what a check found once', () => {
         expect(logTabs(call()).map(({ label }) => label)).toEqual(['Answer', 'Thinking', 'Prompt']);
         expect(logTabs(call())[2].parts.map(({ heading }) => heading)).toEqual(['System prompt', 'Prompt']);
         expect(logTabs(failed).map(({ label }) => label)).toEqual(['Prompt']);
-        expect(logTabs(check)).toEqual([
-            {
-                id: 'answer',
-                label: 'Findings',
-                parts: [
-                    { text: 'No opposition\n\nRepeats itself' },
-                    { heading: 'What happened next', text: 'Writing the plan again' }
-                ]
-            }
+        // The findings of a failed check are the reason it failed, so they are not listed twice.
+        expect(logTabs({ ...check, errorDetails: 'No opposition\nRepeats itself' })).toEqual([]);
+        expect(logTabs({ isValidation: true, status: 'success', prompt: 'All good' })).toEqual([
+            { id: 'answer', label: 'Findings', parts: [{ text: 'All good' }] }
+        ]);
+        const broken = {
+            isError: true,
+            status: 'error',
+            errors: ['Unreadable'],
+            errorDetails: 'at line 3',
+            rawOutputSnippet: '<scene'
+        };
+        expect(logTabs(broken)[0].parts).toEqual([
+            { heading: 'Details', text: 'at line 3' },
+            { heading: 'What came back', text: '<scene' }
         ]);
         expect(logEntryKind({ status: 'error', isError: true, function: 'Series Architect' })).toBe('check');
     });
 
     it('says how long a pause was and why, also for a pause stored by an older version', () => {
-        expect(logWaitText({ isDelay: true, durationSec: 1.5, validationSummary: 'Between scenes' })).toBe('Waited 1.5 s: Between scenes');
+        expect(logWaitText({ isDelay: true, durationSec: 1.5, validationSummary: 'Between scenes' })).toBe(
+            'Waited 1.5 s: Between scenes'
+        );
         expect(
-            logWaitText({ isDelay: true, durationSec: 12, validationSummary: '[Delay Timer] Between scenes (12.00s / 12000ms)' })
+            logWaitText({
+                isDelay: true,
+                durationSec: 12,
+                validationSummary: '[Delay Timer] Between scenes (12.00s / 12000ms)'
+            })
         ).toBe('Waited 12 s: Between scenes');
     });
 
     it('does not leave a call running that the app closed on', () => {
         const [closed, done] = settleInterruptedCalls([call({ status: 'pending' }), call()]);
-        expect(logFailureReason(closed)).toBe('The app was closed before the model answered.');
+        expect(logProblemLine(closed)).toBe('The app was closed before the model answered.');
         expect(done.status).toBe('success');
     });
 
     it('writes the same to a text file', () => {
         const text = formatVerboseLogEntry(failed);
         expect(text).not.toContain('[object Object]');
-        expect(text).toContain('--- Why it failed ---\nThe model is not available for this key.\nPick another model in Settings.');
+        expect(text).toContain(
+            '--- Why it failed ---\nThe model is not available for this key.\n\nPick another model in Settings.'
+        );
         expect(text).toContain('--- System prompt ---\nThe rules');
-        const all = formatAllVerboseLogs([failed, check, { isDelay: true, durationSec: 2 }], 'Salt Clock', 'All');
+        expect(text).toContain('Writing Agent (Turn 2/8)');
+        const all = formatAllVerboseLogs(
+            [failed, check, { isDelay: true, durationSec: 2 }],
+            'Salt Clock',
+            'All'
+        );
         expect(all).toContain('Salt Clock');
         expect(all).toContain('3, 2 failed');
-        expect(all).toContain('  3.  Waited 2 s');
+        expect(all).toMatch(/3\. +Waited 2 s/);
     });
 });
 
@@ -158,7 +225,11 @@ describe('the window of an entry', () => {
     afterEach(() => act(() => root.unmount()));
     const dialog = () => document.querySelector<HTMLElement>('[role=dialog]');
     const press = (name: string) =>
-        act(() => [...(dialog()?.querySelectorAll('button') || [])].find((b) => b.textContent?.trim() === name)?.click());
+        act(() =>
+            [...(dialog()?.querySelectorAll('button') || [])]
+                .find((b) => b.textContent?.trim() === name)
+                ?.click()
+        );
     const pickTab = (name: string) =>
         act(() =>
             [...(dialog()?.querySelectorAll('label') || [])]
@@ -201,7 +272,9 @@ describe('the window of an entry', () => {
         act(() => root.render(<Probe log={[call(), check]} />));
         expect(dialog()?.textContent).toContain('The board gave.');
         act(() => dialog()?.querySelector<HTMLButtonElement>('[aria-label="Next entry"]')?.click());
+        // The header already has its step, time and status, so they are not listed again.
         expect(dialog()?.textContent).toContain('No opposition');
+        expect(dialog()?.querySelector('dl')).toBeNull();
         expect(h().logDetail).toMatchObject({ hasPrevious: true, hasNext: false });
         act(() => h().logDetail.onClose());
         expect(dialog()).toBeNull();

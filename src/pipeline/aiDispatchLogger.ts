@@ -11,6 +11,7 @@ import {
 } from '@/config';
 import {
     costLogFields,
+    STOPPED_CALL,
     type LlmCallOptions,
     type LlmSuccessMetadata,
     type LlmThinkingConfig
@@ -284,7 +285,7 @@ export function patchPromptLogStopped(input: StoppedLogPatchInput): void {
                       durationMs,
                       attempts: attempt,
                       isStopped: true,
-                      validationSummary: 'You stopped it before the model finished. Nothing from it was kept.'
+                      validationSummary: STOPPED_CALL
                   }
                 : entry
         )

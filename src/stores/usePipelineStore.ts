@@ -254,6 +254,7 @@ export const usePipelineStore = create<PipelineStore>((set, get) => ({
         get().appendPromptLog({
             id: logId,
             timestamp: new Date().toLocaleTimeString(),
+            isoTimestamp: new Date().toISOString(),
             function: stageName || 'Pause',
             stepId,
             isDelay: true,

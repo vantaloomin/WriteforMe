@@ -163,7 +163,7 @@ export function ReaderDialog({
                         >
                             {title}
                         </h2>
-                        {subtitle && <p className="text-xs text-ink-500 truncate">{subtitle}</p>}
+                        {subtitle && <p className="text-xs text-ink-500 line-clamp-2 md:line-clamp-1 break-words">{subtitle}</p>}
                     </div>
                     {onStep && (
                         <>

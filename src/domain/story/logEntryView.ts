@@ -6,6 +6,7 @@
  */
 
 import { pipelineStepTitle } from '@/config';
+import { PROVIDER_NAMES, type ProviderId } from '@/types/providers';
 import { formatElapsed } from '@/utils/elapsed';
 import { costOfLogEntry, formatCallCost } from './callCost';
 import type { VerboseLogEntry, VerboseLogRetryError } from './logFormatter';
@@ -27,7 +28,7 @@ export interface LogFact {
     value: string;
 }
 export interface LogPart {
-    /** Left out when the tab holds one text, which the tab already names. */
+    /** Left out for the text the tab itself is named after. */
     heading?: string;
     text: string;
 }
@@ -38,8 +39,14 @@ export interface LogTab {
     parts: LogPart[];
 }
 
+/** Ended by the author. Entries from older versions have only the sentence to go by. */
+const wasStopped = (entry: LogViewEntry): boolean =>
+    Boolean(entry.isStopped) || /^Stopped by you/.test(entry.validationSummary || '');
+
+/** True when something went wrong; a stop is not a failure, though it is stored as an error. */
 export const logEntryFailed = (entry: LogViewEntry): boolean =>
-    entry.status === 'error' || entry.status === 'validation_failed' || Boolean(entry.isError);
+    !wasStopped(entry) &&
+    (entry.status === 'error' || entry.status === 'validation_failed' || Boolean(entry.isError));
 
 export function logEntryKind(entry: LogViewEntry): LogKind {
     if (entry.isDelay || entry.status === 'delay') return 'wait';
@@ -87,13 +94,25 @@ function findingsOf(entry: LogViewEntry): string[] {
     return [entry.prompt || plainSummary(entry.validationSummary)].filter(Boolean);
 }
 
-/** Why an entry failed, on one line. Empty when it did not fail. */
-export function logFailureReason(entry: LogViewEntry): string {
-    if (!logEntryFailed(entry)) return '';
-    if (logEntryKind(entry) !== 'check') {
-        return entry.error || plainSummary(entry.validationSummary) || logErrorText(entry.errors?.at(-1));
-    }
-    const [first = '', ...more] = findingsOf(entry);
+export interface LogProblem {
+    /** One for a call; a check has one per finding. */
+    reasons: string[];
+    /** What was done about it, or what the author can do. */
+    next: string;
+}
+
+/** Why an entry failed or was stopped. Null when it did neither. */
+export function logProblem(entry: LogViewEntry): LogProblem | null {
+    if (wasStopped(entry)) return { reasons: [plainSummary(entry.validationSummary)], next: '' };
+    if (!logEntryFailed(entry)) return null;
+    if (logEntryKind(entry) === 'check') return { reasons: findingsOf(entry), next: entry.actionTaken || '' };
+    const reason = entry.error || plainSummary(entry.validationSummary) || logErrorText(entry.errors?.at(-1));
+    return { reasons: [reason || 'No reason was given.'], next: entry.actionTaken || '' };
+}
+
+/** The same on one line. */
+export function logProblemLine(entry: LogViewEntry): string {
+    const [first = '', ...more] = logProblem(entry)?.reasons || [];
     return more.length > 0 ? `${first} (and ${more.length} more)` : first;
 }
 
@@ -102,6 +121,18 @@ export function logWaitText(entry: LogViewEntry): string {
     const seconds = Number(entry.durationSec) || 0;
     const reason = plainSummary(entry.validationSummary).replace(/\s*\([\d.]+s \/ \d+ms\)$/, '');
     return `Waited ${seconds < 10 ? Number(seconds.toFixed(1)) : Math.round(seconds)} s${reason ? `: ${reason}` : ''}`;
+}
+
+/** When an entry was logged; the day is named when it was not today. */
+export function logTime(entry: LogViewEntry): string {
+    const at = new Date(entry.isoTimestamp || entry.timestamp || '');
+    if (Number.isNaN(at.getTime())) return entry.timestamp || '';
+    const today = at.toDateString() === new Date().toDateString();
+    return at.toLocaleString([], {
+        ...(today ? {} : { month: 'short', day: 'numeric' }),
+        hour: 'numeric',
+        minute: '2-digit'
+    });
 }
 
 /** How long a call took, as "2 min 5 s". Empty when it was not timed. */
@@ -117,9 +148,11 @@ export const logTokens = (entry: LogViewEntry): number =>
 
 /** How an entry ended, in one word. */
 export function logStatus(entry: LogViewEntry): string {
-    if (entry.isStopped) return 'Stopped';
+    if (wasStopped(entry)) return 'Stopped';
     if (logEntryFailed(entry)) return 'Failed';
     if (entry.status === 'pending') return 'Running';
+    // A stage of a recording logs its start and its end as two entries.
+    if (entry.status === 'running') return 'Started';
     return logEntryKind(entry) === 'check' ? 'Passed' : 'Done';
 }
 
@@ -152,11 +185,11 @@ export function logFacts(entry: LogViewEntry): LogFact[] {
     add('Step', pipelineStepTitle(entry.stepId));
     add('Time', entry.isoTimestamp ? new Date(entry.isoTimestamp).toLocaleString() : entry.timestamp);
     add('Took', logDuration(entry));
-    if (Number(entry.attempts) > 1) add('Tries', `${entry.attempts} of ${entry.maxRetries || 3}`);
-    if (entry.function !== logCallName(entry.function)) add('Name in the code', entry.function);
+    if (Number(entry.attempts) > 1) add('Sent', `${entry.attempts} times`);
     if (!isCall) return facts;
 
-    add('Service', entry.provider || p.provider);
+    const service = entry.provider || p.provider;
+    add('Service', PROVIDER_NAMES[service as ProviderId] || service);
     add('Answered by', entry.routedProvider);
     add('Model', entry.modelUsed || p.model);
     add('Address', p.endpoint);
@@ -169,11 +202,12 @@ export function logFacts(entry: LogViewEntry): LogFact[] {
     if (p.isJson) add('Answer format', 'JSON');
     const timeoutMs = p.timeoutSeconds ? p.timeoutSeconds * 1000 : p.timeoutMs;
     add('Time limit', timeoutMs ? formatElapsed(timeoutMs).replace(' min 0 s', ' min') : '');
-    count('Sent', entry.promptTokens);
+    const parts = usagePartsOf(entry);
+    count('Prompt', entry.promptTokens);
     count('Read from cache', entry.cachedTokens, entry.promptTokens);
     count('Written to cache', entry.cacheWriteTokens, entry.promptTokens);
-    count('Spent thinking', entry.thinkingTokens ?? entry.reasoningTokensUsed);
-    count('Answer', entry.responseTokens);
+    count('Thinking used', parts.thinking);
+    count('Answer', parts.output);
     count('Total', logTokens(entry));
     const cost = costOfLogEntry(entry);
     if (cost) add('Cost', formatCallCost(cost));
@@ -197,13 +231,16 @@ export function logTabs(entry: LogViewEntry): LogTab[] {
     const add = (id: LogTabId, label: string, parts: LogPart[]): void => {
         const filled = parts.filter(({ text }) => text.trim());
         if (filled.length === 0) return;
-        tabs.push({ id, label, parts: filled.length === 1 ? [{ text: filled[0].text }] : filled });
+        tabs.push({ id, label, parts: filled });
     };
     const kind = logEntryKind(entry);
     if (kind === 'check') {
+        const problem = logProblem(entry);
+        const details = entry.errorDetails || '';
         add('answer', 'Findings', [
-            { text: findingsOf(entry).join('\n\n') },
-            { heading: 'What happened next', text: entry.actionTaken || '' }
+            { text: problem ? '' : findingsOf(entry).join('\n\n') },
+            { heading: 'Details', text: details === problem?.reasons.join('\n') ? '' : details },
+            { heading: 'What came back', text: entry.rawOutputSnippet || '' }
         ]);
         return tabs;
     }

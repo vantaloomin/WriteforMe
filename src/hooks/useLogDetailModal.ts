@@ -16,7 +16,8 @@ export interface LogDetailState {
     entry: LogViewEntry | null;
     hasPrevious: boolean;
     hasNext: boolean;
-    onStep: (delta: -1 | 1) => void;
+    /** Left out when there is nothing to step to. */
+    onStep?: (delta: -1 | 1) => void;
     onClose: () => void;
 }
 
@@ -40,10 +41,13 @@ export function useLogDetailModal({ promptLog }: UseLogDetailModalParams): UseLo
             entry,
             hasPrevious: at > 0,
             hasNext: open !== null && at >= 0 && at < open.among.length - 1,
-            onStep: (delta) => {
-                const next = open?.among[at + delta];
-                if (open && next) setOpen({ ...open, entry: next });
-            },
+            onStep:
+                open && open.among.length > 1
+                    ? (delta) => {
+                          const next = open.among[at + delta];
+                          if (next) setOpen({ ...open, entry: next });
+                      }
+                    : undefined,
             onClose: () => setOpen(null)
         },
         openLogDetailModal: (picked, among = [picked]) => setOpen({ entry: picked, among })

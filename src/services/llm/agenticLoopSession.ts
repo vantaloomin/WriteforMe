@@ -20,6 +20,7 @@ import {
     type AgenticLoopSession
 } from './agenticLoopTypes';
 import type { LlmCallOptions, LlmSuccessMetadata } from './llmTypes';
+import { isModelStop, STOPPED_CALL } from './stop';
 import { noteModelUsageFrom } from './usageMeter';
 
 export function createAgenticLoopSession(params: AgenticLoopParams): AgenticLoopSession {
@@ -320,6 +321,7 @@ OUTPUT PROTOCOL:
                             : {
                                   ...e,
                                   status: 'error',
+                                  ...(isModelStop(err) ? { isStopped: true, validationSummary: STOPPED_CALL } : {}),
                                   durationSec,
                                   durationMs,
                                   error: errMsg,

@@ -6,6 +6,7 @@
 
 import { ChevronRight, Icon, WorkingMark } from '@/components';
 import { PIPELINE_STEP_GROUPS, type PipelineStep } from '@/config';
+import { logEntryFailed } from '@/domain/story';
 import type { PipelinePromptLogEntry } from './pipelineTypes';
 
 export interface PipelineStepsTabProps {
@@ -25,7 +26,7 @@ export function PipelineStepsTab({ runningStepId, promptLog, openLogDetailModal 
         );
         const isChecking = Boolean(check && runningStepId === check.id);
         const isRunning = runningStepId === id || isChecking;
-        const hasFailed = lastCall?.status === 'error' || lastCall?.status === 'validation_failed';
+        const hasFailed = Boolean(lastCall && logEntryFailed(lastCall));
         const note = isChecking ? 'Checking' : !isRunning && hasFailed ? 'Failed last time' : '';
         const content = (
             <>

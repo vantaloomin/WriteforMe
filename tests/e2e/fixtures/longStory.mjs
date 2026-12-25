@@ -466,21 +466,48 @@ export function buildShelfStories() {
     }));
 }
 
+const loggedAt = (minutesAgo) => {
+    const at = new Date(Date.now() - minutesAgo * 60_000);
+    return { timestamp: at.toLocaleTimeString(), isoTimestamp: at.toISOString() };
+};
+const LONG_CALL = {
+    ...loggedAt(3),
+    id: 'overflow_audit_log_1',
+    function: 'Writing Agent (Scene 3.2, second revision after continuity review)',
+    stepId: 18,
+    status: 'success',
+    provider: 'openrouter',
+    modelUsed: 'provider/some-extremely-long-model-identifier-with-a-date-suffix-20261129-preview',
+    parameters: { maxTokens: 32768, endpoint: `https://example.invalid/${'a-very-long-path-segment/'.repeat(6)}` },
+    durationMs: 1_083_120,
+    promptTokens: 114_210,
+    responseTokens: 14_380,
+    costUsd: 1.0761,
+    prompt: `https://example.invalid/${'a-very-long-path-segment/'.repeat(12)}`,
+    response: PROSE_PARAGRAPH
+};
+/** One of each kind of row: a call, a retried one, a failed one, a failed check and a pause. */
 export const LONG_LOG_ENTRIES = [
+    LONG_CALL,
+    { ...LONG_CALL, id: 'overflow_audit_log_2', attempts: 3, modelUsed: 'short', response: UNBREAKABLE.repeat(6) },
     {
-        id: 'overflow_audit_log_1',
-        timestamp: Date.now(),
-        name: 'Writing Agent (Scene 3.2, second revision after continuity review)',
-        model: 'provider/some-extremely-long-model-identifier-with-a-date-suffix-20261129-preview',
-        prompt: 'Write Scene 3.2',
-        response: PROSE_PARAGRAPH
+        ...LONG_CALL,
+        ...loggedAt(60 * 24 * 9),
+        id: 'overflow_audit_log_3',
+        function: UNBREAKABLE,
+        status: 'error',
+        response: '',
+        error: `No answer from ${UNBREAKABLE.repeat(3)}`,
+        actionTaken: 'Check the service in Settings, your credits with it, and your connection.'
     },
     {
-        id: 'overflow_audit_log_2',
-        timestamp: Date.now() - 1000,
-        name: 'Continuity Reviewer',
-        model: 'short',
-        prompt: `https://example.invalid/${'a-very-long-path-segment/'.repeat(12)}`,
-        response: UNBREAKABLE.repeat(6)
-    }
+        ...loggedAt(60 * 24 * 9),
+        id: 'overflow_audit_log_4',
+        function: 'Scene Agent Reviewer (Attempt 2/3)',
+        stepId: 11,
+        isValidation: true,
+        status: 'validation_failed',
+        errors: [PROSE_PARAGRAPH, UNBREAKABLE.repeat(3)]
+    },
+    { ...loggedAt(60 * 24 * 9), id: 'overflow_audit_log_5', isDelay: true, status: 'delay', durationSec: 12, validationSummary: PROSE_PARAGRAPH }
 ];

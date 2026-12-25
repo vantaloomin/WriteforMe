@@ -10,6 +10,7 @@
 import { useState } from 'react';
 import { ChevronDown, Copy, Download, History, Trash2 } from '@/components/icons';
 import { VIEW_LABELS } from '@/config';
+import { logEntryFailed, type LogViewEntry } from '@/domain/story';
 
 export const LOG_TABS = ['all', 'calls', 'errors', 'validations', 'audio'] as const;
 export type LogTab = (typeof LOG_TABS)[number];
@@ -21,20 +22,11 @@ export const LOG_TAB_LABELS: Record<string, string> = {
     audio: 'Audio'
 } satisfies Record<LogTab, string>;
 
-export interface LogTabEntry {
-    status?: string;
-    isError?: boolean;
-    isDelay?: boolean;
-    isValidation?: boolean;
-    isAudio?: boolean;
-    category?: string;
-    stepId?: unknown;
-    tierName?: string;
-}
+export type LogTabEntry = LogViewEntry & { tierName?: string };
 
 /** True when the entry belongs under the tab. An unknown tab shows everything. */
 export function inLogTab(entry: LogTabEntry, tab: string): boolean {
-    const failed = entry.status === 'error' || entry.status === 'validation_failed' || Boolean(entry.isError);
+    const failed = logEntryFailed(entry);
     if (tab === 'calls') return !entry.isDelay && !entry.isValidation && !entry.isAudio && !failed;
     if (tab === 'errors') return failed;
     if (tab === 'validations') return Boolean(entry.isValidation);
