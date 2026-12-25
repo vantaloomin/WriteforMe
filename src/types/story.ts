@@ -295,6 +295,16 @@ export interface StoryMemory {
     manualBaseText?: string;
 }
 
+/** On a story while its creation is not finished: what is still to be made of the first answer. */
+export interface UnfinishedCreation {
+    /** Who has had their interview, by id. */
+    interviewed: string[];
+    /** First facts of the world, which go into the story's memory at the end. */
+    tracking_slots?: string[];
+    season?: string;
+    places?: string[];
+}
+
 export interface Story {
     id: string;
     title: string;
@@ -338,6 +348,7 @@ export interface Story {
     };
     cast?: CastMember[];
     user_edited?: Record<string, boolean | undefined>;
+    unfinished_creation?: UnfinishedCreation;
     narrator_vocal_cadence?: string;
     narrator_voice_seed?: number;
     acts?: Act[];

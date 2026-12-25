@@ -5,11 +5,7 @@
  */
 
 import { buildUploadLoreChunks } from '@/domain/lore';
-import {
-    isSeriesStory,
-    mergeCarriedCharacterStates,
-    mergeCarriedRelationships
-} from '@/domain/series';
+import { mergeCarriedCharacterStates, mergeCarriedRelationships } from '@/domain/series';
 import {
     computePacingRanges,
     LENGTH_CONTROL,
@@ -18,14 +14,9 @@ import {
     parseStructuredTone,
     readRememberedNarration
 } from '@/domain/story';
-import { extractTag, stripXmlTags } from '@/utils';
-import {
-    asArray,
-    asRecord,
-    asString,
-    type PipelineRuntimeContext,
-    type PipelineStory
-} from './context';
+import { stripXmlTags } from '@/utils';
+import { asArray, asRecord, asString, type PipelineRuntimeContext, type PipelineStory } from './context';
+import { completeCreation, readFirstFacts, whileCreating } from './completeCreation';
 import {
     auditTier01Entities,
     parseConceptRelationships,
@@ -33,10 +24,6 @@ import {
 } from './initStoryConceptAudit';
 import { parseConceptFoundation } from './initStoryConceptCastParser';
 import { recoverTier01CharacterBriefs, runTier01ConceptCall } from './initStoryConceptPrompt';
-import { runTier02Interviews } from './initStoryInterviews';
-import { finalizeInitStoryWorld, runInitStoryArc } from './initStoryWorldAndMemory';
-import { chooseStoryForm } from './storyFormChoice';
-import { runSeriesArchitect } from './seriesPipeline';
 import {
     activateCreatedStory,
     createStoryEntityFromSetup,
@@ -46,7 +33,6 @@ import {
     type CreateStoryFromSetupOptions,
     type InitStoryOptions
 } from './storySetupBuilder';
-import { reportStepFailure } from './stepNotices';
 
 export {
     activateCreatedStory,
@@ -83,34 +69,27 @@ export async function initStory(
     console.log(
         `[initStory] Starting story bible initialization... Title: "${titleToUse}" | ID: ${newStoryId} | Autopilot: ${isAutopilot}`
     );
-    ctx.setLoading(true);
-    const initStoryRef = ctx.getInitializingStoryIdRef?.();
-    if (initStoryRef) initStoryRef.current = newStoryId;
-    ctx.setInitializingStoryId?.(newStoryId);
-
     const hasInitialLore = Boolean(loreTextToUse && loreTextToUse.trim().length > 0);
-    ctx.setActivePipelineWork?.(
-        hasInitialLore
-            ? {
-                  mode: 'novel',
-                  phase: 1,
-                  elementType: 'lore',
-                  title: 'World Lore Primer',
-                  startedAt: Date.now()
-              }
-            : {
-                  mode: 'novel',
-                  phase: 1,
-                  elementType: 'story',
-                  title: titleToUse,
-                  startedAt: Date.now()
-              }
-    );
-    ctx.setLoadingStep(
-        hasInitialLore ? 'Reading the world notes' : 'Creating the cast and world'
-    );
+    return whileCreating(ctx, newStoryId, isAutopilot, async () => {
+        ctx.setActivePipelineWork?.(
+            hasInitialLore
+                ? {
+                      mode: 'novel',
+                      phase: 1,
+                      elementType: 'lore',
+                      title: 'World Lore Primer',
+                      startedAt: Date.now()
+                  }
+                : {
+                      mode: 'novel',
+                      phase: 1,
+                      elementType: 'story',
+                      title: titleToUse,
+                      startedAt: Date.now()
+                  }
+        );
+        ctx.setLoadingStep(hasInitialLore ? 'Reading the world notes' : 'Creating the cast and world');
 
-    try {
         const { conceptOutput, primer, indexedUploadedChunks, seriesReturningCast } =
             await runTier01ConceptCall({
                 ctx,
@@ -149,7 +128,9 @@ export async function initStory(
             ctx.logPipelineValidation(
                 'Conceptual Development Cast',
                 false,
-                parsedFoundation.parsedCastCount === 1 ? 'Only one character came back.' : 'No characters came back.',
+                parsedFoundation.parsedCastCount === 1
+                    ? 'Only one character came back.'
+                    : 'No characters came back.',
                 null,
                 { tierName: 'Conceptual Development', actionTaken: 'The cast was asked for again.' }
             );
@@ -202,7 +183,7 @@ export async function initStory(
             relationships: parsedRelationships
         });
         startingCast = auditRes.startingCast;
-        const { auditedStatusQuo, relationships, slopConfig } = auditRes;
+        const { auditedStatusQuo, relationships } = auditRes;
 
         const parsedGenreObj = parseStructuredGenre(genre);
         const parsedToneObj = parseStructuredTone(toneAtmosphere);
@@ -225,10 +206,7 @@ export async function initStory(
             };
         });
 
-        const bookTypesMap = LENGTH_CONTROL.BOOK_TYPES as Record<
-            string,
-            { words?: number } | undefined
-        >;
+        const bookTypesMap = LENGTH_CONTROL.BOOK_TYPES as Record<string, { words?: number } | undefined>;
         const resolvedTargetWords =
             bookTypeToUse === 'custom'
                 ? parseInt(String(customWordsToUse || ''), 10) || 80000
@@ -293,7 +271,7 @@ export async function initStory(
         const carriedSeriesLore = seriesCarryover ? asArray<Record<string, unknown>>(baselineStory.lore) : [];
 
         const activeStoryId = newStoryId;
-        let initialStoryState =
+        const initialStoryState =
             (await ctx.updateStoryById(activeStoryId, (prev) => ({
                 ...prev,
                 id: activeStoryId,
@@ -319,6 +297,7 @@ export async function initStory(
                 cast: startingCast,
                 lore: seriesCarryover ? [...tier01Lore, ...carriedSeriesLore] : tier01Lore,
                 relationships: startingRelationships,
+                unfinished_creation: readFirstFacts(conceptOutput),
                 generation_ranges: prev.generation_ranges || {
                     scenes_per_sequence: {
                         min: baselineSeqRanges.min,
@@ -328,101 +307,13 @@ export async function initStory(
                 }
             }))) || baselineStory;
 
-        const chosenForm = await chooseStoryForm(ctx, {
-            storyId: activeStoryId,
-            story: initialStoryState
-        });
-        if (chosenForm) {
-            initialStoryState = { ...initialStoryState, form: chosenForm };
-        }
-
-        initialStoryState = await runTier02Interviews({
-            ctx,
-            activeStoryId,
-            initialStoryState,
+        return completeCreation(ctx, initialStoryState, isAutopilot, {
             baselineStory,
             startingCast,
             indexedUploadedChunks,
-            primer,
-            conceptToUse,
-            heartOfTheDilemma,
-            statusQuo: auditedStatusQuo,
-            genre,
-            toneAtmosphere,
-            slopConfig
-        });
-
-        // SERIES ARCHITECT (series only): plans this book's place in the series before the arc.
-        if (isSeriesStory(initialStoryState)) {
-            initialStoryState = await runSeriesArchitect(ctx, activeStoryId, initialStoryState);
-        }
-
-        const arcRes = await runInitStoryArc({
-            ctx,
-            activeStoryId,
-            initialStoryState,
-            isAutopilot,
-            conceptToUse,
-            heartOfTheDilemma,
-            statusQuo: auditedStatusQuo,
-            authorialPersona,
-            genreRules,
-            strictAntiPatterns: cleanedStrictAntiPatterns,
-            primer,
-            indexedUploadedChunks,
-            startingCast
-        });
-        initialStoryState = arcRes.storyState;
-
-        const rawTrackingSlots = extractTag(conceptOutput, 'tracking_slots');
-        const trackingSlots = rawTrackingSlots
-            ? rawTrackingSlots
-                  .split(/[,;\s\n]+/)
-                  .map((s) => s.trim().toLowerCase())
-                  .filter(Boolean)
-            : undefined;
-        const initialSeason = extractTag(conceptOutput, 'initial_season')?.trim() || undefined;
-        const rawInitialPlaces = extractTag(conceptOutput, 'initial_places');
-        const initialPlaces = rawInitialPlaces
-            ? Array.from(
-                  new Set(
-                      rawInitialPlaces
-                          .split(/[;\n]+/)
-                          .map((p) => p.replace(/^[-*]\s*/, '').trim())
-                          .filter(Boolean)
-                  )
-              ).slice(0, 6)
-            : undefined;
-
-        return await finalizeInitStoryWorld({
-            ctx,
-            activeStoryId,
-            initialStoryState,
-            isAutopilot,
-            storyArcGenerated: arcRes.storyArcGenerated,
-            statusQuo: auditedStatusQuo,
-            primer,
             uploadedLoreChunks,
             carriedSeriesLore,
-            startingCast,
-            relationships,
-            trackingSlots,
-            initialSeason,
-            initialPlaces
+            relationships
         });
-    } catch (e) {
-        // Autopilot says why it stopped itself.
-        if (isAutopilot) throw e;
-        reportStepFailure(ctx, 'Cast and world not finished', e);
-        return undefined;
-    } finally {
-        if (initStoryRef && initStoryRef.current === newStoryId) {
-            initStoryRef.current = null;
-            ctx.setInitializingStoryId?.(null);
-        }
-        if (!isAutopilot) {
-            ctx.setLoading(false);
-            ctx.setLoadingStep('');
-        }
-    }
+    });
 }

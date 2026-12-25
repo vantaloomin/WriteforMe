@@ -5,12 +5,13 @@
  */
 
 import { CheckCircle2, Feather, Loader2 } from '@/components';
-import { isInterviewed } from '@/domain/cast';
+import { creationSteps, isCreationUnfinished } from '@/domain/story';
+import { useKeepsPlace } from '@/hooks';
 import type { DashboardViewProps } from './dashboardTypes';
 
 type DashboardInitializationBannerProps = Pick<
     DashboardViewProps,
-    'story' | 'loading' | 'initializingStoryId' | 'initStory' | 'finishCreation'
+    'story' | 'loading' | 'continuousAutopilot' | 'initializingStoryId' | 'initStory' | 'finishCreation'
 >;
 
 const CARD =
@@ -18,56 +19,23 @@ const CARD =
 const BUTTON =
     'min-h-11 md:min-h-[2.375rem] px-4 rounded-xl text-xs font-bold bg-btn hover:bg-btn-hover text-btn-ink flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer';
 
-interface CreationStep {
-    label: string;
-    isDone: boolean;
-}
-
-/** What is made before the outline, in order. */
-function creationSteps(story: DashboardViewProps['story']): CreationStep[] {
-    const cast = story.cast || [];
-    const interviewed = cast.filter(isInterviewed).length;
-    const memory = story.memory;
-    const notes =
-        memory?.version === 1
-            ? memory.canon_entries.filter((entry) => entry.status === 'active').length
-            : (story.lore || []).length;
-    const hasNotes = notes > 0 || Boolean(story.world_primer);
-    return [
-        ...(hasNotes
-            ? [{ label: 'World notes read', isDone: Boolean(story.world_primer || story.status_quo) }]
-            : []),
-        {
-            label: 'Cast and world',
-            isDone: Boolean(story.status_quo || story.heart_of_the_dilemma || cast.length > 0)
-        },
-        {
-            label: cast.length > 0 ? `Interviews, ${interviewed} of ${cast.length}` : 'Interviews',
-            isDone: cast.length > 0 && interviewed >= cast.length
-        },
-        { label: 'Story arc', isDone: Boolean(story.core_thematic_argument) }
-    ];
-}
-
 export function DashboardInitializationBanner({
     story,
     loading,
+    continuousAutopilot,
     initializingStoryId,
     initStory,
     finishCreation
 }: DashboardInitializationBannerProps) {
+    const { placeRef, notePress } = useKeepsPlace(initializingStoryId !== null);
     if (!story?.id) return null;
     const isRunning = initializingStoryId === story.id;
-    const wasStopped =
-        !loading &&
-        Boolean(story.status_quo && story.cast?.length) &&
-        !story.core_thematic_argument &&
-        !story.acts?.length;
+    const wasStopped = !loading && !continuousAutopilot && isCreationUnfinished(story);
     if (isRunning || wasStopped) {
         const steps = creationSteps(story);
         const current = steps.findIndex((step) => !step.isDone);
         return (
-            <div className={`${CARD} animate-fade-in`}>
+            <div ref={placeRef} tabIndex={-1} className={`${CARD} outline-none animate-fade-in`}>
                 <ol className="flex flex-wrap gap-x-6 gap-y-3 text-sm">
                     {steps.map((step, index) => (
                         <li
@@ -96,7 +64,14 @@ export function DashboardInitializationBanner({
                     ))}
                 </ol>
                 {!isRunning && (
-                    <button type="button" onClick={() => void finishCreation()} className={BUTTON}>
+                    <button
+                        type="button"
+                        onClick={() => {
+                            notePress();
+                            void finishCreation();
+                        }}
+                        className={BUTTON}
+                    >
                         Go on
                     </button>
                 )}

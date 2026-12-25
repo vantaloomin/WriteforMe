@@ -25,6 +25,7 @@ import {
 import {
     buildGenreToneBlocks,
     buildInterviewNarrationGuidance,
+    creationKey,
     describeTrustLevel,
     formatAudioDramaPlanningBlock,
     formatLoreForPrompt,
@@ -33,7 +34,7 @@ import {
     humanizeCornerRoleLabel
 } from '@/domain/story';
 import { PROMPTS } from '@/prompts';
-import { isLocalProvider, type CastMember, type SlopConfig, type Story } from '@/types';
+import { isLocalProvider, type CastMember, type SlopConfig, type Story, type UnfinishedCreation } from '@/types';
 import { decodeXmlEntities, extractTag } from '@/utils';
 import { sleepUnlessStopped } from '@/services/llm';
 import {
@@ -54,6 +55,8 @@ export async function runTier02Interviews(args: {
     initialStoryState: PipelineStory;
     baselineStory: PipelineStory;
     startingCast: Array<CastMember & Record<string, unknown>>;
+    /** `creationKey` of who had an interview before the creation was stopped. */
+    alreadyInterviewed?: readonly string[];
     indexedUploadedChunks: Array<Record<string, unknown>>;
     primer: string | null;
     conceptToUse: string;
@@ -68,6 +71,7 @@ export async function runTier02Interviews(args: {
         activeStoryId,
         baselineStory,
         startingCast,
+        alreadyInterviewed = [],
         indexedUploadedChunks,
         primer,
         conceptToUse,
@@ -85,7 +89,8 @@ export async function runTier02Interviews(args: {
     const proseConfig = ctx.getEffectiveModelConfig('prose');
     const isLocalProseEndpoint = isLocalProvider(proseConfig?.provider);
 
-    let completedInterviews = 0;
+    const waiting = startingCast.filter((c) => !alreadyInterviewed.includes(creationKey(c)));
+    let completedInterviews = startingCast.length - waiting.length;
     const executeInterviewForChar = async (
         char: CastMember & Record<string, unknown>,
         i: number,
@@ -99,7 +104,7 @@ export async function runTier02Interviews(args: {
             phase: 2,
             elementType: 'character',
             // Several run at once on a hosted model, so no single name would be right.
-            characterName: isLocalProseEndpoint || startingCast.length === 1 ? char.name : undefined,
+            characterName: isLocalProseEndpoint || waiting.length === 1 ? char.name : undefined,
             title: char.name,
             itemIndex: completedInterviews + 1,
             itemTotal: startingCast.length,
@@ -245,7 +250,8 @@ BEGIN DEVELOPING CHARACTER PROFILES`;
 
         char.voice_sample = spokenSample(interviewText);
         const parsedYearning = extractTag(interviewOutput, 'core_yearning');
-        if (parsedYearning && parsedYearning.trim()) {
+        const isDesireLocked = isCastFieldLocked(initialStoryState, char, 'core_desire');
+        if (parsedYearning && parsedYearning.trim() && !isDesireLocked) {
             const decodedYearning = decodeXmlEntities(parsedYearning.trim());
             char.core_desire = decodedYearning;
             char.initial_core_desire = decodedYearning;
@@ -291,9 +297,13 @@ BEGIN DEVELOPING CHARACTER PROFILES`;
             const updatedCast = asArray<CastMember & Record<string, unknown>>(prev.cast).map(
                 (c) => (c.id === char.id || c.name === char.name ? { ...c, ...char } : c)
             );
+            const facts = prev.unfinished_creation as UnfinishedCreation | undefined;
             return {
                 ...prev,
-                cast: updatedCast
+                cast: updatedCast,
+                ...(facts
+                    ? { unfinished_creation: { ...facts, interviewed: [...facts.interviewed, creationKey(char)] } }
+                    : {})
             };
         });
 
@@ -301,11 +311,11 @@ BEGIN DEVELOPING CHARACTER PROFILES`;
     };
 
     if (isLocalProseEndpoint) {
-        for (let i = 0; i < startingCast.length; i++) {
-            await executeInterviewForChar(startingCast[i], i, startingCast.length);
+        for (let i = 0; i < waiting.length; i++) {
+            await executeInterviewForChar(waiting[i], i, startingCast.length);
         }
     } else {
-        const interviewPromises = startingCast.map(async (char, i) => {
+        const interviewPromises = waiting.map(async (char, i) => {
             const startDelayMs = i * 2000;
             if (startDelayMs > 0) {
                 ctx.logPipelineDelay?.(

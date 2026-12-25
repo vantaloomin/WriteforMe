@@ -311,7 +311,7 @@ export function useOrchestrationDomain(params: UseOrchestrationDomainParams) {
     // TIER 1.1: STORY ARC PLANNER & TIER 1.2: STORY ARC REVIEWER
     // Associated Prompts: PROMPTS.storyArc, PROMPTS.arcReview
     // ============================================================================
-    const finishCreation = () => orchestrateFinishCreation(getPipelineCtx());
+    const finishCreation = () => void orchestrateFinishCreation(getPipelineCtx());
     const generateStoryArc = (currentStory: CtxArgs<typeof orchestrateGenerateStoryArc>[0] = story, isAutopilot: CtxArgs<typeof orchestrateGenerateStoryArc>[1] = false) => orchestrateGenerateStoryArc(getPipelineCtx(), currentStory, isAutopilot);
     const fillEmptyScenes = () => orchestrateFillEmptyScenes(getPipelineCtx());
     const generateActsAndSequences = (currentStory: CtxArgs<typeof orchestrateGenerateActsAndSequences>[0] = story, isAutopilot: CtxArgs<typeof orchestrateGenerateActsAndSequences>[1] = false) => orchestrateGenerateActsAndSequences(getPipelineCtx(), currentStory, isAutopilot);

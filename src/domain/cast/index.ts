@@ -20,5 +20,4 @@ export * from './checks';
 export * from './role';
 export * from './templateData';
 export * from './guessGenre';
-export * from './interviews';
 export * from './walkOnGate';

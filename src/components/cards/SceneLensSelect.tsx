@@ -3,6 +3,7 @@
  * Picks the narrative lens a scene is written through, in the scene reader.
  */
 
+import { useRef } from 'react';
 import { STORAGE_KEYS, groupNarrativeModesForSelect, lensLabel, resolveNarrativeModeId } from '@/config';
 import { useSettingsStore } from '@/stores';
 
@@ -20,6 +21,7 @@ export function SceneLensSelect({
     enabled = true,
     onChange
 }: SceneLensSelectProps) {
+    const selectRef = useRef<HTMLSelectElement>(null);
     const updateSetting = useSettingsStore((state) => state.updateSetting);
     const resolvedLens = resolveNarrativeModeId(value || 'BASELINE_NEUTRAL', modes);
     const activeModeMeta = modes[resolvedLens] as { context?: string } | undefined;
@@ -29,6 +31,7 @@ export function SceneLensSelect({
     return (
         <>
             <select
+                ref={selectRef}
                 value={resolvedLens}
                 title={activeModeMeta?.context || undefined}
                 aria-label="Lens"
@@ -70,12 +73,14 @@ export function SceneLensSelect({
             {!enabled && resolvedLens !== 'BASELINE_NEUTRAL' && (
                 <button
                     type="button"
-                    onClick={() =>
-                        updateSetting('enableNarrativeLenses', true, STORAGE_KEYS.enableNarrativeLensesV2)
-                    }
+                    onClick={() => {
+                        updateSetting('enableNarrativeLenses', true, STORAGE_KEYS.enableNarrativeLensesV2);
+                        // The button goes away once they are on.
+                        selectRef.current?.focus();
+                    }}
                     className="min-h-11 md:min-h-0 text-xs font-semibold text-gold-ink hover:underline cursor-pointer"
                 >
-                    Turn on lenses
+                    Turn on lenses for all scenes
                 </button>
             )}
         </>
