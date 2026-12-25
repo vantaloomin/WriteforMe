@@ -4,6 +4,7 @@
  * of contents, OPF package document, and the META-INF/story.json database export.
  */
 
+import { isJoinedAudioCurrent, type AudioStoryLike } from '@/domain/audio';
 import { escapeXml } from '@/utils';
 import type {
     EpubAudioManifestItem,
@@ -65,6 +66,7 @@ export async function embedSequenceAudio(
             for (const rec of sequenceRecords || []) {
                 if (!rec || !rec.blob) continue;
                 const seqIdx = Number(rec.seqIdx);
+                if (!isJoinedAudioCurrent(story as AudioStoryLike, seqIdx, rec.sceneHashes)) continue;
                 const audioFilename = `sequence_${seqIdx}.mp3`;
                 ctx.audioFolder.file(audioFilename, await rec.blob.arrayBuffer(), {
                     compression: 'STORE'

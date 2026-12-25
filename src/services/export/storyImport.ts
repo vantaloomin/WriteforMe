@@ -21,6 +21,8 @@ export interface ImportedAudioManifestEntry {
     href?: string;
     durationSec?: number;
     textHash?: string;
+    voiceSigHash?: string;
+    updatedAt?: number;
     cueCount?: number;
     cueTimeline?: unknown[] | null;
 }
@@ -284,6 +286,8 @@ export async function persistImportedStory(
                             mimeType: 'audio/mpeg',
                             durationSec: aMeta?.durationSec || 0,
                             textHash: aMeta?.textHash || '',
+                            voiceSigHash: aMeta?.voiceSigHash || '',
+                            updatedAt: aMeta?.updatedAt,
                             cueCount:
                                 (Array.isArray(aMeta?.cueTimeline) && aMeta.cueTimeline.length) ||
                                 aMeta?.cueCount ||

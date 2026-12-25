@@ -3,9 +3,11 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_AUDIO_DRAMA_SETTINGS } from '@/config';
 import {
+    askAboutSequenceGaps,
     askAboutStoryGaps,
     computeSceneProseHash,
     sceneAudioText,
+    type SequenceAudioPlanResult,
     type StoryAudioExportPlan
 } from '@/domain/audio';
 import { runAudioJob, untilStopped, type AudioJobHandle } from '@/hooks/audioJob';
@@ -252,6 +254,26 @@ describe('audio downloads', () => {
         expect(saveSequenceAudio).not.toHaveBeenCalled();
     });
 
+    it('offers to record again what is out of date, and downloads it as it is when told to', async () => {
+        save(0);
+        save(1);
+        saved[1].textHash = 'an older text';
+        requestConfirm.mockResolvedValueOnce('secondary');
+        await actions.handleDownloadSequenceAudio(0);
+        expect(requestConfirm.mock.calls[0][0]).toEqual({
+            title: 'Record scene 1.2 again first?',
+            message: 'Scene 1.2 is out of date. Scene 1.3 has no text yet.',
+            confirmLabel: 'Record and download',
+            secondaryLabel: 'Download as it is'
+        });
+        expect(record).not.toHaveBeenCalled();
+        expect(vi.mocked(stitchExportMp3).mock.calls[0][1]).toHaveLength(2);
+
+        requestConfirm.mockResolvedValueOnce(true);
+        await actions.handleDownloadSequenceAudio(0);
+        expect(record.mock.calls.map(([, sceneIdx]) => sceneIdx)).toEqual([1]);
+    });
+
     it('asks once when nothing that is missing can be recorded', async () => {
         save(0);
         save(1);
@@ -349,12 +371,12 @@ describe('the question before the story is downloaded', () => {
         missingIndices: [...Array(totalScenes).keys()].filter((sceneIdx) => !covered.includes(sceneIdx))
     });
     const unplanned = [4, 5, 6, 7, 8].map((seqNum) => plan(seqNum, [], 0));
-    const ask = (seqPlans: Array<ReturnType<typeof plan>>) =>
+    const ask = (seqPlans: Array<ReturnType<typeof plan>>, old?: string[]) =>
         askAboutStoryGaps({
             seqPlans,
             coveredSceneCount: seqPlans.reduce((sum, { items }) => sum + items.length, 0),
             totalOutlinedScenes: seqPlans.reduce((sum, { totalScenes }) => sum + totalScenes, 0)
-        } as unknown as StoryAudioExportPlan);
+        } as unknown as StoryAudioExportPlan, old);
 
     it('names whole sequences without audio by their numbers, and leaves out those without scenes', () => {
         const { title, message } = ask([plan(1, [0], 2), plan(2, [], 1), plan(3, [0], 1), ...unplanned]);
@@ -368,5 +390,25 @@ describe('the question before the story is downloaded', () => {
         const { title, message } = ask([plan(1, [0, 1], 2), ...unplanned]);
         expect(title).toBe('Download the story so far?');
         expect(message).toBe('Sequences 4 to 8 have no scenes yet.');
+    });
+
+    it('says which recordings are out of date, and counts them when there are many', () => {
+        expect(ask([plan(1, [0, 1], 2), ...unplanned], ['0-0', '0-1'])).toMatchObject({
+            title: 'Download the story with scenes out of date?',
+            message: 'Scenes 1.1 and 1.2 are out of date. Audio Autopilot records them again.'
+        });
+        expect(ask([plan(1, [0], 2)], ['0-0']).message).toContain('Missing: scene 1.2. Scene 1.1 is out of date.');
+        const many = [0, 1, 2, 3, 4, 5, 6];
+        expect(ask([plan(1, many, 7)], many.map((at) => `0-${at}`)).message).toContain('7 scenes are out of date.');
+    });
+
+    it('puts what is missing and what is out of date of a sequence in one question', () => {
+        const sequence = { ...plan(2, [0, 1], 3), coveredSceneIndices: [0, 1] } as unknown as SequenceAudioPlanResult;
+        expect(askAboutSequenceGaps(sequence, [2], [0])).toEqual({
+            title: 'Record 2 scenes first?',
+            message: '2 of 3 scenes are recorded. Missing: 2.3. Scene 2.1 is out of date.',
+            confirmLabel: 'Record and download',
+            secondaryLabel: 'Download as it is'
+        });
     });
 });

@@ -9,7 +9,7 @@ import {
     askAboutSequenceGaps,
     scenesInWords,
     computeSceneProseHash,
-    recordingsInCurrentVoices,
+    outOfDateRecordings,
     resolveSequenceAudioPlan,
     type AudioStorageRecordLike
 } from '@/domain/audio';
@@ -67,10 +67,9 @@ export function useSequenceStoryAudioExport({
         let sequence: AudioStorageRecordLike | null = null;
         if (activeAudioStore && currentStory?.id) {
             try {
-                scenes = recordingsInCurrentVoices(
-                    await activeAudioStore.getAllStoryAudioRecords(currentStory.id),
-                    currentStory
-                ) as unknown as AudioStorageRecordLike[];
+                scenes = (await activeAudioStore.getAllStoryAudioRecords(
+                    currentStory.id
+                )) as unknown as AudioStorageRecordLike[];
                 sequence = (await activeAudioStore.getSequenceAudio?.(
                     currentStory.id,
                     targetSeq
@@ -81,6 +80,10 @@ export function useSequenceStoryAudioExport({
         }
         return {
             plan: resolveSequenceAudioPlan(currentStory, targetSeq, scenes, sequence),
+            old: outOfDateRecordings(
+                scenes.filter(({ seqIdx }) => Number(seqIdx) === targetSeq),
+                currentStory
+            ).map((place) => Number(place.split('-')[1])),
             lengthOf: (sceneIdx: number) =>
                 Number(scenes.find((r) => Number(r.seqIdx) === targetSeq && Number(r.sceneIdx) === sceneIdx)?.durationSec) || 0
         };
@@ -129,10 +132,10 @@ export function useSequenceStoryAudioExport({
             showToastRef.current(`No scene in sequence ${seqNum} has text to record yet`, 'warning');
             return;
         }
-        if (hasAudio && missingIndices.length > 0) {
-            const choice = await requestConfirm(askAboutSequenceGaps(saved.plan, toRecord));
+        if (hasAudio && missingIndices.length + saved.old.length > 0) {
+            const choice = await requestConfirm(askAboutSequenceGaps(saved.plan, toRecord, saved.old));
             if (!choice) return;
-            if (choice !== true) toRecord = [];
+            toRecord = choice === true ? [...toRecord, ...saved.old].sort((a, b) => a - b) : [];
         }
 
         setIsExportingSequenceAudio(true);

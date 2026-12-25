@@ -5,7 +5,7 @@
  * stay. They count as old (`checkSceneRecording`) until they are recorded again.
  */
 
-import { useCallback } from 'react';
+import { useCallback, useRef } from 'react';
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
 import type { AudioDramaSettings } from '@/config';
 import {
@@ -49,6 +49,23 @@ type Speaker = VoiceCastMember | string;
 /** The voice a story as given has for a speaker. With its id it would be read as it is open now. */
 const voiceIn = (story: AudioStoryRecord, speaker: Speaker): string =>
     resolveSpeakerVoiceIdentity(speaker, { ...story, id: '' }).sigHash;
+
+type CommitVoiceEdit = (
+    speaker: Speaker,
+    updaterFn: (prev: AudioStoryRecord) => AudioStoryRecord | null | undefined
+) => AudioStoryRecord | null;
+
+/** What an edit of a voice changed, as it was before. Null when that was changed again since. */
+function withoutChange(
+    now: AudioStoryRecord,
+    before: AudioStoryRecord,
+    after: AudioStoryRecord
+): AudioStoryRecord | null {
+    const keys = Object.keys({ ...before, ...after }).filter((key) => before[key] !== after[key]);
+    const changed = keys.filter((key) => key !== 'audio_cast_updated_at');
+    if (now.id !== after.id || changed.some((key) => now[key] !== after[key])) return null;
+    return { ...now, ...Object.fromEntries(changed.map((key) => [key, before[key]])) };
+}
 
 /** Says whether a name in a script means this speaker. */
 function speakerMatcher(speaker: Speaker, story: AudioStoryRecord): (name: unknown) => boolean {
@@ -142,11 +159,9 @@ export function useVoiceCacheInvalidation({
         [storyRef, audioDramaSettingsRef, refreshAvailableSceneAudioRef]
     );
 
-    const commitVoiceEditUpdate = useCallback(
-        (
-            speaker: Speaker,
-            updaterFn: (prev: AudioStoryRecord) => AudioStoryRecord | null | undefined
-        ): AudioStoryRecord | null => {
+    const commitRef = useRef<CommitVoiceEdit>(() => null);
+    const commitVoiceEditUpdate: CommitVoiceEdit = useCallback(
+        (speaker, updaterFn) => {
             const baseStory = storyRef.current || story;
             if (!baseStory) return null;
             const draft = updaterFn(baseStory);
@@ -184,11 +199,16 @@ export function useVoiceCacheInvalidation({
                 const whose = canonicalSpeaker === 'NARRATOR' ? 'the narrator' : canonicalSpeaker;
                 const old =
                     recorded === 1 ? '1 recorded scene still has' : `${recorded} recorded scenes still have`;
-                showToastRef.current(
-                    `${old} the old voice of ${whose}. Audio Autopilot records ${recorded === 1 ? 'it' : 'them'} again`,
-                    'info',
-                    { durationMs: 8000 }
-                );
+                const goBack = (): void => {
+                    const back = (now: AudioStoryRecord) => withoutChange(now, baseStory, nextStory);
+                    if (commitRef.current(speaker, back)) showToastRef.current('The old voice is back', 'success');
+                    else showToastRef.current('The story has changed since', 'warning');
+                };
+                showToastRef.current(`${old} the old voice of ${whose}`, 'info', {
+                    durationMs: 8000,
+                    actionLabel: 'Undo',
+                    onAction: goBack
+                });
             }
             return nextStory;
         },
@@ -203,6 +223,8 @@ export function useVoiceCacheInvalidation({
             forgetOldVoice
         ]
     );
+
+    commitRef.current = commitVoiceEditUpdate;
 
     return { commitVoiceEditUpdate };
 }

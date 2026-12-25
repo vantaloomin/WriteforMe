@@ -22,6 +22,8 @@ export interface EpubExportResult {
     blob: Blob;
     filename: string;
     audioCount: number;
+    /** How many of those have another text or other voices by now. */
+    oldAudioCount: number;
 }
 
 /** Mutable archive state (zip folders, manifest/spine/TOC accumulators) shared across builders. */
@@ -42,6 +44,9 @@ export interface EpubAudioManifestItem {
     href: string;
     durationSec: number;
     textHash: string;
+    /** The voices, and when it was recorded: by these an import knows whether it is out of date. */
+    voiceSigHash: string;
+    updatedAt: number;
     cueCount: number;
     cueTimeline: unknown[] | null;
 }

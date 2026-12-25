@@ -5,7 +5,8 @@ import {
     checkSceneRecording,
     computeSceneProseHash,
     computeSceneVoiceSignatureHash,
-    recordingsInCurrentVoices,
+    isJoinedAudioCurrent,
+    outOfDateRecordings,
     sceneAudioText
 } from '@/domain/audio';
 import { DEFAULT_AUDIO_DRAMA_SETTINGS } from '@/config';
@@ -78,14 +79,19 @@ describe('a recorded scene', () => {
         expect(statusIn({ ...STORY, audio_cast_updated_at: 200 }, older).reason).toBe('voice_changed');
     });
 
-    it('is left out of a joined MP3 with an old voice, and kept in it with an old text', () => {
-        const changed = withSeed(99)(STORY);
-        expect(recordingsInCurrentVoices(recordings, changed)).toEqual([recordings[1], recordings[2]]);
+    it('is told of before a download, whether the voice or the text is another', () => {
+        expect(outOfDateRecordings(recordings, STORY)).toEqual([]);
+        expect(outOfDateRecordings(recordings, withSeed(99)(STORY))).toEqual(['0-0']);
         const rewritten = {
             ...STORY,
-            prose: { ...STORY.prose, '0-0': '**Maren Vance**: The tide is right.' }
+            prose: { ...STORY.prose, '0-1': 'The tide is right.', '1-0': '' }
         };
-        expect(recordingsInCurrentVoices(recordings, rewritten)).toEqual(recordings);
+        // A scene without a text has no recording, so there is nothing to tell.
+        expect(outOfDateRecordings(recordings, rewritten)).toEqual(['0-1']);
+        const joined = { '0': recordings[0].textHash, '1': recordings[1].textHash };
+        expect(isJoinedAudioCurrent(STORY, 0, joined)).toBe(true);
+        expect(isJoinedAudioCurrent(rewritten, 0, joined)).toBe(false);
+        expect(isJoinedAudioCurrent(rewritten, 0, {})).toBe(true);
     });
 });
 
@@ -143,9 +149,9 @@ describe('changing a voice', () => {
         expect(recordings.deleteSequenceAudio.mock.calls).toEqual([['voices-1', 0]]);
         expect(showToast.mock.calls).toEqual([
             [
-                '1 recorded scene still has the old voice of Maren Vance. Audio Autopilot records it again',
+                '1 recorded scene still has the old voice of Maren Vance',
                 'info',
-                { durationMs: 8000 }
+                { durationMs: 8000, actionLabel: 'Undo', onAction: expect.any(Function) }
             ]
         ]);
         expect(setQueue.mock.calls[0][0]).toEqual([
@@ -162,11 +168,25 @@ describe('changing a voice', () => {
         expect(showToast).toHaveBeenCalledTimes(1);
     });
 
+    it('is undone from that notice, unless the cast was changed again', async () => {
+        commit('Maren Vance', withSeed(99));
+        showToast.mock.calls[0][2].onAction();
+        expect(storyRef.current?.cast).toEqual(STORY.cast);
+        expect(showToast.mock.calls[1]).toEqual(['The old voice is back', 'success']);
+
+        commit('Maren Vance', withSeed(99));
+        commit('Maren Vance', withSeed(12));
+        showToast.mock.calls[2][2].onAction();
+        expect(storyRef.current?.cast?.[0].voice_seed).toBe(12);
+        expect(showToast.mock.calls.at(-1)?.[0]).toBe('The story has changed since');
+        await waiting.current;
+    });
+
     it('counts every scene for the narrator', async () => {
         commit('Narrator', (story) => ({ ...story, narrator_voice_seed: 5 }));
         await waiting.current;
         expect(showToast.mock.calls[0][0]).toBe(
-            '3 recorded scenes still have the old voice of the narrator. Audio Autopilot records them again'
+            '3 recorded scenes still have the old voice of the narrator'
         );
         expect(recordings.deleteSequenceAudio).toHaveBeenCalledTimes(2);
     });

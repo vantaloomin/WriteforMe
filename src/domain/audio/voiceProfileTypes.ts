@@ -82,6 +82,8 @@ export interface AudioStorageRecordLike {
     seqIdx?: number | string;
     sceneIdx?: number | string;
     includedSceneIndices?: Array<number | string>;
+    /** The text of each scene in a joined recording, as `computeSceneProseHash` gives it. */
+    sceneHashes?: Record<string, string>;
     [key: string]: unknown;
 }
 

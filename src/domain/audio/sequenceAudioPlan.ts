@@ -4,6 +4,7 @@
  * stitching/export planning across sequences and stories.
  */
 
+import { isJoinedAudioCurrent } from './sceneRecordings';
 import type {
     AudioExportSlot,
     AudioStorageRecordLike,
@@ -54,7 +55,11 @@ export function resolveSequenceAudioPlan(
     const validSceneIndices = Array.from(sceneMap.keys()).sort((a, b) => a - b);
     const sceneSet = new Set(validSceneIndices);
 
-    const hasSeqBlob = Boolean(seqRecord && seqRecord.blob && Number(seqRecord.seqIdx ?? safeSeq) === safeSeq);
+    const hasSeqBlob = Boolean(
+        seqRecord?.blob &&
+        Number(seqRecord.seqIdx ?? safeSeq) === safeSeq &&
+        isJoinedAudioCurrent(story, safeSeq, seqRecord.sceneHashes)
+    );
     const rawSeqIncluded =
         hasSeqBlob && Array.isArray(seqRecord?.includedSceneIndices) && seqRecord.includedSceneIndices.length > 0
             ? seqRecord.includedSceneIndices

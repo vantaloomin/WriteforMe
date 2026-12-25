@@ -9,7 +9,7 @@
 
 import { useEffect, useRef } from 'react';
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
-import type { AudioDramaSettings } from '@/config';
+import { otherVoicesNotice, tierOf, type AudioDramaSettings } from '@/config';
 import {
     checkSceneRecording,
     computeSceneProseHash,
@@ -91,6 +91,7 @@ export function useAudioAutopilotLoop({
                 let processedScenes = 0;
                 let skippedScenes = 0;
                 let failedScenes = 0;
+                let othersRead = '';
 
                 const hasText = Array.from({ length: seqCount }).some((_, sIdx) =>
                     (initialStory?.scenes?.[sIdx] || []).some((_scene: unknown, scIdx: number) =>
@@ -122,7 +123,14 @@ export function useAudioAutopilotLoop({
                 const flushPendingFinalize = createPendingFinalizeFlusher({
                     holder: finalizeJobHolder,
                     setAudioAutopilotProgressRef,
-                    onSceneProcessed: () => processedScenes++,
+                    onSceneProcessed: ({ readBy }) => {
+                        processedScenes++;
+                        if (!readBy || othersRead) return;
+                        // Said with the first scene, while there is something to stop.
+                        const chosen = tierOf(audioDramaSettingsRef.current?.backend);
+                        othersRead = otherVoicesNotice(chosen, tierOf(readBy));
+                        showToastRef.current(othersRead, 'warning', { durationMs: 0 });
+                    },
                     onSceneFailed
                 });
 
@@ -275,10 +283,9 @@ export function useAudioAutopilotLoop({
                             'warning'
                         );
                     } else {
-                        showToastRef.current(
-                            'Every written scene is recorded',
-                            'success'
-                        );
+                        const done = 'Every written scene is recorded';
+                        if (othersRead) showToastRef.current(`${done}. ${othersRead}`, 'warning', { durationMs: 0 });
+                        else showToastRef.current(done, 'success');
                     }
                 }
             } catch (loopErr) {
