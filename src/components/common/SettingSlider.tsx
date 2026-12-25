@@ -73,7 +73,7 @@ export function SettingSlider(props: SettingSliderProps) {
             />
             <output
                 htmlFor={id}
-                className="w-9 shrink-0 text-right tabular-nums text-xs font-semibold text-ink-800"
+                className="min-w-9 shrink-0 whitespace-nowrap text-right tabular-nums text-xs font-semibold text-ink-800"
             >
                 {format(shown)}
             </output>

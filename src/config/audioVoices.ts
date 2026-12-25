@@ -1,7 +1,7 @@
 /**
  * @module config/audioVoices
  * Static TTS voice catalogs (Kokoro, ElevenLabs, Gemini 3.8 Studio),
- * 5-tier pipeline definitions, default audio studio settings, and migration.
+ * the five sets of voices, default audio settings, and migration.
  */
 
 import { DEFAULT_TTS_MODELS } from './defaults';
@@ -26,13 +26,14 @@ export interface KokoroVoiceGroup {
 export interface TtsPipelineTier {
     id: 'system' | 'kokoro' | 'breeze' | 'drama3_lines' | 'hybrid';
     tier: 0 | 1 | 2 | 3 | 4;
-    label: string;
+    /** What these voices are called everywhere. */
     shortLabel: string;
-    category: string;
-    badge: string;
+    /** What the author gets, and what it asks for. */
     desc: string;
-    fallbackTo: 'system' | 'kokoro' | 'breeze' | null;
 }
+
+/** From this tier on the voices come from Audio.cpp, a program on the author's computer. */
+export const FIRST_AUDIO_CPP_TIER = 2;
 
 export interface AudioDramaSettings {
     enabled: boolean;
@@ -52,9 +53,6 @@ export interface AudioDramaSettings {
     dramaCodecBackend: 'same' | 'cpu';
     dramaContextLength: number;
     dramaThreads: number | null;
-    verifierModelId: string;
-    studioSwapMode: 'patternA' | 'patternB' | string;
-    asrMode: 'auto' | 'server' | 'browser' | 'off';
     dialoguePauseMs: number;
     narratorPauseMs: number;
     scenePauseGapMs: number;
@@ -134,52 +132,32 @@ export const TTS_PIPELINE_TIERS: readonly TtsPipelineTier[] = [
     {
         id: 'system',
         tier: 0,
-        label: 'Lightweight: System Voices',
         shortLabel: 'Device voice',
-        category: 'Lightweight',
-        badge: 'Device Native',
-        desc: "Instant playback using your device's built-in speech synthesis. 0MB download, 0ms latency, zero server required.",
-        fallbackTo: null
+        desc: 'One voice for everyone. It cannot be recorded.'
     },
     {
         id: 'kokoro',
         tier: 1,
-        label: 'CPU-based: Kokoro TTS',
         shortLabel: 'Kokoro',
-        category: 'CPU-based',
-        badge: 'Neural Ensemble',
-        desc: 'Client-side neural speech synthesis running in-browser via WebAssembly / WebGPU with multi-voice character casting.',
-        fallbackTo: 'system'
+        desc: 'Ready-made voices, matched to the cast. An 85 MB download.'
     },
     {
         id: 'breeze',
         tier: 2,
-        label: 'Expressive: Breeze 2 TTS',
         shortLabel: 'Breeze 2',
-        category: 'Expressive',
-        badge: 'Acoustic Anchoring',
-        desc: 'Local high-fidelity Breeze 2 speech model via Audio.cpp with prompt-driven voice design and emotion conditioning.',
-        fallbackTo: 'kokoro'
+        desc: 'A voice made for each character. 5 GB of voice models.'
     },
     {
         id: 'drama3_lines',
         tier: 3,
-        label: 'Consistent: Drama-3 Per-Line',
         shortLabel: 'Drama-3 line by line',
-        category: 'Consistent',
-        badge: 'Anti-Drift',
-        desc: 'Synthesizes each script line individually with Fish Audio Drama-3 using Breeze 2 master voices. Slightly less organic pacing, but strongly resists multi-turn voice drift.',
-        fallbackTo: 'breeze'
+        desc: 'The voices of Breeze 2, acted, and steady through a long scene. 28 GB of voice models.'
     },
     {
         id: 'hybrid',
         tier: 4,
-        label: 'Dramatic Reading: Hybrid Breeze 2 and Drama-3',
         shortLabel: 'Drama-3',
-        category: 'Dramatic Reading',
-        badge: 'Full Cast Production',
-        desc: 'Dual-engine local studio: Breeze 2 crafts acoustic master identities and solo narration, while Fish Audio Drama-3 synthesizes expressive multi-speaker dialogue.',
-        fallbackTo: 'breeze'
+        desc: 'The voices of Breeze 2, acted together, so talk flows best. 28 GB of voice models.'
     }
 ];
 
@@ -232,9 +210,6 @@ export const DEFAULT_AUDIO_DRAMA_SETTINGS: AudioDramaSettings = {
     dramaCodecBackend: 'same',
     dramaContextLength: 8192,
     dramaThreads: null,
-    verifierModelId: 'whisper_verifier',
-    studioSwapMode: 'patternA',
-    asrMode: 'auto',
     dialoguePauseMs: 150,
     narratorPauseMs: 250,
     scenePauseGapMs: 2000,
@@ -297,9 +272,6 @@ export function migrateAudioDramaSettings(saved: Record<string, unknown> | null 
         migrated.breezeModelId = 'breeze-tts';
     }
     if (!migrated.dramaModelId) migrated.dramaModelId = 'drama-3';
-    if (!migrated.verifierModelId) migrated.verifierModelId = 'whisper_verifier';
-    if (!migrated.studioSwapMode) migrated.studioSwapMode = 'patternA';
-    if (!migrated.asrMode) migrated.asrMode = 'auto';
     if (migrated.scenePauseGapMs === undefined) migrated.scenePauseGapMs = 2000;
     if (migrated.breezeAudioTemperature === undefined) migrated.breezeAudioTemperature = 0.35;
     if (migrated.dramaAudioTemperature === undefined || migrated.dramaAudioTemperature === 0.9) {
@@ -355,6 +327,9 @@ export function migrateAudioDramaSettings(saved: Record<string, unknown> | null 
     delete migrated.mossAudioTopK;
     delete migrated.mossAudioRepetitionPenalty;
     delete migrated.enableMultiExpressionSlots;
+    delete migrated.verifierModelId;
+    delete migrated.studioSwapMode;
+    delete migrated.asrMode;
 
     return migrated as AudioDramaSettings;
 }

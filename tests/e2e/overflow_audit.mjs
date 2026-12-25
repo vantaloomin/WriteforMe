@@ -86,7 +86,16 @@ async function openPrompts() {
     const groups = folded();
     groups.forEach((group) => group.click());
     await painted();
-    groups.forEach((group) => group.nextElementSibling.querySelector('button').click());
+    const opened = (group) => document.getElementById(group.getAttribute('aria-controls'));
+    groups.forEach((group) => opened(group).querySelector('button').click());
+}
+
+/** Runs in the page: opens every voice of the story and the Audio.cpp group on Settings > Audio. */
+async function openVoices() {
+    const painted = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    [...document.querySelectorAll('main h2 + nav > button')].find((b) => b.textContent.trim() === 'Audio').click();
+    await painted();
+    document.querySelectorAll('main section button[aria-expanded="false"]').forEach((row) => row.click());
 }
 
 /**
@@ -113,7 +122,8 @@ const SCREENS = [
     { view: 'reader' },
     { view: 'logs', open: [1, 2, 3, 4].map((row) => `[data-testid="log-entries"] li:nth-child(${row}) button`) },
     { view: 'settings', each: 'main h2 + nav > button' },
-    { view: 'settings', before: openPrompts }
+    { view: 'settings', before: openPrompts },
+    { view: 'settings', before: openVoices }
 ];
 
 function parseArgs(argv) {

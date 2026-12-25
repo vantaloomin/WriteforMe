@@ -7,14 +7,21 @@
 
 import { useCallback } from 'react';
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
-import { DEFAULT_SERVICE_URLS, type AudioDramaSettings } from '@/config';
-import { resolveSpeakerVoiceIdentity, scenesWithOtherVoices, type VoiceCastMember } from '@/domain/audio';
+import type { AudioDramaSettings } from '@/config';
+import {
+    checkSceneRecording,
+    resolveSpeakerVoiceIdentity,
+    sceneAudioText,
+    scenesWithOtherVoices,
+    type VoiceCastMember
+} from '@/domain/audio';
 import { resolveCharacter } from '@/domain/story';
 import { fetchWithTimeout } from '@/services/http';
 import { audioStore, studioCacheStore, storyStore, type SceneAudioMeta } from '@/services/storage';
 import type { CastMember } from '@/types';
 import { collectSpeakerAliases, getWindowStores } from './speakerAliasResolver';
 import type { AudioStoryRecord, SharedTtsQueueItem, ToastOptionsLike } from './voiceManagementTypes';
+import { audioStudioUrl } from './voicesThatRead';
 
 export interface UseVoiceCacheInvalidationParams {
     story: AudioStoryRecord | null | undefined;
@@ -64,11 +71,21 @@ function speakerMatcher(speaker: Speaker, story: AudioStoryRecord): (name: unkno
     };
 }
 
-function bridgeAddress(settings: AudioDramaSettings | null): string {
-    const url = String(settings?.studioBridgeUrl || DEFAULT_SERVICE_URLS.audioStudioBridge)
-        .trim()
-        .replace(/\/+$/, '');
-    return !url || /^https?:\/\//i.test(url) ? url : `http://${url}`;
+/** Deletes the samples that the audio studio keeps for speakers of one story. */
+export function deleteStudioVoices(
+    settings: AudioDramaSettings | null,
+    storyId: string,
+    speakerAliases: string[]
+): Promise<Response> {
+    return fetchWithTimeout(
+        `${audioStudioUrl(settings?.studioBridgeUrl)}/voices/invalidate`,
+        {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ storyId, speakerAliases })
+        },
+        3000
+    );
 }
 
 export function useVoiceCacheInvalidation({
@@ -112,22 +129,12 @@ export function useVoiceCacheInvalidation({
             const stores = getWindowStores();
             const samples = stores.studioCacheStore || studioCacheStore;
             const recordings = stores.audioStore || audioStore;
-            const bridge = bridgeAddress(audioDramaSettingsRef.current);
             const sequences = new Set(changedScenes.map((key) => Number(key.split('-')[0])));
             // Each of these is made again when it is missing, so one that cannot be cleared is no harm.
             await Promise.allSettled([
                 samples?.clearVoicesForSpeaker?.(cleanStoryId, canonicalSpeaker, aliases),
                 samples?.clearRendersForStory?.(cleanStoryId),
-                bridge &&
-                    fetchWithTimeout(
-                        `${bridge}/voices/invalidate`,
-                        {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ storyId: cleanStoryId, speakerAliases: aliases })
-                        },
-                        3000
-                    ),
+                deleteStudioVoices(audioDramaSettingsRef.current, cleanStoryId, aliases),
                 ...[...sequences].map((seqIdx) => recordings?.deleteSequenceAudio?.(storyId, seqIdx))
             ]);
             if (storyRef.current?.id === storyId) await refreshAvailableSceneAudioRef.current?.(storyId);
@@ -163,7 +170,15 @@ export function useVoiceCacheInvalidation({
                 .catch(() => {})
                 .then(() => forgetOldVoice(speaker, nextStory, changedScenes));
 
-            const recorded = changedScenes.filter((key) => availableSceneAudioMapRef.current?.[key]).length;
+            // Going back to a voice makes the scenes that were recorded with it right again.
+            const recorded = changedScenes.filter((key) => {
+                const [sequence, scene] = key.split('-').map(Number);
+                const text = sceneAudioText(nextStory, sequence, scene);
+                const recording = availableSceneAudioMapRef.current?.[key];
+                return (
+                    checkSceneRecording(recording, text, { ...nextStory, id: '' }).reason === 'voice_changed'
+                );
+            }).length;
             if (recorded > 0) {
                 const { canonicalSpeaker } = collectSpeakerAliases(speaker, nextStory);
                 const whose = canonicalSpeaker === 'NARRATOR' ? 'the narrator' : canonicalSpeaker;
@@ -171,7 +186,8 @@ export function useVoiceCacheInvalidation({
                     recorded === 1 ? '1 recorded scene still has' : `${recorded} recorded scenes still have`;
                 showToastRef.current(
                     `${old} the old voice of ${whose}. Audio Autopilot records ${recorded === 1 ? 'it' : 'them'} again`,
-                    'info'
+                    'info',
+                    { durationMs: 8000 }
                 );
             }
             return nextStory;

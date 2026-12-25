@@ -8,3 +8,4 @@ export * from './SceneFacts';
 export * from './SceneReader';
 export * from './sceneReaderParts';
 export * from './SceneLensSelect';
+export * from './VoiceDetails';

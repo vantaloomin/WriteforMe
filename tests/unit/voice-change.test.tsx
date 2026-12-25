@@ -115,7 +115,11 @@ describe('changing a voice', () => {
                     { speaker: 'Tomas Kell', audioUrl: 'blob:tomas', status: 'ready' }
                 ]),
                 setTtsQueueAndRefRef: ref(setQueue),
-                availableSceneAudioMapRef: ref({ '0-0': {}, '0-1': {}, '1-0': {} } as never),
+                availableSceneAudioMapRef: ref({
+                    '0-0': recordingOf(STORY, 0, 0),
+                    '0-1': recordingOf(STORY, 0, 1),
+                    '1-0': recordingOf(STORY, 1, 0)
+                } as never),
                 refreshAvailableSceneAudioRef: ref(async () => {}),
                 audioDramaSettingsRef: ref(DEFAULT_AUDIO_DRAMA_SETTINGS),
                 voiceInvalidationPromiseRef: waiting
@@ -139,7 +143,8 @@ describe('changing a voice', () => {
         expect(showToast.mock.calls).toEqual([
             [
                 '1 recorded scene still has the old voice of Maren Vance. Audio Autopilot records it again',
-                'info'
+                'info',
+                { durationMs: 8000 }
             ]
         ]);
         expect(setQueue.mock.calls[0][0]).toEqual([
@@ -147,6 +152,13 @@ describe('changing a voice', () => {
             { speaker: 'Tomas Kell', audioUrl: 'blob:tomas', status: 'ready' }
         ]);
         expect(storyRef.current?.audio_cast_updated_at).toBeGreaterThan(0);
+    });
+
+    it('says nothing when it goes back to the voice the scenes were recorded with', async () => {
+        commit('Maren Vance', withSeed(99));
+        commit('Maren Vance', withSeed(11));
+        await waiting.current;
+        expect(showToast).toHaveBeenCalledTimes(1);
     });
 
     it('counts every scene for the narrator', async () => {

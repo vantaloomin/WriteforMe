@@ -16,3 +16,4 @@ export * from './ttsErrorMessages';
 export * from './sequenceAudioPlan';
 export * from './missingAudioQuestion';
 export * from './sceneRecordings';
+export * from './castVoices';

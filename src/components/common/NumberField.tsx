@@ -10,8 +10,12 @@ import { useSettingHelp } from './SettingRow';
 export interface NumberFieldProps {
     /** Read out by screen readers. Leave it out inside a `label`. */
     name?: string;
-    value: number;
+    /** Null only with `onClear`. */
+    value: number | null;
     onChange: (value: number) => void;
+    /** Leaving the field empty is a choice of its own, which `placeholder` names. */
+    onClear?: () => void;
+    placeholder?: string;
     min?: number;
     max?: number;
     step?: number;
@@ -22,6 +26,8 @@ export function NumberField({
     name,
     value,
     onChange,
+    onClear,
+    placeholder,
     min = -Infinity,
     max = Infinity,
     step,
@@ -31,6 +37,7 @@ export function NumberField({
     const help = useSettingHelp();
 
     const leave = () => {
+        if (onClear && typed?.trim() === '' && value !== null) onClear();
         const number = parseFloat(typed ?? '');
         const kept = Math.min(max, Math.max(min, number));
         if (Number.isFinite(kept) && kept !== value) onChange(kept);
@@ -41,7 +48,8 @@ export function NumberField({
             type="number"
             aria-label={name}
             aria-describedby={help}
-            value={typed ?? value}
+            value={typed ?? value ?? ''}
+            placeholder={placeholder}
             min={Number.isFinite(min) ? min : undefined}
             max={Number.isFinite(max) ? max : undefined}
             step={step}

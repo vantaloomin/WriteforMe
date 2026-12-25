@@ -18,6 +18,7 @@ import {
 } from '@/domain/audio';
 import { castLockKey, lockCastField } from '@/domain/cast';
 import { findCastIndexForChar } from './speakerAliasResolver';
+import { randomVoiceSeed } from './useVoiceTrials';
 import type { AudioStoryRecord, ToastOptionsLike } from './voiceManagementTypes';
 
 export interface UseVoiceProfileEditorsParams {
@@ -53,38 +54,32 @@ export function useVoiceProfileEditors({
     showToastRef,
     commitVoiceEditUpdate
 }: UseVoiceProfileEditorsParams) {
-    const handleRerollCharacterSeed = useCallback(
-        (char: VoiceCastMember | string) => {
-            const charName =
-                typeof char === 'object' && char !== null ? char.name || 'Character' : String(char);
-            const newSeed = Math.floor(Math.random() * 900000) + 100000;
-            commitVoiceEditUpdate(charName, (prev) => {
+    const handleSetVoiceSeed = useCallback(
+        (speaker: VoiceCastMember | string, seed: number) => {
+            commitVoiceEditUpdate(speaker, (prev) => {
+                if (speaker === 'Narrator') {
+                    return {
+                        ...prev,
+                        narrator_voice_seed: seed,
+                        user_edited: { ...(prev.user_edited || {}), narrator_voice_seed: true }
+                    };
+                }
                 const hasCast = Array.isArray(prev.cast) && prev.cast.length > 0;
-                const baseList = hasCast
-                    ? prev.cast || []
-                    : Array.isArray(prev.characters)
-                      ? prev.characters
-                      : [];
-                const newCast = [...baseList];
-                const idx = findCastIndexForChar(newCast, char);
+                const members = (hasCast ? prev.cast : prev.characters) as AudioStoryRecord['cast'];
+                const newCast = [...(members || [])];
+                const idx = findCastIndexForChar(newCast, speaker);
                 if (idx === -1) return null;
-                newCast[idx] = { ...newCast[idx], voice_seed: newSeed };
-                return hasCast
-                    ? { ...prev, cast: newCast }
-                    : { ...prev, cast: newCast, characters: newCast };
+                newCast[idx] = { ...newCast[idx], voice_seed: seed };
+                return { ...prev, cast: newCast, ...(hasCast ? {} : { characters: newCast }) };
             });
         },
         [commitVoiceEditUpdate]
     );
 
-    const handleRerollNarratorSeed = useCallback(() => {
-        const newSeed = Math.floor(Math.random() * 900000) + 100000;
-        commitVoiceEditUpdate('Narrator', (prev) => ({
-            ...prev,
-            narrator_voice_seed: newSeed,
-            user_edited: { ...(prev.user_edited || {}), narrator_voice_seed: true }
-        }));
-    }, [commitVoiceEditUpdate]);
+    const handleRerollCharacterSeed = useCallback(
+        (char: VoiceCastMember | string) => handleSetVoiceSeed(char, randomVoiceSeed()),
+        [handleSetVoiceSeed]
+    );
 
     const handleEditNarratorVoiceProfile = useCallback(() => {
         const currentProfile = getVoiceDescriptionForCharacter(
@@ -121,15 +116,11 @@ export function useVoiceProfileEditors({
                     showToastRef.current(NOT_A_SEED, 'warning');
                     return;
                 }
-                commitVoiceEditUpdate('Narrator', (prev) => ({
-                    ...prev,
-                    narrator_voice_seed: parsed,
-                    user_edited: { ...(prev.user_edited || {}), narrator_voice_seed: true }
-                }));
+                handleSetVoiceSeed('Narrator', parsed);
             },
             'narrator_voice_seed'
         );
-    }, [story, storyRef, openEditModal, commitVoiceEditUpdate]);
+    }, [story, storyRef, openEditModal, handleSetVoiceSeed]);
 
     const handleEditCharacterVoiceProfile = useCallback(
         (char: VoiceCastMember | string) => {
@@ -193,32 +184,12 @@ export function useVoiceProfileEditors({
                         showToastRef.current(NOT_A_SEED, 'warning');
                         return;
                     }
-                    commitVoiceEditUpdate(charName, (prev) => {
-                        const hasCast = Array.isArray(prev.cast) && prev.cast.length > 0;
-                        const baseList = hasCast
-                            ? prev.cast || []
-                            : Array.isArray(prev.characters)
-                              ? prev.characters
-                              : [];
-                        const newCast = [...baseList];
-                        const idx = findCastIndexForChar(newCast, char);
-                        if (idx === -1) return null;
-                        newCast[idx] = { ...newCast[idx], voice_seed: parsed };
-                        return {
-                            ...prev,
-                            cast: newCast,
-                            ...(hasCast ? {} : { characters: newCast }),
-                            user_edited: {
-                                ...(prev.user_edited || {}),
-                                [charKey]: true
-                            }
-                        };
-                    });
+                    handleSetVoiceSeed(char, parsed);
                 },
                 charKey
             );
         },
-        [story, storyRef, openEditModal, commitVoiceEditUpdate]
+        [story, storyRef, openEditModal, handleSetVoiceSeed]
     );
 
     const handleEditNarratorReferenceText = useCallback(() => {
@@ -336,7 +307,7 @@ export function useVoiceProfileEditors({
 
     return {
         handleRerollCharacterSeed,
-        handleRerollNarratorSeed,
+        handleSetVoiceSeed,
         handleEditNarratorVoiceProfile,
         handleEditNarratorSeed,
         handleEditCharacterVoiceProfile,

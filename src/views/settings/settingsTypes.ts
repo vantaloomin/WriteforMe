@@ -274,20 +274,17 @@ export interface SettingsPipelineTabProps {
     showToast: SettingsShowToastFn;
 }
 
-export interface SettingsAudioDramaTabProps {
+export interface SettingsAudioTabProps {
     enableAudioDramaDirectionPass: boolean;
     setEnableAudioDramaDirectionPass: (enabled: boolean) => void;
     story: SettingsStory;
-    apiKey: string;
-    openRouterKey: string;
     audioDramaSettings: AudioDramaSettings;
     updateAudioDramaSetting: <K extends keyof AudioDramaSettings>(
         key: K,
         value: AudioDramaSettings[K]
     ) => void;
-    ttsActiveDevice: string;
-    isAuditioningVoice: boolean;
-    isAnyAudioPlaying: boolean;
+    /** Whose voice is being made or played. */
+    auditioningTarget: string | null;
     stopAllAudioPlayback: () => void;
     testAuditionCharacterVoice: (
         target: SettingsCastMember | string,
@@ -295,16 +292,15 @@ export interface SettingsAudioDramaTabProps {
     ) => void | Promise<void>;
     handleResetAllVoiceAndAudioCaches: () => void | Promise<void>;
     handleEditNarratorSeed: () => void;
-    handleRerollNarratorSeed: () => void;
     handleEditNarratorVoiceProfile: () => void;
     handleEditNarratorReferenceText: () => void;
     handleResetNarratorReferenceText: () => void;
     handleEditCharacterSeed: (char: SettingsCastMember) => void;
-    handleRerollCharacterSeed: (char: SettingsCastMember) => void;
+    /** The speaker is a cast member, or "Narrator". */
+    handleSetVoiceSeed: (speaker: SettingsCastMember | string, seed: number) => void;
     handleEditCharacterVoiceProfile: (char: SettingsCastMember) => void;
     handleEditCharacterReferenceText: (char: SettingsCastMember) => void;
     handleResetCharacterReferenceText: (char: SettingsCastMember) => void;
-    showToast: SettingsShowToastFn;
 }
 
 export interface SettingsDangerTabProps {
@@ -322,7 +318,7 @@ export interface SettingsViewProps
     extends SettingsModelsTabProps,
         SettingsPicturesTabProps,
         SettingsPipelineTabProps,
-        SettingsAudioDramaTabProps,
+        SettingsAudioTabProps,
         SettingsDangerTabProps {
     view: string;
     settingsTab: string;
