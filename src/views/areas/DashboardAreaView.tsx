@@ -25,11 +25,8 @@ export interface DashboardAreaViewProps {
 
 export function DashboardAreaView(props: DashboardAreaViewProps) {
     const {
-        deleteCoverImage, epistemicFilterChar, epistemicScrubberCoord, epistemicSearchQuery, epistemicViewTab,
-        generateCoverImage, handleCoverUpload, handleDeleteProposition, handleInvalidateBelief,
-        initializingStoryId, loadedImages, loadingCover, setEditingBeliefModal, setEditingPropModal,
-        setEpistemicFilterChar, setEpistemicScrubberCoord, setEpistemicSearchQuery, setEpistemicViewTab,
-        setStory, story
+        deleteCoverImage, generateCoverImage, handleCoverUpload, initializingStoryId, loadedImages,
+        loadingCover, setStory, story
     } = props.storyDomain;
     const {
         apiKey, embeddingProvider, nanoGptKey, openRouterKey, setEditorialScopeSceneId
@@ -100,18 +97,6 @@ export function DashboardAreaView(props: DashboardAreaViewProps) {
             generateStoryArc={handOff(generateStoryArc)}
             rebuildStorySoFar={rebuildStorySoFar}
             startNextBook={startNextBook}
-            epistemicViewTab={epistemicViewTab}
-            setEpistemicViewTab={setEpistemicViewTab}
-            epistemicScrubberCoord={epistemicScrubberCoord}
-            setEpistemicScrubberCoord={setEpistemicScrubberCoord}
-            epistemicFilterChar={epistemicFilterChar}
-            setEpistemicFilterChar={setEpistemicFilterChar}
-            epistemicSearchQuery={epistemicSearchQuery}
-            setEpistemicSearchQuery={setEpistemicSearchQuery}
-            setEditingPropModal={handOff(setEditingPropModal)}
-            setEditingBeliefModal={handOff(setEditingBeliefModal)}
-            handleDeleteProposition={handleDeleteProposition}
-            handleInvalidateBelief={handOff(handleInvalidateBelief)}
             retroactivelyInjectClue={handOff(retroactivelyInjectClue)}
             openEditModal={openEditModal}
             openFormModal={handOff(openFormModal)}

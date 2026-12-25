@@ -1,6 +1,6 @@
 /**
  * @module components/modals/AppModalsHost
- * Phase 7b: the app's ten-modal stack, lifted verbatim out of src/App.tsx.
+ * Phase 7b: the app's modal stack, lifted out of src/App.tsx.
  *
  * Pure props forwarding: every state field and handler arrives inside the
  * domain composer results. Nothing here reads stores or publishes globals —
@@ -11,8 +11,6 @@ import { handOff } from '@/compat/shellBoundary';
 import type { UseGenerationStatusResult, UseShellDomainResult, UseStoryDomainResult } from '@/hooks';
 import { CritiqueModal } from './CritiqueModal';
 import { EditModal } from './EditModal';
-import { GesmBeliefModal } from './GesmBeliefModal';
-import { GesmPropositionModal } from './GesmPropositionModal';
 import { IconPickerModal } from './IconPickerModal';
 import { InterventionModal } from './InterventionModal';
 import { LogDetailModal } from './LogDetailModal';
@@ -43,10 +41,7 @@ export function AppModalsHost(props: AppModalsHostProps) {
         openReleaseNotes
     } = props.shellDomain;
     const {
-        editingPropModal, setEditingPropModal, handleSaveProposition,
-        editingBeliefModal, setEditingBeliefModal, handleSaveBelief,
-        isIconPickerOpen, setIsIconPickerOpen, newModeIcon, setNewModeIcon,
-        story
+        isIconPickerOpen, setIsIconPickerOpen, newModeIcon, setNewModeIcon
     } = props.storyDomain;
     const { loading, continuousAutopilot } = props.generation;
 
@@ -115,19 +110,10 @@ export function AppModalsHost(props: AppModalsHostProps) {
                 fields={handOff(formModalState.fields)}
                 submitLabel={formModalState.submitLabel}
                 cancelLabel={formModalState.cancelLabel}
+                removeLabel={formModalState.removeLabel}
+                onRemove={formModalState.onRemove}
                 onSubmit={handOff(formModalState.onSubmit)}
                 onCancel={handOff(formModalState.onCancel)}
-            />
-            <GesmPropositionModal
-                editingPropModal={handOff(editingPropModal)}
-                setEditingPropModal={handOff(setEditingPropModal)}
-                handleSaveProposition={handleSaveProposition}
-            />
-            <GesmBeliefModal
-                editingBeliefModal={handOff(editingBeliefModal)}
-                setEditingBeliefModal={handOff(setEditingBeliefModal)}
-                handleSaveBelief={handleSaveBelief}
-                story={story}
             />
             <IconPickerModal
                 isIconPickerOpen={isIconPickerOpen}

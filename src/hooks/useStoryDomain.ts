@@ -6,7 +6,7 @@
  * selection/hydration bookkeeping (useActiveStory), autosave, id assignment,
  * scene/beat editors, cover/beat/scene images, the story library, custom
  * narrative modes, "Never change" rules, lore import and browsing, outline
- * expansion and the GESM epistemic editors. Also publishes the
+ * expansion. Also publishes the
  * story-window globals and holds the late-bound `callAIRef` / `llmKeysRef`
  * bridges the model catalog fills in after it is constructed.
  *
@@ -28,7 +28,6 @@ import type { UnifiedStoryMemory } from '@/types';
 import type { UseReaderControllerResult } from './readerControllerTypes';
 import { useActiveStory } from './useActiveStory';
 import { useCustomNarrativeModes } from './useCustomNarrativeModes';
-import { useEpistemicEditors } from './useEpistemicEditors';
 import { useLoreBrowser } from './useLoreBrowser';
 import { useLoreImport } from './useLoreImport';
 import { useNovelIgnoreRules } from './useNovelIgnoreRules';
@@ -114,8 +113,6 @@ export function useStoryDomain(params: UseStoryDomainParams) {
     const loreBrowser = useLoreBrowser(browsableCanon);
 
     const outlineExpansion = useOutlineExpansion({ story });
-
-    const epistemic = useEpistemicEditors({ setStory, showToast, requestConfirm });
 
     // Autosave the open story once it has been loaded from storage (Phase 6E-3).
     useStoryAutosave({ story, activeStoryId, hasHydratedStoryRef: activeStory.hasHydratedStoryRef });
@@ -237,7 +234,6 @@ export function useStoryDomain(params: UseStoryDomainParams) {
         ...loreImport,
         ...loreBrowser,
         ...outlineExpansion,
-        ...epistemic,
         ...editors,
         updateCharacterStateForScene,
         copyFullScene,

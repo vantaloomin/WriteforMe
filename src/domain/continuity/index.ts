@@ -10,3 +10,5 @@ export * from './secretScrub';
 export * from './characterNames';
 export * from './characterKnowledge';
 export * from './sceneRecall';
+export * from './beliefReport';
+export * from './secretReport';

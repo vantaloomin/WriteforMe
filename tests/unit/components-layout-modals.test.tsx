@@ -1,16 +1,12 @@
 import 'fake-indexeddb/auto';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import React, { act, useState } from 'react';
+import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import {
-    GesmBeliefModal,
-    GesmPropositionModal,
     IconPickerModal,
     StudioHeader,
-    StudioSidebar,
-    type GesmBeliefModalState,
-    type GesmPropositionModalState
+    StudioSidebar
 } from '@/components';
 import { useSceneWritingStore } from '@/stores';
 import type { Story } from '@/types';
@@ -200,76 +196,18 @@ describe('Phase 5H: StudioSidebar, StudioHeader, and remaining modals', () => {
         expect(toggleTheme).toHaveBeenCalledTimes(1);
     });
 
-    it('renders and submits GesmPropositionModal, GesmBeliefModal, and IconPickerModal', () => {
-        const handleSaveProposition = vi.fn();
-        const handleSaveBelief = vi.fn();
+    it('picks an icon in IconPickerModal', () => {
         const setIsIconPickerOpen = vi.fn();
         const setNewModeIcon = vi.fn();
-
-        const ModalsHarness: React.FC = () => {
-            const [propModal, setPropModal] = useState<GesmPropositionModalState>({
-                isOpen: true,
-                isNew: true,
-                id: 'prop_test',
-                claim_text: 'The key is missing.',
-                subject_id: 'c1',
-                predicate: 'LOST',
-                object_id: 'brass_key',
-                objective_truth: 'TRUE',
-                world_valid_from_scene: '1.1'
-            });
-            const [beliefModal, setBeliefModal] = useState<GesmBeliefModalState>({
-                isOpen: true,
-                isNew: false,
-                holder_id: 'c1',
-                proposition_id: 'prop_beacon',
-                stance: 'BELIEVES_TRUE',
-                confidence: 0.85,
-                source_type: 'DIRECT_OBSERVATION',
-                acquired_at_scene: '1.1'
-            });
-            return (
-                <>
-                    <GesmPropositionModal
-                        editingPropModal={propModal}
-                        setEditingPropModal={setPropModal}
-                        handleSaveProposition={handleSaveProposition}
-                    />
-                    <GesmBeliefModal
-                        editingBeliefModal={beliefModal}
-                        setEditingBeliefModal={setBeliefModal}
-                        handleSaveBelief={handleSaveBelief}
-                        story={sampleStory}
-                    />
-                    <IconPickerModal
-                        isIconPickerOpen={true}
-                        setIsIconPickerOpen={setIsIconPickerOpen}
-                        newModeIcon="sparkles"
-                        setNewModeIcon={setNewModeIcon}
-                    />
-                </>
-            );
-        };
-
-        renderIntoRoot(<ModalsHarness />);
-
-        expect(container.textContent).toContain('New Epistemic Proposition');
-        expect(container.textContent).toContain('Edit Character Belief Edge');
+        renderIntoRoot(
+            <IconPickerModal
+                isIconPickerOpen={true}
+                setIsIconPickerOpen={setIsIconPickerOpen}
+                newModeIcon="sparkles"
+                setNewModeIcon={setNewModeIcon}
+            />
+        );
         expect(container.textContent).toContain('Select Mode Icon');
-
-        act(() => {
-            findButton('Save Proposition').click();
-        });
-        expect(handleSaveProposition).toHaveBeenCalledWith(
-            expect.objectContaining({ id: 'prop_test', claim_text: 'The key is missing.' })
-        );
-
-        act(() => {
-            findButton('Save Belief Edge').click();
-        });
-        expect(handleSaveBelief).toHaveBeenCalledWith(
-            expect.objectContaining({ holder_id: 'c1', proposition_id: 'prop_beacon', confidence: 0.85 })
-        );
 
         const iconButtons = container.querySelectorAll('.grid.grid-cols-9 button');
         expect(iconButtons.length).toBeGreaterThan(5);

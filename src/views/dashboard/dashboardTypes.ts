@@ -227,7 +227,7 @@ export interface DashboardFormField {
     placeholder?: string;
     type?: string;
     defaultValue?: string;
-    options?: string[];
+    options?: Array<string | { value: string; label: string }>;
     rows?: number;
     required?: boolean;
 }
@@ -236,6 +236,8 @@ export interface DashboardOpenFormOptions {
     title: string;
     subtitle?: string;
     submitLabel?: string;
+    removeLabel?: string;
+    onRemove?: () => void;
     fields: DashboardFormField[];
     onSubmit?: (data: Record<string, string>) => void;
 }
@@ -297,18 +299,6 @@ export interface DashboardViewProps {
     rebuildStorySoFar?: () => void | Promise<void>;
     /** Starts the next book of the series from this story. Absent hides the action. */
     startNextBook?: (input: { title?: string; concept: string; seriesTitle?: string }) => void | Promise<unknown>;
-    epistemicViewTab: string;
-    setEpistemicViewTab: (tab: string) => void;
-    epistemicScrubberCoord: string;
-    setEpistemicScrubberCoord: (coord: string) => void;
-    epistemicFilterChar: string;
-    setEpistemicFilterChar: (charId: string) => void;
-    epistemicSearchQuery: string;
-    setEpistemicSearchQuery: (query: string) => void;
-    setEditingPropModal: (modalState: Record<string, unknown>) => void;
-    setEditingBeliefModal: (modalState: Record<string, unknown>) => void;
-    handleDeleteProposition: (propId: string) => void;
-    handleInvalidateBelief: (belief: DashboardEpistemicBeliefEdge, coord: string) => void;
     retroactivelyInjectClue: (
         secretId: string | undefined,
         clueIdx: number,
@@ -319,34 +309,4 @@ export interface DashboardViewProps {
     requestConfirm: (opts: DashboardRequestConfirmOptions) => unknown;
     showToast: (msg: string, type?: string) => void;
     memoryHealthOptions?: MemoryHealthOptions;
-}
-
-/**
- * Props for DashboardEpistemicPanel. Lives here (not in the panel module) so the
- * panel's split products can Pick<> from it without an import-x cycle.
- */
-export interface DashboardEpistemicPanelProps {
-    story: DashboardStory;
-    setStory: (updaterOrValue: DashboardStory | ((prev: DashboardStory) => DashboardStory)) => void;
-    isInspectorMode: boolean;
-    epistemicViewTab: string;
-    setEpistemicViewTab: (tab: string) => void;
-    epistemicScrubberCoord: string;
-    setEpistemicScrubberCoord: (coord: string) => void;
-    epistemicFilterChar: string;
-    setEpistemicFilterChar: (charId: string) => void;
-    epistemicSearchQuery: string;
-    setEpistemicSearchQuery: (query: string) => void;
-    setEditingPropModal: (modalState: Record<string, unknown>) => void;
-    setEditingBeliefModal: (modalState: Record<string, unknown>) => void;
-    handleDeleteProposition: (propId: string) => void;
-    handleInvalidateBelief: (belief: DashboardEpistemicBeliefEdge, coord: string) => void;
-    retroactivelyInjectClue: (
-        secretId: string | undefined,
-        clueIdx: number,
-        currentStory: DashboardStory
-    ) => void | Promise<void>;
-    /** Whether some step is running. */
-    loading: boolean;
-    openEditModal: (title: string, initialVal: string, onSave: (val: string) => void) => void;
 }

@@ -5,7 +5,7 @@
 
 import type React from 'react';
 import { useEffect, useId, useRef, useState } from 'react';
-import { Plus, X } from '@/components/icons';
+import { X } from '@/components/icons';
 import { useDialogFocus } from '@/hooks/useDialogFocus';
 import { UnsavedQuestion } from './UnsavedQuestion';
 
@@ -30,6 +30,9 @@ export interface StudioFormModalProps {
     fields?: StudioFormField[];
     submitLabel?: string;
     cancelLabel?: string;
+    /** With a label, a button far left removes what the form edits. */
+    removeLabel?: string;
+    onRemove?: () => void;
     onSubmit?: (values: Record<string, string>) => void;
     onCancel?: () => void;
 }
@@ -41,6 +44,8 @@ export function StudioFormModal({
     fields = [],
     submitLabel = 'Save',
     cancelLabel = 'Cancel',
+    removeLabel,
+    onRemove,
     onSubmit,
     onCancel
 }: StudioFormModalProps) {
@@ -71,7 +76,8 @@ export function StudioFormModal({
                 close();
             } else if (e.key === 'Enter' && (e.metaKey || e.ctrlKey || !/^(TEXTAREA|BUTTON)$/.test(targetTag))) {
                 e.preventDefault();
-                if (onSubmit) onSubmit(values);
+                // Through the form, so an empty required field is pointed out.
+                formRef.current?.requestSubmit();
             }
         };
         window.addEventListener('keydown', handleKeyDown);
@@ -124,12 +130,13 @@ export function StudioFormModal({
                         const currentVal = values[f.key] !== undefined ? values[f.key] : '';
                         return (
                             <div key={f.key || idx} className="space-y-1.5">
-                                <label className="block text-xs font-semibold text-ink-700">
+                                <label htmlFor={`${titleId}-${f.key}`} className="block text-xs font-semibold text-ink-700">
                                     {f.label}
                                     {f.required && <span className="text-blush-600 ml-1">*</span>}
                                 </label>
                                 {f.type === 'textarea' ? (
                                     <textarea
+                                        id={`${titleId}-${f.key}`}
                                         data-autofocus={idx === 0 || undefined}
                                         rows={f.rows || 3}
                                         value={currentVal}
@@ -140,6 +147,7 @@ export function StudioFormModal({
                                     />
                                 ) : f.type === 'select' ? (
                                     <select
+                                        id={`${titleId}-${f.key}`}
                                         data-autofocus={idx === 0 || undefined}
                                         value={currentVal}
                                         required={f.required}
@@ -158,6 +166,7 @@ export function StudioFormModal({
                                     </select>
                                 ) : (
                                     <input
+                                        id={`${titleId}-${f.key}`}
                                         data-autofocus={idx === 0 || undefined}
                                         type={f.type || 'text'}
                                         value={currentVal}
@@ -174,6 +183,15 @@ export function StudioFormModal({
                 </div>
 
                 <div className="p-4 border-t border-edge bg-inset/40 flex justify-end items-center gap-2.5">
+                    {removeLabel && (
+                        <button
+                            type="button"
+                            onClick={onRemove}
+                            className="mr-auto px-4 py-2 min-h-11 md:min-h-0 rounded-xl text-xs font-semibold text-blush-700 hover:bg-blush-tint transition-colors"
+                        >
+                            {removeLabel}
+                        </button>
+                    )}
                     <button
                         type="button"
                         onClick={close}
@@ -183,9 +201,8 @@ export function StudioFormModal({
                     </button>
                     <button
                         type="submit"
-                        className="px-5 py-2 min-h-11 md:min-h-0 rounded-xl text-xs font-bold text-btn-ink bg-btn hover:bg-btn-hover shadow-sm transition-all flex items-center gap-1.5 active:scale-95"
+                        className="px-5 py-2 min-h-11 md:min-h-0 rounded-xl text-xs font-bold text-btn-ink bg-btn hover:bg-btn-hover shadow-sm transition-all active:scale-95"
                     >
-                        <Plus size={14} />
                         {submitLabel}
                     </button>
                 </div>
@@ -194,7 +211,6 @@ export function StudioFormModal({
                 isOpen={isAsking}
                 onSave={() => {
                     setIsAsking(false);
-                    // Through the form, so an empty required field is still pointed out.
                     formRef.current?.requestSubmit();
                 }}
                 onDiscard={() => onCancel?.()}

@@ -16,10 +16,10 @@ import { DashboardNarrativeThreads } from './DashboardNarrativeThreads';
 import { DashboardContinuityLedger } from './DashboardContinuityLedger';
 import { EditorialSubNav, type EditorialSubNavProps } from '@/components';
 import { calculateStoryStats, computeNovelProgressEstimate } from '@/domain/story';
-import { DashboardEpistemicPanel } from './DashboardEpistemicPanel';
 import { DashboardFolioSidebar } from './DashboardFolioSidebar';
 import { DashboardSerialPanel } from './DashboardSerialPanel';
 import { DashboardSeriesPanel } from './DashboardSeriesPanel';
+import { SecretsAndBeliefs } from './SecretsAndBeliefs';
 import type { Story } from '@/types';
 import type { DashboardViewProps } from './dashboardTypes';
 
@@ -62,18 +62,6 @@ export function DashboardView({
     generateStoryArc,
     rebuildStorySoFar,
     startNextBook,
-    epistemicViewTab,
-    setEpistemicViewTab,
-    epistemicScrubberCoord,
-    setEpistemicScrubberCoord,
-    epistemicFilterChar,
-    setEpistemicFilterChar,
-    epistemicSearchQuery,
-    setEpistemicSearchQuery,
-    setEditingPropModal,
-    setEditingBeliefModal,
-    handleDeleteProposition,
-    handleInvalidateBelief,
     retroactivelyInjectClue,
     openEditModal,
     openFormModal,
@@ -185,26 +173,14 @@ export function DashboardView({
                     {/* Serial card: only for a serial */}
                     <DashboardSerialPanel story={story} />
 
-                    {/* Secret Vault & Epistemic State Machine (GESM) Card */}
-                    <DashboardEpistemicPanel
+                    <SecretsAndBeliefs
                         story={story}
                         setStory={setStory}
                         isInspectorMode={isInspectorMode}
-                        epistemicViewTab={epistemicViewTab}
-                        setEpistemicViewTab={setEpistemicViewTab}
-                        epistemicScrubberCoord={epistemicScrubberCoord}
-                        setEpistemicScrubberCoord={setEpistemicScrubberCoord}
-                        epistemicFilterChar={epistemicFilterChar}
-                        setEpistemicFilterChar={setEpistemicFilterChar}
-                        epistemicSearchQuery={epistemicSearchQuery}
-                        setEpistemicSearchQuery={setEpistemicSearchQuery}
-                        setEditingPropModal={setEditingPropModal}
-                        setEditingBeliefModal={setEditingBeliefModal}
-                        handleDeleteProposition={handleDeleteProposition}
-                        handleInvalidateBelief={handleInvalidateBelief}
+                        openFormModal={openFormModal}
+                        requestConfirm={requestConfirm}
                         retroactivelyInjectClue={retroactivelyInjectClue}
                         loading={loading}
-                        openEditModal={openEditModal}
                     />
 
                     <DashboardGenreTone

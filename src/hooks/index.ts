@@ -13,7 +13,7 @@ export * from './useStoryEditors';
 export * from './useSlopConfig';
 export * from './usePromptOverrides';
 export * from './useCustomNarrativeModes';
-export * from './useEpistemicEditors';
+export * from './useFactEditors';
 export * from './useDirectivePlanEditors';
 export * from './useNovelIgnoreRules';
 export * from './useLogDetailModal';
