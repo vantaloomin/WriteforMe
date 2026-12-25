@@ -415,7 +415,7 @@ export function summarizeImportedStory(result: PersistImportedStoryResult): Impo
     return {
         message:
             audioCount > 0
-                ? `Ready with ${audioCount} offline audio scene${audioCount === 1 ? '' : 's'}`
+                ? `Ready with ${audioCount} recorded scene${audioCount === 1 ? '' : 's'}`
                 : 'Story imported and ready',
         title: (result.story.title as string | undefined) || 'Untitled Story',
         coverSrc: result.coverUrl,

@@ -100,7 +100,7 @@ export const createStartTtsFromProse = (
 
         if (sceneOverride?.isAutoAdvance && sceneOverride?.prevSourceMode === 'stored') {
             showToastRef.current(
-                `Scene ${targetSeq + 1}.${targetSc + 1} has no saved audio, so ${readerName(resolved.tier)} reads`,
+                `Scene ${targetSeq + 1}.${targetSc + 1} is not recorded, so ${readerName(resolved.tier)} reads`,
                 'info',
                 { durationMs: 5500 }
             );

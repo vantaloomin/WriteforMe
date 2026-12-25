@@ -13,7 +13,7 @@ the next one.
 - It starts again when the line is brought back to the middle, when Return to audio is
   pressed, or on rewind and forward. Pressing play does not move the page.
 - The page never moves while a finger is on it or within a second of a wheel or touch.
-- The Auto-follow switch in the player's menu turns it off altogether.
+- The switch "Follow the voice" in the player's menu turns it off altogether.
 
 The rules are pure functions in `src/domain/audio/readerPlayback.ts` (`followScrollDelta`,
 `isWithSpokenLine`); `src/hooks/useReaderAudioFollow.ts` applies them.
@@ -26,13 +26,27 @@ reader who paused can still turn pages with them:
 | Key | Does |
 | --- | --- |
 | Space | Play or pause |
-| ← | Back 15 seconds (saved audio) or to the previous line (live narration) |
+| ← | Back 15 seconds (a recording) or to the previous line (a voice that reads as you listen) |
 | → | Forward 15 seconds or to the next line |
 
 Shift+Space, Page Up/Down and ↑ ↓ still move the page. With the player closed, Space and
 the arrows turn pages as before. Each button's tooltip names its key while it applies; nothing is printed on
 the bar. The mapping is `readerAudioActionForKey`; `src/hooks/useReaderAudioHotkeys.ts`
 listens for it.
+
+## The player's menu
+
+The button with the sliders opens the scenes with text, at the one being read, then "Follow the voice", the
+voice where Kokoro reads alone, and the way to Settings, Audio (`ReaderAudioPopover.tsx`). On a phone the
+speed is there too, as the bar has no room for it. Previous, next and close are on the bar and nowhere else.
+Escape and a press outside close the menu and do nothing more (`useMenuDismiss`).
+
+## The words
+
+A scene with audio is **recorded**. One whose text or voices changed since is **out of date**, and is recorded
+again. In lists, headphones mark a recording that can be played and two arrows one that is out of date, or the
+words where there is room (`RecordedMark`). A scene without a recording has no mark. The Overview says how many
+scenes are recorded once one is, and offers to record the rest (`FolioSidebarAudioStatus.tsx`).
 
 ## When a voice does not work
 

@@ -233,7 +233,7 @@ describe('audio downloads', () => {
         await actions.handleDownloadSequenceAudio(0);
         expect(requestConfirm.mock.calls[0][0]).toEqual({
             title: 'Record the missing scene first?',
-            message: 'Sequence 1 has audio for 1 of 3 scenes. Missing: 1.2. Scene 1.3 has no text yet.',
+            message: '1 of 3 scenes are recorded. Missing: 1.2. Scene 1.3 has no text yet.',
             confirmLabel: 'Record and download',
             secondaryLabel: 'Download without it'
         });
@@ -259,7 +259,7 @@ describe('audio downloads', () => {
         await actions.handleDownloadSequenceAudio(0);
         expect(requestConfirm.mock.calls[0][0]).toEqual({
             title: 'Download sequence 1 with scenes missing?',
-            message: 'Sequence 1 has audio for 2 of 3 scenes. Scene 1.3 has no text yet.',
+            message: '2 of 3 scenes are recorded. Scene 1.3 has no text yet.',
             confirmLabel: 'Download'
         });
         expect(toasts).toEqual([['Sequence 1 is downloaded', 'success']]);
@@ -267,14 +267,14 @@ describe('audio downloads', () => {
 
     it('downloads the story, after asking about what is missing', async () => {
         await actions.handleDownloadStoryAudio();
-        expect(toasts).toEqual([['No scene has audio yet. Audio Autopilot records them all', 'warning']]);
+        expect(toasts).toEqual([['No scene is recorded yet. Audio Autopilot records them all', 'warning']]);
 
         save(0);
         requestConfirm.mockResolvedValueOnce(true);
         await actions.handleDownloadStoryAudio();
         expect(requestConfirm.mock.calls[0][0].title).toBe('Download the story with scenes missing?');
         expect(requestConfirm.mock.calls[0][0].message).toBe(
-            '1 of 3 scenes has audio. Missing: scenes 1.2 and 1.3. Audio Autopilot records those that have text.'
+            '1 of 3 scenes are recorded. Missing: scenes 1.2 and 1.3. Audio Autopilot records those that have text.'
         );
         expect(toasts[1]).toEqual(['The story is downloaded', 'success']);
     });
@@ -360,7 +360,7 @@ describe('the question before the story is downloaded', () => {
         const { title, message } = ask([plan(1, [0], 2), plan(2, [], 1), plan(3, [0], 1), ...unplanned]);
         expect(title).toBe('Download the story with scenes missing?');
         expect(message).toBe(
-            '2 of 4 scenes have audio. Missing: scene 1.2, sequence 2. Audio Autopilot records those that have text.'
+            '2 of 4 scenes are recorded. Missing: scene 1.2, sequence 2. Audio Autopilot records those that have text.'
         );
     });
 

@@ -278,7 +278,7 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
                                     className={`nav-btn ${isAudioAutopilotRunning ? 'active' : ''}`}
                                     title={
                                         isAudioAutopilotRunning
-                                            ? `Stop Audio Autopilot (${storyAudioSummary.readyCount} of ${storyAudioSummary.totalDrafted} scenes have audio)`
+                                            ? `Stop Audio Autopilot (${storyAudioSummary.readyCount} of ${storyAudioSummary.totalDrafted} scenes recorded)`
                                             : isAudioAutopilotQueued
                                               ? 'Audio Autopilot starts when Autopilot finishes. Click to cancel.'
                                               : 'Start Audio Autopilot'

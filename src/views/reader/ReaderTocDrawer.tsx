@@ -1,10 +1,10 @@
 /**
  * @module views/reader/ReaderTocDrawer
- * Slide-over Table of Contents drawer for ReaderView with chapter search, offline audio
- * coverage indicators, and direct chapter/scene playback triggers.
+ * Slide-over Table of Contents drawer for ReaderView with chapter search, what is
+ * recorded, and buttons to listen from any chapter or scene.
  */
 
-import { BookOpen, Check, Headphones, Pause, Play, Search, X } from '@/components/icons';
+import { BookOpen, Check, Headphones, Play, Search, Square, X } from '@/components/icons';
 import type { ReaderSettings } from '@/config';
 import { chapterHeading } from '@/domain/story';
 import type {
@@ -71,6 +71,12 @@ export function ReaderTocDrawer({
 
     const playableList = (flatStoryScenes || []).filter((sc) => sc.hasProse);
     const firstPlayable = playableList[0];
+    const canListen = Boolean(playSceneAudio || playStoredOrLiveSceneAudio);
+    const listenFrom = ({ seqIdx, sceneIdx }: ReaderSceneEntry) => {
+        onClose();
+        if (playSceneAudio) playSceneAudio(seqIdx, sceneIdx, { autoplay: true, follow: true });
+        else playStoredOrLiveSceneAudio?.(seqIdx, sceneIdx, 'story');
+    };
     const savedCount = playableList.filter((sc) =>
         getSceneAudioStatus
             ? getSceneAudioStatus(sc.seqIdx, sc.sceneIdx).status === 'ready'
@@ -112,56 +118,36 @@ export function ReaderTocDrawer({
                             type="text"
                             value={tocSearchQuery}
                             onChange={(e) => setTocSearchQuery(e.target.value)}
-                            placeholder="Search chapters..."
+                            placeholder="Search chapters…"
                             className="w-full bg-wash pl-8 pr-3 py-1.5 rounded-xl text-xs outline-none focus:ring-1 focus:ring-gold"
                         />
                     </div>
                 </div>
 
                 <div className="flex-1 overflow-y-auto p-3 space-y-4">
-                    {firstPlayable && (playSceneAudio || playStoredOrLiveSceneAudio) && (
+                    {canListen && firstPlayable && (
                         <div className="mb-2">
                             <button
                                 type="button"
-                                onClick={() => {
-                                    if (isAnyAudioPlaying && stopAllAudioPlayback) {
-                                        stopAllAudioPlayback();
-                                        return;
-                                    }
-                                    onClose();
-                                    if (playSceneAudio) {
-                                        playSceneAudio(
-                                            firstPlayable.seqIdx,
-                                            firstPlayable.sceneIdx,
-                                            { autoplay: true, follow: true }
-                                        );
-                                    } else {
-                                        playStoredOrLiveSceneAudio?.(
-                                            firstPlayable.seqIdx,
-                                            firstPlayable.sceneIdx,
-                                            'story'
-                                        );
-                                    }
-                                }}
-                                className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-gold-tint border border-gold-edge text-gold-ink font-semibold text-xs shadow-xs hover:border-gold active:scale-98 transition-all cursor-pointer"
-                                title={
-                                    isAnyAudioPlaying
-                                        ? 'Pause / Stop playing audio'
-                                        : 'Listen continuously from the beginning of the story'
+                                onClick={() =>
+                                    isAnyAudioPlaying && stopAllAudioPlayback
+                                        ? stopAllAudioPlayback()
+                                        : listenFrom(firstPlayable)
                                 }
+                                className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-gold-tint border border-gold-edge text-gold-ink font-semibold text-xs shadow-xs hover:border-gold active:scale-98 transition-all cursor-pointer"
                             >
                                 {isAnyAudioPlaying ? (
                                     <>
-                                        <Pause size={13} className="fill-current text-gold-ink" />
-                                        <span>Pause Audio</span>
+                                        <Square size={11} className="fill-current" />
+                                        <span>Stop</span>
                                     </>
                                 ) : (
                                     <>
                                         <Play size={13} className="fill-current text-gold-ink ml-0.5" />
-                                        <span>Listen from Start</span>
+                                        <span>Listen from the start</span>
                                         {savedCount > 0 && (
-                                            <span className="text-xs tabular-nums opacity-75">
-                                                ({savedCount}/{playableList.length} saved)
+                                            <span className="tabular-nums font-normal">
+                                                {savedCount} of {playableList.length} recorded
                                             </span>
                                         )}
                                     </>
@@ -226,64 +212,23 @@ export function ReaderTocDrawer({
                                         {chSavedCount > 0 && (
                                             <span
                                                 className="text-xs tabular-nums px-1.5 py-0.5 rounded bg-sage-tint text-sage-800 border border-sage-edge"
-                                                title={`${chSavedCount} of ${chProseScenes.length} scenes saved offline`}
+                                                title={`${chSavedCount} of ${chProseScenes.length} scenes recorded`}
                                             >
                                                 {chSavedCount}/{chProseScenes.length}
                                             </span>
                                         )}
-                                        {ch.hasAnyProse &&
-                                            (playSceneAudio || playStoredOrLiveSceneAudio) && (
-                                                <button
-                                                    type="button"
-                                                    onClick={(e) => {
-                                                        e.stopPropagation();
-                                                        if (
-                                                            isAnyAudioPlaying &&
-                                                            stopAllAudioPlayback
-                                                        ) {
-                                                            stopAllAudioPlayback();
-                                                            return;
-                                                        }
-                                                        onClose();
-                                                        const firstScene = chProseScenes[0];
-                                                        const scIdx = firstScene
-                                                            ? firstScene.sceneIdx
-                                                            : 0;
-                                                        if (playSceneAudio) {
-                                                            playSceneAudio(ch.seqIdx, scIdx, {
-                                                                autoplay: true,
-                                                                follow: true
-                                                            });
-                                                        } else {
-                                                            playStoredOrLiveSceneAudio?.(
-                                                                ch.seqIdx,
-                                                                scIdx,
-                                                                'story'
-                                                            );
-                                                        }
-                                                    }}
-                                                    className="p-1 rounded-md hover:bg-wash-strong text-gold-ink hover:text-gold transition-colors opacity-90 hover:opacity-100 cursor-pointer"
-                                                    title={
-                                                        isAnyAudioPlaying
-                                                            ? 'Pause / Stop playing audio'
-                                                            : `Listen from Chapter ${ch.chapterNumber}`
-                                                    }
-                                                >
-                                                    {isAnyAudioPlaying ? (
-                                                        <Pause
-                                                            size={11}
-                                                            className="fill-current text-gold-ink"
-                                                        />
-                                                    ) : (
-                                                        <Play
-                                                            size={11}
-                                                            className="fill-current text-gold-ink"
-                                                        />
-                                                    )}
-                                                </button>
-                                            )}
+                                        {canListen && chProseScenes.length > 0 && (
+                                            <button
+                                                type="button"
+                                                onClick={() => listenFrom(chProseScenes[0])}
+                                                className="p-1 rounded-md hover:bg-wash-strong text-gold-ink hover:text-gold transition-colors cursor-pointer"
+                                                title={`Listen from Chapter ${ch.chapterNumber}`}
+                                            >
+                                                <Play size={11} className="fill-current" />
+                                            </button>
+                                        )}
                                         {ch.totalWords > 0 && (
-                                            <span className="text-xs tabular-nums opacity-60">
+                                            <span className="text-xs tabular-nums font-normal text-ink-500">
                                                 {ch.totalWords.toLocaleString()}w
                                             </span>
                                         )}
@@ -303,7 +248,7 @@ export function ReaderTocDrawer({
                                         return (
                                             <div
                                                 key={scIdx}
-                                                className="w-full text-left px-2.5 py-1 rounded-lg text-xs flex items-center justify-between hover:bg-wash opacity-80 hover:opacity-100 transition-all group"
+                                                className="w-full text-left px-2.5 py-1 rounded-lg text-xs flex items-center justify-between hover:bg-wash transition-colors"
                                             >
                                                 <button
                                                     type="button"
@@ -330,77 +275,29 @@ export function ReaderTocDrawer({
                                                 </button>
                                                 <div className="flex items-center gap-1.5 shrink-0 ml-1.5">
                                                     {sc.wordCount > 0 && (
-                                                        <span className="text-xs tabular-nums opacity-50">
+                                                        <span className="text-xs tabular-nums text-ink-500">
                                                             {sc.wordCount.toLocaleString()}w
                                                         </span>
                                                     )}
-                                                    {sc.hasProse &&
-                                                        (playSceneAudio ||
-                                                            playStoredOrLiveSceneAudio) && (
-                                                            <button
-                                                                type="button"
-                                                                onClick={(e) => {
-                                                                    e.stopPropagation();
-                                                                    if (
-                                                                        isAnyAudioPlaying &&
-                                                                        stopAllAudioPlayback
-                                                                    ) {
-                                                                        stopAllAudioPlayback();
-                                                                        return;
-                                                                    }
-                                                                    onClose();
-                                                                    if (playSceneAudio) {
-                                                                        playSceneAudio(
-                                                                            ch.seqIdx,
-                                                                            sc.sceneIdx,
-                                                                            {
-                                                                                autoplay: true,
-                                                                                follow: true
-                                                                            }
-                                                                        );
-                                                                    } else {
-                                                                        playStoredOrLiveSceneAudio?.(
-                                                                            ch.seqIdx,
-                                                                            sc.sceneIdx,
-                                                                            'story'
-                                                                        );
-                                                                    }
-                                                                }}
-                                                                className={`flex items-center gap-1 px-1.5 py-0.5 rounded text-xs tabular-nums font-bold transition-all cursor-pointer ${
-                                                                    isAnyAudioPlaying
-                                                                        ? 'bg-gold-tint text-gold-ink border border-gold-edge hover:border-gold'
-                                                                        : scAudioStatus === 'ready'
-                                                                          ? 'bg-sage-tint text-sage-800 border border-sage-edge hover:bg-sage-tint-strong'
-                                                                          : scAudioStatus ===
-                                                                              'stale'
-                                                                            ? 'bg-ember-tint text-ember-800 border border-ember-edge hover:bg-amber-500/20'
-                                                                            : 'text-ink-500 hover:text-gold-ink hover:bg-wash-strong opacity-75 group-hover:opacity-100'
-                                                                }`}
-                                                                title={
-                                                                    isAnyAudioPlaying
-                                                                        ? 'Pause / Stop playing audio'
-                                                                        : scAudioStatus === 'ready'
-                                                                          ? 'Play saved scene audio'
-                                                                          : scAudioStatus ===
-                                                                              'stale'
-                                                                            ? 'Play (saved audio outdated vs edited text)'
-                                                                            : 'Listen from this scene'
-                                                                }
-                                                            >
-                                                                <Headphones size={10} />
-                                                                {isAnyAudioPlaying ? (
-                                                                    <Pause
-                                                                        size={8}
-                                                                        className="fill-current"
-                                                                    />
-                                                                ) : (
-                                                                    <Play
-                                                                        size={8}
-                                                                        className="fill-current"
-                                                                    />
-                                                                )}
-                                                            </button>
-                                                        )}
+                                                    {canListen && sc.hasProse && (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => listenFrom(sc)}
+                                                            className={`flex items-center gap-1 px-1.5 py-0.5 rounded transition-colors cursor-pointer ${
+                                                                scAudioStatus === 'ready'
+                                                                    ? 'bg-sage-tint text-sage-800 border border-sage-edge hover:bg-sage-tint-strong'
+                                                                    : 'text-ink-600 hover:text-gold-ink hover:bg-wash-strong'
+                                                            }`}
+                                                            title={
+                                                                scAudioStatus === 'ready'
+                                                                    ? 'Listen to the recording'
+                                                                    : 'Listen from this scene'
+                                                            }
+                                                        >
+                                                            {scAudioStatus === 'ready' && <Headphones size={10} />}
+                                                            <Play size={8} className="fill-current" />
+                                                        </button>
+                                                    )}
                                                 </div>
                                             </div>
                                         );
