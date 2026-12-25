@@ -1,6 +1,6 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { PIPELINE_STEP_GROUPS, VIEW_LABELS, mapLogNameToStepId, pipelineStepTitle } from '@/config';
+import { PIPELINE_STEP_GROUPS, VIEW_LABELS, mapLogNameToStepId, pipelineStepTitle, tierWork } from '@/config';
 
 const STEPS = PIPELINE_STEP_GROUPS.flatMap(({ steps }) => steps);
 /** The steps and the checks that belong to some of them. */
@@ -46,6 +46,10 @@ const CALLS: Record<string, string[]> = {
     ],
     'Text check': [
         'Writing Agent Reviewer (Attempt 1/3)',
+        'Writing Agent Repair Result (Pass 1/2, Attempt 1/3)',
+        'Slop Check (Sequence 1, Scene 1)',
+        'Slop Repair (Sequence 1, Scene 1)',
+        'Continuity Check (Sequence 1, Scene 1)',
         'Writing Agent AI Slop Gate (Sequence 1, Scene 1)',
         'Continuity Auditor Gate (Sequence 1, Scene 1)',
         'Secret Leak Check (Sequence 1, Scene 1)',
@@ -85,6 +89,15 @@ describe('the steps a story is made in', () => {
         }
         expect(mapLogNameToStepId('Autopilot Cooldown')).toBeNull();
         expect(mapLogNameToStepId(null)).toBeNull();
+    });
+
+    it('name what they make, wherever a version of it can be kept or written again', () => {
+        const checked = readdirSync('src/pipeline')
+            .map((file) => readFileSync(`src/pipeline/${file}`, 'utf8'))
+            .filter((text) => /\brunAgentWithEscalation\b/.test(text))
+            .flatMap((text) => [...text.matchAll(/tierName: '([^']+)'/g)].map(([, name]) => name));
+        expect(checked).toContain('Scene Agent');
+        for (const name of [...checked, 'Act Agent']) expect(tierWork(name), name).not.toBe('the text');
     });
 
     it('are listed in docs/STORY_STEPS.md under the same names', () => {

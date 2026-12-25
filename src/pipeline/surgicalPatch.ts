@@ -8,6 +8,7 @@ import { isAudioDramaScriptText, normalizeAudioDramaScript } from '@/domain/audi
 import {
     applySurgicalEditsDetailed,
     computeChangeRatio,
+    editSummary,
     LargeChangeError,
     SURGICAL_MAX_CHANGE_RATIO,
     type AppliedSurgicalEdit,
@@ -116,7 +117,6 @@ export async function applySurgicalEditsWithRetry(
     }: ApplySurgicalEditsWithRetryParams
 ): Promise<SurgicalEditReport> {
     const report = applySurgicalEditsDetailed(originalText, blocksText);
-    let recovered = 0;
     const retryable = report.failed.filter((edit) => edit.reason === 'needle not found');
     const nonRetryable = report.failed.filter((edit) => edit.reason !== 'needle not found');
     if (retryable.length > 0) {
@@ -143,12 +143,11 @@ export async function applySurgicalEditsWithRetry(
                 ...omitted,
                 ...nonRetryable
             ];
-            recovered = retry.applied.length;
         } catch (err) {
             console.warn(`[${logName}] Surgical retry failed:`, err);
         }
     }
-    report.summary = `Surgical edits: ${report.applied.length} applied, ${report.failed.length} failed (${recovered} recovered on retry)`;
+    report.summary = editSummary(report.applied.length, report.failed.length);
     console.log(`[${logName}] ${report.summary}`);
     return report;
 }
@@ -211,7 +210,7 @@ BEGIN SURGICAL PROSE EDIT`;
     return {
         story: { ...story, prose: { ...proseMap, [sId]: updatedProse } },
         appliedEdits: report.applied,
-        message: report.summary || `Applied prose patch to Scene ${sceneIdx + 1}.`
+        message: report.summary
     };
 }
 

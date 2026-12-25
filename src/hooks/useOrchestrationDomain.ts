@@ -338,7 +338,7 @@ export function useOrchestrationDomain(params: UseOrchestrationDomainParams) {
         setIsRebuildingRag(true);
         try {
             await syncStoryCanon(storyRef.current || story, { clearStory: true, compilePrimer: true, forcePrimerWhenEmpty: true });
-            showToast('The search covers every fact again.', 'success');
+            showToast('The search covers every fact again', 'success');
         } catch (err) {
             showToast(`The search could not be rebuilt: ${err instanceof Error ? err.message : String(err)}`, 'error');
         } finally {
@@ -442,9 +442,9 @@ export function useOrchestrationDomain(params: UseOrchestrationDomainParams) {
         try {
             const updated = await runPostSceneMemoryUpdate(getPipelineCtx(), live as never, seqIdx, sceneIdx);
             setStory(updated as Story);
-            showToast('Scene memory re-archived.', 'success');
+            showToast('The memory of this scene is up to date', 'success');
         } catch (err) {
-            showToast(`Re-archive failed: ${err instanceof Error ? err.message : String(err)}`, 'error');
+            showToast(`The memory of this scene was not updated: ${err instanceof Error ? err.message : String(err)}`, 'error');
         }
     };
 

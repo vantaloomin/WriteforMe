@@ -99,6 +99,7 @@ const DEFAULT_CONFIRM_MODAL_STATE: ConfirmModalState = {
     confirmLabel: 'Confirm',
     cancelLabel: 'Cancel',
     secondaryLabel: null,
+    isSecondaryDestructive: false,
     danger: false,
     warning: false,
     onConfirm: null,
@@ -318,6 +319,7 @@ export const useUiStore = create<UiStore>((set, get) => ({
         confirmLabel = 'Confirm',
         cancelLabel = 'Cancel',
         secondaryLabel = null,
+        isSecondaryDestructive = false,
         danger = false,
         warning = false,
         onConfirm,
@@ -332,6 +334,7 @@ export const useUiStore = create<UiStore>((set, get) => ({
                     confirmLabel,
                     cancelLabel,
                     secondaryLabel,
+                    isSecondaryDestructive,
                     danger,
                     warning,
                     onConfirm: () => {

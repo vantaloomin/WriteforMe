@@ -198,6 +198,7 @@ describe('Pipeline data capture, persistence, and downstream handoff invariants'
             beats: [],
             finalProseText: 'Mara Vance grabbed the ledger and ran.',
             rawDraft: 'Mara Vance grabbed the ledger and ran.',
+            openCritique: 'Too thin',
             targetSceneWords: 1200,
             sceneTarget: {
                 targetWords: 1200,
@@ -217,6 +218,11 @@ describe('Pipeline data capture, persistence, and downstream handoff invariants'
         const committedSeries = committed.series as { book_number?: number };
         expect(committedThreads[0]?.last_note).toContain('Ledger seized.');
         expect(committedSeries.book_number).toBe(1);
+        // A text that was kept against the checks says so on the scene.
+        expect((committed.prose as Record<string, unknown>)['0-0']).toMatchObject({
+            failed: true,
+            critique: 'Too thin'
+        });
         saveSpy.mockRestore();
     });
 

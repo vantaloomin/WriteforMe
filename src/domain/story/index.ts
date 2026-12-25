@@ -84,3 +84,5 @@ export * from './premiseGenerator';
 export * from './premiseTitles';
 export * from './setupSummary';
 export * from './nextStep';
+export { readableDraft } from './stepDraft';
+export * from './plainFindings';

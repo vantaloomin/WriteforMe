@@ -112,7 +112,7 @@ describe('runContinuousAutopilotStep: what comes next', () => {
     it('stops and asks for a concept when there is none', async () => {
         const h = makeCtx({ id: 's1' });
         expect(await step(h.ctx)).toBe(false);
-        expect(h.toasts).toEqual(['Please enter a story concept first']);
+        expect(h.toasts).toEqual(['Write an idea for the story first']);
         expect(h.setContinuousAutopilot).toHaveBeenCalledWith(false);
         expect(h.running.current).toBe(false);
         expect(initStory).not.toHaveBeenCalled();
@@ -332,7 +332,7 @@ describe('runContinuousAutopilotStep: failures and stops', () => {
         vi.mocked(generateScenes).mockRejectedValue(new Error('bad outline'));
         expect(await step(h.ctx)).toBe(false);
         expect(h.toasts).toEqual(['Autopilot stopped while planning Sequence 1: bad outline']);
-        expect(h.ctx.logPipelineError).toHaveBeenCalledWith('Autopilot Scene Planner (Sequence 1)', 'bad outline', expect.anything());
+        expect(h.ctx.logPipelineError).toHaveBeenCalledWith('Scene Agent (Sequence 1)', 'bad outline');
     });
 
     it('does nothing more once the user has stopped it', async () => {
@@ -414,7 +414,7 @@ describe('handleAutopilot: starting and stopping', () => {
     it('asks for a concept when there is none', async () => {
         const h = makeCtx({ id: 's1' });
         await handleAutopilot(h.ctx);
-        expect(h.toasts).toEqual(['Please enter a story concept first']);
+        expect(h.toasts).toEqual(['Write an idea for the story first']);
     });
 
     it('starts straight away when there is no confirm dialog', async () => {

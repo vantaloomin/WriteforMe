@@ -19,7 +19,6 @@ export function useCoverAndPortraitImages({
     imageStore,
     customImageStyles,
     loadingCover,
-    raiseAlert,
     showToast,
     requestConfirm,
     setLoadedImages,
@@ -85,11 +84,11 @@ BEGIN GENERATING IMAGE PROMPT`;
         } catch (err) {
             console.error(err);
             const msg = err instanceof Error ? err.message : String(err);
-            raiseAlert(`The cover could not be drawn: ${msg}`);
+            showToast(`The cover could not be drawn: ${msg}`, 'error', { durationMs: 0 });
         } finally {
             setLoadingCover(false);
         }
-    }, [callAI, callImageAPI, customImageStyles, imageStore, loadingCover, raiseAlert, showToast, story]);
+    }, [callAI, callImageAPI, customImageStyles, imageStore, loadingCover, showToast, story]);
 
     const updateCharacterPortrait = useCallback(
         async (
@@ -260,7 +259,7 @@ Create a waist-up, three-quarter view portrait prompt with an expression that fi
             if (!file) return;
 
             if (!file.type.startsWith('image/')) {
-                raiseAlert('That file is not a picture');
+                showToast('That file is not a picture', 'error');
                 return;
             }
 
@@ -274,15 +273,15 @@ Create a waist-up, three-quarter view portrait prompt with an expression that fi
                     event.target.value = '';
                 } catch (err) {
                     const msg = err instanceof Error ? err.message : String(err);
-                    raiseAlert(`The cover could not be saved: ${msg}`);
+                    showToast(`The cover could not be saved: ${msg}`, 'error', { durationMs: 0 });
                 }
             };
             reader.onerror = () => {
-                raiseAlert('The file could not be read');
+                showToast('The file could not be read', 'error');
             };
             reader.readAsDataURL(file);
         },
-        [imageStore, raiseAlert, showToast, story?.id]
+        [imageStore, showToast, story?.id]
     );
 
     return {

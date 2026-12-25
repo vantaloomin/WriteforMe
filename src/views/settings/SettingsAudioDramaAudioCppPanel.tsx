@@ -30,7 +30,6 @@ export function SettingsAudioDramaAudioCppPanel({
         const targetUrl = String(
             audioDramaSettings.audioCppUrl || DEFAULT_SERVICE_URLS.audioCpp
         ).replace(/\/+$/, '');
-        showToast('Checking Audio Studio Bridge & Audio.cpp...', 'info');
         try {
             const bridgeRes = await fetchWithTimeout(`${bridgeUrl}/health`, { method: 'GET' }, 3000).catch(
                 () => null
@@ -40,44 +39,20 @@ export function SettingsAudioDramaAudioCppPanel({
                 .catch(() => null);
 
             if (bridgeRes && bridgeRes.ok) {
-                const h = (await bridgeRes.json().catch(() => null)) as {
-                    gpu_vram?: { free_mb?: number; total_mb?: number };
-                    offload?: {
-                        mode?: string;
-                        disk_experts?: boolean;
-                        expert_cache_size?: number;
-                        gpu_expert_layers?: number;
-                        run_mode?: string;
-                    };
-                    perf?: { avgRealtimeX?: number | string };
-                } | null;
-                const parts = ['Bridge connected (port 5020)'];
-                if (h?.gpu_vram?.free_mb) {
-                    parts.push(`GPU ${h.gpu_vram.free_mb}/${h.gpu_vram.total_mb} MB free`);
-                }
-                if (h?.offload?.mode) {
-                    const detail = h.offload.disk_experts
-                        ? `${h.offload.mode} ${h.offload.expert_cache_size} slots`
-                        : `${h.offload.mode} ${h.offload.gpu_expert_layers}/40 GPU`;
-                    parts.push(`Wave 2: ${detail} (${h.offload.run_mode || 'streaming'})`);
-                }
-                if (h?.perf?.avgRealtimeX) {
-                    parts.push(`Avg: ${h.perf.avgRealtimeX}x realtime`);
-                }
-                showToast(parts.join(' · '), 'success');
+                showToast('The audio studio is running', 'success');
             } else if (serverRes && serverRes.ok) {
-                showToast(`Connected directly to Audio.cpp (${targetUrl})! Ready for batch waves.`, 'success');
+                showToast('The voice server is running, without the audio studio', 'success');
             } else if (serverRes) {
-                showToast('Audio.cpp server is reachable on port 8080.', 'info');
+                showToast(`The voice server answered with an error (${serverRes.status})`, 'warning');
             } else {
                 showToast(
-                    "Could not connect to Bridge (5020) or Server (8080). Start them with 'Launch EllipsisProse.bat'.",
+                    'Neither the audio studio nor the voice server is running. “Launch EllipsisProse.bat” starts both',
                     'warning'
                 );
             }
         } catch (err: unknown) {
             const msg = err instanceof Error ? err.message : String(err);
-            showToast(`Connection test failed: ${msg}`, 'error');
+            showToast(`The connection could not be tested: ${msg}`, 'error');
         }
     };
 
@@ -85,13 +60,13 @@ export function SettingsAudioDramaAudioCppPanel({
         try {
             if (studioCacheStore) {
                 await studioCacheStore.clearAllRenders();
-                showToast('Cleared Audio Drama Studio render cache.', 'success');
+                showToast('Stored audio deleted', 'success');
             } else {
-                showToast('Cache store not initialized.', 'warning');
+                showToast('There is no stored audio', 'warning');
             }
         } catch (cErr: unknown) {
             const msg = cErr instanceof Error ? cErr.message : String(cErr);
-            showToast(`Could not clear cache: ${msg}`, 'error');
+            showToast(`The stored audio could not be deleted: ${msg}`, 'error');
         }
     };
 

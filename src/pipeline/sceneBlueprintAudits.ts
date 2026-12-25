@@ -16,6 +16,7 @@ import {
     type PipelineRuntimeContext,
     type PipelineStory
 } from './context';
+import { reportRenames } from './continuityBannedEntityRepair';
 import { repairBannedEntitiesWithAI } from './continuityPipeline';
 
 export interface SceneUpstreamPlaceAuditInput {
@@ -94,12 +95,7 @@ export async function auditSceneUpstreamPlaceNames(
                         exit_hook: cascadeVal(sc.exit_hook) as string,
                         characters_present: cascadeVal(sc.characters_present) as string[]
                     }));
-                    ctx.showToast(
-                        `Upstream Place Audit renamed: ${Object.keys(renameMap)
-                            .map((k) => `${k} â†’ ${renameMap[k]}`)
-                            .join(', ')}`,
-                        'info'
-                    );
+                    reportRenames(ctx, renameMap);
                 }
             }
         } catch (seqPlaceAuditErr) {

@@ -416,7 +416,7 @@ export function DashboardSeriesPanel({
                                         onClick={() =>
                                             requestConfirm({
                                                 title: 'Remove this series thread?',
-                                                message: `"${t.title}" will no longer be tracked or planned into later books.`,
+                                                message: `“${t.title}” is no longer followed or planned into later books.`,
                                                 confirmLabel: 'Remove',
                                                 danger: true,
                                                 onConfirm: () =>

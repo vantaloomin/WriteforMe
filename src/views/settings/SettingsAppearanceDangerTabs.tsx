@@ -16,6 +16,7 @@ import {
     READER_TEXT_SIZE_LABEL,
     UI_SCALE,
     UI_SCALE_LABEL,
+    VIEW_LABELS,
     maxUiScaleForWidth
 } from '@/config';
 import { loadAtkinson, loadOpenDyslexic } from '@/services/fonts';
@@ -177,7 +178,7 @@ export const SettingsAppearanceTab: React.FC<SettingsAppearanceTabProps> = ({
                     <button
                         onClick={() => {
                             if (!newStyleName.trim() || !newStyleDesc.trim()) {
-                                alert('Please enter both style name and description.');
+                                showToast('A style needs a name and a description', 'warning');
                                 return;
                             }
                             const id = `custom_${Date.now()}`;
@@ -186,7 +187,7 @@ export const SettingsAppearanceTab: React.FC<SettingsAppearanceTabProps> = ({
                             setStory((prev) => ({ ...prev, imageStyle: id }));
                             setNewStyleName('');
                             setNewStyleDesc('');
-                            showToast(`Custom image style "${newStyle.name}" added!`);
+                            showToast(`“${newStyle.name}” added`);
                         }}
                         className="w-full bg-btn hover:bg-btn-hover text-btn-ink text-xs py-2 rounded-xl font-bold flex justify-center items-center gap-1 transition-all shadow-sm active:scale-95"
                     >
@@ -213,7 +214,7 @@ export const SettingsAppearanceTab: React.FC<SettingsAppearanceTabProps> = ({
                                                 if (story.imageStyle === s.id) {
                                                     setStory((prev) => ({ ...prev, imageStyle: 'none' }));
                                                 }
-                                                showToast(`Custom image style "${s.name}" deleted.`, 'info');
+                                                showToast(`“${s.name}” deleted`, 'info');
                                             }}
                                             className="text-ink-400 hover:text-blush-600 p-0.5 rounded transition-colors shrink-0"
                                         >
@@ -267,13 +268,9 @@ export const SettingsDangerTab: React.FC<SettingsDangerTabProps> = ({
                 <div className="bg-surface border border-edge rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
                         <h4 className="text-sm font-bold text-ink-900 font-serif">
-                            Reset Current Story Stage (Rollback)
+                            Reset this story
                         </h4>
-                        <p className="text-xs text-ink-500 mt-1">
-                            Roll back &ldquo;{story.title || 'Untitled Story'}&rdquo; by deleting generated scene TTS
-                            audio, prose, scenes, sequences, or acts along with their downstream data, while preserving
-                            your initial concept, starting cast, and processed document uploads.
-                        </p>
+                        <p className="text-xs text-ink-500 mt-1">{story.title || 'Untitled Story'}</p>
                     </div>
                     <div className="self-start sm:self-auto shrink-0">
                         <StoryResetDropdown
@@ -288,12 +285,10 @@ export const SettingsDangerTab: React.FC<SettingsDangerTabProps> = ({
                 <div className="bg-blush-tint border border-blush-edge rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
                         <h4 className="text-sm font-bold text-blush-900 font-serif">
-                            Factory Reset &amp; Erase All Stories
+                            Delete all stories
                         </h4>
                         <p className="text-xs text-blush-700 mt-1">
-                            Permanently erase ALL stories in your library, story bible, cast, lore, generated prose,
-                            covers, and local storage. This resets the entire application to factory defaults and cannot
-                            be undone.
+                            Every story on the {VIEW_LABELS.library}, with its pictures and audio. Your settings stay.
                         </p>
                     </div>
                     <button
@@ -301,7 +296,7 @@ export const SettingsDangerTab: React.FC<SettingsDangerTabProps> = ({
                         className="px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold transition-all shadow-sm active:scale-95 flex items-center gap-1.5 whitespace-nowrap self-start sm:self-auto shrink-0"
                     >
                         <Trash2 size={14} />
-                        Erase All App Data
+                        Delete all stories
                     </button>
                 </div>
             </div>

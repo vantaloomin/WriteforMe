@@ -41,12 +41,12 @@ export interface UseStoryTransferParams<TStory extends TransferStory = TransferS
         message: string;
         confirmLabel?: string;
         cancelLabel?: string;
+        secondaryLabel?: string;
+        isSecondaryDestructive?: boolean;
         danger?: boolean;
-    }) => Promise<boolean>;
+    }) => Promise<boolean | 'secondary'>;
     enterReaderMode: (seqIdx: number, sceneIdx: number) => void;
     playSceneAudio: (seqIdx: number, sceneIdx: number, options: { autoplay: boolean; follow: boolean }) => unknown;
-    /** Blocking message for a failed JSON export. Defaults to `window.alert`. */
-    notifyAlert?: (message: string) => void;
     /** Delay before audio starts after entering the reader from the import toast. */
     listenDelayMs?: number;
 }
@@ -63,6 +63,8 @@ export interface UseStoryTransferResult {
 
 const errorMessage = (err: unknown): string => (err instanceof Error ? err.message : String(err));
 
+const sceneWords = (count: number): string => (count === 1 ? '1 scene' : `${count} scenes`);
+
 export function useStoryTransfer<TStory extends TransferStory = TransferStory>({
     story,
     storyRef,
@@ -78,16 +80,13 @@ export function useStoryTransfer<TStory extends TransferStory = TransferStory>({
     requestConfirm,
     enterReaderMode,
     playSceneAudio,
-    notifyAlert,
     listenDelayMs = 120
 }: UseStoryTransferParams<TStory>): UseStoryTransferResult {
     const handleExport = (): void => {
         try {
             exportStoryJson(story);
         } catch (err) {
-            const message = 'Export failed: ' + errorMessage(err);
-            if (notifyAlert) notifyAlert(message);
-            else window.alert(message);
+            showToast('Nothing was exported: ' + errorMessage(err), 'error');
         }
     };
 
@@ -95,33 +94,33 @@ export function useStoryTransfer<TStory extends TransferStory = TransferStory>({
         try {
             const result = exportAudioDramaTxt(story as ExportableStory);
             if (result.sceneCount === 0) {
-                showToast('No drafted scenes found to export yet.', 'info');
+                showToast('No scene is written yet', 'info');
                 return;
             }
-            showToast(`Exported full audio drama script (${result.sceneCount} scenes).`, 'success');
+            showToast(`Script saved: ${sceneWords(result.sceneCount)}`, 'success');
         } catch (err) {
             console.error('Audio drama export error:', err);
-            showToast('Export failed: ' + errorMessage(err), 'error');
+            showToast('Nothing was exported: ' + errorMessage(err), 'error');
         }
     };
 
     const handleExportMarkdown = (): void => {
         try {
             const result = exportStoryMarkdown(story as Parameters<typeof exportStoryMarkdown>[0]);
-            if (result.sceneCount === 0) showToast('No written scenes to export yet.', 'info');
-            else showToast(`Exported ${result.sceneCount} scenes as Markdown.`, 'success');
+            if (result.sceneCount === 0) showToast('No scene is written yet', 'info');
+            else showToast(`Text saved: ${sceneWords(result.sceneCount)}`, 'success');
         } catch (err) {
-            showToast('Export failed: ' + errorMessage(err), 'error');
+            showToast('Nothing was exported: ' + errorMessage(err), 'error');
         }
     };
 
     const handleExportPdf = (): void => {
         try {
             const result = printStory(story as Parameters<typeof printStory>[0]);
-            if (result.sceneCount === 0) showToast('No written scenes to print yet.', 'info');
-            else showToast('Choose "Save as PDF" in the print window to make the PDF.', 'info');
+            if (result.sceneCount === 0) showToast('No scene is written yet', 'info');
+            else showToast('Choose “Save as PDF” in the print window', 'info');
         } catch (err) {
-            showToast('Print failed: ' + errorMessage(err), 'error');
+            showToast('Nothing was printed: ' + errorMessage(err), 'error');
         }
     };
 
@@ -135,7 +134,7 @@ export function useStoryTransfer<TStory extends TransferStory = TransferStory>({
                 return;
             }
             console.error(e);
-            showToast('Export failed: ' + msg, 'error');
+            showToast('Nothing was exported: ' + msg, 'error');
         }
     };
 
@@ -145,14 +144,17 @@ export function useStoryTransfer<TStory extends TransferStory = TransferStory>({
         try {
             const payload = await parseStoryImportFile(file);
             const result = await persistImportedStory(payload, {
-                confirmOverwrite: ({ existingStoryId }) =>
-                    requestConfirm({
-                        title: 'Story Already Exists',
-                        message: `A story with ID "${existingStoryId}" already exists. Do you want to overwrite it, or import it as a new copy?`,
-                        confirmLabel: 'Overwrite',
-                        cancelLabel: 'Import as Copy',
-                        danger: true
-                    }),
+                confirmOverwrite: async ({ mergedStory }) => {
+                    const choice = await requestConfirm({
+                        title: `“${String(mergedStory.title || 'Untitled')}” is already on the Bookshelf`,
+                        message: 'Replacing it deletes the audio it has here. History keeps the text it has now.',
+                        confirmLabel: 'Import a copy',
+                        secondaryLabel: 'Replace it',
+                        isSecondaryDestructive: true
+                    });
+                    if (choice === 'secondary') return 'replace';
+                    return choice ? 'copy' : 'cancel';
+                },
                 storyStore,
                 imageStore,
                 audioStore,
@@ -160,6 +162,8 @@ export function useStoryTransfer<TStory extends TransferStory = TransferStory>({
                     await refreshAvailableSceneAudio(newId);
                 }
             });
+
+            if (!result) return;
 
             // Make the imported story the open one.
             const importedStory = result.story as TStory;

@@ -38,7 +38,7 @@ const isStopped = (ctx: PipelineRuntimeContext): boolean =>
 export async function runContinuousAutopilotStep(ctx: PipelineRuntimeContext): Promise<boolean> {
     const story = ctx.getStory();
     if (!asString(story?.concept)) {
-        return endAutopilotRun(ctx, 'Please enter a story concept first', { type: 'warning' });
+        return endAutopilotRun(ctx, 'Write an idea for the story first', { type: 'warning' });
     }
     const missingKey = serviceMissingKey();
     if (missingKey) {
@@ -129,7 +129,7 @@ async function runOutlineStep(ctx: PipelineRuntimeContext, step: OutlineStep): P
         console.error(`[Autopilot] Failed ${step.where}:`, err);
         return stopAutopilotOnError(ctx, step.where, err);
     }
-    return coolDown(ctx, 2000, `Inter-step delay ${step.where}`);
+    return coolDown(ctx, 2000);
 }
 
 /** An outline that lost sequences gets blank ones back, so every part of the form is written. */
@@ -179,7 +179,7 @@ async function writeNextScene(
         sequenceActs: sequences.map((sq) => asRecord(sq).parent_act as number | string | undefined)
     });
     if (checkpoint && !isStopped(ctx)) return endAutopilotRun(ctx, checkpoint, { type: 'info' });
-    return coolDown(ctx, 3000, `Inter-step delay after drafting Scene ${seqIdx + 1}.${sceneIdx + 1}`);
+    return coolDown(ctx, 3000);
 }
 
 /** Whether the author wants the finished story checked, which is the setting's default. */

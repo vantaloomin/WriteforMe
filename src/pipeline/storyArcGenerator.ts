@@ -35,7 +35,7 @@ export async function generateStoryArc(
 ): Promise<PipelineStory | undefined> {
     const storyToUse = currentStory || ctx.getStory();
     if (!asString(storyToUse.concept)) {
-        ctx.showToast('Please initialize or enter a concept first.', 'warning');
+        ctx.showToast('Write what the story is about first', 'warning', { goTo: 'dashboard' });
         return undefined;
     }
 
@@ -44,7 +44,7 @@ export async function generateStoryArc(
         mode: 'novel',
         phase: 1,
         elementType: 'arc',
-        title: 'Story Arc & Thematic Thesis',
+        title: 'Story arc',
         startedAt: Date.now()
     });
     ctx.setLoadingStep('Planning the story arc');

@@ -4,7 +4,6 @@
  * structural output (acts, sequences, scenes) with re-review after each patch.
  */
 
-import { RETRY_LIMITS } from '@/config';
 import {
     extractReviewStatus,
     parseIssuesFromReview,
@@ -12,9 +11,11 @@ import {
     type ReviewIssueItem,
     type ValidationContext
 } from '@/domain/validation';
+import { isModelStop } from '@/services/llm';
 import { PROMPTS } from '@/prompts';
 import { extractErrorMessage, type PipelineRuntimeContext } from './context';
 import { clearFeedbackForTier } from './escalationAcceptance';
+import { tryLog } from './escalationLog';
 import { applySurgicalEditsWithRetry } from './surgicalPatch';
 import type { EscalationCharacterBrief, SurgicalLoopOutcome } from './escalationTypes';
 
@@ -69,6 +70,7 @@ export async function runStructuralSurgicalLoop<TParsed>(args: {
 
     while (innerPass <= 2) {
         console.groupCollapsed(`Pass ${innerPass}/2`);
+        const log = tryLog({ ctx, tierName, attempt, chunkPrefix, pass: innerPass });
         ctx.setLoadingStep('Fixing what the check found');
         let issuesText = innerIssues
             .map(
@@ -113,14 +115,6 @@ ${innerCritique ? `\n<critique_analysis>\n${innerCritique}\n</critique_analysis>
                 modelSize: 'review'
             });
             const patchedOutput = surgicalReport.text;
-            ctx.showToast(
-                surgicalReport.summary,
-                surgicalReport.failed.length
-                    ? 'warning'
-                    : surgicalReport.applied.length
-                      ? 'success'
-                      : 'info'
-            );
             if (patchedOutput && patchedOutput !== currentDraft) {
                 let innerParsed: TParsed;
                 try {
@@ -128,23 +122,11 @@ ${innerCritique ? `\n<critique_analysis>\n${innerCritique}\n</critique_analysis>
                     if (!innerParsed) throw new Error('Parser returned null.');
                     outLastParsedData = innerParsed;
                 } catch (parseError) {
-                    const msg = extractErrorMessage(parseError);
                     console.error(
                         `Surgical edit produced unparseable output for ${tierName}:`,
                         parseError
                     );
-                    ctx.logPipelineError(
-                        `Surgical Editor (${tierName}) (Pass ${innerPass}/2, Attempt ${attempt}/3)`,
-                        `Surgical edit produced unparseable output: ${msg}`,
-                        parseError instanceof Error ? parseError.stack || msg : msg,
-                        {
-                            attempt,
-                            maxAttempts: RETRY_LIMITS.escalationMaxAttempts,
-                            tierName,
-                            actionTaken:
-                                'Aborting structural surgical loop and escalating attempt'
-                        }
-                    );
+                    log.broke('Repair Result', 'The repaired version was not in the form the app reads.', patchedOutput);
                     console.groupEnd();
                     break;
                 }
@@ -188,23 +170,10 @@ ${innerCritique ? `\n<critique_analysis>\n${innerCritique}\n</critique_analysis>
                 await spawnBriefs(reviewResultVal.briefs || []);
 
                 if (reviewStatusVal.trim().toUpperCase() === 'PASS') {
-                    ctx.showToast(`${tierName} passed review after surgical edits!`);
                     console.log(
                         `[Pipeline - ${tierName}${chunkPrefix}] PASS after surgical edit on inner pass ${innerPass}`
                     );
-                    ctx.logPipelineValidation(
-                        `Surgical Editor (${tierName}) (Pass ${innerPass}/2, Attempt ${attempt}/3)`,
-                        true,
-                        'Structural surgical edits successfully resolved issues and passed review.',
-                        null,
-                        {
-                            attempt,
-                            maxAttempts: RETRY_LIMITS.escalationMaxAttempts,
-                            tierName,
-                            type: 'surgical_repair',
-                            actionTaken: 'Advancing to next pipeline step'
-                        }
-                    );
+                    log.passed('Repair Result', 'Repaired, and it passed the review.');
                     clearFeedbackForTier(ctx, tierName);
                     console.groupEnd();
                     console.groupEnd();
@@ -219,25 +188,11 @@ ${innerCritique ? `\n<critique_analysis>\n${innerCritique}\n</critique_analysis>
                 currentDraft = patchedOutput;
                 outLastGenOutput = patchedOutput;
 
-                ctx.logPipelineValidation(
-                    `Surgical Editor (${tierName}) (Pass ${innerPass}/2, Attempt ${attempt}/3)`,
-                    false,
+                log.failed(
+                    'Repair Result',
                     innerIssues.map((i) => i.description || String(i)),
-                    null,
-                    {
-                        attempt,
-                        maxAttempts: RETRY_LIMITS.escalationMaxAttempts,
-                        tierName,
-                        type: 'surgical_repair',
-                        actionTaken:
-                            innerPass < 2
-                                ? 'Attempting inner structural pass 2/2'
-                                : attempt < 3
-                                  ? `Surgical passes exhausted. Retrying generation (Attempt ${attempt + 1}/3)`
-                                  : 'Surgical passes exhausted. Escalating to intervention/fallback',
-                        errors: innerIssues.map((i) => i.description || String(i)),
-                        errorDetails: innerCritique
-                    }
+                    innerPass < 2 ? 'It went back once more.' : log.nextTry,
+                    innerCritique
                 );
 
                 if (
@@ -252,43 +207,18 @@ ${innerCritique ? `\n<critique_analysis>\n${innerCritique}\n</critique_analysis>
                     break;
                 }
             } else {
-                ctx.showToast(
-                    `Surgical Editor: No patches matched for ${tierName} in pass ${innerPass}.`,
-                    'warning'
-                );
-                ctx.logPipelineValidation(
-                    `Surgical Editor (${tierName}) (Pass ${innerPass}/2, Attempt ${attempt}/3)`,
-                    false,
-                    'No structural patch matches could be applied.',
-                    null,
-                    {
-                        attempt,
-                        maxAttempts: RETRY_LIMITS.escalationMaxAttempts,
-                        tierName,
-                        type: 'surgical_repair',
-                        actionTaken: 'Aborting surgical passes for this attempt.'
-                    }
-                );
+                log.failed('Repair Result', ['No repair fitted the text.']);
                 console.groupEnd();
                 break;
             }
         } catch (surgicalError) {
+            if (isModelStop(surgicalError)) throw surgicalError;
             const msg = extractErrorMessage(surgicalError);
             console.error(
                 `Surgical editor failed for ${tierName} in inner pass ${innerPass}:`,
                 surgicalError
             );
-            ctx.logPipelineError(
-                `Surgical Editor (${tierName}) (Pass ${innerPass}/2, Attempt ${attempt}/3)`,
-                `Structural surgical editor error: ${msg}`,
-                surgicalError instanceof Error ? surgicalError.stack || msg : msg,
-                {
-                    attempt,
-                    maxAttempts: RETRY_LIMITS.escalationMaxAttempts,
-                    tierName,
-                    actionTaken: 'Aborting surgical loop for this attempt'
-                }
-            );
+            log.broke('Repair Result', msg);
             console.groupEnd();
             break;
         }

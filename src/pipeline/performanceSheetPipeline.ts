@@ -133,7 +133,7 @@ export async function handleTagScenePerformance(
     const rec = asOptionalRecord(entry);
     const proseText = typeof entry === 'string' ? entry : asString(rec?.final || rec?.draft);
     if (!proseText || proseText.trim().length < 80) {
-        ctx.showToast('Write the scene first, then direct its voices.', 'info');
+        ctx.showToast('Write the scene first, then direct its voices', 'info');
         return;
     }
 
@@ -142,7 +142,7 @@ export async function handleTagScenePerformance(
     try {
         const result = await tagScenePerformance(ctx, { proseText, story: liveStory, seq, s });
         if (!result) {
-            ctx.showToast('This scene has no spoken lines to cast.', 'info');
+            ctx.showToast('This scene has no spoken lines to cast', 'info');
             return;
         }
         const updated = ctx.setStory((prev) => ({
@@ -165,7 +165,7 @@ export async function handleTagScenePerformance(
         );
     } catch (err) {
         if (!isModelStop(err)) {
-            ctx.showToast(`Casting the lines failed: ${extractErrorMessage(err)}`, 'error');
+            ctx.showToast(`The lines were not cast: ${extractErrorMessage(err)}`, 'error');
         }
     } finally {
         ctx.setIsDirectingVoices?.(false);

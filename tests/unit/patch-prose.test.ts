@@ -34,7 +34,7 @@ describe('Patch Prose', () => {
         expect(entry()).toMatchObject({ before_edits: text, memory_stale: true });
         expect(getStorySnapshot().title).toBe('The Salt Clock');
         expect(useUiStore.getState().isShowingSceneEdits).toBe(true);
-        expect(keepPoint.mock.calls[0][3]).toBe('Before patching Scene 1.1');
+        expect(keepPoint.mock.calls[0][3]).toBe('Before fitting scene 1.1 to its new plan');
         const toast = toasts.at(-1)!;
         expect(toast.message).toBe('Scene 1.1 updated: 1 change');
 

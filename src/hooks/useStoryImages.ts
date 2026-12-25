@@ -5,7 +5,7 @@
  * useSceneImages; owns IndexedDB hydration (`ImageStore`) and the load effects.
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ImageStore } from '@/services/storage';
 import type {
     LoadedImagesMap,
@@ -33,7 +33,6 @@ export function useStoryImages({
     callAI,
     showToast,
     requestConfirm,
-    notifyAlert,
     imageStoreInstance
 }: UseStoryImagesParams): UseStoryImagesResult {
     const imageStore = useMemo(
@@ -43,19 +42,6 @@ export function useStoryImages({
     if (typeof window !== 'undefined') {
         (window as unknown as { imageStore?: ImageStore }).imageStore = imageStore;
     }
-
-    const raiseAlert = useCallback(
-        (msg: string): void => {
-            if (typeof notifyAlert === 'function') {
-                notifyAlert(msg);
-            } else if (typeof window !== 'undefined' && typeof window.alert === 'function') {
-                window.alert(msg);
-            } else {
-                showToast(msg, 'error');
-            }
-        },
-        [notifyAlert, showToast]
-    );
 
     // Provider/model/ComfyUI settings and their persistence live in useImageApiSettings.
     const imageSettings = useImageApiSettings();
@@ -155,7 +141,7 @@ export function useStoryImages({
             .catch((err: unknown) => {
                 const msg = err instanceof Error ? err.message : String(err);
                 if (!cancelled) {
-                    showToastRef.current(`Failed to load character portraits: ${msg}`, 'error');
+                    showToastRef.current(`The portraits could not be loaded: ${msg}`, 'error');
                 }
             });
         return () => {
@@ -249,7 +235,6 @@ export function useStoryImages({
         imageStore,
         customImageStyles,
         loadingCover,
-        raiseAlert,
         showToast,
         requestConfirm,
         setLoadedImages,
@@ -267,8 +252,7 @@ export function useStoryImages({
             callImageAPI,
             imageStore,
             customImageStyles,
-            raiseAlert,
-            showToast,
+                showToast,
             requestConfirm,
             setLoadedImages,
             setLoadingImages

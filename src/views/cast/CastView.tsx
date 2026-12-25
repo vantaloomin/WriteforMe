@@ -156,7 +156,7 @@ export function CastView({
             } else if (field === 'reference_text') {
                 const cleanedRef = sanitizeVoiceReferenceText(String(newValue || '').trim());
                 if (!cleanedRef) {
-                    showToast('Reference text cannot be empty', 'warning');
+                    showToast('The sample needs some text', 'warning');
                     return null;
                 }
                 targetChar.reference_text = cleanedRef;
@@ -164,7 +164,7 @@ export function CastView({
             } else if (field === 'voice_seed') {
                 const parsed = parseInt(String(newValue || '').replace(/[^0-9]/g, ''), 10);
                 if (!Number.isFinite(parsed) || parsed <= 0) {
-                    showToast('Please enter a valid positive integer seed', 'warning');
+                    showToast('The seed is a whole number above 0', 'warning');
                     return null;
                 }
                 targetChar.voice_seed = parsed;
@@ -321,10 +321,7 @@ export function CastView({
                     ...prev,
                     cast: [...(prev.cast || []), newChar]
                 }));
-                showToast(
-                    `Added character "${name}" (${resolvedCorner.replace(/_/g, ' ')})`,
-                    'success'
-                );
+                showToast(`“${name}” added`, 'success');
             }
         });
     };

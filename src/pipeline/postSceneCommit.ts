@@ -61,7 +61,7 @@ import {
     type PipelineRuntimeContext,
     type PipelineStory
 } from './context';
-import { cascadeStringFields, getAuditFn, repairBannedEntitiesWithAI } from './continuityBannedEntityRepair';
+import { cascadeStringFields, getAuditFn, repairBannedEntitiesWithAI, reportRenames } from './continuityBannedEntityRepair';
 import { applyCanonConflictGate, resolveEntityRef, resolvePlaceEntityRef } from './postSceneCanonGate';
 import {
     extractPostSceneMemoryDeltas,
@@ -222,12 +222,7 @@ export async function runPostSceneMemoryUpdate(
                                 [sId]: { ...asRecord(proseMap[sId]), final: repairedProse, draft: repairedProse }
                             };
                         }
-                        ctx.showToast(
-                            `Upstream Name Audit: Renamed ${Object.keys(renameMap)
-                                .map((k) => `${k} → ${renameMap[k]}`)
-                                .join(', ')}`,
-                            'info'
-                        );
+                        reportRenames(ctx, renameMap);
                     }
                 }
             } catch (auditErr) {
@@ -428,7 +423,7 @@ export async function runPostSceneMemoryUpdate(
                 }
             );
             seriesResult.serialNotes.forEach((n) => ctx.showToast?.(n, 'info'));
-            seriesResult.openedThreads.forEach((t) => ctx.showToast?.(`Series thread opened: ${t.title}`, 'info'));
+            seriesResult.openedThreads.forEach((t) => ctx.showToast?.(`New series thread: ${t.title}`, 'info'));
             seriesResult.newViolations.forEach((v) => ctx.showToast?.(describeViolation(v), 'warning'));
             resultStory = { ...resultStory, ...seriesResult.patch } as PipelineStory;
         }
@@ -450,11 +445,11 @@ export async function runPostSceneMemoryUpdate(
         if (diagnostics.length > 0) {
             console.warn(`[postSceneCommit] Scene ${sceneCoord} diagnostics:`, diagnostics);
             ctx.logPipelineValidation?.(
-                'Post-Scene Memory Diagnostics',
+                'Archivist Notes',
                 true,
-                diagnostics.slice(0, 6).join(' | '),
+                diagnostics.slice(0, 6),
                 null,
-                { tierName: 'Archivist', type: 'memory_diagnostics', actionTaken: `${diagnostics.length} note(s)` }
+                { tierName: 'Archivist' }
             );
         }
 

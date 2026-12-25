@@ -219,7 +219,7 @@ describe('StoryBoardView', () => {
             'New Sequence'
         );
         expect(spies.showToast).toHaveBeenCalledWith(
-            'Added Seq 2',
+            'Sequence 2 added',
             'info',
             expect.objectContaining({ actionLabel: 'Undo' })
         );
@@ -237,7 +237,7 @@ describe('StoryBoardView', () => {
         click(document.querySelector('[data-testid="board-seq"]'));
         click(document.querySelector('[data-testid="beat-remove"]'));
         expect(spies.requestConfirm).toHaveBeenCalledWith(
-            expect.objectContaining({ title: 'Remove Seq 1 and its 2 scenes?' })
+            expect.objectContaining({ title: 'Remove Sequence 1?' })
         );
         act(() => spies.requestConfirm.mock.calls[0][0].onConfirm());
         const shrunk = spies.setStory.mock.calls[3][0](story);

@@ -9,6 +9,7 @@ import { pipelineStepTitle } from '@/config';
 import { PROVIDER_NAMES, type ProviderId } from '@/types/providers';
 import { formatElapsed } from '@/utils/elapsed';
 import { costOfLogEntry, formatCallCost } from './callCost';
+import { plainFindings } from './plainFindings';
 import type { VerboseLogEntry, VerboseLogRetryError } from './logFormatter';
 import { usagePartsOf } from './usageSummary';
 
@@ -89,7 +90,7 @@ const plainSummary = (summary: string | undefined): string =>
 
 /** What a check found or a broken step reported, one text per finding. */
 function findingsOf(entry: LogViewEntry): string[] {
-    const listed = (entry.errors || []).map(logErrorText).filter(Boolean);
+    const listed = plainFindings((entry.errors || []).map(logErrorText).filter(Boolean));
     if (listed.length > 0) return listed;
     return [entry.prompt || plainSummary(entry.validationSummary)].filter(Boolean);
 }

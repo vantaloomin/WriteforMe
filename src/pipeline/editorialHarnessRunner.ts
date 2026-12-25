@@ -51,7 +51,7 @@ export async function runAutonomousEditorialHarness(
     const baseStory = storyOverride || ctx.getStory();
     const allDrafted = getDraftedStoryScenesList(baseStory as unknown as EditorialStoryInput);
     if (allDrafted.length === 0) {
-        ctx.showToast('Write a scene before you polish.', 'warning', { goTo: 'writer' });
+        ctx.showToast('Write a scene before you polish', 'warning', { goTo: 'writer' });
         return null;
     }
 

@@ -88,7 +88,7 @@ export function ReaderAudioErrorCard({
                                                 updateAudioDramaSetting('pipelineTier', 1);
                                             if (setTtsError) setTtsError(null);
                                             if (showToast)
-                                                showToast('Switched to Kokoro neural voice', 'info');
+                                                showToast('Kokoro reads from here on', 'info');
                                             if (playSceneAudio)
                                                 playSceneAudio(playingSeq, playingScIdx, {
                                                     autoplay: true
@@ -110,7 +110,7 @@ export function ReaderAudioErrorCard({
                                                 updateAudioDramaSetting('pipelineTier', 0);
                                             if (setTtsError) setTtsError(null);
                                             if (showToast)
-                                                showToast('Switched to device native voice', 'info');
+                                                showToast('The voice of this device reads from here on', 'info');
                                             if (playSceneAudio)
                                                 playSceneAudio(playingSeq, playingScIdx, {
                                                     autoplay: true

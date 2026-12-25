@@ -63,6 +63,12 @@ export interface VoiceDirectorEditReport {
     summary: string;
 }
 
+/** How a set of edits went, for the log and for what a change did. */
+export function editSummary(applied: number, failed: number, what = 'change'): string {
+    const made = applied === 0 ? `No ${what} made` : `${applied} ${what}${applied === 1 ? '' : 's'} made`;
+    return failed > 0 ? `${made}, ${failed} did not fit the text` : made;
+}
+
 export const SURGICAL_MAX_CHANGE_RATIO = 0.6;
 
 /** An edit held back because it would replace most of the scene. */

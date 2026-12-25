@@ -34,7 +34,6 @@ describe('the illustration of a scene', () => {
             callImageAPI: calls.callImageAPI,
             imageStore: { saveImage: calls.saveImage },
             customImageStyles: [],
-            raiseAlert: vi.fn(),
             showToast: calls.showToast,
             requestConfirm: vi.fn(),
             setLoadedImages: vi.fn(),

@@ -6,6 +6,7 @@
 
 import { useRef, useState } from 'react';
 import { ChoiceBar } from '@/components/common/ChoiceBar';
+import { Findings } from '@/components/common/Findings';
 import { READER_ICON_BUTTON, ReaderDialog } from '@/components/common/ReaderDialog';
 import { Copy, Download } from '@/components/icons';
 import { pipelineStepTitle } from '@/config';
@@ -20,7 +21,6 @@ import {
     logStatus,
     logTabs,
     logTime,
-    type LogProblem,
     type LogTab,
     type LogViewEntry
 } from '@/domain/story';
@@ -43,26 +43,6 @@ const DETAILS: LogTab = { id: 'details', label: 'Details', parts: [] };
 
 /** Many steps answer in tags or JSON, which only line up in a fixed-width font. */
 const isMarkup = (text: string): boolean => /^\s*(?:[[{<]|```)/.test(text);
-
-function Problem({ problem, failed }: { problem: LogProblem; failed: boolean }) {
-    const [first, ...more] = problem.reasons;
-    return (
-        <div
-            className={`rounded-xl px-4 py-3 text-sm space-y-2 break-words ${failed ? 'bg-blush-tint text-blush-900' : 'bg-inset text-ink-900'}`}
-        >
-            {more.length > 0 ? (
-                <ul className="list-disc pl-4 space-y-1 font-bold">
-                    {problem.reasons.map((reason, i) => (
-                        <li key={i}>{reason}</li>
-                    ))}
-                </ul>
-            ) : (
-                <p className="font-bold whitespace-pre-wrap">{first}</p>
-            )}
-            {problem.next && <p>{problem.next}</p>}
-        </div>
-    );
-}
 
 export function LogDetailModal({ entry, ...rest }: LogDetailModalProps) {
     return entry ? <LogEntryReader entry={entry} {...rest} /> : null;
@@ -153,7 +133,7 @@ function LogEntryReader({ entry, showToast, ...dialog }: LogDetailModalProps & {
             }
         >
             <div ref={bodyRef} className="flex-1 min-w-0 overflow-y-auto px-4 md:px-6 py-4 space-y-4">
-                {problem && <Problem problem={problem} failed={logEntryFailed(entry)} />}
+                {problem && <Findings {...problem} failed={logEntryFailed(entry)} />}
                 {tab.id === 'details' && (!problem || hasTabs) && (
                     <dl className="grid grid-cols-1 md:grid-cols-[10rem_minmax(0,1fr)] gap-x-4 md:gap-y-2 text-sm">
                         {facts.map(({ label, value }, i) => (

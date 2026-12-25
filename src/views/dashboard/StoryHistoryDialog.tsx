@@ -92,7 +92,7 @@ export function StoryHistoryDialog({
             showToast(`Restored the version from ${restorePointAge(point.timestamp, Date.now())}`, 'success');
             onClose();
         } catch (err) {
-            showToast(`Restore failed: ${err instanceof Error ? err.message : String(err)}`, 'error');
+            showToast(`The version was not restored: ${err instanceof Error ? err.message : String(err)}`, 'error');
         } finally {
             setConfirmId(null);
             setBusy(false);

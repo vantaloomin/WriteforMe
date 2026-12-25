@@ -29,11 +29,11 @@ import {
     asOptionalRecord,
     asRecord,
     asString,
-    extractErrorMessage,
     type PipelineRuntimeContext,
     type PipelineStory
 } from './context';
 import { handleTagScenePerformance } from './performanceSheetPipeline';
+import { reportStepFailure } from './stepNotices';
 
 export interface VoiceDirectorPassParams {
     proseText?: string;
@@ -262,10 +262,7 @@ export async function handleDirectSceneVoices(
             ? existingEntry
             : asString(existingRec?.final || existingRec?.prose || existingRec?.draft);
     if (!scriptText || scriptText.trim().length < 80) {
-        ctx.showToast(
-            'Draft the audio drama scene script first before directing voices.',
-            'info'
-        );
+        ctx.showToast('Write the scene first, then direct its voices', 'info');
         return;
     }
 
@@ -317,19 +314,12 @@ export async function handleDirectSceneVoices(
                     console.warn('[Direct Voices] Failed saving updated script:', saveErr);
                 }
             }
-            ctx.showToast(
-                `Directed ${dirRes.appliedCount} character turn(s) — Score ${dirRes.beforeAudit?.score ?? '?'} -> ${dirRes.afterAudit?.score ?? '?'}`,
-                'success'
-            );
+            ctx.showToast(dirRes.summary || 'Performance notes added', 'success');
         } else {
-            ctx.showToast(
-                `Voice Director made no changes (Score ${dirRes?.beforeAudit?.score ?? '?'}/100${dirRes?.rejectedCount ? `, ${dirRes.rejectedCount} rejected` : ''}).`,
-                'info'
-            );
+            ctx.showToast('The script is kept as it was: no performance note fitted it', 'info');
         }
     } catch (err) {
-        console.error('[Direct Voices] Failed:', err);
-        ctx.showToast(`Voice direction pass failed: ${extractErrorMessage(err)}`, 'error');
+        reportStepFailure(ctx, 'No performance notes added', err);
     } finally {
         ctx.setIsDirectingVoices?.(false);
     }

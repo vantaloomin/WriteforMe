@@ -39,22 +39,22 @@ export function validateCustomModeDraft(
     editingModeId: string | null
 ): CustomModeValidation {
     const id = normalizeCustomModeId(draft.id);
-    if (!id) return { ok: false, error: 'Please enter a valid Mode ID.' };
+    if (!id) return { ok: false, error: 'The mode needs a name' };
     if (NARRATIVE_MODES[id]) {
-        return { ok: false, error: 'This Mode ID conflicts with a built-in narrative mode.' };
+        return { ok: false, error: 'A built-in mode has this name' };
     }
     if (editingModeId) {
         if (id !== editingModeId && customModes[id]) {
-            return { ok: false, error: 'Another custom narrative mode with this ID already exists.' };
+            return { ok: false, error: 'Another mode has this name' };
         }
     } else if (customModes[id]) {
-        return { ok: false, error: 'A narrative mode with this ID already exists.' };
+        return { ok: false, error: 'Another mode has this name' };
     }
     if (!draft.context.trim()) {
-        return { ok: false, error: 'Please enter a description context for the mode.' };
+        return { ok: false, error: 'Say when to use the mode' };
     }
     if (!draft.prompt.trim()) {
-        return { ok: false, error: 'Please enter prompt instructions for the mode.' };
+        return { ok: false, error: 'Say how scenes in this mode are written' };
     }
     return {
         ok: true,

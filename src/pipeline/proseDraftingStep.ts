@@ -12,7 +12,7 @@ import { isSeriesStory } from '@/domain/series';
 import { storyNarration, type SceneWordTarget } from '@/domain/story';
 import { parseWritingOutput, stripLeadingSceneHeader, validateStructuralOutput } from '@/domain/validation';
 import { AUDIO_DRAMA_SYNTAX_CONTRACT_CARD, PROMPTS, stripNarrativeLensSchemaLine } from '@/prompts';
-import { callAgenticLoop, resolveRole } from '@/services/llm';
+import { callAgenticLoop, resolveRole, WRITING_PROGRESS } from '@/services/llm';
 import { CLI_BRIDGE_DEFAULT_URLS, isLocalProvider, type SlopConfig, type Story } from '@/types';
 import { extractTag, safeJsonStringify } from '@/utils';
 import { asArray, asString, type PipelineRuntimeContext, type PipelineStory } from './context';
@@ -55,6 +55,8 @@ export async function runSceneDraftingStep(args: {
 }): Promise<{
     finalProseText: string;
     rawDraft: string;
+    /** What the checks still object to in a text that Autopilot kept. Empty when there is nothing. */
+    openCritique: string;
 }> {
     const {
         ctx,
@@ -164,7 +166,7 @@ export async function runSceneDraftingStep(args: {
     let rawDraft = '';
 
     try {
-        ctx.setLoadingStep('Writing the text');
+        ctx.setLoadingStep(WRITING_PROGRESS);
         const agenticResult = await callAgenticLoop({
             provider: targetProvider,
             model: modelToUse,
@@ -411,5 +413,5 @@ BEGIN PROSE CRITIQUE REVIEW`;
             rawDraft = normalizeAudioDramaScript(rawDraft);
         }
     }
-    return { finalProseText, rawDraft };
+    return { finalProseText, rawDraft, openCritique: proseResult.failed ? proseResult.critique || '' : '' };
 }

@@ -269,7 +269,7 @@ describe('useStoryEditors', () => {
         expect(h.saves).toHaveLength(1);
         expect(h.saves[0][0]).toBe('story_1');
         expect(h.saves[0][1]).toBe(h.story());
-        expect(h.toasts).toEqual([['Added "Scene 1.2"', 'success']]);
+        expect(h.toasts).toEqual([['“Scene 1.2” added', 'success']]);
     });
 
     it('handleAddScene without a sequence targets the selected one', () => {
@@ -321,11 +321,11 @@ describe('useStoryEditors', () => {
     it('deleting a scene waits for confirmation', () => {
         const h = mount(makeStory(), { seq: 0, scene: 0 });
         h.api().handleDeleteScene(0, 1);
-        expect(h.confirms[0].title).toBe('Delete Scene "Bargain"?');
+        expect(h.confirms[0].title).toBe('Delete “Bargain”?');
         expect(titles(h.story())).toHaveLength(3);
         h.confirms[0].onConfirm();
         expect(titles(h.story())).toEqual(['Arrival', 'Storm']);
-        expect(h.toasts).toEqual([['Deleted Scene "Bargain"', undefined]]);
+        expect(h.toasts).toEqual([['“Bargain” deleted', undefined]]);
 
         h.api().handleDeleteScene(0, 9);
         expect(h.confirms).toHaveLength(1);

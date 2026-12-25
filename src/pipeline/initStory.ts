@@ -147,11 +147,11 @@ export async function initStory(
         if (parsedFoundation.parsedCastCount < 2 && seriesReturningCast.length < 2) {
             ctx.setLoadingStep('Creating the cast');
             ctx.logPipelineValidation(
-                'Conceptual Development Cast Recovery (Tier 0.1)',
+                'Conceptual Development Cast',
                 false,
-                `Parsed ${parsedFoundation.parsedCastCount} character brief(s); requesting focused <character_briefs> recovery.`,
+                parsedFoundation.parsedCastCount === 1 ? 'Only one character came back.' : 'No characters came back.',
                 null,
-                { tierName: 'Conceptual Development', type: 'structural_gate', actionTaken: 'Running cast recovery' }
+                { tierName: 'Conceptual Development', actionTaken: 'The cast was asked for again.' }
             );
             const recoveryOutput = await recoverTier01CharacterBriefs({
                 ctx,
@@ -179,10 +179,7 @@ export async function initStory(
         }
 
         if (startingCast.length === 0) {
-            ctx.showToast('Conceptual Development returned no character briefs. Please retry Story Setup.', 'error');
-            throw new Error(
-                'Conceptual Development returned no character briefs after recovery. Please retry Story Setup.'
-            );
+            throw new Error('The model sent no characters, not even when asked again. Start it once more.');
         }
 
         const parsedRelationships = parseConceptRelationships(relationshipSourceOutput, startingCast);

@@ -6,13 +6,11 @@ import {
     BookCoverAudioArt,
     BufferedTextarea,
     CharacterCard,
-    CritiqueModal,
     EditButton,
     EditModal,
     EditorialSubNav,
     ICON_REGISTRY,
     Icon,
-    InterventionModal,
     LiveCreationIsland,
     LogDetailModal,
     LoreCard,
@@ -188,17 +186,12 @@ describe('components & hooks Phase 4A', () => {
         const onConfirmCancel = vi.fn();
         const onFormSubmit = vi.fn();
         const onFormCancel = vi.fn();
-        const onCritiqueClose = vi.fn();
-        const onInterventionResolve = vi.fn();
-        const onInterventionCancel = vi.fn();
 
         renderIntoRoot(
             <div>
                 <EditModal isOpen={false} title="Hidden" value="x" onConfirm={onEditConfirm} onCancel={onEditCancel} />
                 <StudioConfirmModal isOpen={false} title="Hidden Confirm" />
                 <StudioFormModal isOpen={false} title="Hidden Form" fields={[]} />
-                <CritiqueModal isOpen={false} onClose={onCritiqueClose} />
-                <InterventionModal isOpen={false} tierName="Writer" onResolve={onInterventionResolve} onCancel={onInterventionCancel} />
                 <LogDetailModal entry={null} onClose={vi.fn()} />
             </div>
         );
@@ -221,23 +214,12 @@ describe('components & hooks Phase 4A', () => {
                     onSubmit={onFormSubmit}
                     onCancel={onFormCancel}
                 />
-                <CritiqueModal isOpen={true} beatNumber={2} critique="**Needs sharper subtext**" onClose={onCritiqueClose} />
-                <InterventionModal
-                    isOpen={true}
-                    tierName="Sequence Agent"
-                    deviationReasons={['Missing beat 3']}
-                    rawOutput="<sequence />"
-                    onResolve={onInterventionResolve}
-                    onCancel={onInterventionCancel}
-                />
             </div>
         );
 
         expect(container.textContent).toContain('Beat 1');
         expect(container.textContent).toContain('Reset Stage?');
         expect(container.textContent).toContain('Add Note');
-        expect(container.textContent).toContain('Needs sharper subtext');
-        expect(container.textContent).toContain('Sequence Agent Failed');
 
         const saveBtn = Array.from(container.querySelectorAll('button')).find((b) => b.textContent === 'Save');
         act(() => {
@@ -252,22 +234,6 @@ describe('components & hooks Phase 4A', () => {
             confirmBtn?.click();
         });
         expect(onConfirmOk).toHaveBeenCalledTimes(1);
-
-        const dismissCritiqueBtn = Array.from(container.querySelectorAll('button')).find(
-            (b) => b.textContent?.trim() === 'Dismiss'
-        );
-        act(() => {
-            dismissCritiqueBtn?.click();
-        });
-        expect(onCritiqueClose).toHaveBeenCalledTimes(1);
-
-        const proceedBtn = Array.from(container.querySelectorAll('button')).find((b) =>
-            b.textContent?.includes('Proceed Anyway')
-        );
-        act(() => {
-            proceedBtn?.click();
-        });
-        expect(onInterventionResolve).toHaveBeenCalledWith('accept', '<sequence />');
 
         expect(consoleErrorSpy).not.toHaveBeenCalled();
     });
@@ -356,6 +322,7 @@ describe('components & hooks Phase 4A', () => {
                 <StoryResetDropdown
                     story={{ acts: [{}], sequences: [{}], scenes: { '0': [{}] }, prose: { '0-0': 'Word' } }}
                     onResetStage={onResetStage}
+                    availableSceneAudioMap={{ '0-0': {} }}
                 />
                 <UniversalModelSearch
                     apiProvider="openrouter"

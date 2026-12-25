@@ -62,6 +62,14 @@ export function cascadeStringFields(
     return copy;
 }
 
+/** Tells the author which names the story no longer has. */
+export function reportRenames(ctx: PipelineRuntimeContext, renameMap: Record<string, string>): void {
+    const pairs = Object.entries(renameMap).map(([from, to]) => `“${from}” is now “${to}”`);
+    if (pairs.length === 0) return;
+    const more = pairs.length > 3 ? `, and ${pairs.length - 3} more` : '';
+    ctx.showToast(`Stock names replaced: ${pairs.slice(0, 3).join(', ')}${more}`, 'info');
+}
+
 /** Repairs flagged banned entity/place names using AI with deterministic grounded fallback. */
 export async function repairBannedEntitiesWithAI(
     ctx: PipelineRuntimeContext,
@@ -81,7 +89,7 @@ export async function repairBannedEntitiesWithAI(
         ctx.logPipelineValidation('Stock Names', false, violations.map((v) => `${v.name}: ${v.reason}`), null, {
             tierName: 'Stock Names',
             type: 'name_audit',
-            actionTaken: 'Flag only: the names are kept as written.'
+            actionTaken: 'Checks are set to flag, so they were kept as written.'
         });
         ctx.showToast(`Stock names kept as written: ${names.join(', ')}`, 'warning', { goTo: 'logs' });
         return { renameMap: {}, usedFallback: false, remainingViolations: violations.slice() };

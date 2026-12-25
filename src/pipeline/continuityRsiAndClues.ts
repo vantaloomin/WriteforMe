@@ -212,13 +212,13 @@ export async function retroactivelyInjectClue(
 } | null> {
     if (ctx.getLoading?.()) return null;
     if (!currentStory || !Array.isArray(currentStory.secret_vault)) {
-        ctx.showToast('This story has no secrets.', 'error');
+        ctx.showToast('This story has no secrets', 'error');
         return null;
     }
     const secretVault = asArray<Record<string, unknown>>(currentStory.secret_vault);
     const secret = secretVault.find((s) => asString(s.id) === secretId);
     if (!secret) {
-        ctx.showToast('This secret is gone.', 'error');
+        ctx.showToast('This secret is gone', 'error');
         return null;
     }
     const clueList = Array.isArray(secret.clue_schedule)
@@ -226,11 +226,11 @@ export async function retroactivelyInjectClue(
         : asArray<Record<string, unknown>>(secret.clues);
     const clue = asOptionalRecord(clueList[clueIdx]);
     if (!clue) {
-        ctx.showToast('This clue is gone.', 'error');
+        ctx.showToast('This clue is gone', 'error');
         return null;
     }
     if (clue.seeded_in_prose) {
-        ctx.showToast('This clue is already in the text.', 'info');
+        ctx.showToast('This clue is already in the text', 'info');
         return null;
     }
 
@@ -263,7 +263,7 @@ export async function retroactivelyInjectClue(
 
     if (!openSlot) {
         ctx.showToast(
-            `Sequence ${targetSeqNum} has no written scene to put the clue in.`,
+            `Sequence ${targetSeqNum} has no written scene to put the clue in`,
             'warning'
         );
         return null;

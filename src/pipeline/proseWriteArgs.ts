@@ -197,7 +197,7 @@ export async function handleCascadeSceneToProse(
             asString(proseEntry?.draft)
         )
     ) {
-        ctx.showToast('No written prose found for this scene to patch.', 'warning');
+        ctx.showToast('This scene has no text yet', 'warning');
         return;
     }
 
@@ -231,7 +231,7 @@ export async function handleCascadeSceneToProse(
     ctx.setLoading(true);
     ctx.setLoadingStep(`Fitting scene ${sceneLabel} to its new plan`);
     try {
-        await markRestorePoint(ctx, `Before patching Scene ${sceneLabel}`, liveStory);
+        await markRestorePoint(ctx, `Before fitting scene ${sceneLabel} to its new plan`, liveStory);
         const patched = await applySurgicalProsePatch(ctx, {
             story: liveStory,
             sequenceIndex: sIdx,
@@ -267,7 +267,7 @@ export async function handleCascadeSceneToProse(
             before_edits: before
         }));
         if (!updated) {
-            ctx.showToast(`Scene ${sceneLabel} changed meanwhile, so the patch was not used`, 'warning', {
+            ctx.showToast(`Scene ${sceneLabel} changed meanwhile, so the fix was not used`, 'warning', {
                 durationMs: 0
             });
             return;

@@ -127,7 +127,7 @@ describe('serial pipeline steps', () => {
         expect(serial.thread_meta.S2).toMatchObject({ scope: 'side', opened_episode: 1 });
         expect(serial.episodes).toEqual([expect.objectContaining({ number: 1, scene_keys: ['0-0'], pov: 'Nadia Okafor' })]);
         expect(serial.roster).toEqual([expect.objectContaining({ name: 'Nadia Okafor', anchored: true, appearances: 1, last_on_page_episode: 1 })]);
-        expect(toasts).toContain('Series thread opened: The dockmaster knew');
+        expect(toasts).toContain('New series thread: The dockmaster knew');
     });
 
     it('does not report a side thread closing as a breach of the ending contract', async () => {

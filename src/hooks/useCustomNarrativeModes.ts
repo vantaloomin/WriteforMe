@@ -40,8 +40,6 @@ export interface UseCustomNarrativeModesParams<TStory extends ModeStory = ModeSt
         danger?: boolean;
         onConfirm: () => void | Promise<void>;
     }) => void;
-    /** Shows a blocking validation message. Defaults to `window.alert`. */
-    notifyAlert?: (message: string) => void;
 }
 
 export interface UseCustomNarrativeModesResult {
@@ -74,8 +72,7 @@ function readStoredCustomModes(): CustomNarrativeModes {
 export function useCustomNarrativeModes<TStory extends ModeStory = ModeStory>({
     setStory,
     showToast,
-    requestConfirm,
-    notifyAlert
+    requestConfirm
 }: UseCustomNarrativeModesParams<TStory>): UseCustomNarrativeModesResult {
     const [customModes, setCustomModes] = useState<CustomNarrativeModes>(readStoredCustomModes);
     const [editingModeId, setEditingModeId] = useState<string | null>(null);
@@ -90,11 +87,6 @@ export function useCustomNarrativeModes<TStory extends ModeStory = ModeStory>({
     }, [customModes]);
 
     const allNarrativeModes = useMemo(() => ({ ...NARRATIVE_MODES, ...customModes }), [customModes]);
-
-    const alertUser = (message: string): void => {
-        if (notifyAlert) notifyAlert(message);
-        else if (typeof window !== 'undefined' && typeof window.alert === 'function') window.alert(message);
-    };
 
     const handleStartEditCustomMode = (mode: NarrativeModeDefinition): void => {
         setEditingModeId(mode.id);
@@ -119,7 +111,7 @@ export function useCustomNarrativeModes<TStory extends ModeStory = ModeStory>({
             editingModeId
         );
         if (!result.ok) {
-            alertUser(result.error);
+            showToast(result.error, 'warning');
             return;
         }
         const { mode } = result;
@@ -129,13 +121,10 @@ export function useCustomNarrativeModes<TStory extends ModeStory = ModeStory>({
             const previousId = editingModeId;
             setCustomModes((prev) => upsertCustomMode(prev, mode, previousId));
             setStory((prev) => renameNarrativeModeInScenes(prev, previousId, mode.id));
-            showToast(`Custom mode updated to ${mode.id}!`, 'success');
+            showToast(`“${mode.id}” saved`, 'success');
         } else {
             setCustomModes((prev) => upsertCustomMode(prev, mode));
-            showToast(
-                editingModeId ? `Custom mode ${mode.id} updated!` : `Custom mode ${mode.id} added!`,
-                'success'
-            );
+            showToast(`“${mode.id}” ${editingModeId ? 'saved' : 'added'}`, 'success');
         }
 
         handleCancelEditCustomMode();
@@ -143,16 +132,16 @@ export function useCustomNarrativeModes<TStory extends ModeStory = ModeStory>({
 
     const handleDeleteCustomMode = (modeId: string): void => {
         requestConfirm({
-            title: `Delete Custom Mode "${modeId}"?`,
-            message: 'Are you sure you want to delete this custom narrative mode?',
-            confirmLabel: 'Delete Mode',
+            title: `Delete “${modeId}”?`,
+            message: 'New scenes can no longer be written this way. Written scenes stay as they are.',
+            confirmLabel: 'Delete',
             danger: true,
             onConfirm: () => {
                 setCustomModes((prev) => removeCustomMode(prev, modeId));
                 if (editingModeId === modeId) {
                     handleCancelEditCustomMode();
                 }
-                showToast(`Custom mode ${modeId} deleted.`, 'info');
+                showToast(`“${modeId}” deleted`, 'info');
             }
         });
     };

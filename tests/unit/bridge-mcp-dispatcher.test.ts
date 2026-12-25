@@ -163,7 +163,7 @@ describe('bridge dispatcher: write actions', () => {
         expect(localStorage.getItem('ellipsisprose_api_provider')).toContain('openrouter');
         expect(localStorage.getItem('ellipsisprose_openrouter_key')).toContain('sk');
         expect(actions.showToast).toHaveBeenCalledWith(
-            'API configuration updated: OPENROUTER (m1) for ALL',
+            'Antigravity set the model to m1',
             'success'
         );
     });
@@ -306,6 +306,6 @@ describe('bridge dispatcher: write actions', () => {
             success: true,
             message: 'Feedback acknowledged by EllipsisProse.'
         });
-        expect(actions.showToast).toHaveBeenCalledWith('Directive received from Antigravity: "More dread...."', 'info');
+        expect(actions.showToast).toHaveBeenCalledWith('From Antigravity: “More dread.”', 'info');
     });
 });

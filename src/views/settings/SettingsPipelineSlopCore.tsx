@@ -83,11 +83,11 @@ export function SettingsPipelineSlopCore({
                                 type="button"
                                 onClick={() => {
                                     requestConfirm({
-                                        title: 'Restore Default AI Slop Configuration?',
+                                        title: 'Back to the built-in lists?',
                                         message:
-                                            'This restores the built-in categories, sets Em-Dash policy to Density, Custom User Phrases to Flag, and clears any imported custom JSON pack.',
-                                        confirmLabel: 'Restore Defaults',
-                                        danger: false,
+                                            'Your own phrases, the settings of each list and any imported list are lost.',
+                                        confirmLabel: 'Restore',
+                                        danger: true,
                                         onConfirm: handleResetSlopConfig
                                     });
                                 }}

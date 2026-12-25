@@ -9,9 +9,11 @@ import { ensureJSZip, type JSZipArchive } from '@/services/documents';
 import {
     audioStore as defaultAudioStore,
     imageStore as defaultImageStore,
+    restorePointStore as defaultRestorePointStore,
     storyStore as defaultStoryStore,
     type AudioStore,
     type ImageStore,
+    type RestorePointStore,
     type StoryStore
 } from '@/services/storage';
 
@@ -45,9 +47,13 @@ export interface ConfirmOverwriteParams {
     mergedStory: Record<string, unknown>;
 }
 
+/** What becomes of an import whose story is on the Bookshelf already. */
+export type ImportCollisionAnswer = 'copy' | 'replace' | 'cancel';
+
 export interface PersistImportedStoryOptions {
-    confirmOverwrite: (params: ConfirmOverwriteParams) => Promise<boolean>;
+    confirmOverwrite: (params: ConfirmOverwriteParams) => Promise<ImportCollisionAnswer>;
     storyStore?: Pick<StoryStore, 'loadStory' | 'saveStory'>;
+    restorePointStore?: Pick<RestorePointStore, 'add'>;
     imageStore?: Pick<ImageStore, 'saveImage' | 'getImage'>;
     audioStore?: Pick<AudioStore, 'deleteStoryAudio' | 'saveSceneAudio' | 'getSceneAudio'> &
         Partial<Pick<AudioStore, 'saveSequenceAudio'>>;
@@ -70,10 +76,10 @@ function readFileAsText(file: File): Promise<string> {
             if (typeof e.target?.result === 'string') {
                 resolve(e.target.result);
             } else {
-                reject(new Error('Invalid file format.'));
+                reject(new Error('This file holds no text'));
             }
         };
-        reader.onerror = () => reject(reader.error || new Error('Failed to read import file.'));
+        reader.onerror = () => reject(reader.error || new Error('The file could not be opened'));
         reader.readAsText(file);
     });
 }
@@ -89,14 +95,12 @@ export async function parseStoryImportFile(file: File): Promise<ParsedStoryImpor
             zipInstance = await zip.loadAsync(fileBuffer);
         } catch (error) {
             const msg = error instanceof Error ? error.message : String(error);
-            throw new Error(`Error parsing EPUB: ${msg}`, { cause: error });
+            throw new Error(`The EPUB could not be opened: ${msg}`, { cause: error });
         }
 
         const storyFile = zipInstance.file('META-INF/story.json');
         if (!storyFile) {
-            throw new Error(
-                'This EPUB was not exported from EllipsisProse or is missing database info.'
-            );
+            throw new Error('This EPUB was not exported from EllipsisProse, so it holds no story to import');
         }
 
         const jsonText = await storyFile.async('text');
@@ -108,7 +112,7 @@ export async function parseStoryImportFile(file: File): Promise<ParsedStoryImpor
         } | null;
 
         if (!dbData || !dbData.story || typeof dbData.story !== 'object') {
-            throw new Error('Invalid story database info inside EPUB.');
+            throw new Error('The story inside this EPUB is damaged');
         }
 
         return {
@@ -126,7 +130,7 @@ export async function parseStoryImportFile(file: File): Promise<ParsedStoryImpor
         imported = JSON.parse(rawText);
     } catch (error) {
         const msg = error instanceof Error ? error.message : String(error);
-        throw new Error(`Import error: ${msg}`, { cause: error });
+        throw new Error(`The file could not be read: ${msg}`, { cause: error });
     }
 
     if (
@@ -135,7 +139,7 @@ export async function parseStoryImportFile(file: File): Promise<ParsedStoryImpor
         Array.isArray(imported) ||
         Object.keys(imported).length === 0
     ) {
-        throw new Error('Invalid file format.');
+        throw new Error('This file holds no story');
     }
 
     return {
@@ -146,14 +150,18 @@ export async function parseStoryImportFile(file: File): Promise<ParsedStoryImpor
     };
 }
 
-/** Migrates, resolves ID collisions, and persists an imported story with its images and EPUB audio tracks. */
+/**
+ * Migrates, resolves ID collisions, and persists an imported story with its images and EPUB audio tracks.
+ * Returns null when the author called the import off.
+ */
 export async function persistImportedStory(
     payload: ParsedStoryImportPayload,
     options: PersistImportedStoryOptions
-): Promise<PersistImportedStoryResult> {
+): Promise<PersistImportedStoryResult | null> {
     const targetStoryStore = options.storyStore ?? defaultStoryStore;
     const targetImageStore = options.imageStore ?? defaultImageStore;
     const targetAudioStore = options.audioStore ?? defaultAudioStore;
+    const targetRestorePointStore = options.restorePointStore ?? defaultRestorePointStore;
 
     const defaultStory: Record<string, unknown> = {
         title: 'Untitled Story',
@@ -190,11 +198,12 @@ export async function persistImportedStory(
     if (oldId) {
         const existingStory = await targetStoryStore.loadStory(oldId);
         if (existingStory) {
-            const overwrite = await options.confirmOverwrite({
+            const answer = await options.confirmOverwrite({
                 existingStoryId: oldId,
                 mergedStory
             });
-            if (!overwrite) {
+            if (answer === 'cancel') return null;
+            if (answer === 'copy') {
                 newId = `story_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`;
                 mergedStory.id = newId;
                 const dateStr = new Date().toISOString().slice(0, 10);
@@ -204,6 +213,12 @@ export async function persistImportedStory(
                         : 'Untitled Story';
                 mergedStory.title = `${originalTitle} (Imported ${dateStr})`;
             } else {
+                await targetRestorePointStore.add(
+                    oldId,
+                    existingStory,
+                    'before',
+                    'Before replacing it with an import'
+                );
                 try {
                     await targetAudioStore.deleteStoryAudio(newId);
                 } catch {

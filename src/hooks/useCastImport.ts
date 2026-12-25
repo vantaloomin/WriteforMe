@@ -60,7 +60,7 @@ export function useCastImport<TMember extends CastImportMember, TStory extends C
             const { card, picture } = await openCardFile(file);
             const name = card.character.name;
             if (takenNames().has(name.toLowerCase())) {
-                showToast(`The cast already has a character named "${name}". Rename or remove them first.`, 'warn');
+                showToast(`“${name}” is in the cast already. Rename or remove one of them first`, 'warn');
                 return;
             }
             const newChar = cardToCastMember(card, `char_${Date.now()}`) as unknown as TMember;
@@ -71,10 +71,10 @@ export function useCastImport<TMember extends CastImportMember, TStory extends C
                     ? `The card also has a lorebook. To add it, import the same file on the ${VIEW_LABELS.lore} page.`
                     : ''
             ].filter(Boolean);
-            showToast(`Imported "${name}" from a ${card.format} as a supporting character. ${notes.join(' ')}`.trim(), 'success');
+            showToast(`“${name}” added as a supporting character. ${notes.join(' ')}`.trim(), 'success');
             if (picture) uploadCharacterPortrait(newChar, picture);
         } catch (err) {
-            showToast(`Card import failed: ${err instanceof Error ? err.message : String(err)}`, 'error');
+            showToast(`The card could not be read: ${err instanceof Error ? err.message : String(err)}`, 'error');
         }
     };
 

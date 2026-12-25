@@ -4,6 +4,7 @@
  * phone) with a title, previous/next arrows and a close button. Escape closes it, the arrow
  * keys step, and focus goes back to whatever opened it. The character and scene readers fill it.
  * A field that is being typed in is left first, so what saves on blur is saved on every way out.
+ * Without `onClose` only the buttons in it lead out, for a question that needs an answer.
  */
 
 import { useEffect, useRef, useState } from 'react';
@@ -21,7 +22,7 @@ export interface ReaderDialogProps {
     subtitle?: React.ReactNode;
     /** Sits before the title, e.g. a portrait thumbnail or a scene number. */
     lead?: React.ReactNode;
-    onClose: () => void;
+    onClose?: () => void;
     /** Moves to the previous (-1) or next (1) item. Leave out to hide the arrows. */
     onStep?: (delta: -1 | 1) => void;
     hasPrevious?: boolean;
@@ -76,18 +77,19 @@ export function ReaderDialog({
 }: ReaderDialogProps) {
     const rootRef = useRef<HTMLDivElement | null>(null);
     const closeRef = useRef<HTMLButtonElement | null>(null);
+    const panelRef = useRef<HTMLDivElement | null>(null);
 
     // Focus moves into the dialog and goes back to whatever opened it.
     const [opener] = useState(() => document.activeElement as HTMLElement | null);
     useEffect(() => {
         // A field inside may already have taken it: the name of something just added.
-        if (!rootRef.current?.contains(document.activeElement)) closeRef.current?.focus();
+        if (!rootRef.current?.contains(document.activeElement)) (closeRef.current ?? panelRef.current)?.focus();
         return () => opener?.focus?.();
     }, [opener]);
 
     const close = () => {
         leaveField();
-        onClose();
+        onClose?.();
     };
     const step = (delta: -1 | 1) => {
         leaveField();
@@ -121,7 +123,7 @@ export function ReaderDialog({
             }
             if (e.key === 'Escape') {
                 leaveField();
-                onClose();
+                onClose?.();
             }
             if (target?.getAttribute('role') === 'tab') return;
             if (e.key === 'ArrowLeft' && hasPrevious) onStep?.(-1);
@@ -146,7 +148,9 @@ export function ReaderDialog({
             {/* Only the panel moves. A blurred, animated backdrop redraws the whole page behind it
                 on every frame, which made opening stutter on a long outline. */}
             <div
-                className={`animate-fade-in bg-surface w-full h-full md:rounded-2xl md:border md:border-edge shadow-xl flex flex-col overflow-hidden ${
+                ref={panelRef}
+                tabIndex={-1}
+                className={`outline-none animate-fade-in bg-surface w-full h-full md:rounded-2xl md:border md:border-edge shadow-xl flex flex-col overflow-hidden ${
                     compact ? 'md:h-auto md:max-h-full md:max-w-xl' : 'md:max-w-5xl'
                 }`}
             >
@@ -187,15 +191,17 @@ export function ReaderDialog({
                             </button>
                         </>
                     )}
-                    <button
-                        ref={closeRef}
-                        type="button"
-                        className={`${READER_ICON_BUTTON} ml-2`}
-                        aria-label="Close"
-                        onClick={close}
-                    >
-                        <X size={18} />
-                    </button>
+                    {onClose && (
+                        <button
+                            ref={closeRef}
+                            type="button"
+                            className={`${READER_ICON_BUTTON} ml-2`}
+                            aria-label="Close"
+                            onClick={close}
+                        >
+                            <X size={18} />
+                        </button>
+                    )}
                 </header>
                 {bar}
                 <div className="flex-1 min-h-0 flex">{children}</div>

@@ -164,10 +164,10 @@ export function useStoryLibrary<TStory extends LibraryStory = LibraryStory>({
         try {
             const cloned = await duplicateStoryRecord(stores, storyItem, generateStoryId());
             await refreshLibrary();
-            showToast(`Duplicated as "${cloned.title}"`, 'success');
+            showToast(`Copied as “${cloned.title}”`, 'success');
         } catch (err) {
             console.error('Failed to duplicate story:', err);
-            showToast('Failed to duplicate story: ' + errorMessage(err), 'error');
+            showToast('The story was not copied: ' + errorMessage(err), 'error');
         }
     };
 
@@ -180,10 +180,10 @@ export function useStoryLibrary<TStory extends LibraryStory = LibraryStory>({
         const storyTitle = (storyItem.data?.title as string | undefined) || 'Untitled Story';
 
         requestConfirm({
-            title: `Permanently delete "${storyTitle}"?`,
+            title: `Delete “${storyTitle}”?`,
             message:
-                "This will erase this story's configuration, characters, outline, and generated prose from your library. This action cannot be undone.",
-            confirmLabel: 'Delete Story',
+                'Its cast, world, outline, text, pictures and audio are deleted. This cannot be undone.',
+            confirmLabel: 'Delete',
             danger: true,
             onConfirm: async () => {
                 try {
@@ -211,10 +211,10 @@ export function useStoryLibrary<TStory extends LibraryStory = LibraryStory>({
                     }
 
                     await refreshLibrary();
-                    showToast(`Deleted "${storyTitle}"`, 'success');
+                    showToast(`“${storyTitle}” deleted`, 'success');
                 } catch (err) {
                     console.error('Failed to delete story:', err);
-                    showToast('Failed to delete story: ' + errorMessage(err), 'error');
+                    showToast('The story was not deleted: ' + errorMessage(err), 'error');
                 }
             }
         });

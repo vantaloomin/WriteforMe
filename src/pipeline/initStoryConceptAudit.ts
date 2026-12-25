@@ -18,6 +18,7 @@ import {
     type PipelineRuntimeContext,
     type PipelineStory
 } from './context';
+import { reportRenames } from './continuityBannedEntityRepair';
 import { repairBannedEntitiesWithAI } from './continuityPipeline';
 
 export interface RelationshipEntry {
@@ -268,12 +269,7 @@ export async function auditTier01Entities(args: {
                         };
                     });
                     nextRelsOut = nextRels;
-                    ctx.showToast(
-                        `Upstream Name Audit renamed Tier 0.1 entities: ${Object.keys(renameMap)
-                            .map((k) => `${k} → ${renameMap[k]}`)
-                            .join(', ')}`,
-                        'info'
-                    );
+                    reportRenames(ctx, renameMap);
                 }
             }
         } catch (tier01AuditErr) {

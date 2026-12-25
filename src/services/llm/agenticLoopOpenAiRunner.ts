@@ -14,6 +14,7 @@ import {
 } from './agenticLoopDraftHandler';
 import {
     getToolProgressLabel,
+    WRITING_PROGRESS,
     parseToolArgs,
     type AgenticLoopSession
 } from './agenticLoopTypes';
@@ -70,20 +71,6 @@ export async function runOpenAiCompatAgenticLoop(session: AgenticLoopSession): P
         waitForToolStep,
         runLoggedAgenticTurn
     } = session;
-    const providerLabel =
-        effectiveProvider === 'koboldcpp'
-            ? 'KoboldCPP'
-            : effectiveProvider === 'basalt'
-              ? 'Basalt'
-              : effectiveProvider === 'codex'
-                ? 'Codex'
-                : effectiveProvider === 'claude'
-                  ? 'Claude Code'
-                  : effectiveProvider === 'nanogpt'
-                    ? 'nano-GPT'
-                    : effectiveProvider === 'anthropic'
-                      ? 'Anthropic'
-                      : 'OpenRouter';
 
     const messages: LlmChatMessage[] = [
         { role: 'system', content: systemPrompt },
@@ -93,9 +80,7 @@ export async function runOpenAiCompatAgenticLoop(session: AgenticLoopSession): P
     let fallbackXmlPrompt = `${prompt}\n${toolXmlDocumentation}`;
 
     while (state.currentTurn <= maxTurns) {
-        if (onProgress) {
-            onProgress(`Agentic Loop (${providerLabel}): Turn ${state.currentTurn}/${maxTurns}...`);
-        }
+        onProgress?.(WRITING_PROGRESS);
 
         let response: OpenAICompatibleFullResult | null = null;
         let turnResponseText = '';
@@ -274,13 +259,7 @@ export async function runOpenAiCompatAgenticLoop(session: AgenticLoopSession): P
             for (const tc of toolCalls) {
                 const name = tc.function?.name || '';
                 const args = parseToolArgs(tc.function?.arguments);
-                const toolLabel = getToolProgressLabel(name, args);
-
-                if (onProgress) {
-                    onProgress(
-                        `Agentic Loop (${providerLabel}) [Turn ${state.currentTurn}/${maxTurns}]: Executing ${toolLabel}...`
-                    );
-                }
+                onProgress?.(getToolProgressLabel(name, args));
                 await waitForToolStep();
 
                 const toolRes = await executeLocalTool(name, args, context);
@@ -321,13 +300,7 @@ export async function runOpenAiCompatAgenticLoop(session: AgenticLoopSession): P
                 for (const tcMatch of xmlToolMatches) {
                     const toolName = tcMatch[1].trim();
                     const parsedArgs = parseToolArgs(tcMatch[2]);
-                    const toolLabel = getToolProgressLabel(toolName, parsedArgs);
-
-                    if (onProgress) {
-                        onProgress(
-                            `Agentic Loop (${providerLabel}) [Turn ${state.currentTurn}/${maxTurns}]: Executing ${toolLabel}...`
-                        );
-                    }
+                    onProgress?.(getToolProgressLabel(toolName, parsedArgs));
                     await waitForToolStep();
 
                     const res = await executeLocalTool(toolName, parsedArgs, context);

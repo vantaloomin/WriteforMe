@@ -37,6 +37,7 @@ import {
     type PipelineStory
 } from './context';
 import { runPostSceneMemoryUpdate } from './continuityPipeline';
+import { reportStepDone } from './stepNotices';
 import { syncStorySoFarAfterScene } from './storySoFar';
 
 export async function commitAndArchiveSceneProse(args: {
@@ -51,6 +52,7 @@ export async function commitAndArchiveSceneProse(args: {
     beats: unknown[];
     finalProseText: string;
     rawDraft: string;
+    openCritique: string;
     targetSceneWords: number;
     sceneTarget: SceneWordTarget;
     injectedCanonIds?: string[];
@@ -70,6 +72,7 @@ export async function commitAndArchiveSceneProse(args: {
         beats,
         finalProseText,
         rawDraft,
+        openCritique,
         targetSceneWords,
         sceneTarget,
         injectedCanonIds,
@@ -86,8 +89,8 @@ export async function commitAndArchiveSceneProse(args: {
         target_words: targetSceneWords,
         pacing_register: sceneTarget?.register?.name || 'BALANCED',
         metrics: proseMetrics,
-        failed: false,
-        critique: '',
+        failed: Boolean(openCritique),
+        critique: openCritique,
         // Until the step below has read it, and for good if that step is stopped or fails.
         memory_stale: true
     };
@@ -397,6 +400,6 @@ export async function commitAndArchiveSceneProse(args: {
         }
     }
 
-    ctx.showToast('Full scene prose generated successfully!', 'success');
+    if (!autoP) reportStepDone(ctx, `Scene ${seq + 1}.${s + 1} is written`, 'writer');
     return syncedProseStory;
 }

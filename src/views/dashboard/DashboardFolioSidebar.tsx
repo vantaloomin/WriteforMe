@@ -186,7 +186,6 @@ export function DashboardFolioSidebar({
                                     ...story,
                                     coverStyle: nextStyle
                                 } as unknown as Parameters<typeof storyStore.saveStory>[1]);
-                                showToast('Cover typography updated', 'info');
                             }}
                         />
                     )}

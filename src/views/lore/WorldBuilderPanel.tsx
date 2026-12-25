@@ -36,7 +36,7 @@ export function WorldBuilderPanel({ buildWorld, showToast }: WorldBuilderPanelPr
                 showToast(
                     result.added > 0
                         ? `The world is written: ${result.added === 1 ? '1 fact' : `${result.added} facts`} added.`
-                        : 'The world is written, and every fact in it was already here.',
+                        : 'The world is written, and every fact in it was already here',
                     result.added > 0 ? 'success' : 'info'
                 );
             } else {

@@ -113,7 +113,7 @@ export async function executeSingleHarnessTransaction(
             );
         const liveScene = findScene(workingStory);
         if (!liveScene) {
-            ctx.showToast('That scene has no text any more.', 'warning');
+            ctx.showToast('That scene has no text any more', 'warning');
             return;
         }
         const sKey = liveScene.proseKey;
@@ -167,7 +167,7 @@ export async function executeSingleHarnessTransaction(
             // The retry did not beat the gates; the edit that was already committed stays.
             Object.keys(targetTx).forEach((k) => delete (targetTx as Record<string, unknown>)[k]);
             Object.assign(targetTx, previousTx);
-            ctx.showToast('No better edit was found, so the one you have stays.', 'info');
+            ctx.showToast('No better edit was found, so the one you have stays', 'info');
         } else {
             recordOutcome(targetTx, outcome, sKey);
             ctx.showToast(`Not edited. ${whyDropped(targetTx)}`, 'warning');
@@ -194,7 +194,7 @@ export async function executeSingleHarnessTransaction(
             return { ...prev, prose: nextProse, editorial_harness: harness };
         });
         if (conflicted) {
-            ctx.showToast('You changed the scene while this ran, so your version was kept.', 'warning');
+            ctx.showToast('You changed the scene while this ran, so your version was kept', 'warning');
         }
         const savedId = asString(finalTxStory?.id);
         if (savedId && savedId === storyId) {
@@ -221,7 +221,7 @@ export async function revertHarnessTransaction(
     const harness = asRecord(workingStory.editorial_harness);
     const found = findPlanTransaction(harness.editPlan as CompiledThreeWaveEditPlan, transactionId);
     if (!found) {
-        ctx.showToast('That edit is gone.', 'warning');
+        ctx.showToast('That edit is gone', 'warning');
         return;
     }
     const targetTx = found.tx;
@@ -229,14 +229,14 @@ export async function revertHarnessTransaction(
     const sKey = targetTx.proseKey || targetTx.sceneKey;
     const proseMap = asRecord(workingStory.prose);
     if (!sKey || !proseMap[sKey]) {
-        ctx.showToast('That scene has no text any more.', 'warning');
+        ctx.showToast('That scene has no text any more', 'warning');
         return;
     }
 
     const currentEntry = proseMap[sKey];
     const revertedProse = undoCommittedSpan(proseEntryText(currentEntry), targetTx);
     if (revertedProse === null) {
-        ctx.showToast('The edited passage has changed since, so it was left as it is.', 'warning');
+        ctx.showToast('The edited passage has changed since, so it was left as it is', 'warning');
         return;
     }
 

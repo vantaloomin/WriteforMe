@@ -311,7 +311,7 @@ BEGIN DEVELOPING CHARACTER PROFILES`;
                 ctx.logPipelineDelay?.(
                     `Character Developer (${char.name})`,
                     startDelayMs,
-                    'Staggered interview rate-limit spacing'
+                    'so the interviews do not all start at once'
                 );
                 await sleepUnlessStopped(startDelayMs);
             }
@@ -324,15 +324,11 @@ BEGIN DEVELOPING CHARACTER PROFILES`;
     }
 
     ctx.logPipelineValidation(
-        'Character Development Gate (Tier 0.2)',
+        'Character Development Result',
         startingCast.every((c) => Boolean(c.voice_sample)),
-        `Completed deep first-person voice interviews for all ${startingCast.length} cast members.`,
+        startingCast.map((c) => `${c.name}: ${c.voice_sample ? 'interviewed' : 'no sample of how they speak'}`),
         null,
-        {
-            tierName: 'Character Developer',
-            type: 'structural_gate',
-            actionTaken: 'Proceeding to Tier 1.1 Story Arc Planner'
-        }
+        { tierName: 'Character Developer', actionTaken: 'The story went on without the missing samples.' }
     );
 
     initialStoryState =

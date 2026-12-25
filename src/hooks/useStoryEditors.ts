@@ -108,10 +108,10 @@ export function useStoryEditors<TStory extends EditorStory = EditorStory>({
         const label = scene.title || `Scene ${sceneIdx + 1}`;
 
         requestConfirm({
-            title: `Delete Scene "${label}"?`,
+            title: `Delete “${label}”?`,
             message:
-                'This will remove all its beats and prose, and shift subsequent scenes. This cannot be undone.',
-            confirmLabel: 'Delete Scene',
+                'Its plan and its text are deleted, and the scenes after it move up. This cannot be undone.',
+            confirmLabel: 'Delete',
             danger: true,
             onConfirm: () => {
                 setStory((prev) => {
@@ -128,7 +128,7 @@ export function useStoryEditors<TStory extends EditorStory = EditorStory>({
                     shiftMemoryCoordsAfterSceneDelete(cloned as never, sIdx, sceneIdx);
                     return cloned;
                 });
-                showToast(`Deleted Scene "${label}"`);
+                showToast(`“${label}” deleted`);
             }
         });
     };
@@ -173,7 +173,7 @@ export function useStoryEditors<TStory extends EditorStory = EditorStory>({
         setSelectedSequence(sIdx);
         setSelectedScene(resolvedInsertIdx);
         persist(updatedStory, 'Failed saving added scene:');
-        showToast(`Added "${createdTitle}"`, 'success');
+        showToast(`“${createdTitle}” added`, 'success');
     };
 
     const handleMoveScene: UseStoryEditorsResult<TStory>['handleMoveScene'] = (seqIdx, fromIdx, direction) => {
@@ -222,7 +222,7 @@ export function useStoryEditors<TStory extends EditorStory = EditorStory>({
             if (next !== prev && next.id) store.saveStory(next.id, next).catch(() => undefined);
             return next;
         });
-        showToast(`Allowed "${clean}" in this story.`, 'info');
+        showToast(`“${clean}” is allowed in this story`, 'info');
     };
 
     const handleRemoveStoryAllowlistItem = (term: unknown): void => {
@@ -262,7 +262,7 @@ export function useStoryEditors<TStory extends EditorStory = EditorStory>({
                 } else {
                     setStory((prev) => removeLoreAt(prev as TStory & { lore?: unknown[] }, idOrIndex));
                 }
-                showToast('Fact deleted.', 'info');
+                showToast('Fact deleted', 'info');
             }
         });
     };

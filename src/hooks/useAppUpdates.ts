@@ -105,12 +105,12 @@ export function useAppUpdates({
             setUpdateInfo(null);
             if (next.manual) {
                 showToastRef.current?.(
-                    `EllipsisProse v${next.currentVersion || APP_VERSION} is up to date.`,
+                    `Version ${next.currentVersion || APP_VERSION} is the newest`,
                     'info'
                 );
             }
         } else if (next.status === 'error' && next.manual && !info) {
-            showToastRef.current?.(next.error || 'Could not check for updates.', 'error');
+            showToastRef.current?.(next.error || 'The check for updates did not work', 'error');
         }
     }, []);
 
@@ -171,16 +171,16 @@ export function useAppUpdates({
                 if (manual) {
                     if (res.status === 'offline') {
                         showToastRef.current?.(
-                            res.error || 'You appear to be offline. Connect to check for updates.',
+                            res.error || 'You are offline',
                             'info'
                         );
                     } else if (res.status === 'error') {
                         showToastRef.current?.(
-                            res.error || 'Could not check for updates right now.',
+                            res.error || 'The check for updates did not work',
                             'error'
                         );
                     } else {
-                        showToastRef.current?.(`EllipsisProse v${APP_VERSION} is up to date.`, 'info');
+                        showToastRef.current?.(`Version ${APP_VERSION} is the newest`, 'info');
                     }
                 }
             } finally {
@@ -256,13 +256,13 @@ export function useAppUpdates({
                     if (res?.ok && res.value) {
                         handleDesktopState(res.value);
                     } else if (!res?.ok && manual) {
-                        const msg = res?.error || 'Could not check for updates.';
+                        const msg = res?.error || 'The check for updates did not work';
                         setError(msg);
                         showToastRef.current?.(msg, 'error');
                     }
                 } catch (err) {
                     if (manual) {
-                        const msg = err instanceof Error ? err.message : 'Update check failed.';
+                        const msg = err instanceof Error ? err.message : 'The check for updates did not work';
                         setError(msg);
                         showToastRef.current?.(msg, 'error');
                     }
