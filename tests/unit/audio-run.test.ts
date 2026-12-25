@@ -1,12 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { describeAudioRun } from '@/domain/audio';
+import { askAboutAudioRun } from '@/domain/audio';
 
-const run = (facts: Partial<Parameters<typeof describeAudioRun>[0]>): string =>
-    describeAudioRun({ scenes: 12, replaced: 0, words: 18_000, voices: 'Kokoro TTS', ...facts });
+const ask = (facts: Partial<Parameters<typeof askAboutAudioRun>[0]>) =>
+    askAboutAudioRun({ scenes: 12, replaced: 0, words: 18_000, voices: 'Kokoro TTS', ...facts });
 
-describe('describeAudioRun', () => {
+describe('askAboutAudioRun', () => {
     it('says how much there is to record, how long that is, and with which voices', () => {
-        expect(run({})).toBe('12 scenes, about 2 hours of audio.\n\nVoices: Kokoro TTS');
+        expect(ask({})).toEqual({
+            title: 'Record 12 scenes?',
+            message: 'About 2 hours of audio.\n\nVoices: Kokoro TTS',
+            confirmLabel: 'Start recording'
+        });
+        expect(ask({ scenes: 1 }).title).toBe('Record 1 scene?');
     });
 
     it.each([
@@ -16,12 +21,13 @@ describe('describeAudioRun', () => {
         [8_400, '1 hour'],
         [24_000, '2.5 hours']
     ])('rounds %i words to %s', (words, time) => {
-        expect(run({ words })).toContain(`about ${time} of audio`);
+        expect(ask({ words }).message).toContain(`About ${time} of audio.`);
     });
 
-    it('says when older audio is replaced', () => {
-        expect(run({ replaced: 3 })).toContain('of audio. Replaces the older audio of 3.');
-        expect(run({ replaced: 12 })).toContain('Replaces their older audio.');
-        expect(run({ scenes: 1 })).toContain('1 scene, about');
+    it('says when recordings are replaced', () => {
+        expect(ask({ replaced: 3 }).message).toContain(
+            'of audio. Replaces 3 recordings that are out of date.'
+        );
+        expect(ask({ replaced: 1 }).message).toContain('Replaces 1 recording that is out of date.');
     });
 });

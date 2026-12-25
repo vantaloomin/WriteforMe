@@ -48,7 +48,7 @@ export function askAboutSequenceGaps(
     toRecord: number[]
 ): MissingAudioQuestion {
     const name = (sceneIdx: number) => `${plan.seqNum}.${sceneIdx + 1}`;
-    const has = `Sequence ${plan.seqNum} has audio for ${plan.coveredSceneIndices.length} of ${plan.totalScenes} scenes.`;
+    const has = `${plan.coveredSceneIndices.length} of ${plan.totalScenes} scenes are recorded.`;
     const unwritten = plan.missingIndices.filter((sceneIdx) => !toRecord.includes(sceneIdx)).map(name);
     const noText = unwritten.length
         ? ` ${counted('Scene', unwritten)} ${unwritten.length === 1 ? 'has' : 'have'} no text yet.`
@@ -95,7 +95,7 @@ export function askAboutStoryGaps(plan: StoryAudioExportPlan): MissingAudioQuest
     const covered = plan.coveredSceneCount;
     return {
         title,
-        message: `${covered} of ${plan.totalOutlinedScenes} scenes ${covered === 1 ? 'has' : 'have'} audio. Missing: ${missing}. Audio Autopilot records those that have text.`,
+        message: `${covered} of ${plan.totalOutlinedScenes} scenes are recorded. Missing: ${missing}. Audio Autopilot records those that have text.`,
         confirmLabel
     };
 }

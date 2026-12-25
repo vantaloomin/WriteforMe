@@ -111,7 +111,7 @@ export const createPlaySceneAudio = (
         if (storedRecord && storedRecord.blob) {
             if (opts?.isAutoAdvance && opts?.prevSourceMode === 'live') {
                 showToastRef.current(
-                    `Scene ${sSeq + 1}.${sSc + 1} has saved audio, which plays now`,
+                    `Scene ${sSeq + 1}.${sSc + 1} is recorded. The recording plays now`,
                     'info',
                     { durationMs: 4500 }
                 );
@@ -298,7 +298,7 @@ export const createPlaySceneAudio = (
                 setTtsStatusAndRef('error');
                 setTtsError({
                     type: 'PLAYBACK_ERROR',
-                    title: 'The saved audio of this scene did not play',
+                    title: 'The recording of this scene did not play',
                     message: 'Record the scene again on its page, or go on with the next one.',
                     suggestedAction: 'skip_line',
                     allowSettings: false

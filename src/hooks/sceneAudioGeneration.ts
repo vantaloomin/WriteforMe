@@ -243,7 +243,7 @@ export function useSceneAudioGeneration({
                             current: 100,
                             total: 100,
                             stage: 'done',
-                            message: 'Saved to offline audio library.'
+                            message: 'Recorded'
                         });
                     }
                 } catch (saveErr) {

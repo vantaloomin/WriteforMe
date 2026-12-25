@@ -17,6 +17,7 @@ export * from './SearchField';
 export * from './SettingSlider';
 export * from './Switch';
 export * from './SettingRow';
+export * from './RecordedMark';
 export * from './ReaderDialog';
 export * from './ReaderTitleField';
 export * from './ChoiceBar';

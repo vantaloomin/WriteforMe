@@ -3,6 +3,7 @@
  * Story hierarchy tree: acts, sequences, and scenes with audio status and inline navigation.
  */
 
+import { RecordedMark } from '@/components/common/RecordedMark';
 import { WorkingMark } from '@/components/common/WorkingMark';
 import { ChevronDown, ChevronRight, Headphones } from '@/components/icons';
 import { actForSequence, actHeading, formOf, parseActNumber, shortSequenceName } from '@/domain/story';
@@ -140,20 +141,22 @@ export function SidebarStoryTree({
                                                                     {working === `${seqIdx}` && (
                                                                         <WorkingMark label="Scenes being planned now" />
                                                                     )}
-                                                                    {seqReadyCount > 0 && (
+                                                                    {seqReadyCount > 0 ? (
                                                                         <span
-                                                                            className="text-xs tabular-nums px-1 rounded bg-sage-tint text-sage-800 border border-sage-edge"
+                                                                            className="text-xs tabular-nums text-sage-800 font-medium inline-flex items-center gap-1"
                                                                             title={`${seqReadyCount} of ${
                                                                                 seqDraftedCount || sceneList.length
-                                                                            } scenes have saved offline audio`}
+                                                                            } scenes recorded`}
                                                                         >
                                                                             {seqReadyCount}/
                                                                             {seqDraftedCount || sceneList.length}
+                                                                            <Headphones size={11} />
+                                                                        </span>
+                                                                    ) : (
+                                                                        <span className="text-xs tabular-nums text-ink-600 font-medium">
+                                                                            {sceneList.length || ''}
                                                                         </span>
                                                                     )}
-                                                                    <span className="text-xs tabular-nums text-ink-600 font-medium">
-                                                                        {sceneList.length || ''}
-                                                                    </span>
                                                                 </div>
                                                             </button>
 
@@ -223,27 +226,7 @@ export function SidebarStoryTree({
                                                                                 {scene.title || `Scene ${sIdx + 1}`}
                                                                             </span>
                                                                         </div>
-                                                                        {scAudio.status === 'ready' ? (
-                                                                            <span
-                                                                                className="inline-flex shrink-0"
-                                                                                title="Saved offline audio ready"
-                                                                            >
-                                                                                <Headphones
-                                                                                    size={11}
-                                                                                    className="text-sage-600 shrink-0"
-                                                                                />
-                                                                            </span>
-                                                                        ) : scAudio.status === 'stale' ? (
-                                                                            <span
-                                                                                className="inline-flex shrink-0"
-                                                                                title="Saved audio outdated vs edited text"
-                                                                            >
-                                                                                <Headphones
-                                                                                    size={11}
-                                                                                    className="text-amber-500 shrink-0"
-                                                                                />
-                                                                            </span>
-                                                                        ) : null}
+                                                                        <RecordedMark status={scAudio.status} />
                                                                     </button>
                                                                 );
                                                             })}

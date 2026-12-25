@@ -1,13 +1,13 @@
 /**
  * @module domain/audio/audioRun
- * What the author is told before Audio Autopilot starts: how many scenes get audio, how long that
+ * What the author is asked before Audio Autopilot starts: how many scenes it records, how long that
  * is to listen to and which voices speak. Pure.
  */
 
 export interface AudioRunFacts {
     /** Written scenes without audio that still matches their text. */
     scenes: number;
-    /** How many of those have older audio, which is replaced. */
+    /** How many of those have a recording that is out of date, which is replaced. */
     replaced: number;
     /** Words in all of them. */
     words: number;
@@ -27,12 +27,14 @@ function listeningTime(words: number): string {
     return count(Math.max(1, hours), 'hour');
 }
 
-export function describeAudioRun({ scenes, replaced, words, voices }: AudioRunFacts): string {
+export function askAboutAudioRun({ scenes, replaced, words, voices }: AudioRunFacts) {
     const older =
         replaced === 0
             ? ''
-            : replaced === scenes
-              ? ' Replaces their older audio.'
-              : ` Replaces the older audio of ${replaced}.`;
-    return `${count(scenes, 'scene')}, about ${listeningTime(words)} of audio.${older}\n\nVoices: ${voices}`;
+            : ` Replaces ${count(replaced, 'recording')} that ${replaced === 1 ? 'is' : 'are'} out of date.`;
+    return {
+        title: `Record ${count(scenes, 'scene')}?`,
+        message: `About ${listeningTime(words)} of audio.${older}\n\nVoices: ${voices}`,
+        confirmLabel: 'Start recording'
+    };
 }

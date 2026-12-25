@@ -232,7 +232,7 @@ function PassingToast({
                                 <p className="text-xs text-ink-500 truncate mt-0.5">
                                     {bc.subtitle ||
                                         (audioCount > 0
-                                            ? `${audioCount} offline audio scene${audioCount === 1 ? '' : 's'} ready`
+                                            ? `${audioCount} recorded scene${audioCount === 1 ? '' : 's'}`
                                             : 'Ready to read & listen')}
                                 </p>
                             </div>

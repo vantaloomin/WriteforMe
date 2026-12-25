@@ -64,7 +64,7 @@ export function createSceneFailureReporter(deps: SceneFailureReporterDeps) {
             error,
             { storyId: getFreshStory()?.id, seqIdx, sceneIdx }
         );
-        showToastRef.current(`Scene ${scene} got no audio: ${problem}`, 'warning');
+        showToastRef.current(`Scene ${scene} was not recorded: ${problem}`, 'warning');
     };
 }
 

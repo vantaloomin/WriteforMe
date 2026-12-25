@@ -10,7 +10,7 @@ import { ttsTierLabel } from '@/config';
 import {
     askAboutStoryGaps,
     buildStoryAudioExportPlan,
-    describeAudioRun,
+    askAboutAudioRun,
     recordingsInCurrentVoices,
     type AudioStorageRecordLike
 } from '@/domain/audio';
@@ -27,7 +27,7 @@ import type { StoryAudioSummaryInfo, UseAudioProductionParams } from './audioPro
 import { downloadMp3 } from './mp3Download';
 import type { ToastOptionsLike } from './useVoiceManagement';
 
-const NO_AUDIO_YET = 'No scene has audio yet. Audio Autopilot records them all';
+const NO_AUDIO_YET = 'No scene is recorded yet. Audio Autopilot records them all';
 
 export type UseStoryAudioActionsParams = Pick<
     UseAudioProductionParams,
@@ -107,7 +107,7 @@ export function useStoryAudioActions({
                 []) as unknown as AudioStorageRecordLike[];
         } catch (err) {
             console.error('Failed reading AudioStore for full novel export:', err);
-            showToastRef.current(`The saved audio could not be read: ${problemInWords(err)}`, 'error');
+            showToastRef.current(`The recordings could not be read: ${problemInWords(err)}`, 'error');
             return;
         }
 
@@ -220,14 +220,12 @@ export function useStoryAudioActions({
             return;
         }
         requestConfirm({
-            title: 'Start Audio Autopilot?',
-            message: describeAudioRun({
+            ...askAboutAudioRun({
                 scenes: scenesToRecord,
                 replaced: staleCount,
                 words: wordsToRecord,
                 voices: ttsTierLabel(audioDramaSettingsRef.current)
             }),
-            confirmLabel: 'Start Audio Autopilot',
             onConfirm: start
         });
     }, [isAudioAutopilotRunning, storyAudioSummary, requestConfirm, audioDramaSettingsRef]);

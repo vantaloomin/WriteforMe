@@ -43,10 +43,10 @@ describe('summarizeImportedStory', () => {
         });
     });
 
-    it('counts offline audio scenes and falls back on missing figures', () => {
-        expect(summarizeImportedStory(importResult({ importedAudioCount: 1 })).message).toBe('Ready with 1 offline audio scene');
+    it('counts recorded scenes and falls back on missing figures', () => {
+        expect(summarizeImportedStory(importResult({ importedAudioCount: 1 })).message).toBe('Ready with 1 recorded scene');
         const many = summarizeImportedStory(importResult({ importedAudioCount: 3, totalDraftedScenes: 0, story: {}, coverUrl: null }));
-        expect(many).toMatchObject({ message: 'Ready with 3 offline audio scenes', totalScenes: 3, title: 'Untitled Story', coverSrc: null });
+        expect(many).toMatchObject({ message: 'Ready with 3 recorded scenes', totalScenes: 3, title: 'Untitled Story', coverSrc: null });
         expect(summarizeImportedStory(importResult({ totalDraftedScenes: 0 })).totalScenes).toBe(0);
     });
 });
@@ -205,7 +205,7 @@ describe('useStoryTransfer', () => {
         expect(event.target.value).toBe('');
 
         const [message, variant, options] = h.toasts[0];
-        expect([message, variant]).toEqual(['Ready with 2 offline audio scenes', 'success']);
+        expect([message, variant]).toEqual(['Ready with 2 recorded scenes', 'success']);
         expect(options?.bookCard).toMatchObject({
             title: 'Imported Saga', coverSrc: 'data:cover', badge: 'Imported to Bookshelf', audioCount: 2, totalScenes: 4
         });

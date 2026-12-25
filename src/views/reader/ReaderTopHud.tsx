@@ -187,7 +187,7 @@ export function ReaderTopHud({
                                                 : isBusy
                                                   ? `Preparing the voice${ttsProgress > 0 && ttsProgress < 100 ? `, ${ttsProgress}%` : ''}`
                                                   : hasSavedForBtn
-                                                    ? 'Listen to the saved audio'
+                                                    ? 'Listen to the recording'
                                                     : 'Listen'
                                     }
                                 >
@@ -211,14 +211,14 @@ export function ReaderTopHud({
                                                   ? `Preparing${
                                                         ttsGeneratingElapsedSec > 0
                                                             ? ` (${ttsGeneratingElapsedSec}s)`
-                                                            : '...'
+                                                            : '…'
                                                     }`
                                                   : 'Listen'}
                                     </span>
                                     {hasSavedForBtn && !isBusy && (
                                         <span
                                             className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"
-                                            title="Offline audio ready"
+                                            title="Recorded"
                                         />
                                     )}
                                     {(ttsStatus === 'loading-library' ||

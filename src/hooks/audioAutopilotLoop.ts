@@ -271,12 +271,12 @@ export function useAudioAutopilotLoop({
                 ) {
                     if (failedScenes > 0) {
                         showToastRef.current(
-                            `Audio Autopilot ended: ${processedScenes + skippedScenes} of ${processedScenes + skippedScenes + failedScenes} scenes have audio`,
+                            `Audio Autopilot ended: ${processedScenes + skippedScenes} of ${processedScenes + skippedScenes + failedScenes} scenes are recorded`,
                             'warning'
                         );
                     } else {
                         showToastRef.current(
-                            'Every written scene has audio',
+                            'Every written scene is recorded',
                             'success'
                         );
                     }
