@@ -338,9 +338,9 @@ export function useOrchestrationDomain(params: UseOrchestrationDomainParams) {
         setIsRebuildingRag(true);
         try {
             await syncStoryCanon(storyRef.current || story, { clearStory: true, compilePrimer: true, forcePrimerWhenEmpty: true });
-            showToast('Memory search index rebuilt for this story.', 'success');
+            showToast('The search covers the whole story again.', 'success');
         } catch (err) {
-            showToast(`Rebuild failed: ${err instanceof Error ? err.message : String(err)}`, 'error');
+            showToast(`The search could not be rebuilt: ${err instanceof Error ? err.message : String(err)}`, 'error');
         } finally {
             setIsRebuildingRag(false);
         }

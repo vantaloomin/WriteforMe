@@ -4,6 +4,7 @@
  */
 
 import { AlertTriangle, ChevronDown, ProviderSelect, RotateCcw, UniversalModelSearch } from '@/components';
+import { VIEW_LABELS } from '@/config';
 import { useLocalEmbeddingAvailable } from '@/hooks';
 import { isCliBridgeProvider } from '@/types';
 import type { SettingsCliBridge, SettingsModelsTabProps } from './settingsTypes';
@@ -387,11 +388,7 @@ export function SettingsModelsRoleRouting({
                             ) : (
                                 <>
                                     <p className="text-xs text-ink-500 mt-2">
-                                        After switching providers, use &quot;Rebuild RAG index&quot; in World Lore.
-                                    </p>
-                                    <p className="text-xs text-ink-500 mt-1">
-                                        The lore index is rebuilt only when the story&apos;s lore or the embedding provider
-                                        changes.
+                                        After a change here, rebuild the search on the {VIEW_LABELS.inspector} page.
                                     </p>
                                 </>
                             )}

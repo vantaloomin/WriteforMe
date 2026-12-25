@@ -92,7 +92,7 @@ A character whose name is already in the cast is left out, and the message says 
 
 ## Lorebooks
 
-On the **Lore** page, press **Import Lorebook** and pick a file.
+On the **World** page, press **Import** and pick a file, or several. Documents go through the same button (`WORLD_FACTS.md`).
 
 | File | What is read |
 | --- | --- |
@@ -102,8 +102,8 @@ On the **Lore** page, press **Import Lorebook** and pick a file.
 | RisuAI lorebook (`.json`) | Each entry's content, comment, keys (folders are skipped) |
 | A character card (`.json`, `.png`, `.charx`) | The lorebook carried inside the card |
 
-Each entry becomes one lore item, true from Act 1, Scene 1, and is indexed like any other lore.
-The entry's keywords are kept as its related terms. An entry with no title is named by its first
+Each entry becomes one fact, true from the start of the story, and is found by the search like any
+other. An entry with no title is named by its first
 two keywords, or by its first few words.
 
 What does not carry over:
@@ -114,7 +114,7 @@ What does not carry over:
   as a search pattern is dropped and the entry's text is kept.
 
 Importing a card does not import its lorebook by itself. The message after a card import says when
-the card has one; pick the same file under **Import Lorebook** to add it.
+the card has one; pick the same file under **Import** on the World page to add it.
 
 ## Limits
 

@@ -7,7 +7,6 @@
  */
 
 import type { Dispatch, SetStateAction } from 'react';
-import { VIEW_LABELS } from '@/config';
 import {
     applyBeatFieldChange,
     applySceneBlueprintUpdate,
@@ -315,9 +314,9 @@ export function useStoryEditors<TStory extends EditorStory = EditorStory>({
 
     const handleDeleteLore = (idOrIndex: number | string): void => {
         requestConfirm({
-            title: 'Delete Canon Entry?',
-            message: `Are you sure you want to delete this entry from ${VIEW_LABELS.lore}?`,
-            confirmLabel: 'Delete Entry',
+            title: 'Delete this fact?',
+            message: 'The story no longer keeps to it. What is already written stays as it is.',
+            confirmLabel: 'Delete',
             danger: true,
             onConfirm: () => {
                 if (typeof idOrIndex === 'string') {
@@ -337,7 +336,7 @@ export function useStoryEditors<TStory extends EditorStory = EditorStory>({
                 } else {
                     setStory((prev) => removeLoreAt(prev as TStory & { lore?: unknown[] }, idOrIndex));
                 }
-                showToast('Entry deleted.', 'info');
+                showToast('Fact deleted.', 'info');
             }
         });
     };

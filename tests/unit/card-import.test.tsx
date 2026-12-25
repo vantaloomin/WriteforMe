@@ -278,7 +278,7 @@ describe('in the app', () => {
         const api = latest as unknown as UseLoreImportResult;
 
         await act(async () => {
-            await api.handleLorebookImport(jsonFile('ilse.json', V2));
+            await api.handlePostGenLoreImport(jsonFile('ilse.json', V2));
         });
         expect(synced).toHaveLength(1);
         const mem = (box.story as { memory?: import('@/types').UnifiedStoryMemory }).memory;
@@ -288,14 +288,14 @@ describe('in the app', () => {
             'Pilots tie a knot for every…'
         ]);
         expect(toasts.at(-1)).toEqual([
-            'Imported 2 entries from "Marrow river" (Character lorebook). 1 switched-off or empty entry was left out.',
+            '2 facts added from ilse.json. 1 switched off or empty, left out.',
             'success'
         ]);
 
         await act(async () => {
-            await api.handleLorebookImport(jsonFile('x.json', { hello: 1 }));
+            await api.handlePostGenLoreImport(new File(['not a book'], 'x.lorebook'));
         });
-        expect(toasts.at(-1)?.[0]).toContain('Lorebook import failed: This is not a lorebook');
+        expect(toasts.at(-1)?.[0]).toBe('x.lorebook: This file is not valid JSON, so it cannot be read.');
         expect(toasts.at(-1)?.[1]).toBe('error');
     });
 
@@ -363,7 +363,7 @@ describe('in the app', () => {
         const said = String(showToast.mock.calls.at(-1)?.[0]);
         expect(said).toContain('Imported "Ilse Varga" from a Character Card V2 as a supporting character.');
         expect(said).toContain("Not brought over: Scenario, First message, Other greetings, Creator's notes.");
-        expect(said).toContain('lorebook of 2 entries');
+        expect(said).toContain('The card also has a lorebook.');
 
         render();
         await pick(png);

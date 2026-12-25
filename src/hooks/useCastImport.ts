@@ -5,6 +5,7 @@
  */
 
 import type { MutableRefObject } from 'react';
+import { VIEW_LABELS } from '@/config';
 import {
     cardToCastMember,
     linkSheetRelationships,
@@ -67,7 +68,7 @@ export function useCastImport<TMember extends CastImportMember, TStory extends C
             const notes = [
                 card.unused.length > 0 ? `Not brought over: ${card.unused.join(', ')}.` : '',
                 card.book
-                    ? `The card carries a lorebook of ${card.book.entries.length} ${card.book.entries.length === 1 ? 'entry' : 'entries'}: use Import Lorebook in the Lore tab with the same file to add it.`
+                    ? `The card also has a lorebook. To add it, import the same file on the ${VIEW_LABELS.lore} page.`
                     : ''
             ].filter(Boolean);
             showToast(`Imported "${name}" from a ${card.format} as a supporting character. ${notes.join(' ')}`.trim(), 'success');

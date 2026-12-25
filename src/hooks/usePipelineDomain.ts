@@ -157,11 +157,8 @@ export function usePipelineDomain(params: UsePipelineDomainParams) {
             setRagTestResults(
                 res.hits.map((h) => ({
                     score: Math.min(1, h.denseScore ?? (h.bm25Score !== null ? h.bm25Score / (h.bm25Score + 4) : h.rrfScore * 30)),
-                    text: h.entry.statement,
+                    entry: h.entry,
                     metadata: {
-                        topic: h.entry.topic || h.entry.category,
-                        category: h.entry.category,
-                        authority: h.entry.authority,
                         scope: h.entry.scope,
                         ...(h.denseScore !== null ? { denseScore: Number(h.denseScore.toFixed(3)) } : {}),
                         ...(h.bm25Score !== null ? { bm25Score: Number(h.bm25Score.toFixed(3)) } : {})

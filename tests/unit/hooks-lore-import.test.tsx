@@ -200,8 +200,8 @@ describe('useLoreImport', () => {
         expect(mem?.canon_entries[1]).toMatchObject({ doc_title: 'World Bible', authority: 'user_canon' });
         expect(mocks.saveStory).toHaveBeenCalledWith('s1', h.box.story);
         expect(h.loading).toEqual([true, false]);
-        expect(h.toasts[0]).toEqual(["Reading and parsing 'World Bible.docx'...", 'info']);
-        expect(h.toasts[1][0]).toMatch(/^Successfully ingested 1 document \(\d+ segments\) into World!$/);
+        expect(h.toasts).toHaveLength(1);
+        expect(h.toasts[0][0]).toMatch(/^\d+ facts? added from World Bible\.docx\.$/);
     });
 
     it('preserves existing canon entries and appends new user_canon entries functionally', async () => {
@@ -219,11 +219,7 @@ describe('useLoreImport', () => {
         mocks.extractTextFromFile.mockResolvedValue('   ');
         await act(() => h.api().handlePostGenLoreImport([file('blank.txt')]));
         expect(h.ingests).toEqual([]);
-        expect(h.toasts.map((t) => t[0])).toEqual([
-            "Reading and parsing 'blank.txt'...",
-            "Document 'blank.txt' contains no readable text.",
-            'No readable text found in selected document(s).'
-        ]);
+        expect(h.toasts.map((t) => t[0])).toEqual(['There is no text to read in blank.txt.']);
         expect(h.loading).toEqual([true, false]);
     });
 
@@ -232,7 +228,7 @@ describe('useLoreImport', () => {
         mocks.extractTextFromFile.mockResolvedValue('Some lore text that is long enough to keep.');
         await act(() => h.api().handlePostGenLoreImport(file('a.txt')));
         expect(h.box.story.lore).toEqual([{ topic: 'existing' }]);
-        expect(h.toasts.at(-1)).toEqual(['Document ingestion failed: embeddings offline', 'error']);
+        expect(h.toasts.at(-1)).toEqual(['The import did not work: embeddings offline', 'error']);
         expect(h.loading).toEqual([true, false]);
     });
 });

@@ -4,30 +4,24 @@
  *
  * - Setup screen: files are read to text and held as a draft (kept in localStorage) until a
  *   story is created from them.
- * - Lore tab of an existing story: files are chunked, indexed into vector memory and added to
- *   the story's lore.
+ * - World page of an existing story: documents, and lorebooks from other apps, become facts in the
+ *   story's memory and are filed for the search.
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
-import { STORAGE_KEYS, VIEW_LABELS } from '@/config';
+import { STORAGE_KEYS } from '@/config';
 import {
-    chunkLoreText,
     combineImportedLoreText,
     describeLoreFileImport,
-    loreDocumentTitle,
+    documentFacts,
+    lorebookFacts,
     removeImportedLoreFile,
     updateImportedLoreFile,
+    withWorldFacts,
     type ImportedLoreFile
 } from '@/domain/lore';
-import { WORLD_SINGLETON_ID } from '@/config/entityRegistry';
-import { lorebookToLoreItems } from '@/domain/imports';
-import {
-    linkTextToEntityIds,
-    migrateLegacyStoryToUnifiedMemory,
-    type LegacyMigratableStory
-} from '@/domain/memory';
-import { extractTextFromFile, openLorebookFile } from '@/services/documents';
+import { extractTextFromFile, lorebookIn } from '@/services/documents';
 import { storyStore } from '@/services/storage';
 import type { CanonEntry, UnifiedStoryMemory } from '@/types';
 import { safeLocalStorageSet } from '@/utils';
@@ -73,9 +67,8 @@ export interface UseLoreImportResult {
     handleRemoveLoreFile: (fileId: string) => void;
     /** Setup screen: read files (input change event or a file list) into the draft. */
     handleLoreImport: (eventOrFiles: FilesInput) => Promise<void>;
-    /** Existing story: chunk, index and append files to the story's lore. */
+    /** Existing story: turns documents and lorebooks into facts about the world. */
     handlePostGenLoreImport: (fileOrFiles: FilesInput) => Promise<void>;
-    handleLorebookImport: (file: File) => Promise<void>;
 }
 
 const isInputEvent = (value: FilesInput): value is FileInputEvent =>
@@ -186,7 +179,7 @@ export function useLoreImport<TStory extends LoreStory = LoreStory>({
             const report = describeLoreFileImport(loaded.length, failedNames);
             showToast(report.message, report.variant);
         } catch (err) {
-            showToast(`Document import error: ${errorMessage(err)}`, 'error');
+            showToast(`The document could not be read: ${errorMessage(err)}`, 'error');
         } finally {
             if (importVersion === loreImportVersionRef.current) setImportingLore(false);
         }
@@ -201,162 +194,52 @@ export function useLoreImport<TStory extends LoreStory = LoreStory>({
 
         setLoading(true);
         try {
-            let totalChunksAdded = 0;
-            const newChunks: unknown[] = [];
+            const facts: CanonEntry[] = [];
+            const readNames: string[] = [];
+            let leftOut = 0;
 
             for (const file of files) {
                 const filename = file.name || 'Document';
                 setLoadingStep(`Reading ${filename}`);
-                showToast(`Reading and parsing '${filename}'...`, 'info');
-                const text = await extractTextFromFile(file, reportProgress);
-
-                if (!text || !text.trim()) {
-                    showToast(`Document '${filename}' contains no readable text.`, 'warn');
-                    continue;
+                try {
+                    const book = await lorebookIn(file);
+                    const found = book
+                        ? lorebookFacts(book)
+                        : documentFacts((await extractTextFromFile(file, reportProgress)) || '', filename);
+                    if (found.length === 0) {
+                        showToast(`There is no text to read in ${filename}.`, 'warn');
+                        continue;
+                    }
+                    facts.push(...found);
+                    readNames.push(filename);
+                    leftOut += book?.skipped ?? 0;
+                } catch (err) {
+                    console.error(`Failed to read ${filename}:`, err);
+                    showToast(`${filename}: ${errorMessage(err)}`, 'error');
                 }
-
-                setLoadingStep(`Filing ${filename}`);
-                const chunks = chunkLoreText(text, null, null, `Imported from ${filename}`, loreDocumentTitle(filename));
-                newChunks.push(...chunks);
-                totalChunksAdded += chunks.length;
             }
+            if (facts.length === 0) return; // Each file has already said why.
 
-            if (newChunks.length === 0) {
-                showToast('No readable text found in selected document(s).', 'warn');
-                return;
-            }
-
-            const stamp = Date.now().toString(36);
-            const newEntries: CanonEntry[] = newChunks.map((raw, idx) => {
-                const c = (raw || {}) as Record<string, unknown>;
-                const topic = String(c.topic || c.title || `Imported Segment ${idx + 1}`).trim();
-                const statement = String(c.detail || c.text || c.content || '').trim();
-                return {
-                    id: `canon_imp_${stamp}_${idx}`,
-                    topic,
-                    statement: statement || topic,
-                    entity_ids: [WORLD_SINGLETON_ID],
-                    category: 'general',
-                    scope: 'global',
-                    authority: 'user_canon',
-                    salience: 0.75,
-                    created_coord: '0.0',
-                    valid_from_coord: '0.0',
-                    parent_canon_id: null,
-                    status: 'active',
-                    ...(typeof c.docTitle === 'string' && c.docTitle ? { doc_title: c.docTitle } : {}),
-                    ...(typeof c.sectionTitle === 'string' && c.sectionTitle ? { section_title: c.sectionTitle } : {})
-                };
-            });
-
-            let savedUpdated: TStory | null = null;
+            let updated: TStory | null = null;
             setStory((prev) => {
-                const rawMem = prev.memory as UnifiedStoryMemory | undefined;
-                const baseMem: UnifiedStoryMemory =
-                    rawMem?.version === 1
-                        ? rawMem
-                        : migrateLegacyStoryToUnifiedMemory({ ...prev } as LegacyMigratableStory);
-                const linkedEntries = newEntries.map((entry) => ({
-                    ...entry,
-                    entity_ids: linkTextToEntityIds(baseMem, `${entry.topic || ''} ${entry.statement}`)
-                }));
-                const nextMem: UnifiedStoryMemory = {
-                    ...baseMem,
-                    canon_entries: [...baseMem.canon_entries, ...linkedEntries]
-                };
-                const updated = { ...prev, memory: nextMem } as TStory;
-                savedUpdated = updated;
-                if (updated.id) {
-                    storyStore
-                        .saveStory(updated.id, updated as Record<string, unknown>)
-                        .catch((err) => console.warn('Failed saving post-gen lore import to storyStore:', err));
-                }
+                updated = withWorldFacts(prev, facts);
                 return updated;
             });
-
-            if (syncStoryCanon && savedUpdated) {
-                await syncStoryCanon(savedUpdated, { compilePrimer: true, forcePrimerWhenEmpty: true });
+            const saved = updated as TStory | null;
+            if (saved?.id) {
+                storyStore
+                    .saveStory(saved.id, saved as Record<string, unknown>)
+                    .catch((err) => console.warn('Failed saving imported facts:', err));
             }
+            setLoadingStep(`Filing ${readNames.length === 1 ? readNames[0] : `${readNames.length} files`}`);
+            if (saved) await syncStoryCanon?.(saved, { compilePrimer: true, forcePrimerWhenEmpty: true });
 
-            showToast(
-                `Successfully ingested ${files.length} document${files.length === 1 ? '' : 's'} (${totalChunksAdded} segments) into ${VIEW_LABELS.lore}!`,
-                'success'
-            );
+            const from = readNames.length === 1 ? readNames[0] : `${readNames.length} files`;
+            const left = leftOut > 0 ? ` ${leftOut} switched off or empty, left out.` : '';
+            showToast(`${facts.length === 1 ? '1 fact' : `${facts.length} facts`} added from ${from}.${left}`, 'success');
         } catch (err) {
-            console.error('Failed to import lore document:', err);
-            showToast(`Document ingestion failed: ${errorMessage(err)}`, 'error');
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    /** A lorebook from another app (or the one inside a character card): each entry becomes a lore item. */
-    const handleLorebookImport = async (file: File): Promise<void> => {
-        if (!file) return;
-        setLoading(true);
-        try {
-            setLoadingStep(`Reading ${file.name}`);
-            const book = await openLorebookFile(file);
-            const items = lorebookToLoreItems(book);
-            if (items.length === 0) {
-                showToast(`"${book.name}" has no entries that are switched on and have text.`, 'warn');
-                return;
-            }
-            const stamp = Date.now().toString(36);
-            const newEntries: CanonEntry[] = items.map((raw, idx) => {
-                const c = (raw || {}) as Record<string, unknown>;
-                const topic = String(c.topic || c.title || `Lorebook Entry ${idx + 1}`).trim();
-                const statement = String(c.detail || c.text || c.content || '').trim();
-                return {
-                    id: `canon_lb_${stamp}_${idx}`,
-                    topic,
-                    statement: statement || topic,
-                    entity_ids: [WORLD_SINGLETON_ID],
-                    category: 'general',
-                    scope: 'global',
-                    authority: 'user_canon',
-                    salience: 0.78,
-                    created_coord: '0.0',
-                    valid_from_coord: '0.0',
-                    parent_canon_id: null,
-                    status: 'active',
-                    doc_title: book.name
-                };
-            });
-            let savedUpdated: TStory | null = null;
-            setStory((prev) => {
-                const rawMem = prev.memory as UnifiedStoryMemory | undefined;
-                const baseMem: UnifiedStoryMemory =
-                    rawMem?.version === 1
-                        ? rawMem
-                        : migrateLegacyStoryToUnifiedMemory({ ...prev } as LegacyMigratableStory);
-                const linkedEntries = newEntries.map((entry) => ({
-                    ...entry,
-                    entity_ids: linkTextToEntityIds(baseMem, `${entry.topic || ''} ${entry.statement}`)
-                }));
-                const nextMem: UnifiedStoryMemory = {
-                    ...baseMem,
-                    canon_entries: [...baseMem.canon_entries, ...linkedEntries]
-                };
-                const updated = { ...prev, memory: nextMem } as TStory;
-                savedUpdated = updated;
-                if (updated.id) {
-                    storyStore
-                        .saveStory(updated.id, updated as Record<string, unknown>)
-                        .catch((err) => console.warn('Failed saving lorebook import to storyStore:', err));
-                }
-                return updated;
-            });
-            if (syncStoryCanon && savedUpdated) {
-                await syncStoryCanon(savedUpdated, { compilePrimer: true, forcePrimerWhenEmpty: true });
-            }
-            const left = book.skipped > 0 ? ` ${book.skipped} switched-off or empty ${book.skipped === 1 ? 'entry was' : 'entries were'} left out.` : '';
-            showToast(
-                `Imported ${items.length} ${items.length === 1 ? 'entry' : 'entries'} from "${book.name}" (${book.format}).${left}`,
-                'success'
-            );
-        } catch (err) {
-            showToast(`Lorebook import failed: ${errorMessage(err)}`, 'error');
+            console.error('Failed to import facts about the world:', err);
+            showToast(`The import did not work: ${errorMessage(err)}`, 'error');
         } finally {
             setLoading(false);
         }
@@ -373,7 +256,6 @@ export function useLoreImport<TStory extends LoreStory = LoreStory>({
         handleUpdateLoreFile,
         handleRemoveLoreFile,
         handleLoreImport,
-        handlePostGenLoreImport,
-        handleLorebookImport
+        handlePostGenLoreImport
     };
 }

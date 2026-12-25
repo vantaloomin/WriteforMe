@@ -23,18 +23,20 @@ export const CANON_FACETS: readonly CanonFacet[] = [
 const CANON_FACET_SET: ReadonlySet<string> = new Set(CANON_FACETS);
 
 const STATUS_QUO_EXACT_TOPICS = new Set(['status quo setting', 'world bible setting']);
+/** A part of the opening situation is joined to the one before it up to this many characters. */
+const MAX_PART_LENGTH = 900;
 const STATUS_QUO_PREFIX_RX = /^status quo\s*[—–-]\s+/i;
 
 const FACET_TOPIC_LABELS: Readonly<Record<CanonFacet, string>> = {
-    layout: 'Layout & Anchor Rooms',
-    routine: 'Daily Routines',
-    rule: 'Rules & Norms',
+    layout: 'Layout',
+    routine: 'Daily routines',
+    rule: 'Rules and norms',
     history: 'History',
-    custom: 'Customs & Culture',
-    origin: 'Origins & Backstory',
-    commute: 'Geography & Commute',
-    schedule: 'Schedules & Timing',
-    item_trait: 'Key Objects'
+    custom: 'Customs',
+    origin: 'Origins',
+    commute: 'Getting around',
+    schedule: 'Schedules',
+    item_trait: 'Key objects'
 };
 
 function followMergedLocal(memory: UnifiedStoryMemory, entityId: string): string {
@@ -190,16 +192,26 @@ export function splitStatusQuoChunksWithTopics(
         ];
     }
 
-    const usedCounts = new Map<string, number>();
-    return chunks.map((statement) => {
+    // Paragraphs about the same thing that follow each other stay one fact while it is short enough to read.
+    const parts: Array<{ heading: string; statement: string; facet: CanonFacet }> = [];
+    for (const statement of chunks) {
         const facet = inferCanonFacet({ category: 'world_rule', statement });
-        const heading = extractLeadingHeading(statement) || FACET_TOPIC_LABELS[facet];
+        const ownHeading = extractLeadingHeading(statement);
+        const last = parts[parts.length - 1];
+        if (last && !ownHeading && last.facet === facet && last.statement.length + statement.length <= MAX_PART_LENGTH) {
+            last.statement += `\n\n${statement}`;
+        } else {
+            parts.push({ heading: ownHeading || FACET_TOPIC_LABELS[facet], statement, facet });
+        }
+    }
+
+    const usedCounts = new Map<string, number>();
+    return parts.map(({ heading, statement, facet }) => {
         const baseTopic = `Status Quo — ${heading}`;
         const key = baseTopic.toLowerCase();
         const seen = usedCounts.get(key) || 0;
         usedCounts.set(key, seen + 1);
-        const topic = seen === 0 ? baseTopic : `${baseTopic} (${seen + 1})`;
-        return { topic, statement, facet };
+        return { topic: seen === 0 ? baseTopic : `${baseTopic} (${seen + 1})`, statement, facet };
     });
 }
 

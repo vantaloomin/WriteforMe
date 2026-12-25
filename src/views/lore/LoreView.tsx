@@ -1,8 +1,7 @@
 /**
  * @module views/lore/LoreView
- * World & Archives view: unified `story.memory.canon_entries` browser with ID-based
- * editing/deletion, authority badges (`User Canon` vs `Prose-Derived`), document/lorebook
- * import, per-story vector sync, and where people, places and things stand (`StoryNow`).
+ * The World page: where people, places and things stand, the facts the story keeps to, and the ways
+ * to bring facts in. Editing is in `useCanonEditors`.
  */
 
 import {
@@ -10,35 +9,26 @@ import {
     Globe,
     LoreCard,
     Plus,
-    RefreshCw,
     Search,
     Upload,
     type EditorialSubNavProps,
-    type LoreActOption,
-    type LoreEntryItem,
-    type LoreSceneOption,
-    type StudioFormField
+    type LoreEntryItem
 } from '@/components';
 import { VIEW_LABELS } from '@/config';
-import { WORLD_SINGLETON_ID } from '@/config/entityRegistry';
-import {
-    cloneUnifiedMemory,
-    linkTextToEntityIds,
-    storyMemoryOf
-} from '@/domain/memory';
-import type { CanonEntry, UnifiedStoryMemory } from '@/types';
+import { cloneUnifiedMemory, storyMemoryOf } from '@/domain/memory';
+import { useCanonEditors, type FactForm, type UseCanonEditorsParams } from '@/hooks';
+import type { UnifiedStoryMemory } from '@/types';
 import { StoryNow } from './StoryNow';
 import { WorldBuilderPanel, type WorldBuilderPanelProps } from './WorldBuilderPanel';
 
 export interface LoreItemRecord extends LoreEntryItem {
-    id?: string;
     related_to?: string[];
     description?: string;
     [key: string]: unknown;
 }
 
 export interface LoreStory {
-    acts?: LoreActOption[];
+    acts?: unknown[];
     lore?: LoreItemRecord[];
     memory?: UnifiedStoryMemory;
     cast?: unknown[];
@@ -46,16 +36,11 @@ export interface LoreStory {
     [key: string]: unknown;
 }
 
-export interface LoreOpenFormOptions {
-    title: string;
-    subtitle?: string;
-    submitLabel?: string;
-    cancelLabel?: string;
-    fields: StudioFormField[];
-    onSubmit?: (data: Record<string, string>) => void;
-}
-
-const LOREBOOK_ACCEPT = '.json,.lorebook,.png,.charx';
+const IMPORT_ACCEPT = '.txt,.md,.markdown,.docx,.pdf,.epub,.json,.csv,.lorebook,.png,.charx';
+const SECONDARY =
+    'text-xs bg-surface hover:bg-wash border border-edge-strong text-ink-700 font-semibold px-3.5 py-2.5 min-h-11 md:min-h-0 rounded-xl flex items-center gap-1.5 transition-colors disabled:opacity-50';
+const PAGE_STEP =
+    'px-2.5 py-1 min-h-11 md:min-h-0 rounded-lg bg-surface border border-edge-strong text-ink-700 hover:bg-wash disabled:opacity-40 font-semibold';
 
 export interface LoreViewProps {
     view: string;
@@ -69,27 +54,19 @@ export interface LoreViewProps {
     setLoreSearch: (query: string) => void;
     lorePage: number;
     setLorePage: (nextOrUpdater: number | ((prev: number) => number)) => void;
-    lorePageSize: number;
     filteredLore: LoreItemRecord[];
     paginatedLore: LoreItemRecord[];
     totalLorePages: number;
-    scenesByAct: Record<number, LoreSceneOption[]>;
     isDraggingLoreTab: boolean;
     setIsDraggingLoreTab: (dragging: boolean) => void;
     ragStatus: string;
-    isRebuildingRag: boolean;
-    rebuildRagIndex: () => void | Promise<void>;
     handlePostGenLoreImport: (files: File[]) => void | Promise<void>;
-    handleLorebookImport?: (file: File) => void | Promise<void>;
     buildWorld?: WorldBuilderPanelProps['buildWorld'];
-    syncStoryCanon?: (story: never, opts?: { clearStory?: boolean; compilePrimer?: boolean; forcePrimerWhenEmpty?: boolean }) => Promise<unknown>;
+    syncStoryCanon?: UseCanonEditorsParams<LoreStory>['refile'];
     handleDeleteLore: (idOrIndex: number | string) => void | Promise<void>;
-    openEditModal: (title: string, currentVal: string, onSave: (val: string) => void) => void;
-    openFormModal: (opts: LoreOpenFormOptions) => unknown;
+    openFormModal: (form: FactForm) => unknown;
     showToast: (msg: string, type?: string) => void;
 }
-
-const cloneMemory = (story: LoreStory): UnifiedStoryMemory => cloneUnifiedMemory(storyMemoryOf(story));
 
 export function LoreView({
     view,
@@ -103,101 +80,31 @@ export function LoreView({
     setLoreSearch,
     lorePage,
     setLorePage,
-    lorePageSize,
     filteredLore,
     paginatedLore,
     totalLorePages,
-    scenesByAct,
     isDraggingLoreTab,
     setIsDraggingLoreTab,
     ragStatus,
-    isRebuildingRag,
-    rebuildRagIndex,
     handlePostGenLoreImport,
-    handleLorebookImport,
     buildWorld,
     syncStoryCanon,
     handleDeleteLore,
-    openEditModal,
     openFormModal,
     showToast
 }: LoreViewProps) {
-    const activeMemory = storyMemoryOf(story);
-    const activeEntries = activeMemory.canon_entries.filter((c) => c.status === 'active');
-
-    const mutateCanonById = (canonId: string, patch: Partial<CanonEntry>) => {
-        let updated: LoreStory | null = null;
-        setStory((prev) => {
-            const nextMem = cloneMemory(prev);
-            const idx = nextMem.canon_entries.findIndex((c) => c.id === canonId);
-            if (idx === -1) return prev;
-            nextMem.canon_entries[idx] = { ...nextMem.canon_entries[idx], ...patch };
-            updated = { ...prev, memory: nextMem };
-            return updated;
-        });
-        if (updated && syncStoryCanon) void syncStoryCanon(updated as never);
-    };
-
-    const handleAddFactClick = () => {
-        openFormModal({
-            title: 'Add World Canon Entry',
-            subtitle: 'Record permanent world rules, history, factions, or setting facts.',
-            submitLabel: 'Add Canon',
-            fields: [
-                {
-                    key: 'topic',
-                    label: 'Topic / Title',
-                    placeholder: 'e.g. The Treaty of 1842, The Gilded Spire',
-                    type: 'text',
-                    required: true
-                },
-                {
-                    key: 'category',
-                    label: 'Category',
-                    type: 'select',
-                    defaultValue: 'general',
-                    options: ['world_rule', 'system', 'faction', 'history', 'culture', 'geography', 'general']
-                },
-                {
-                    key: 'detail',
-                    label: 'Canonical Fact',
-                    placeholder: 'Objective world fact, constraint, or history...',
-                    type: 'textarea',
-                    rows: 4,
-                    required: true
-                }
-            ],
-            onSubmit: (data) => {
-                const topic = String(data.topic || '').trim();
-                const statement = String(data.detail || '').trim();
-                if (!topic || !statement) return;
-                const entry: CanonEntry = {
-                    id: `canon_ui_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
-                    topic,
-                    statement,
-                    entity_ids: [WORLD_SINGLETON_ID],
-                    category: String(data.category || 'general'),
-                    scope: 'global',
-                    authority: 'user_canon',
-                    salience: 0.85,
-                    created_coord: '0.0',
-                    valid_from_coord: '0.0',
-                    parent_canon_id: null,
-                    status: 'active'
-                };
-                let updated: LoreStory | null = null;
-                setStory((prev) => {
-                    const nextMem = cloneMemory(prev);
-                    const linkedIds = linkTextToEntityIds(nextMem, `${topic} ${statement}`);
-                    nextMem.canon_entries.push({ ...entry, entity_ids: linkedIds });
-                    updated = { ...prev, memory: nextMem };
-                    return updated;
-                });
-                if (updated && syncStoryCanon) void syncStoryCanon(updated as never, { compilePrimer: true, forcePrimerWhenEmpty: true });
-                showToast(`Added canon entry "${topic}"`, 'success');
-            }
-        });
-    };
+    const memory = storyMemoryOf(story);
+    const hasFacts = memory.canon_entries.some((entry) => entry.status === 'active');
+    const isFiling = ragStatus === 'indexing';
+    const { addEntry, editEntry } = useCanonEditors({
+        story,
+        setStory,
+        openForm: openFormModal,
+        deleteEntry: handleDeleteLore,
+        refile: syncStoryCanon
+    });
+    const chooseFiles = () => document.getElementById('postGenLoreFileInput')?.click();
+    const builder = buildWorld && <WorldBuilderPanel buildWorld={buildWorld} showToast={showToast} />;
 
     return (
         <div
@@ -236,25 +143,18 @@ export function LoreView({
                 selectedScene={selectedScene}
             />
             <div
-                className={`bg-surface p-6 sm:p-7 rounded-2xl border transition-all shadow-sm flex flex-col xl:flex-row justify-between xl:items-center gap-4 ${
+                className={`bg-surface p-6 sm:p-7 rounded-2xl border transition-all shadow-sm flex flex-wrap justify-between items-center gap-4 ${
                     isDraggingLoreTab ? 'border-dashed border-2 border-gold' : 'border-edge'
                 }`}
             >
-                <div>
-                    <h2 className="text-2xl font-bold font-serif text-ink-900 flex items-center gap-2.5 tracking-tight">
-                        <Globe className="text-gold-ink" size={22} /> {VIEW_LABELS.lore}
-                        {ragStatus === 'indexing' && (
-                            <span className="font-sans text-xs bg-gold-tint border border-gold-edge text-gold-ink px-2.5 py-0.5 rounded-full animate-pulse">
-                                Syncing...
-                            </span>
-                        )}
-                    </h2>
-                </div>
-                <div className="flex items-center gap-2 flex-wrap xl:flex-nowrap">
+                <h2 className="text-2xl font-bold font-serif text-ink-900 flex items-center gap-2.5 tracking-tight">
+                    <Globe className="text-gold-ink" size={22} /> {VIEW_LABELS.lore}
+                </h2>
+                <div className="flex items-center gap-2 flex-wrap">
                     <input
                         type="file"
                         id="postGenLoreFileInput"
-                        accept=".txt,.md,.markdown,.docx,.pdf,.epub,.json,.csv"
+                        accept={IMPORT_ACCEPT}
                         multiple
                         className="hidden"
                         onChange={(e) => {
@@ -264,162 +164,105 @@ export function LoreView({
                             }
                         }}
                     />
-                    <button
-                        onClick={() => document.getElementById('postGenLoreFileInput')?.click()}
-                        disabled={ragStatus === 'indexing'}
-                        className="text-xs bg-btn hover:bg-btn-hover text-btn-ink font-bold px-4 py-2.5 rounded-xl flex items-center gap-1.5 transition-all shadow-sm disabled:opacity-50 active:scale-95 cursor-pointer"
-                    >
-                        <Upload size={14} /> Import Document
-                    </button>
-                    {handleLorebookImport && (
-                        <>
-                            <input
-                                type="file"
-                                id="lorebookFileInput"
-                                accept={LOREBOOK_ACCEPT}
-                                className="hidden"
-                                onChange={(e) => {
-                                    const file = e.target.files?.[0];
-                                    e.target.value = '';
-                                    if (file) void handleLorebookImport(file);
-                                }}
-                            />
-                            <button
-                                onClick={() => document.getElementById('lorebookFileInput')?.click()}
-                                disabled={ragStatus === 'indexing'}
-                                className="text-xs bg-surface hover:bg-lift border border-edge-strong text-ink-700 font-bold px-3.5 py-2.5 rounded-xl flex items-center gap-1.5 transition-all shadow-2xs disabled:opacity-50 cursor-pointer"
-                            >
-                                <Upload size={14} /> Import Lorebook
-                            </button>
-                        </>
+                    {hasFacts && (
+                        <button type="button" onClick={chooseFiles} disabled={isFiling} className={SECONDARY}>
+                            <Upload size={14} /> Import
+                        </button>
                     )}
-                    <button
-                        onClick={handleAddFactClick}
-                        disabled={ragStatus === 'indexing'}
-                        className="text-xs bg-surface hover:bg-lift border border-edge-strong text-ink-700 font-bold px-3.5 py-2.5 rounded-xl flex items-center gap-1.5 transition-all shadow-2xs cursor-pointer"
-                    >
-                        <Plus size={14} /> Add Fact
-                    </button>
-                    <button
-                        onClick={rebuildRagIndex}
-                        disabled={isRebuildingRag || ragStatus === 'indexing'}
-                        className="text-xs bg-surface hover:bg-lift border border-edge-strong text-ink-700 font-bold px-3.5 py-2.5 rounded-xl flex items-center gap-1.5 transition-all shadow-2xs disabled:opacity-50 cursor-pointer"
-                    >
-                        <RefreshCw size={12} className={isRebuildingRag ? 'animate-spin text-gold-ink' : ''} /> Rebuild RAG index
+                    <button type="button" onClick={addEntry} disabled={isFiling} className={SECONDARY}>
+                        <Plus size={14} /> Add fact
                     </button>
                 </div>
             </div>
 
-            {buildWorld && <WorldBuilderPanel buildWorld={buildWorld} showToast={showToast} />}
+            {!hasFacts && builder}
             <StoryNow
-                memory={activeMemory}
+                memory={memory}
                 isInspectorMode={isInspectorMode}
                 changeMemory={(edit) =>
                     setStory((prev) => {
-                        const memory = cloneMemory(prev);
-                        edit(memory);
-                        return { ...prev, memory };
+                        const next = cloneUnifiedMemory(storyMemoryOf(prev));
+                        edit(next);
+                        return { ...prev, memory: next };
                     })
                 }
             />
 
-            {activeEntries.length === 0 ? (
+            {!hasFacts ? (
                 <div className="text-center py-14 border border-dashed border-edge-strong rounded-2xl bg-surface p-8 space-y-4 shadow-sm">
-                    <div className="w-14 h-14 rounded-2xl bg-gold-tint border border-gold-edge flex items-center justify-center mx-auto text-gold-ink">
-                        <Globe size={28} />
-                    </div>
-                    <div className="space-y-1.5">
-                        <h3 className="text-lg font-bold font-serif text-ink-900">No World Canon Yet</h3>
-                        <p className="text-xs text-ink-500 max-w-md mx-auto leading-relaxed">
-                            Import documents or add facts to build this story&apos;s searchable canon.
-                        </p>
-                    </div>
+                    <Globe size={28} className="mx-auto text-gold-ink" />
+                    <h3 className="text-lg font-bold font-serif text-ink-900">
+                        No facts about the world yet
+                    </h3>
                     <button
-                        onClick={() => document.getElementById('postGenLoreFileInput')?.click()}
-                        className="text-xs bg-btn hover:bg-btn-hover text-btn-ink font-bold px-5 py-2.5 rounded-xl flex items-center gap-2 transition-all shadow-sm mx-auto active:scale-95 cursor-pointer"
+                        type="button"
+                        onClick={chooseFiles}
+                        disabled={isFiling}
+                        className="text-xs bg-btn hover:bg-btn-hover text-btn-ink font-bold px-5 py-2.5 min-h-11 md:min-h-0 rounded-xl inline-flex items-center gap-2 transition-all shadow-sm disabled:opacity-50"
                     >
-                        <Upload size={14} /> Import Document
+                        <Upload size={14} /> Import
                     </button>
                 </div>
             ) : (
                 <div className="space-y-4">
-                    <div className="flex flex-col sm:flex-row justify-between items-center gap-3 bg-surface p-4 rounded-xl border border-edge shadow-2xs">
+                    <div className="flex flex-wrap justify-between items-center gap-3">
                         <div className="relative w-full sm:w-80">
                             <input
-                                type="text"
+                                type="search"
                                 value={loreSearch}
                                 onChange={(e) => setLoreSearch(e.target.value)}
-                                placeholder="Search canon"
-                                className="w-full bg-inset border border-edge-strong rounded-lg pl-8 pr-3 py-1.5 text-xs text-ink-900 focus:border-gold outline-none tabular-nums"
+                                aria-label="Search facts"
+                                placeholder="Search facts"
+                                className="w-full bg-surface border border-edge-strong rounded-lg pl-8 pr-3 py-2 min-h-11 md:min-h-0 text-xs text-ink-900 focus:border-gold outline-none"
                             />
-                            <Search size={13} className="absolute left-2.5 top-2.5 text-ink-400" />
+                            <Search
+                                size={13}
+                                className="absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-400 pointer-events-none"
+                            />
                         </div>
-                        <div className="flex items-center gap-3 text-xs tabular-nums">
-                            <span className="text-ink-500">
-                                {filteredLore.length} entr{filteredLore.length === 1 ? 'y' : 'ies'}
-                                {loreSearch ? ` matching "${loreSearch}"` : ''}
-                            </span>
+                        <div
+                            className="flex items-center gap-3 text-xs tabular-nums text-ink-500"
+                            role="status"
+                        >
+                            {filteredLore.length === 1 ? '1 fact' : `${filteredLore.length} facts`}
                             {totalLorePages > 1 && (
-                                <div className="flex items-center gap-1.5">
+                                <span className="flex items-center gap-1.5">
                                     <button
                                         type="button"
                                         disabled={lorePage <= 1}
                                         onClick={() => setLorePage((p) => Math.max(1, p - 1))}
-                                        className="px-2.5 py-1 rounded bg-inset border border-edge hover:bg-wash disabled:opacity-40 cursor-pointer font-bold"
+                                        className={PAGE_STEP}
                                     >
-                                        Prev
+                                        Previous
                                     </button>
                                     <span className="text-ink-700 px-1">
-                                        {lorePage} / {totalLorePages}
+                                        {lorePage} of {totalLorePages}
                                     </span>
                                     <button
                                         type="button"
                                         disabled={lorePage >= totalLorePages}
                                         onClick={() => setLorePage((p) => Math.min(totalLorePages, p + 1))}
-                                        className="px-2.5 py-1 rounded bg-inset border border-edge hover:bg-wash disabled:opacity-40 cursor-pointer font-bold"
+                                        className={PAGE_STEP}
                                     >
                                         Next
                                     </button>
-                                </div>
+                                </span>
                             )}
                         </div>
                     </div>
 
-                    <div className="grid gap-4">
-                        {paginatedLore.map((l, localIdx) => {
-                            const globalIdx = (lorePage - 1) * lorePageSize + localIdx;
-                            const actNum = l.valid_from_act || 1;
-                            return (
-                                <LoreCard
-                                    key={l.id || `${l.topic}-${globalIdx}`}
-                                    lore={l}
-                                    index={globalIdx}
-                                    acts={story.acts || []}
-                                    scenesForAct={scenesByAct[actNum] || []}
-                                    onUpdateAct={(_idx, newAct) => {
-                                        if (l.id) mutateCanonById(l.id, { valid_from_coord: `${newAct}.1` });
-                                    }}
-                                    onUpdateScene={(_idx, newScene) => {
-                                        if (l.id) mutateCanonById(l.id, { valid_from_coord: `${actNum}.${newScene}` });
-                                    }}
-                                    onEditTopic={(curTopic) => {
-                                        openEditModal(`Canon Topic: ${curTopic || ''}`, curTopic || '', (val) => {
-                                            if (l.id) mutateCanonById(l.id, { topic: val.trim() });
-                                        });
-                                    }}
-                                    onEditDetail={(curDetail) => {
-                                        openEditModal(`Canon Detail: ${l.topic || ''}`, curDetail, (val) => {
-                                            if (l.id) mutateCanonById(l.id, { statement: val.trim() });
-                                        });
-                                    }}
-                                    onDelete={handleDeleteLore}
-                                    onDeleteById={(id) => void handleDeleteLore(id)}
-                                />
-                            );
-                        })}
+                    <div className="grid lg:grid-cols-2 gap-4 items-start">
+                        {paginatedLore.map((entry, index) => (
+                            <LoreCard
+                                key={entry.id || `${entry.topic}-${index}`}
+                                lore={entry}
+                                onEdit={() => editEntry(entry)}
+                            />
+                        ))}
                     </div>
                 </div>
             )}
+            {hasFacts && builder}
         </div>
     );
 }

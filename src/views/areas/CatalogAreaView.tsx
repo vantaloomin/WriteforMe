@@ -35,9 +35,9 @@ export interface CatalogAreaViewProps {
 
 export function CatalogAreaView(props: CatalogAreaViewProps) {
     const {
-        lorePageSize: LORE_PAGE_SIZE, activeStoryId, filteredLore, generateCharacterPortrait,
+        activeStoryId, filteredLore, generateCharacterPortrait,
         handleAddNovelIgnoreRule, handleDeleteLibraryStory, handleDeleteLore, handleDuplicateStory,
-        handleLoreImport, handleLorebookImport, handlePostGenLoreImport, handleRemoveLoreFile,
+        handleLoreImport, handlePostGenLoreImport, handleRemoveLoreFile,
         handleRemoveNovelIgnoreRule, handleSelectLibraryStory, handleUpdateLoreFile,
         handleUpdateStoryCoverStyle, importedLoreFiles, importingLore, initializingStoryId, isDraggingLoreTab,
         isDraggingSetupLore, libraryAudioCounts, libraryCovers, librarySearchQuery, libraryStories,
@@ -65,7 +65,6 @@ export function CatalogAreaView(props: CatalogAreaViewProps) {
         setInputTitle, setInputWritingMode, setLogFilter, setPromptLog, setSelectedScene, setSelectedSequence, setView, showToast, theme,
         view
     } = props.shellDomain;
-    const { scenesByAct } = props.readerDomain;
     const {
         commitVoiceEditUpdate, handleRerollCharacterSeed, handleResetCharacterReferenceText, isAnyAudioPlaying,
         isAuditioningVoice, stopAllAudioPlayback, testAuditionCharacterVoice
@@ -162,22 +161,16 @@ export function CatalogAreaView(props: CatalogAreaViewProps) {
                     setLoreSearch={setLoreSearch}
                     lorePage={lorePage}
                     setLorePage={setLorePage}
-                    lorePageSize={LORE_PAGE_SIZE}
                     filteredLore={filteredLore}
                     paginatedLore={paginatedLore}
                     totalLorePages={totalLorePages}
-                    scenesByAct={handOff(scenesByAct)}
                     isDraggingLoreTab={isDraggingLoreTab}
                     setIsDraggingLoreTab={setIsDraggingLoreTab}
                     ragStatus={ragStatus}
-                    isRebuildingRag={isRebuildingRag}
-                    rebuildRagIndex={rebuildRagIndex}
                     handlePostGenLoreImport={handlePostGenLoreImport}
-                    handleLorebookImport={handleLorebookImport}
                     buildWorld={handleBuildWorld}
-                    syncStoryCanon={syncStoryCanon}
+                    syncStoryCanon={handOff(syncStoryCanon)}
                     handleDeleteLore={handleDeleteLore}
-                    openEditModal={openEditModal}
                     openFormModal={handOff(openFormModal)}
                     showToast={showToast}
                 />
@@ -266,6 +259,8 @@ export function CatalogAreaView(props: CatalogAreaViewProps) {
                     ragTestLoading={ragTestLoading}
                     ragTestResults={handOff(ragTestResults)}
                     handleRagTest={handleRagTest}
+                    isRebuilding={isRebuildingRag || ragStatus === 'indexing'}
+                    rebuildSearch={rebuildRagIndex}
                 />
             )}
 

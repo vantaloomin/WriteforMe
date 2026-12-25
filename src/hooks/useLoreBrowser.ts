@@ -18,7 +18,6 @@ export interface UseLoreBrowserResult<T extends BrowsableLoreEntry> {
     setLoreSearch: Setter<string>;
     lorePage: number;
     setLorePage: Setter<number>;
-    lorePageSize: number;
     filteredLore: T[];
     paginatedLore: T[];
     totalLorePages: number;
@@ -63,7 +62,6 @@ export function useLoreBrowser<T extends BrowsableLoreEntry & { statement?: stri
         setLoreSearch,
         lorePage: safePage,
         setLorePage,
-        lorePageSize: LORE_PAGE_SIZE,
         filteredLore,
         paginatedLore,
         totalLorePages,

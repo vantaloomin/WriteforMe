@@ -115,7 +115,7 @@ describe('Phase 5D: Extracted core Studio views', () => {
         expect(handleAutopilot).toHaveBeenCalledWith({ fromSetup: true });
     });
 
-    it('renders InspectorView with World Primer and retrieval scores', () => {
+    it('renders InspectorView with the world in short, what it found and the scores', async () => {
         const handleRagTest = vi.fn();
 
         renderIntoRoot(
@@ -133,23 +133,25 @@ describe('Phase 5D: Extracted core Studio views', () => {
                 ragTestResults={[
                     {
                         score: 0.912,
-                        text: 'Wards ring every lighthouse.',
-                        metadata: { topic: 'Harbor Wards' }
+                        entry: { id: 'c1', topic: 'Harbor Wards', statement: 'Wards ring every lighthouse.' },
+                        metadata: { scope: 'global' }
                     }
                 ]}
                 handleRagTest={handleRagTest}
+                isRebuilding={false}
+                rebuildSearch={vi.fn()}
             />
         );
 
         expect(container.textContent).toContain(VIEW_LABELS.inspector);
-        expect(container.textContent).toContain('Active world primer');
-        expect(container.textContent).toContain('Score: 91.2%');
-        expect(container.textContent).toContain('Topic: Harbor Wards');
+        expect(container.textContent).toContain('The world in short');
+        expect(container.textContent).toContain('Wards ring every lighthouse.');
+        expect(container.textContent).toContain('"score":0.912');
 
         const searchBtn = Array.from(container.querySelectorAll('button')).find(
             (b) => b.textContent?.trim() === 'Search'
         );
-        act(() => {
+        await act(async () => {
             searchBtn?.click();
         });
         expect(handleRagTest).toHaveBeenCalledTimes(1);
@@ -286,8 +288,7 @@ describe('Phase 5D: Extracted core Studio views', () => {
         expect(openFormModal).toHaveBeenCalledTimes(1);
     });
 
-    it('renders LoreView with paginated cards, pagination buttons, and Rebuild RAG trigger', () => {
-        const rebuildRagIndex = vi.fn();
+    it('renders LoreView with its facts and the buttons between pages', () => {
         const setLorePage = vi.fn();
         const loreItems = [
             { id: 'l1', topic: 'Old Harbor Law', detail: 'Curfew at dusk.', valid_from_act: 1 }
@@ -306,36 +307,26 @@ describe('Phase 5D: Extracted core Studio views', () => {
                 setLoreSearch={vi.fn()}
                 lorePage={1}
                 setLorePage={setLorePage}
-                lorePageSize={20}
                 filteredLore={loreItems}
                 paginatedLore={loreItems}
                 totalLorePages={2}
-                scenesByAct={{ 1: [{ number: 1, title: 'Scene 1' }] }}
                 isDraggingLoreTab={false}
                 setIsDraggingLoreTab={vi.fn()}
                 ragStatus="idle"
-                isRebuildingRag={false}
-                rebuildRagIndex={rebuildRagIndex}
                 handlePostGenLoreImport={vi.fn()}
                 handleDeleteLore={vi.fn()}
-                openEditModal={vi.fn()}
                 openFormModal={vi.fn()}
                 showToast={vi.fn()}
             />
         );
 
         expect(container.textContent).toContain('Old Harbor Law');
-        const rebuildBtn = Array.from(container.querySelectorAll('button')).find((b) =>
-            b.textContent?.includes('Rebuild RAG index')
-        );
         const nextBtn = Array.from(container.querySelectorAll('button')).find(
             (b) => b.textContent?.trim() === 'Next'
         );
         act(() => {
-            rebuildBtn?.click();
             nextBtn?.click();
         });
-        expect(rebuildRagIndex).toHaveBeenCalledTimes(1);
         expect(setLorePage).toHaveBeenCalledTimes(1);
     });
 
