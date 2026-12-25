@@ -5,6 +5,8 @@
  * field cannot be changed without being shown. Keys are the ones the planner sends in `details`.
  */
 
+import { CHARACTER_ARC_LABELS, STORY_ARC_LABELS } from '@/config/storyFieldLabels';
+
 export type DirectiveFieldKind =
     /** One line. */
     | 'line'
@@ -166,13 +168,13 @@ export const DIRECTIVE_FIELDS: Record<string, DirectiveField[]> = {
         line('genre', 'Genre'),
         line('mood', 'Mood'),
         line('themes', 'Themes'),
-        text('heart_of_the_dilemma', 'Central human dilemma'),
+        text('heart_of_the_dilemma', STORY_ARC_LABELS.heart_of_the_dilemma),
         text('status_quo', 'Status quo'),
-        text('inciting_incident', 'Inciting incident'),
-        text('core_thematic_argument', 'Core thematic argument'),
-        text('starting_value_state', 'Starting value state'),
-        text('ending_value_state', 'Ending value state'),
-        text('major_surprises_and_twists', 'Surprises & twists'),
+        text('inciting_incident', STORY_ARC_LABELS.inciting_incident),
+        text('core_thematic_argument', STORY_ARC_LABELS.core_thematic_argument),
+        text('starting_value_state', STORY_ARC_LABELS.starting_value_state),
+        text('ending_value_state', STORY_ARC_LABELS.ending_value_state),
+        text('major_surprises_and_twists', STORY_ARC_LABELS.major_surprises_and_twists),
         text('writing_guide', 'Writing guide'),
         text('synthesized_authorial_persona', 'Authorial persona'),
         text('genre_pacing_and_dialogue_rules', 'Pacing & dialogue rules'),
@@ -191,10 +193,10 @@ export const DIRECTIVE_FIELDS: Record<string, DirectiveField[]> = {
     MODIFY_CHARACTER_ARC: [
         line('char_id', 'Character', { kind: 'name', isTarget: true }),
         text('description', 'Arc'),
-        text('lie_believed', 'Safety habit / lie'),
-        text('truth_needed', 'Realization / truth'),
-        text('arc_catalyst', 'Catalyst'),
-        text('web_pressure', 'Pressure from others'),
+        text('lie_believed', CHARACTER_ARC_LABELS.lie_believed),
+        text('truth_needed', CHARACTER_ARC_LABELS.truth_needed),
+        text('arc_catalyst', CHARACTER_ARC_LABELS.arc_catalyst),
+        text('web_pressure', CHARACTER_ARC_LABELS.web_pressure),
         line('corner_role', 'Four-corner role')
     ],
     ADD_THREAD: THREAD_FIELDS,

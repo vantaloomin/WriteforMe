@@ -3,13 +3,12 @@ import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import {
     commitCustodyTransfer,
-    commitPinnedFlag,
     commitSlotUpdate,
     createEmptyUnifiedMemory,
     resolveOrCreateEntity
 } from '@/domain/memory';
 import type { EntityCandidateInput, TrackedEntity, UnifiedStoryMemory } from '@/types';
-import { MemoryHealthStrip } from '@/views/dashboard/MemoryHealthStrip';
+import { StoryNow } from '@/views/lore/StoryNow';
 import { SettingsModelsRoleRouting } from '@/views/settings/SettingsModelsRoleRouting';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -37,7 +36,7 @@ describe('memory health and embedding warning UI', () => {
         container.remove();
     });
 
-    it('applies one-click orphan parent, custody slot, and overdue flag repairs in MemoryHealthStrip', () => {
+    it('settles a place without a parent and a thing marked as carried with one press each', () => {
         let mem: UnifiedStoryMemory = createEmptyUnifiedMemory();
         mem.world_clock = { story_day: 6, last_coord: '2.1' };
         const house = mustCreate(mem, { canonical_name: 'Cedar Manor', primitive: 'place' }, '0.0');
@@ -45,12 +44,6 @@ describe('memory health and embedding warning UI', () => {
         const coin = mustCreate(mem, { canonical_name: 'Gold Coin', primitive: 'object' }, '1.1');
         commitCustodyTransfer(mem, { object_id: coin.id, to_holder_id: room.id }, '1.1');
         commitSlotUpdate(mem, { entity_id: coin.id, slot_key: 'custody_state', value: 'carried' }, '1.1', 1);
-        const flag = commitPinnedFlag(
-            mem,
-            { entity_id: house.id, statement: 'Settle debt', flag_kind: 'deadline', due_day: 2 },
-            '1.1'
-        );
-        expect(flag).not.toBeNull();
 
         const onUpdate = (mutate: (next: UnifiedStoryMemory) => void) => {
             const clone = JSON.parse(JSON.stringify(mem)) as UnifiedStoryMemory;
@@ -59,17 +52,19 @@ describe('memory health and embedding warning UI', () => {
         };
         const rerender = () =>
             act(() => {
-                root.render(<MemoryHealthStrip memory={mem} onUpdateMemory={onUpdate} />);
+                root.render(<StoryNow memory={mem} isInspectorMode={false} changeMemory={onUpdate} />);
             });
         const findBtn = (label: string) =>
             Array.from(container.querySelectorAll('button')).find((b) => b.textContent?.includes(label));
 
         rerender();
-        act(() => findBtn('Link parent')?.click());
+        expect(container.textContent).toContain('Hallway at Cedar Manor is not listed inside Cedar Manor.');
+        expect(container.textContent).toContain('Gold Coin is marked as carried, but it is at Hallway at Cedar Manor.');
+        act(() => findBtn('Put it inside')?.click());
         expect(mem.entities[room.id].parent_place_id).toBe(house.id);
 
         rerender();
-        act(() => findBtn('Set stored')?.click());
+        act(() => findBtn('Mark as stored')?.click());
         expect(
             mem.state_slots.find(
                 (s) => s.entity_id === coin.id && s.slot_key === 'custody_state' && s.valid_until_coord === null
@@ -77,8 +72,8 @@ describe('memory health and embedding warning UI', () => {
         ).toBe('stored');
 
         rerender();
-        act(() => findBtn('Resolve')?.click());
-        expect(mem.pinned_flags.find((f) => f.id === flag!.id)?.resolved_at_coord).toBe('2.1');
+        expect(findBtn('Mark as stored')).toBeUndefined();
+        expect(container.textContent).toContain('Stored at Hallway at Cedar Manor');
     });
 
     it('shows missing embedding key warning badge and alert inside SettingsModelsRoleRouting', () => {

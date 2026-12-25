@@ -1,7 +1,7 @@
 /**
  * @module domain/memory/health
  * Pure universal health analyzer for `UnifiedStoryMemory` (orphan places, overdue/stale
- * flags, custody-vs-slot mismatches, likely duplicates, Status Quo duplication, embeddings).
+ * flags, custody-vs-slot mismatches, likely duplicates, Status Quo duplication).
  */
 
 import type { UnifiedStoryMemory } from '@/types/memory';
@@ -10,7 +10,6 @@ import { isAcceptableEntityAlias, normalizeEntityName } from './entityCollisionG
 import { textMatchesEntityLabel } from './entityLinker';
 
 export type MemoryHealthIssueKind =
-    | 'embeddings_inactive'
     | 'custody_slot_mismatch'
     | 'orphan_place'
     | 'overdue_flag'
@@ -26,12 +25,6 @@ export interface MemoryHealthIssue {
     suggestedParentId?: string;
     flagId?: string;
     slotId?: string;
-}
-
-export interface MemoryHealthOptions {
-    embeddingsConfigured?: boolean;
-    embeddingProvider?: string;
-    hasMissingEmbeddingKey?: boolean;
 }
 
 export interface MemoryHealthReport {
@@ -71,28 +64,11 @@ export function hasMissingCloudEmbeddingKey(
 }
 
 /** Analyzes live `UnifiedStoryMemory` for structural defects across any genre. */
-export function analyzeMemoryHealth(
-    memory: UnifiedStoryMemory,
-    opts: MemoryHealthOptions = {}
-): MemoryHealthReport {
+export function analyzeMemoryHealth(memory: UnifiedStoryMemory): MemoryHealthReport {
     const issues: MemoryHealthIssue[] = [];
     const currentDay = Number.isFinite(memory.world_clock?.story_day) ? memory.world_clock.story_day : 0;
     const currentSeq = parseSeq(memory.world_clock?.last_coord);
     const liveEntities = Object.values(memory.entities).filter((e) => e && !e.merged_into_id);
-
-    if (opts.hasMissingEmbeddingKey) {
-        issues.push({
-            kind: 'embeddings_inactive',
-            severity: 'warning',
-            message: `Embeddings (${opts.embeddingProvider || 'cloud'}) have no API key; dense dedup and hybrid canon search are inactive.`
-        });
-    } else if (opts.embeddingsConfigured === false) {
-        issues.push({
-            kind: 'embeddings_inactive',
-            severity: 'info',
-            message: 'Embeddings are inactive; canon search falls back to BM25 and token overlap.'
-        });
-    }
 
     // 1. Custody-vs-slot mismatches
     let custodyMismatches = 0;
@@ -109,7 +85,7 @@ export function analyzeMemoryHealth(
                 severity: 'warning',
                 entityId: slot.entity_id,
                 slotId: slot.id,
-                message: `${ent?.canonical_name || slot.entity_id} is marked "carried" while attached to ${holder.canonical_name}.`
+                message: `${ent?.canonical_name || slot.entity_id} is marked as carried, but it is at ${holder.canonical_name}.`
             });
         }
     }
@@ -146,7 +122,7 @@ export function analyzeMemoryHealth(
                 severity: 'warning',
                 entityId: child.id,
                 suggestedParentId: bestParentId,
-                message: `${child.canonical_name} has no parent place (matches ${memory.entities[bestParentId]?.canonical_name || bestParentId}).`
+                message: `${child.canonical_name} is not listed inside ${memory.entities[bestParentId]?.canonical_name || bestParentId}.`
             });
         }
     }

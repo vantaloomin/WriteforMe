@@ -2,7 +2,7 @@
  * @module views/lore/LoreView
  * World & Archives view: unified `story.memory.canon_entries` browser with ID-based
  * editing/deletion, authority badges (`User Canon` vs `Prose-Derived`), document/lorebook
- * import, per-story vector sync, and collapsible Tracked Entities & World State overview.
+ * import, per-story vector sync, and where people, places and things stand (`StoryNow`).
  */
 
 import {
@@ -24,11 +24,10 @@ import { WORLD_SINGLETON_ID } from '@/config/entityRegistry';
 import {
     cloneUnifiedMemory,
     linkTextToEntityIds,
-    migrateLegacyStoryToUnifiedMemory,
-    type LegacyMigratableStory
+    storyMemoryOf
 } from '@/domain/memory';
 import type { CanonEntry, UnifiedStoryMemory } from '@/types';
-import { TrackedEntitiesOverview } from './TrackedEntitiesOverview';
+import { StoryNow } from './StoryNow';
 import { WorldBuilderPanel, type WorldBuilderPanelProps } from './WorldBuilderPanel';
 
 export interface LoreItemRecord extends LoreEntryItem {
@@ -90,10 +89,7 @@ export interface LoreViewProps {
     showToast: (msg: string, type?: string) => void;
 }
 
-function cloneMemory(prev: LoreStory): UnifiedStoryMemory {
-    if (prev.memory?.version === 1) return cloneUnifiedMemory(prev.memory);
-    return migrateLegacyStoryToUnifiedMemory({ ...prev } as LegacyMigratableStory);
-}
+const cloneMemory = (story: LoreStory): UnifiedStoryMemory => cloneUnifiedMemory(storyMemoryOf(story));
 
 export function LoreView({
     view,
@@ -126,10 +122,7 @@ export function LoreView({
     openFormModal,
     showToast
 }: LoreViewProps) {
-    const activeMemory: UnifiedStoryMemory =
-        story.memory?.version === 1
-            ? story.memory
-            : migrateLegacyStoryToUnifiedMemory({ ...story } as LegacyMigratableStory);
+    const activeMemory = storyMemoryOf(story);
     const activeEntries = activeMemory.canon_entries.filter((c) => c.status === 'active');
 
     const mutateCanonById = (canonId: string, patch: Partial<CanonEntry>) => {
@@ -318,7 +311,17 @@ export function LoreView({
             </div>
 
             {buildWorld && <WorldBuilderPanel buildWorld={buildWorld} showToast={showToast} />}
-            <TrackedEntitiesOverview memory={activeMemory} />
+            <StoryNow
+                memory={activeMemory}
+                isInspectorMode={isInspectorMode}
+                changeMemory={(edit) =>
+                    setStory((prev) => {
+                        const memory = cloneMemory(prev);
+                        edit(memory);
+                        return { ...prev, memory };
+                    })
+                }
+            />
 
             {activeEntries.length === 0 ? (
                 <div className="text-center py-14 border border-dashed border-edge-strong rounded-2xl bg-surface p-8 space-y-4 shadow-sm">

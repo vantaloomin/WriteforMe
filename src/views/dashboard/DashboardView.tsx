@@ -1,24 +1,21 @@
 /**
  * @module views/dashboard/DashboardView
  * Story Overview Dashboard (`view === 'dashboard'`): folio sidebar plus the right
- * editorial canvas — initialization banner, Story So Far, Macro Story Arc,
- * series/serial/GESM cards, Genre/Tone/Prose style controls, narrative threads,
- * character arcs, and the Continuity Ledger. Card sections live in sibling
- * Dashboard* products; this orchestrator owns shared derived values.
+ * editorial canvas: initialization banner, story so far, the plan (`PlanSections`),
+ * series and serial, secrets and beliefs, pinned facts and pronunciation. The sections
+ * live in sibling files; this orchestrator owns shared derived values.
  */
 
 import { DashboardInitializationBanner } from './DashboardInitializationBanner';
 import { DashboardStorySoFar } from './DashboardStorySoFar';
-import { DashboardMacroArc } from './DashboardMacroArc';
-import { DashboardGenreTone } from './DashboardGenreTone';
-import { DashboardProseEngineering } from './DashboardProseEngineering';
-import { DashboardNarrativeThreads } from './DashboardNarrativeThreads';
-import { DashboardContinuityLedger } from './DashboardContinuityLedger';
 import { EditorialSubNav, type EditorialSubNavProps } from '@/components';
 import { calculateStoryStats, computeNovelProgressEstimate } from '@/domain/story';
 import { DashboardFolioSidebar } from './DashboardFolioSidebar';
 import { DashboardSerialPanel } from './DashboardSerialPanel';
 import { DashboardSeriesPanel } from './DashboardSeriesPanel';
+import { PinnedFacts } from './PinnedFacts';
+import { StoryArcSection, StyleSections, ThreadSections } from './PlanSections';
+import { PronunciationSection } from './PronunciationList';
 import { SecretsAndBeliefs } from './SecretsAndBeliefs';
 import type { Story } from '@/types';
 import type { DashboardViewProps } from './dashboardTypes';
@@ -66,8 +63,7 @@ export function DashboardView({
     openEditModal,
     openFormModal,
     requestConfirm,
-    showToast,
-    memoryHealthOptions
+    showToast
 }: DashboardViewProps) {
     const stats = calculateStoryStats(
         story as unknown as Parameters<typeof calculateStoryStats>[0]
@@ -150,7 +146,7 @@ export function DashboardView({
                         stats={stats}
                     />
 
-                    <DashboardMacroArc
+                    <StoryArcSection
                         story={story}
                         setStory={setStory}
                         loading={loading}
@@ -183,37 +179,31 @@ export function DashboardView({
                         loading={loading}
                     />
 
-                    <DashboardGenreTone
+                    <StyleSections
                         story={story}
                         setStory={setStory}
                         isInspectorMode={isInspectorMode}
                         openEditModal={openEditModal}
                     />
 
-                    <DashboardProseEngineering
+                    <ThreadSections
                         story={story}
                         setStory={setStory}
                         isInspectorMode={isInspectorMode}
                         openEditModal={openEditModal}
-                        totalWords={totalWords}
                     />
 
-                    <DashboardNarrativeThreads
-                        story={story}
-                        setStory={setStory}
-                        isInspectorMode={isInspectorMode}
-                        initializingStoryId={initializingStoryId}
-                        openEditModal={openEditModal}
-                    />
-
-                    <DashboardContinuityLedger
+                    <PinnedFacts
                         story={story}
                         setStory={setStory}
                         openEditModal={openEditModal}
                         openFormModal={openFormModal}
                         requestConfirm={requestConfirm}
-                        showToast={showToast}
-                        memoryHealthOptions={memoryHealthOptions}
+                    />
+
+                    <PronunciationSection
+                        list={story.pronunciations}
+                        onChange={(pronunciations) => setStory((prev) => ({ ...prev, pronunciations }))}
                     />
                 </div>
             </div>

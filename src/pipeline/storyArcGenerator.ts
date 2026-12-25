@@ -21,6 +21,7 @@ import {
     type PipelineStory
 } from './context';
 import { runAgentWithEscalation } from './escalation';
+import { markRestorePoint } from './restorePoint';
 import { retrievePlannerCanon } from './sceneMemoryAssembly';
 import { applySeriesAfterArc } from './seriesPipeline';
 import { buildStoryArcGeneratorPrompt, buildStoryArcReviewerPrompt } from './storyArcPromptsBuilder';
@@ -49,6 +50,9 @@ export async function generateStoryArc(
     ctx.setLoadingStep('Planning the story arc');
 
     try {
+        if (storyToUse.core_thematic_argument || asArray(storyToUse.character_arcs).length > 0) {
+            await markRestorePoint(ctx, 'Before planning the story arc again', storyToUse);
+        }
         const conceptToUse = asString(storyToUse.concept);
         const statusQuo = asString(storyToUse.status_quo);
         const heartOfTheDilemma = asString(storyToUse.heart_of_the_dilemma);
