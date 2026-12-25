@@ -3,7 +3,7 @@
  * The plan of the book on the Overview: story arc, genre, tone, prose style, threads and character arcs. Every part is a `PlanField`; the names are in `config/storyFieldLabels`.
  */
 
-import { FoldedSection } from '@/components';
+import { FoldedSection, PLAN_GRID, PlanField } from '@/components';
 import { cornerRoleLabel } from '@/config/castPresets';
 import {
     CHARACTER_ARC_LABELS,
@@ -24,7 +24,6 @@ import {
 } from '@/domain/story';
 import type { Story } from '@/types';
 import { NarrationPicker } from './NarrationPicker';
-import { PLAN_GRID, PlanField } from './PlanField';
 import type { DashboardCharacterArc, DashboardThreadItem, DashboardViewProps } from './dashboardTypes';
 
 type SectionProps = Pick<DashboardViewProps, 'story' | 'setStory' | 'openEditModal'>;

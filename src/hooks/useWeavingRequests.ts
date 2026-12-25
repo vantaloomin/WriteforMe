@@ -69,9 +69,9 @@ export function useWeavingRequests(params: UseWeavingRequestsParams) {
         }
         if (story.sequences && story.sequences.length >= storySequenceCount(story)) {
             requestConfirm({
-                title: "Re-Weave Sequences?",
+                title: "Re-weave sequences?",
                 message: "This plans every sequence again and removes all scenes and their prose. This cannot be undone.",
-                confirmLabel: "Re-Weave Sequences",
+                confirmLabel: "Re-weave sequences",
                 danger: true,
                 onConfirm: () => generateSequences()
             });
@@ -135,9 +135,9 @@ export function useWeavingRequests(params: UseWeavingRequestsParams) {
                 return;
             }
             requestConfirm({
-                title: `Re-Weave Scenes for Sequence ${seqNum}?`,
+                title: `Re-weave scenes for sequence ${seqNum}?`,
                 message: `This plans the scenes of Sequence ${seqNum} again and removes its scenes, beats and prose. This cannot be undone.`,
-                confirmLabel: "Re-Weave Scenes",
+                confirmLabel: "Re-weave scenes",
                 danger: true,
                 onConfirm: () => generateScenes(sIdx)
             });

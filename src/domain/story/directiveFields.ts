@@ -5,7 +5,13 @@
  * field cannot be changed without being shown. Keys are the ones the planner sends in `details`.
  */
 
-import { CHARACTER_ARC_LABELS, STORY_ARC_LABELS } from '@/config/storyFieldLabels';
+import {
+    CHARACTER_ARC_LABELS,
+    OUTLINE_LABELS,
+    SCENE_LABELS,
+    SCENE_TYPE_LABELS,
+    STORY_ARC_LABELS
+} from '@/config/storyFieldLabels';
 
 export type DirectiveFieldKind =
     /** One line. */
@@ -103,48 +109,48 @@ const SECRET_FIELDS: DirectiveField[] = [
 ];
 
 const SEQUENCE_FIELDS: DirectiveField[] = [
-    line('title', 'Title', { keepsWhenEmpty: true }),
-    text('description', 'Description'),
-    line('sequence_function', 'Function'),
-    text('dramatic_question', 'Tactical question'),
-    text('sequence_objective', 'Objective'),
-    text('starting_state', 'Opening state'),
-    text('four_corner_movement', 'Four-corner dialectic'),
+    line('title', OUTLINE_LABELS.title, { keepsWhenEmpty: true }),
+    text('description', OUTLINE_LABELS.description),
+    line('sequence_function', 'Role in the story'),
+    text('dramatic_question', OUTLINE_LABELS.question),
+    text('sequence_objective', 'What they try'),
+    text('starting_state', SCENE_LABELS.entrance_conditions),
+    text('four_corner_movement', OUTLINE_LABELS.test),
     text('next_sequence_boundary_guard', 'Left for the next sequence')
 ];
 
 const SCENE_FIELDS: DirectiveField[] = [
     line('title', 'Title', { keepsWhenEmpty: true }),
-    text('scene_events', 'Scene events'),
-    line('pov_character', 'POV character', { kind: 'name' }),
-    line('setting', 'Setting'),
-    line('characters_present', 'Characters', { kind: 'names' }),
-    text('objective', 'Objective'),
-    line('scene_type', 'Scene type', {
+    text('scene_events', SCENE_LABELS.scene_events),
+    line('pov_character', SCENE_LABELS.pov_character, { kind: 'name' }),
+    line('setting', SCENE_LABELS.setting),
+    line('characters_present', SCENE_LABELS.characters_present, { kind: 'names' }),
+    text('objective', SCENE_LABELS.objective),
+    line('scene_type', SCENE_LABELS.scene_type, {
         kind: 'choice',
         keepsWhenEmpty: true,
         options: [
-            ['PROACTIVE', 'Proactive scene'],
-            ['REACTIVE', 'Reactive sequel']
+            ['PROACTIVE', SCENE_TYPE_LABELS.PROACTIVE],
+            ['REACTIVE', SCENE_TYPE_LABELS.REACTIVE]
         ]
     }),
-    line('dominant_narrative_mode', 'Lens', { kind: 'lens', keepsWhenEmpty: true }),
-    text('surface_activity', 'Activity'),
-    text('the_hinge_moment', 'Hinge moment'),
-    line('value_shift', 'Value shift'),
-    text('exit_hook', 'Exit hook'),
-    text('main_character_heart', 'POV inner tension'),
-    text('other_character_heart', 'Counterpart inner tension'),
-    text('atmospheric_overview', 'Atmosphere'),
-    line('modality_hand', 'Scene dynamics'),
-    text('transition_jump', 'Jump'),
-    text('entrance_conditions', 'Opening state'),
-    text('exit_conditions', 'Closing state'),
-    text('micro_conflict_and_tactic', 'Immediate friction'),
-    text('sensory_palette', 'Sensory palette'),
-    text('scene_pacing_tempo', 'Pacing'),
-    text('character_voice_directives', 'Character voices'),
-    line('epistemic_friction_level', 'Secret tension', {
+    line('dominant_narrative_mode', SCENE_LABELS.dominant_narrative_mode, { kind: 'lens', keepsWhenEmpty: true }),
+    text('surface_activity', SCENE_LABELS.surface_activity),
+    text('the_hinge_moment', SCENE_LABELS.the_hinge_moment),
+    line('value_shift', SCENE_LABELS.value_shift),
+    text('exit_hook', SCENE_LABELS.exit_hook),
+    text('main_character_heart', SCENE_LABELS.main_character_heart),
+    text('other_character_heart', SCENE_LABELS.other_character_heart),
+    text('atmospheric_overview', SCENE_LABELS.atmospheric_overview),
+    line('modality_hand', SCENE_LABELS.modality_hand),
+    text('transition_jump', SCENE_LABELS.transition_jump),
+    text('entrance_conditions', SCENE_LABELS.entrance_conditions),
+    text('exit_conditions', SCENE_LABELS.exit_conditions),
+    text('micro_conflict_and_tactic', SCENE_LABELS.micro_conflict_and_tactic),
+    text('sensory_palette', SCENE_LABELS.sensory_palette),
+    text('scene_pacing_tempo', SCENE_LABELS.scene_pacing_tempo),
+    text('character_voice_directives', SCENE_LABELS.character_voice_directives),
+    line('epistemic_friction_level', SCENE_LABELS.epistemic_friction_level, {
         kind: 'choice',
         options: [
             ['LOW', 'Low'],
@@ -152,7 +158,7 @@ const SCENE_FIELDS: DirectiveField[] = [
             ['HIGH', 'High']
         ]
     }),
-    text('plot_commitments', 'Plot commitments')
+    text('plot_commitments', SCENE_LABELS.plot_commitments)
 ];
 
 const TEXT_EDIT_FIELDS: DirectiveField[] = [
@@ -249,12 +255,12 @@ export const DIRECTIVE_FIELDS: Record<string, DirectiveField[]> = {
     ],
     MODIFY_ACT: [
         line('title', 'Title', { keepsWhenEmpty: true }),
-        text('act_mandate', 'Description'),
-        text('core_tension', 'Core tension'),
-        text('thematic_reversal', 'Thematic reversal'),
-        text('world_building_developments', 'World developments'),
-        text('opposition_and_counterpressure', 'Opposition & counter-pressure'),
-        text('point_of_no_return', 'Point of no return')
+        text('act_mandate', OUTLINE_LABELS.description),
+        text('core_tension', 'What it turns on'),
+        text('thematic_reversal', 'What it overturns'),
+        text('world_building_developments', OUTLINE_LABELS.world),
+        text('opposition_and_counterpressure', OUTLINE_LABELS.opposition),
+        text('point_of_no_return', OUTLINE_LABELS.noReturn)
     ],
     PERSIST_FUTURE_MANDATE: [
         text('mandate_text', 'Note'),
@@ -271,10 +277,10 @@ export const DIRECTIVE_FIELDS: Record<string, DirectiveField[]> = {
     ],
     MODIFY_SEQUENCE: [
         ...SEQUENCE_FIELDS,
-        text('sequence_climax', 'Climax'),
-        text('ending_hook', 'Ending hook'),
-        line('threads_advanced', 'Threads'),
-        line('characters_in_focus', 'Characters in focus', { kind: 'names' })
+        text('sequence_climax', SCENE_LABELS.the_hinge_moment),
+        text('ending_hook', SCENE_LABELS.exit_hook),
+        line('threads_advanced', OUTLINE_LABELS.threads),
+        line('characters_in_focus', SCENE_LABELS.characters_present, { kind: 'names' })
     ],
     ADD_SEQUENCE: [line('insert_at_idx', 'Place', { kind: 'place' }), ...SEQUENCE_FIELDS],
     DELETE_SEQUENCE: [],

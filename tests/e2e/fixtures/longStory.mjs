@@ -166,6 +166,40 @@ const SEQUENCE_BRIEF = [
     '  - **ANTICIPATED ISSUES & CRITICAL CONSTRAINTS:** Write in close third person and never narrate Hubert\'s interior. Do not rush the status quo into two paragraphs; the question must interrupt a fully lived Friday. Keep the house on the crescent to a single object-tied flicker.'
 ].join('\n');
 
+/** Every kind of entry a plan can hold, with names that do not fit on a line. */
+const SHARED_PLAN = {
+    setups_and_payoffs: [
+        {
+            kind: 'plant',
+            target_id: 'secret_long_1',
+            detail: 'The key hangs on the wrong hook, and Seraphina straightens it without a word.',
+            benign_cover: `Hubert is known to put things back where ${UNBREAKABLE} left them.`
+        },
+        { kind: 'payoff', target_id: 'T1', detail: 'The hook is empty.', expectation_vs_reality: UNBREAKABLE }
+    ],
+    relationship_shifts: [
+        { from: CAST[0].name, to: CAST[1].name, target_dynamic: 'Polite, and no longer friends.', catalyst: 'The laugh at the wrong moment.' }
+    ]
+};
+const ACT_PLAN = {
+    ...SHARED_PLAN,
+    opposition_and_counterpressure: 'The rest of the house goes on as if nothing had been found.',
+    world_building_developments: 'The clocks go back, and the crescent is dark before anyone is home.',
+    knots: [{ threads_involved: 'T1, T2', collision: 'Asking about one means asking about the other.', irreversible_cost: 'The Friday table.' }],
+    act_end_handoff: {
+        point_of_no_return: 'She puts the letter where he will find it.',
+        thread_positions: [{ thread_id: 'T1', state: 'Known to two of them.' }, { thread_id: 'T2', state: UNBREAKABLE }]
+    }
+};
+const SEQUENCE_PLAN = {
+    ...SHARED_PLAN,
+    canonical_locations: ['The back sitting room of the house on Featherstonehaugh Crescent', UNBREAKABLE],
+    opposition_move: 'Hubert asks the neighbours to supper, so that nothing can be said.',
+    thread_storylines: [
+        { thread_id: 'T1', storyline_advancement: 'The drawer is locked again.', weaving_interaction: 'It costs her the one ally she had in the house.' }
+    ]
+};
+
 const SEQUENCES = SEQUENCE_TITLES.map((title, idx) => ({
     number: idx + 1,
     parent_act: Math.min(ACTS.length, Math.floor(idx / 2) + 1),
@@ -178,7 +212,8 @@ const SEQUENCES = SEQUENCE_TITLES.map((title, idx) => ({
         'Can Seraphina get through one more ordinary Friday at the walnut table without asking who moved it, and when the silence finally breaks, will she take the answer she is given?',
     four_corner_movement:
         'Challenger friction: Hubert moves first, making the question undeniable. Honest Mirror: the glass on the draining board reflects the habit back at her, unnamed.',
-    description: SEQUENCE_BRIEF
+    description: SEQUENCE_BRIEF,
+    ...SEQUENCE_PLAN
 }));
 
 const SCENE_TITLES = [

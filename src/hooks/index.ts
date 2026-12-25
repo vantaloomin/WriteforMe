@@ -17,6 +17,7 @@ export * from './useFactEditors';
 export * from './useDirectivePlanEditors';
 export * from './useNovelIgnoreRules';
 export * from './useLogDetailModal';
+export * from './useOutlineEditing';
 export * from './useOutlineExpansion';
 export * from './useStoryLibrary';
 export * from './useStoryTransfer';

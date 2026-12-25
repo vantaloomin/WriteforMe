@@ -24,9 +24,10 @@ On a character card (`CharacterCard`, through `onEditInline`):
 
 On a scene:
 
-- **Scene title** in Scenes, and on outline scene rows through the pencil (clicking the title there opens the scene).
-- **POV character** in Scenes and on outline scene rows: free text, with the cast (Scenes) or the scene's characters (outline) as suggestions. It can be cleared.
-- **Setting** in Scenes and on outline scene rows: plain text. It can be cleared.
+- **Act title** on the Outline.
+- **Scene title** on the scene's page, and on scene rows through the pencil (clicking the title there opens the scene reader).
+- **Point of view** on scene rows and on the scene's page: free text, with the scene's characters (rows) or the cast (scene's page) as suggestions. It can be cleared.
+- **Setting** in the same places: plain text. It can be cleared.
 
 Longer fields (backstory, goals, objective, voice profile) still open the full editor.
 

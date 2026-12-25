@@ -1,7 +1,6 @@
 /**
  * @module components/cards/SceneLensSelect
- * Picks the narrative lens a scene is written through. Used on the scene card and in the scene
- * reader, so both list the same lenses in the same groups.
+ * Picks the narrative lens a scene is written through, in the scene reader.
  */
 
 import { groupNarrativeModesForSelect, resolveNarrativeModeId } from '@/config';
@@ -12,24 +11,20 @@ export interface SceneLensSelectProps {
     /** False while lenses are switched off for generation: the choice is kept but marked. */
     enabled?: boolean;
     onChange: (mode: string) => void;
-    /** Reads as plain text beside other values (the reader), not as a boxed code (the card). */
-    plain?: boolean;
 }
 
-/** `ENVIRONMENTAL_IMMERSION` as the card shows it, or as words for the reader. */
+/** `ENVIRONMENTAL_IMMERSION` in words. */
 export function lensLabel(mode: string): string {
-    return mode
-        .replace(/_/g, ' ')
-        .toLowerCase()
-        .replace(/\b\w/g, (c) => c.toUpperCase());
+    if (mode === 'BASELINE_NEUTRAL') return 'None';
+    const words = mode.replace(/_/g, ' ').toLowerCase();
+    return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
 export function SceneLensSelect({
     value,
     modes,
     enabled = true,
-    onChange,
-    plain = false
+    onChange
 }: SceneLensSelectProps) {
     const resolvedLens = resolveNarrativeModeId(value || 'BASELINE_NEUTRAL', modes);
     const activeModeMeta = modes[resolvedLens] as { context?: string } | undefined;
@@ -43,11 +38,7 @@ export function SceneLensSelect({
                 title={activeModeMeta?.context || undefined}
                 aria-label="Lens"
                 onChange={(e) => onChange(e.target.value)}
-                className={`max-w-full min-w-0 outline-none cursor-pointer ${
-                    plain
-                        ? 'bg-transparent text-ink-900 text-sm rounded-md hover:bg-wash focus-visible:ring-1 focus-visible:ring-gold -ml-1'
-                        : 'bg-surface border border-edge-strong text-ink-800 rounded px-2.5 py-0.5 text-xs tabular-nums focus:border-gold'
-                }`}
+                className="max-w-full min-w-0 outline-none cursor-pointer bg-transparent text-ink-900 text-sm rounded-md hover:bg-wash focus-visible:ring-1 focus-visible:ring-gold -ml-1"
             >
                 {hasMissingCurrent && (
                     <option value={resolvedLens}>{lensLabel(resolvedLens)}</option>
@@ -64,7 +55,7 @@ export function SceneLensSelect({
                             </optgroup>
                         ))}
                         {uncategorized.length > 0 && (
-                            <optgroup label="Custom Modes">
+                            <optgroup label="Your own">
                                 {uncategorized.map((modeKey) => (
                                     <option key={modeKey} value={modeKey}>
                                         {lensLabel(modeKey)}
@@ -81,13 +72,8 @@ export function SceneLensSelect({
                     ))
                 )}
             </select>
-            {!enabled && (
-                <span
-                    className="text-xs text-ink-400 italic bg-mist-100 px-1.5 py-0.5 rounded border border-edge"
-                    title="Narrative lenses are temporarily disabled for generation in Settings / Writer header"
-                >
-                    bypassed
-                </span>
+            {!enabled && resolvedLens !== 'BASELINE_NEUTRAL' && (
+                <span className="text-xs text-ink-500">Lenses are switched off</span>
             )}
         </>
     );
