@@ -173,7 +173,7 @@ export function StoryHistoryDialog({
                                         point.label
                                     )}
                                 </div>
-                                <div className="text-xs text-ink-500">
+                                <div className="text-xs text-ink-500 mt-0.5">
                                     {restorePointAge(point.timestamp, now)} · {point.words.toLocaleString()} words
                                 </div>
                             </div>
