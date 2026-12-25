@@ -4,10 +4,8 @@
  */
 
 import React, { useEffect } from 'react';
-import { ChevronDown, Download, Plus, SegmentedChoice, SizeSlider, StoryResetDropdown, Trash2 } from '@/components';
+import { Download, SegmentedChoice, SizeSlider, StoryResetDropdown, Trash2 } from '@/components';
 import {
-    DEFAULT_IMAGE_STYLES,
-    IMAGE_STYLE_CATEGORIES,
     INTERFACE_FONTS,
     INTERFACE_FONT_LABEL,
     MOTION_LABEL,
@@ -22,26 +20,9 @@ import {
 import { loadAtkinson, loadOpenDyslexic } from '@/services/fonts';
 import { useSettingsStore } from '@/stores';
 import { ColorSchemePicker } from './ColorSchemePicker';
-import type { SettingsAppearanceTabProps, SettingsDangerTabProps } from './settingsTypes';
+import type { SettingsDangerTabProps } from './settingsTypes';
 
-export const SettingsAppearanceTab: React.FC<SettingsAppearanceTabProps> = ({
-    story,
-    setStory,
-    customImageStyles,
-    setCustomImageStyles,
-    newStyleName,
-    setNewStyleName,
-    newStyleDesc,
-    setNewStyleDesc,
-    showToast
-}) => {
-    const allImageStyles = [...DEFAULT_IMAGE_STYLES, ...customImageStyles];
-    const resolvedStyleId = allImageStyles.some((c) => c.id === story.imageStyle)
-        ? story.imageStyle || 'none'
-        : 'none';
-    const selectedStyleDescription =
-        allImageStyles.find((c) => c.id === resolvedStyleId)?.description || '';
-    const uncategorizedDefaultStyles = DEFAULT_IMAGE_STYLES.filter((s) => !s.category);
+export const SettingsAppearanceTab: React.FC = () => {
     const uiScale = useSettingsStore((s) => s.uiScale);
     const setUiScale = useSettingsStore((s) => s.setUiScale);
     const maxUiScale = maxUiScaleForWidth(window.innerWidth);
@@ -88,144 +69,6 @@ export const SettingsAppearanceTab: React.FC<SettingsAppearanceTabProps> = ({
                     onChange={setInterfaceFont}
                 />
                 <SegmentedChoice label={MOTION_LABEL} value={motion} options={MOTION_OPTIONS} onChange={setMotion} />
-            </div>
-
-            {/* Story Art Style & Visual Aesthetics */}
-            <div className="pt-6 border-t border-edge-strong space-y-4">
-                <div className="flex justify-between items-center">
-                    <label className="block text-xs font-bold text-ink-700">
-                        Story art style &amp; visual aesthetics
-                    </label>
-                </div>
-                <p className="text-xs text-ink-500">
-                    Configure the artistic style applied to book covers, character portraits, and scene illustrations
-                    throughout your story.
-                </p>
-
-                {/* Story Style Dropdown */}
-                <div className="pt-2">
-                    <label className="block text-xs font-bold text-ink-700 mb-1 tabular-nums">Story Art Style</label>
-                    <div className="relative">
-                        <select
-                            value={resolvedStyleId}
-                            onChange={(e) => {
-                                const val = e.target.value;
-                                setStory((prev) => ({ ...prev, imageStyle: val }));
-                            }}
-                            className="w-full bg-inset border border-edge-strong rounded-xl px-3.5 py-2 text-xs text-ink-800 focus:border-gold focus:ring-1 focus:ring-gold/30 outline-none appearance-none transition-colors font-semibold cursor-pointer"
-                        >
-                            {uncategorizedDefaultStyles.map((s) => (
-                                <option key={s.id} value={s.id}>
-                                    {s.name}
-                                </option>
-                            ))}
-                            {IMAGE_STYLE_CATEGORIES.map((category) => {
-                                const categoryStyles = DEFAULT_IMAGE_STYLES.filter((s) => s.category === category);
-                                if (categoryStyles.length === 0) return null;
-                                return (
-                                    <optgroup key={category} label={category}>
-                                        {categoryStyles.map((s) => (
-                                            <option key={s.id} value={s.id}>
-                                                {s.name}
-                                            </option>
-                                        ))}
-                                    </optgroup>
-                                );
-                            })}
-                            {customImageStyles.length > 0 && (
-                                <optgroup label="Custom Styles">
-                                    {customImageStyles.map((s) => (
-                                        <option key={s.id} value={s.id}>
-                                            {s.name} (Custom)
-                                        </option>
-                                    ))}
-                                </optgroup>
-                            )}
-                        </select>
-                        <ChevronDown
-                            className="absolute right-3 top-2.5 text-ink-400 pointer-events-none"
-                            size={14}
-                        />
-                    </div>
-                    {resolvedStyleId !== 'none' && selectedStyleDescription && (
-                        <p className="text-xs text-ink-500 italic mt-2 leading-relaxed font-serif">
-                            Style description: {selectedStyleDescription}
-                        </p>
-                    )}
-                </div>
-
-                {/* Custom Styles Manager */}
-                <div className="pt-2 space-y-3">
-                    <label className="block text-xs font-bold text-ink-700">
-                        Add custom image style
-                    </label>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                        <input
-                            type="text"
-                            placeholder="Style Name (e.g. Modern Retro)"
-                            value={newStyleName}
-                            onChange={(e) => setNewStyleName(e.target.value)}
-                            className="bg-inset border border-edge-strong rounded-xl px-3 py-1.5 text-xs text-ink-800 focus:border-gold outline-none placeholder-stone-400"
-                        />
-                        <input
-                            type="text"
-                            placeholder="Description (e.g. high contrast, neon colors)"
-                            value={newStyleDesc}
-                            onChange={(e) => setNewStyleDesc(e.target.value)}
-                            className="bg-inset border border-edge-strong rounded-xl px-3 py-1.5 text-xs text-ink-800 focus:border-gold outline-none placeholder-stone-400"
-                        />
-                    </div>
-                    <button
-                        onClick={() => {
-                            if (!newStyleName.trim() || !newStyleDesc.trim()) {
-                                showToast('A style needs a name and a description', 'warning');
-                                return;
-                            }
-                            const id = `custom_${Date.now()}`;
-                            const newStyle = { id, name: newStyleName.trim(), description: newStyleDesc.trim() };
-                            setCustomImageStyles([...customImageStyles, newStyle]);
-                            setStory((prev) => ({ ...prev, imageStyle: id }));
-                            setNewStyleName('');
-                            setNewStyleDesc('');
-                            showToast(`“${newStyle.name}” added`);
-                        }}
-                        className="w-full bg-btn hover:bg-btn-hover text-btn-ink text-xs py-2 rounded-xl font-bold flex justify-center items-center gap-1 transition-all shadow-sm active:scale-95"
-                    >
-                        <Plus size={13} /> Add Style
-                    </button>
-                    {customImageStyles.length > 0 && (
-                        <div className="space-y-1.5 pt-2">
-                            <label className="text-xs font-bold text-ink-400">
-                                Manage custom styles
-                            </label>
-                            <div className="flex flex-col gap-1.5">
-                                {customImageStyles.map((s) => (
-                                    <div
-                                        key={s.id}
-                                        className="flex justify-between items-center bg-inset p-2.5 rounded-xl border border-edge-strong text-xs"
-                                    >
-                                        <div className="truncate pr-4 text-ink-600">
-                                            <span className="font-semibold text-ink-900">{s.name}:</span>{' '}
-                                            <span className="italic font-serif">{s.description}</span>
-                                        </div>
-                                        <button
-                                            onClick={() => {
-                                                setCustomImageStyles(customImageStyles.filter((c) => c.id !== s.id));
-                                                if (story.imageStyle === s.id) {
-                                                    setStory((prev) => ({ ...prev, imageStyle: 'none' }));
-                                                }
-                                                showToast(`“${s.name}” deleted`, 'info');
-                                            }}
-                                            className="text-ink-400 hover:text-blush-600 p-0.5 rounded transition-colors shrink-0"
-                                        >
-                                            <Trash2 size={13} />
-                                        </button>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-                    )}
-                </div>
             </div>
         </div>
     );

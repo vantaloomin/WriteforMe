@@ -8,6 +8,7 @@ export const SETTINGS_TABS = [
     { id: 'models', label: 'Models' },
     { id: 'pipeline', label: 'Writing' },
     { id: 'prompts', label: 'Prompts' },
+    { id: 'pictures', label: 'Pictures' },
     { id: 'audio_drama', label: 'Audio' },
     { id: 'appearance', label: 'Appearance' },
     { id: 'danger', label: 'Data' }

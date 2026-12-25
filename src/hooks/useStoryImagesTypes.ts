@@ -96,10 +96,9 @@ export interface UseStoryImagesResult {
     setPortraitReload: Dispatch<SetStateAction<number>>;
     loadingCover: boolean;
     loadingImages: Record<string, boolean>;
-    newStyleName: string;
-    setNewStyleName: Dispatch<SetStateAction<string>>;
-    newStyleDesc: string;
-    setNewStyleDesc: Dispatch<SetStateAction<string>>;
+    /** The style in the form in Settings, kept while the author is elsewhere. */
+    imageStyleDraft: ImageStylePreset | null;
+    setImageStyleDraft: Dispatch<SetStateAction<ImageStylePreset | null>>;
     callImageAPI: (
         prompt: string,
         aspectRatio?: string,

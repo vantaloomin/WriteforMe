@@ -4,6 +4,8 @@
  * imperative confirm/form modal promise options.
  */
 
+import type { ThinkingBudgets } from '@/config';
+
 export interface ToastBookCard {
     title: string;
     coverSrc?: string | null;
@@ -122,6 +124,8 @@ export interface UiState {
     matrixView: 'grid' | 'list';
     /** The Writer's Changes switch: changed text in a scene is marked. */
     isShowingSceneEdits: boolean;
+    /** The levels of "By step" in Settings, kept while one level for all steps is tried. */
+    thinkingByStep: ThinkingBudgets | null;
     toast: ToastState | null;
     /** Toasts that wait for the author, one per destination view, oldest first. */
     actionToasts: ToastState[];
@@ -144,6 +148,7 @@ export interface UiStoreActions {
     setIsSidebarCollapsed: (nextOrUpdater: boolean | ((prev: boolean) => boolean)) => void;
     toggleSidebarCollapsed: () => void;
     setSettingsTab: (tab: string) => void;
+    setThinkingByStep: (budgets: ThinkingBudgets) => void;
     /** Opens Settings on the model service and its key. */
     openModelSettings: () => void;
     setLibraryViewMode: (mode: string) => void;

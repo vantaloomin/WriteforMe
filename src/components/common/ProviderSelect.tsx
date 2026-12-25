@@ -5,8 +5,8 @@
  */
 
 import React from 'react';
-import { ChevronDown } from '@/components/icons';
 import { PROVIDER_NAMES, type ProviderId } from '@/types';
+import { SettingMenu } from './SettingMenu';
 
 export interface ProviderOption {
     id: string;
@@ -29,23 +29,11 @@ export interface ProviderSelectProps {
 }
 
 export const ProviderSelect: React.FC<ProviderSelectProps> = ({ name, value, options, onChange }) => (
-    <div className="relative w-full sm:w-64">
-        <ChevronDown
-            size={15}
-            aria-hidden="true"
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-400 pointer-events-none"
-        />
-        <select
-            aria-label={name}
-            value={value}
-            onChange={(e) => onChange(e.target.value)}
-            className="w-full appearance-none min-h-11 md:min-h-0 bg-surface border border-edge-strong rounded-lg px-3 py-1.5 pr-9 text-xs max-md:text-base text-ink-800 focus:border-gold focus:ring-1 focus:ring-gold/30 outline-none transition-colors cursor-pointer"
-        >
-            {options.map((option) => (
-                <option key={option.id} value={option.id}>
-                    {option.label}
-                </option>
-            ))}
-        </select>
-    </div>
+    <SettingMenu name={name} value={value} onChange={onChange}>
+        {options.map((option) => (
+            <option key={option.id} value={option.id}>
+                {option.label}
+            </option>
+        ))}
+    </SettingMenu>
 );

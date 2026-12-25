@@ -178,7 +178,7 @@ export function markLocalEmbeddingReady(modelId: string): void {
     for (const listener of readyListeners) listener();
 }
 
-/** Test seam: resets the last notified ready model ID. */
+/** Another service has indexed the story since, so the next model that starts reads it again. */
 export function resetLocalEmbeddingReadyState(): void {
     lastReadyModelId = '';
 }

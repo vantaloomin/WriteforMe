@@ -124,12 +124,11 @@ import { AppViewRouter } from '@/views/AppViewRouter';
             llmKeysRef.current = { apiKey, openRouterKey };
 
             // Shell-domain composer (Phase 7a): UI/pipeline/settings store reads, app updates,
-            // slop config, scene workspace, disclosures, outline collapse, autopilot bookkeeping,
+            // slop config, scene workspace, outline collapse, autopilot bookkeeping,
             // setup draft, prompt-log hydration, pipeline view state, audio-follow state,
             // shared tts refs and the shell modals.
             const shellDomain = useShellDomain({
                 story, activeStoryId,
-                modelConfig: { reviewModel, proseModel, reviewProvider, proseProvider },
                 generation: { loading, setLoading, continuousAutopilot, setContinuousAutopilot }
             });
             const {

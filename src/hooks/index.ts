@@ -51,6 +51,7 @@ export * from './useContinuousAutopilot';
 export * from './useAppUpdates';
 export * from './useDesktopBackends';
 export * from './useLocalEmbedding';
+export * from './useSearchReindex';
 export * from './useComfyLauncher';
 export * from './useKeyState';
 export * from './mainService';

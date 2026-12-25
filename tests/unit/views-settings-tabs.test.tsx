@@ -44,7 +44,7 @@ describe('Phase 5G: SettingsView across all 5 tabs', () => {
         vi.restoreAllMocks();
     });
 
-    it('switches all 5 tabs and drives Models, Pipeline, Audio Drama, Appearance, and Danger actions', () => {
+    it('switches its tabs and drives an action of each', () => {
         const setApiKey = vi.fn();
         const setImageProvider = vi.fn();
         const setEnableReview = vi.fn();
@@ -53,7 +53,6 @@ describe('Phase 5G: SettingsView across all 5 tabs', () => {
         const updateAudioDramaSetting = vi.fn();
         const testAuditionCharacterVoice = vi.fn();
         const handleRerollCharacterSeed = vi.fn();
-        const setTheme = vi.fn();
         const handleExport = vi.fn();
         const handleDeleteStory = vi.fn();
 
@@ -72,7 +71,6 @@ describe('Phase 5G: SettingsView across all 5 tabs', () => {
 
         const SettingsHarness: React.FC = () => {
             const [tab, setTab] = useState<string>('models');
-            const [showRouting, setShowRouting] = useState<boolean>(false);
             const [slopConfig, setSlopConfig] = useState(DEFAULT_SLOP_CONFIG);
             const [story, setStory] = useState<SettingsStory>(sampleStory);
             const comfyRefreshId = useRef<number>(0);
@@ -134,8 +132,6 @@ describe('Phase 5G: SettingsView across all 5 tabs', () => {
                     basaltModelsList={[]}
                     basaltStatus={{ online: false }}
                     refreshBasaltModels={vi.fn()}
-                    showOtherApiKeys={false}
-                    setShowOtherApiKeys={vi.fn()}
                     savedModels={[]}
                     saveModel={vi.fn()}
                     deleteModel={vi.fn()}
@@ -145,8 +141,6 @@ describe('Phase 5G: SettingsView across all 5 tabs', () => {
                     searchResults={[]}
                     isModelDropdownOpen={false}
                     setIsModelDropdownOpen={vi.fn()}
-                    showAdvancedModelRouting={showRouting}
-                    setShowAdvancedModelRouting={setShowRouting}
                     getEffectiveModelConfig={() => ({ provider: 'gemini', model: 'gemini-2.5-pro' })}
                     reviewProvider=""
                     setReviewProvider={vi.fn()}
@@ -226,12 +220,15 @@ describe('Phase 5G: SettingsView across all 5 tabs', () => {
                     setThinkingBudgetStoryArc={vi.fn()}
                     thinkingBudgetAct={4096}
                     setThinkingBudgetAct={vi.fn()}
+                    enableThinkingAct
                     setEnableThinkingAct={vi.fn()}
                     thinkingBudgetScene={4096}
                     setThinkingBudgetScene={vi.fn()}
+                    enableThinkingScene
                     setEnableThinkingScene={vi.fn()}
                     thinkingBudgetWriting={4096}
                     setThinkingBudgetWriting={vi.fn()}
+                    enableThinkingWriting
                     setEnableThinkingWriting={vi.fn()}
                     enableNarrativeLenses={true}
                     setEnableNarrativeLenses={vi.fn()}
@@ -279,14 +276,10 @@ describe('Phase 5G: SettingsView across all 5 tabs', () => {
                     handleEditCharacterVoiceProfile={vi.fn()}
                     handleEditCharacterReferenceText={vi.fn()}
                     handleResetCharacterReferenceText={vi.fn()}
-                    theme="light"
-                    setTheme={setTheme}
                     customImageStyles={[]}
                     setCustomImageStyles={vi.fn()}
-                    newStyleName=""
-                    setNewStyleName={vi.fn()}
-                    newStyleDesc=""
-                    setNewStyleDesc={vi.fn()}
+                    imageStyleDraft={null}
+                    setImageStyleDraft={vi.fn()}
                     availableSceneAudioMap={{}}
                     loading={false}
                     handleExport={handleExport}
@@ -302,10 +295,7 @@ describe('Phase 5G: SettingsView across all 5 tabs', () => {
         // Tab 1: Models
         expect(container.textContent).toContain('Settings');
         expect(container.textContent).toContain('AI service');
-        act(() => {
-            findButton('Advanced: multi-model pipeline routing').click();
-        });
-        expect(container.textContent).toContain('Embedding provider (RAG)');
+        expect(container.textContent).toContain('Search the story by meaning');
 
         // Tab 2: Writing
         act(() => {

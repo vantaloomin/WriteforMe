@@ -62,8 +62,7 @@ export function useStoryImages({
     portraitStoryId.current = storyId;
     const [loadingCover, setLoadingCover] = useState(false);
     const [loadingImages, setLoadingImages] = useState<Record<string, boolean>>({});
-    const [newStyleName, setNewStyleName] = useState('');
-    const [newStyleDesc, setNewStyleDesc] = useState('');
+    const [imageStyleDraft, setImageStyleDraft] = useState<UseStoryImagesResult['imageStyleDraft']>(null);
 
     // Load Cover Image from IndexedDB
     useEffect(() => {
@@ -268,10 +267,8 @@ export function useStoryImages({
         setPortraitReload,
         loadingCover,
         loadingImages,
-        newStyleName,
-        setNewStyleName,
-        newStyleDesc,
-        setNewStyleDesc,
+        imageStyleDraft,
+        setImageStyleDraft,
         callImageAPI,
         generateCoverImage,
         updateCharacterPortrait,

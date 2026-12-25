@@ -100,7 +100,7 @@ const SCREENS = [
     { view: 'pipeline' },
     { view: 'reader' },
     { view: 'logs', open: [1, 2, 3, 4].map((row) => `[data-testid="log-entries"] li:nth-child(${row}) button`) },
-    { view: 'settings', each: 'main h2 + div > button' }
+    { view: 'settings', each: 'main h2 + nav > button' }
 ];
 
 function parseArgs(argv) {

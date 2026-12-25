@@ -6,15 +6,13 @@ import {
     DEFAULT_STORY_ID,
     NARRATIVE_LENSES_LEGACY_STORAGE_KEY,
     NARRATIVE_LENSES_STORAGE_KEY,
-    hasModelRoutingOverrides,
     readScrollEdges,
     useActiveStory,
     useAudioFollowState,
     useGenerationStatus,
     useNarrativeLensesToggle,
     useOutlineCollapseState,
-    useRelationshipMatrix,
-    useSettingsDisclosures
+    useRelationshipMatrix
 } from '@/hooks';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -149,16 +147,6 @@ describe('shell view state', () => {
         expect(mountHook(useNarrativeLensesToggle)()[0]).toBe(true);
         localStorage.setItem(NARRATIVE_LENSES_STORAGE_KEY, 'false');
         expect(mountHook(useNarrativeLensesToggle)()[0]).toBe(false);
-    });
-
-    it('opens advanced model routing only when an override is set', () => {
-        expect(hasModelRoutingOverrides({})).toBe(false);
-        expect(hasModelRoutingOverrides({ reviewModel: '', proseProvider: null })).toBe(false);
-        expect(hasModelRoutingOverrides({ proseModel: 'some-model' })).toBe(true);
-        expect(mountHook(() => useSettingsDisclosures({}))().showAdvancedModelRouting).toBe(false);
-        const open = mountHook(() => useSettingsDisclosures({ reviewProvider: 'openrouter' }));
-        expect(open().showAdvancedModelRouting).toBe(true);
-        expect(open().showOtherApiKeys).toBe(false);
     });
 
     it('audio follow starts on', () => {

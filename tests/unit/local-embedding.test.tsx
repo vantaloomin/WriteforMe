@@ -159,9 +159,9 @@ describe('SettingsLocalEmbedding', () => {
         const select = container.querySelector('select') as HTMLSelectElement;
         expect(select.value).toBe('embeddinggemma-2');
         expect(Array.from(select.options).map((o) => o.textContent)).toEqual([
-            'EmbeddingGemma 2 · 310 MB',
-            'Qwen3 Embedding 0.6B · 639 MB',
-            'nomic-embed.gguf · LM Studio'
+            'EmbeddingGemma 2, 310 MB',
+            'Qwen3 Embedding 0.6B, 639 MB',
+            'nomic-embed.gguf, LM Studio'
         ]);
         expect(container.querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow')).toBe('30');
         expect(container.textContent).toContain('100 MB of 329 MB');

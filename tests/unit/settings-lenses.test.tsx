@@ -31,9 +31,12 @@ function Harness({ isShown = true }: { isShown?: boolean }) {
 describe('the lenses of the author', () => {
     let host: HTMLDivElement;
     let root: Root;
-    const button = (text: string) => [...host.querySelectorAll('button')].find((b) => b.textContent?.trim() === text)!;
+    const button = (text: string) =>
+        [...host.querySelectorAll('button')].find((b) => b.textContent?.trim() === text)!;
     const fill = (index: number, value: string) => {
-        const field = host.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input[type="text"], textarea')[index];
+        const field = host.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
+            'input[type="text"], textarea'
+        )[index];
         act(() => {
             Object.getOwnPropertyDescriptor(Object.getPrototypeOf(field), 'value')?.set?.call(field, value);
             field.dispatchEvent(new Event('input', { bubbles: true }));
@@ -66,9 +69,9 @@ describe('the lenses of the author', () => {
         act(() => button('Add lens').click());
         expect(host.querySelector('textarea')).toBeNull();
         expect(toasts.at(-1)).toBe('“Dark cyberpunk” added');
-        expect(Object.keys(JSON.parse(localStorage.getItem('ellipsisprose_custom_modes') || '{}') as object)).toEqual([
-            'DARK_CYBERPUNK'
-        ]);
+        expect(
+            Object.keys(JSON.parse(localStorage.getItem('ellipsisprose_custom_modes') || '{}') as object)
+        ).toEqual(['DARK_CYBERPUNK']);
 
         act(() => host.querySelector<HTMLButtonElement>('button[title="Edit Dark cyberpunk"]')!.click());
         expect(host.querySelector<HTMLInputElement>('input[type="text"]')!.value).toBe('Dark cyberpunk');
@@ -85,7 +88,9 @@ describe('the lenses of the author', () => {
 
     it('are not lost half typed: not by leaving the tab, not by opening another', () => {
         act(() => button('New lens').click());
-        ['Dark cyberpunk', 'Scenes in the lower city', 'Stay close to machines.'].forEach((text, i) => fill(i, text));
+        ['Dark cyberpunk', 'Scenes in the lower city', 'Stay close to machines.'].forEach((text, i) =>
+            fill(i, text)
+        );
         act(() => button('Add lens').click());
 
         act(() => button('New lens').click());

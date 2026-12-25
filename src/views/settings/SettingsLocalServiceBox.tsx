@@ -49,7 +49,7 @@ export function SettingsLocalServiceBox({
                 type="text"
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
-                className="w-full min-h-11 md:min-h-0 bg-surface border border-edge-strong rounded-lg px-3 py-1.5 text-xs max-md:text-base text-ink-800 focus:border-gold focus:ring-1 focus:ring-gold/30 outline-none transition-colors font-mono"
+                className="w-full min-h-11 md:min-h-[2.25rem] bg-surface border border-edge-strong rounded-lg px-3 text-xs max-md:text-base text-ink-800 focus:border-gold focus:ring-1 focus:ring-gold/30 outline-none transition-colors font-mono"
                 placeholder={defaultUrl}
             />
             {status && (
