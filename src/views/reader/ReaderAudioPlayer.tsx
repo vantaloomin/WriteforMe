@@ -248,10 +248,7 @@ export function ReaderAudioPlayer({
                         type="range"
                         min={0}
                         max={ttsDuration}
-                        value={Math.min(
-                            ttsDuration,
-                            Number.isFinite(ttsCurrentTime) ? ttsCurrentTime : 0
-                        )}
+                        value={Math.min(ttsDuration, Number.isFinite(ttsCurrentTime) ? ttsCurrentTime : 0)}
                         step="0.5"
                         onChange={(e) => {
                             const val = Number(e.target.value);

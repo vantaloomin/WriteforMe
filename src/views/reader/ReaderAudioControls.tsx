@@ -151,10 +151,7 @@ export function ReaderAudioControls({
                     <div className="hidden sm:flex text-xs font-serif font-semibold truncate items-center justify-center gap-1.5">
                         <span className="truncate">{playingTitle}</span>
                         {ttsStatus === 'playing' && (
-                            <span
-                                className="inline-flex items-center gap-0.5 text-gold-ink shrink-0"
-                                aria-hidden="true"
-                            >
+                            <span className="inline-flex items-center gap-0.5 text-gold-ink shrink-0" aria-hidden="true">
                                 <span className="reader-tts-wave-bar" />
                                 <span className="reader-tts-wave-bar" />
                                 <span className="reader-tts-wave-bar" />
@@ -184,9 +181,7 @@ export function ReaderAudioControls({
 
                     <button
                         type="button"
-                        onClick={() =>
-                            updateReaderSetting('ttsSpeed', nextTtsSpeed(playbackSpeed))
-                        }
+                        onClick={() => updateReaderSetting('ttsSpeed', nextTtsSpeed(playbackSpeed))}
                         className="max-md:hidden min-w-[3.25rem] px-2 py-1 rounded-xl bg-wash hover:bg-wash-strong border reader-ui-border text-xs tabular-nums font-bold transition-colors cursor-pointer"
                         title="Playback speed"
                         aria-label={`Playback speed, ${playbackSpeed}×`}
