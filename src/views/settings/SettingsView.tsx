@@ -49,7 +49,7 @@ export const SettingsView: React.FC<SettingsViewProps> = (props) => {
                             type="button"
                             onClick={() => setSettingsTab(id)}
                             aria-current={settingsTab === id ? 'page' : undefined}
-                            className={`min-w-0 whitespace-nowrap min-h-11 md:min-h-[2.375rem] py-2 px-1 sm:px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
+                            className={`min-w-0 whitespace-nowrap min-h-11 md:min-h-[2.375rem] py-2 px-0 sm:px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
                                 settingsTab === id
                                     ? 'bg-btn text-btn-ink shadow-2xs'
                                     : 'text-ink-600 hover:text-ink-900 hover:bg-mist-200/60'
