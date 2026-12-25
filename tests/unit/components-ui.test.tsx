@@ -386,12 +386,7 @@ describe('components & hooks Phase 4A', () => {
                     }}
                     story={{ id: 's-1', genre: 'Mystery' }}
                 />
-                <LoreCard
-                    lore={{ topic: 'Breakwater', detail: 'An old seawall built from basalt blocks.' }}
-                    index={0}
-                    acts={[{ number: 1, title: 'Arrival' }]}
-                    scenesForAct={[{ number: 1, title: 'Dockside' }]}
-                />
+                <LoreCard lore={{ topic: 'Breakwater', detail: 'An old seawall built from basalt blocks.' }} />
                 <LoreFileCard file={{ id: 'f1', name: 'notes.md', text: 'Harbor map notes' }} />
                 <SceneRow
                     variant="structure"

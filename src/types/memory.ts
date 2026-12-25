@@ -146,6 +146,8 @@ export interface CanonEntry {
     status: 'active' | 'superseded';
     doc_title?: string;
     section_title?: string;
+    /** The writer changed its words by hand. */
+    user_edited?: boolean;
     chronology?: CanonChronology;
     /** Usage attribution counters updated deterministically after scene archival. */
     times_injected?: number;

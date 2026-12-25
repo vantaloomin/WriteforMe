@@ -244,7 +244,7 @@ describe('building the world', () => {
     });
 });
 
-describe('the panel on the Lore page and Overview modal', () => {
+describe('the panel on the World page and Overview modal', () => {
     let host: HTMLDivElement;
     let root: ReturnType<typeof createRoot>;
     beforeEach(() => {
@@ -289,7 +289,7 @@ describe('the panel on the Lore page and Overview modal', () => {
         });
         await press();
         expect(buildWorld).toHaveBeenCalledWith({ pitch: 'A drowned archipelago.', size: 'large' });
-        expect(showToast).toHaveBeenCalledWith('The world is built: 14 lore entries added and indexed for the story.', 'success');
+        expect(showToast).toHaveBeenCalledWith('The world is written: 14 facts added.', 'success');
         expect(host.querySelector('[role="alert"]')).toBeNull();
         await press();
         expect(host.querySelector('[role="alert"]')?.textContent).toBe('The model could not do it.');

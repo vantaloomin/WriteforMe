@@ -7,7 +7,6 @@
  */
 
 import type { Dispatch, SetStateAction } from 'react';
-import { VIEW_LABELS } from '@/config';
 import {
     applyBeatFieldChange,
     applySceneBlueprintUpdate,
@@ -24,7 +23,13 @@ import {
     type SceneEditableStory
 } from '@/domain/story';
 import { addStoryAllowlistTerm, removeStoryAllowlistTerm } from '@/domain/slop';
-import { cloneUnifiedMemory, shiftMemoryCoordsAfterSceneDelete } from '@/domain/memory';
+import {
+    canonName,
+    cloneUnifiedMemory,
+    shiftMemoryCoordsAfterSceneDelete,
+    statusQuoChange,
+    storyMemoryOf
+} from '@/domain/memory';
 import { storyStore as defaultStoryStore } from '@/services/storage';
 
 export type EditorStory = SceneEditableStory & { id?: string; slop_allowlist?: unknown };
@@ -314,10 +319,14 @@ export function useStoryEditors<TStory extends EditorStory = EditorStory>({
     };
 
     const handleDeleteLore = (idOrIndex: number | string): void => {
+        const known =
+            typeof idOrIndex === 'string'
+                ? storyMemoryOf(story).canon_entries.find((entry) => entry.id === idOrIndex)
+                : undefined;
         requestConfirm({
-            title: 'Delete Canon Entry?',
-            message: `Are you sure you want to delete this entry from ${VIEW_LABELS.lore}?`,
-            confirmLabel: 'Delete Entry',
+            title: known ? `Delete “${canonName(known)}”?` : 'Delete this fact?',
+            message: 'The story no longer keeps to it. What is already written stays as it is.',
+            confirmLabel: 'Delete',
             danger: true,
             onConfirm: () => {
                 if (typeof idOrIndex === 'string') {
@@ -326,6 +335,7 @@ export function useStoryEditors<TStory extends EditorStory = EditorStory>({
                         if (!mem || mem.version !== 1) return prev;
                         const updated = {
                             ...prev,
+                            ...statusQuoChange(prev, idOrIndex, null),
                             memory: {
                                 ...mem,
                                 canon_entries: mem.canon_entries.filter((c) => c.id !== idOrIndex)
@@ -337,7 +347,7 @@ export function useStoryEditors<TStory extends EditorStory = EditorStory>({
                 } else {
                     setStory((prev) => removeLoreAt(prev as TStory & { lore?: unknown[] }, idOrIndex));
                 }
-                showToast('Entry deleted.', 'info');
+                showToast('Fact deleted.', 'info');
             }
         });
     };

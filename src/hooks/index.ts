@@ -42,6 +42,7 @@ export * from './useAudioDomain';
 export * from './useOrchestrationDomain';
 export * from './useWeavingRequests';
 export * from './useGenerationStatus';
+export * from './useCanonEditors';
 export * from './useRelationshipMatrix';
 export * from './useShellViewState';
 export * from './useContinuousAutopilot';

@@ -90,10 +90,10 @@ describe('useLoreBrowser', () => {
         };
     }
 
-    it('pages the full list and reports the page size', () => {
+    it('pages the full list', () => {
         const h = mount(many(60));
-        expect(h.current()).toMatchObject({ loreSearch: '', lorePage: 1, lorePageSize: LORE_PAGE_SIZE, totalLorePages: 3 });
-        expect(h.current().paginatedLore.length).toBe(25);
+        expect(h.current()).toMatchObject({ loreSearch: '', lorePage: 1, totalLorePages: 3 });
+        expect(h.current().paginatedLore.length).toBe(LORE_PAGE_SIZE);
         act(() => h.current().setLorePage(3));
         expect(h.current().paginatedLore.map((l) => l.topic)).toEqual(many(60).slice(50).map((l) => l.topic));
     });

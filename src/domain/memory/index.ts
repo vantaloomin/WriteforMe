@@ -3,6 +3,8 @@
  * Pure Unified Memory, State & Canon engine (no IndexedDB, no LLM calls, no `window`).
  */
 
+export * from './canonEntryText';
+export * from './statusQuoText';
 export * from './canonKeyHelpers';
 export * from './clockParser';
 export * from './entityRegistry';

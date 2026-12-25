@@ -164,8 +164,7 @@ import { AppViewRouter } from '@/views/AppViewRouter';
             const loreInputRef = useRef<HTMLInputElement>(null);
             const coverUploadInputRef = useRef<HTMLInputElement>(null);
 
-
-            // Reader-domain composer (Phase 7a): useReaderController + scenesByAct lookup.
+            // Reader-domain composer (Phase 7a): useReaderController.
             const readerDomain = useReaderDomain({
                 story, activeStoryId, theme,
                 ttsStatusRef, ttsPlayingSceneRef,

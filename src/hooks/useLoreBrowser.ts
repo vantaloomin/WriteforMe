@@ -8,8 +8,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import { countLorePages, filterLoreEntries, sliceLorePage, type BrowsableLoreEntry } from '@/domain/lore';
+import { canonFacts } from '@/domain/memory';
 
 export const LORE_PAGE_SIZE = 25;
+
+const cardLine = (entry: object): string => canonFacts(entry).join(' ');
 
 type Setter<T> = Dispatch<SetStateAction<T>>;
 
@@ -18,7 +21,6 @@ export interface UseLoreBrowserResult<T extends BrowsableLoreEntry> {
     setLoreSearch: Setter<string>;
     lorePage: number;
     setLorePage: Setter<number>;
-    lorePageSize: number;
     filteredLore: T[];
     paginatedLore: T[];
     totalLorePages: number;
@@ -43,7 +45,7 @@ export function useLoreBrowser<T extends BrowsableLoreEntry & { statement?: stri
             ),
         [lore]
     );
-    const filteredLore = useMemo(() => filterLoreEntries(normalizedLore, loreSearch), [normalizedLore, loreSearch]);
+    const filteredLore = useMemo(() => filterLoreEntries(normalizedLore, loreSearch, cardLine), [normalizedLore, loreSearch]);
     const totalLorePages = countLorePages(filteredLore.length, LORE_PAGE_SIZE);
     const safePage = Math.min(Math.max(1, lorePage), Math.max(1, totalLorePages));
     const paginatedLore = useMemo(() => sliceLorePage(filteredLore, safePage, LORE_PAGE_SIZE), [filteredLore, safePage]);
@@ -63,7 +65,6 @@ export function useLoreBrowser<T extends BrowsableLoreEntry & { statement?: stri
         setLoreSearch,
         lorePage: safePage,
         setLorePage,
-        lorePageSize: LORE_PAGE_SIZE,
         filteredLore,
         paginatedLore,
         totalLorePages,

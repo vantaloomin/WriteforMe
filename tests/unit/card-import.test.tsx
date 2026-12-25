@@ -12,7 +12,7 @@ import {
     readLorebook
 } from '@/domain/imports';
 import { useLoreImport, type UseLoreImportResult } from '@/hooks';
-import { openCardFile, openLorebookFile } from '@/services/documents';
+import { lorebookIn, openCardFile, openLorebookFile } from '@/services/documents';
 import { CastView } from '@/views';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -278,7 +278,7 @@ describe('in the app', () => {
         const api = latest as unknown as UseLoreImportResult;
 
         await act(async () => {
-            await api.handleLorebookImport(jsonFile('ilse.json', V2));
+            await api.handlePostGenLoreImport(jsonFile('ilse.json', V2));
         });
         expect(synced).toHaveLength(1);
         const mem = (box.story as { memory?: import('@/types').UnifiedStoryMemory }).memory;
@@ -288,14 +288,14 @@ describe('in the app', () => {
             'Pilots tie a knot for every…'
         ]);
         expect(toasts.at(-1)).toEqual([
-            'Imported 2 entries from "Marrow river" (Character lorebook). 1 switched-off or empty entry was left out.',
+            '2 facts added from ilse.json. 1 switched off or empty, left out.',
             'success'
         ]);
 
         await act(async () => {
-            await api.handleLorebookImport(jsonFile('x.json', { hello: 1 }));
+            await api.handlePostGenLoreImport(new File(['not a book'], 'x.lorebook'));
         });
-        expect(toasts.at(-1)?.[0]).toContain('Lorebook import failed: This is not a lorebook');
+        expect(toasts.at(-1)?.[0]).toBe('x.lorebook: This file is not valid JSON, so it cannot be read.');
         expect(toasts.at(-1)?.[1]).toBe('error');
     });
 
@@ -363,11 +363,21 @@ describe('in the app', () => {
         const said = String(showToast.mock.calls.at(-1)?.[0]);
         expect(said).toContain('Imported "Ilse Varga" from a Character Card V2 as a supporting character.');
         expect(said).toContain("Not brought over: Scenario, First message, Other greetings, Creator's notes.");
-        expect(said).toContain('lorebook of 2 entries');
+        expect(said).toContain('The card also has a lorebook.');
 
         render();
         await pick(png);
         await vi.waitFor(() => expect(String(showToast.mock.calls.at(-1)?.[0])).toContain('already has a character named "Ilse Varga"'));
         expect(story.cast).toHaveLength(2);
+    });
+});
+
+describe('telling a lorebook from a document', () => {
+    it('reads a lorebook, leaves plain JSON to the document reader, and refuses a card without a book', async () => {
+        const json = (name: string, value: unknown) => new File([JSON.stringify(value)], name);
+        expect(await lorebookIn(new File(['The tide.'], 'notes.txt'))).toBeNull();
+        expect(await lorebookIn(json('world.json', { name: 'Vey', description: 'A harbour town.' }))).toBeNull();
+        const card = { name: 'Ilse', description: 'A pilot.', personality: 'Dry.', first_mes: 'Well?' };
+        await expect(lorebookIn(json('ilse.json', card))).rejects.toThrow('The card for Ilse carries no lorebook.');
     });
 });

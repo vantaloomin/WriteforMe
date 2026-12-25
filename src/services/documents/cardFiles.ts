@@ -92,3 +92,27 @@ export async function openLorebookFile(file: File): Promise<ImportedLorebook> {
     if (!card.book) throw new Error(`The card for ${card.character.name} carries no lorebook.`);
     return card.book;
 }
+
+/** The lorebook in a picked file, or null when the file is an ordinary document. */
+export async function lorebookIn(file: File): Promise<ImportedLorebook | null> {
+    const kind = extension(file.name);
+    if (['lorebook', 'png', 'charx'].includes(kind)) return openLorebookFile(file);
+    if (kind !== 'json') return null;
+    let value: unknown;
+    try {
+        value = parse(await file.text());
+    } catch {
+        return null;
+    }
+    if (lorebookKind(value)) return readLorebook(value, stem(file.name));
+    let card: ImportedCard;
+    try {
+        card = readCardJson(value);
+    } catch {
+        return null;
+    }
+    if (card.book) return card.book;
+    // A name and a description could be any document; anything more is a person, not a world.
+    if (card.format === 'Character Card V1' && !Object.hasOwn(value as object, 'first_mes')) return null;
+    throw new Error(`The card for ${card.character.name} carries no lorebook.`);
+}

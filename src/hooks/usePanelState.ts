@@ -64,8 +64,9 @@ export interface UseRagPanelStateResult {
     setIsRebuildingRag: Setter<boolean>;
     ragTestQuery: string;
     setRagTestQuery: Setter<string>;
-    ragTestResults: unknown[];
-    setRagTestResults: Setter<unknown[]>;
+    /** Null until something was asked and answered. */
+    ragTestResults: unknown[] | null;
+    setRagTestResults: Setter<unknown[] | null>;
     ragTestLoading: boolean;
     setRagTestLoading: Setter<boolean>;
 }
@@ -74,7 +75,7 @@ export function useRagPanelState(): UseRagPanelStateResult {
     const [ragStatus, setRagStatus] = useState('idle');
     const [isRebuildingRag, setIsRebuildingRag] = useState(false);
     const [ragTestQuery, setRagTestQuery] = useState('');
-    const [ragTestResults, setRagTestResults] = useState<unknown[]>([]);
+    const [ragTestResults, setRagTestResults] = useState<unknown[] | null>(null);
     const [ragTestLoading, setRagTestLoading] = useState(false);
     return {
         ragStatus,
