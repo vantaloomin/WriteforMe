@@ -296,7 +296,7 @@ describe('Phase 5B: role config, catalogs, and dispatchAI', () => {
             )
         ).rejects.toThrow(/401|Authorization Failed/i);
         expect(logs[0]?.status).toBe('error');
-        expect(showToast).toHaveBeenCalledWith('The model did not answer: OpenRouter refused the key', 'error');
+        expect(showToast).toHaveBeenLastCalledWith('OpenRouter refused the key', 'warning', { goTo: 'settings' });
 
         // 3. AbortError timeout retries once with escalated timeout and fails on second timeout
         let abortCount = 0;

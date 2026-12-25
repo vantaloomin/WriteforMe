@@ -144,10 +144,14 @@ export const StudioHeader: React.FC<StudioHeaderProps> = ({
                             title={running.title}
                             detail={running.detail}
                             since={running.since}
-                            onOpen={() => {
-                                setPipelineDisplayMode(isAudioAutopilotRunning ? 'audio' : 'story');
-                                setView('pipeline');
-                            }}
+                            onOpen={
+                                running.isAudioJob
+                                    ? undefined
+                                    : () => {
+                                          setPipelineDisplayMode(isAudioAutopilotRunning ? 'audio' : 'story');
+                                          setView('pipeline');
+                                      }
+                            }
                         />
                     )}
                     {(hasStory || running.isRunning) && (

@@ -5,6 +5,7 @@
  */
 
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
+import { otherVoicesNotice, tierOf } from '@/config';
 import { sceneAudioText } from '@/domain/audio';
 import { formatSceneScopeTag } from '@/services/export';
 import { audioStore } from '@/services/storage';
@@ -132,7 +133,7 @@ export function useSceneAudioActions({
                     job,
                     showToast: showToastRef.current
                 });
-            });
+            }, { sceneKey: `${scene.targetSeq}-${scene.targetScene}` });
         } catch (err) {
             console.error('Failed to export scene MP3:', err);
             reportFailure(`Scene ${scene.name} was not downloaded`, err);
@@ -150,10 +151,17 @@ export function useSceneAudioActions({
         }
         setIsRegeneratingSceneAudio(true);
         try {
+            let readBy: string | undefined;
             const isDone = await runAudioJob(`Recording scene ${name}`, async (job) => {
-                await recordScene(targetSeq, targetScene, job);
-            });
-            if (isDone) showToastRef.current(`Scene ${name} is recorded`, 'success');
+                readBy = (await recordScene(targetSeq, targetScene, job)).readBy;
+            }, { sceneKey: `${targetSeq}-${targetScene}` });
+            if (!isDone) return;
+            if (readBy) {
+                const others = otherVoicesNotice(tierOf(audioDramaSettingsRef.current?.backend), tierOf(readBy));
+                showToastRef.current(`Scene ${name} is recorded. ${others}`, 'warning', { durationMs: 0 });
+            } else {
+                showToastRef.current(`Scene ${name} is recorded`, 'success');
+            }
         } catch (err) {
             console.error('Failed to regenerate scene audio:', err);
             reportFailure(`Scene ${name} was not recorded`, err);

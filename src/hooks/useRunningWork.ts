@@ -22,6 +22,8 @@ export interface UseRunningWorkParams {
 
 export interface UseRunningWorkResult extends RunningWorkText {
     isRunning: boolean;
+    /** A recording that was started by its own button. Live Progress does not follow it. */
+    isAudioJob: boolean;
     /** When the work named by `title` began. */
     since: number;
     /** True from the press until the step has let go. */
@@ -45,10 +47,11 @@ export function useRunningWork({
     isAudioAutopilotRunning,
     toggleAudioAutopilot
 }: UseRunningWorkParams): UseRunningWorkResult {
-    const isStopping = useIsStopping();
-    const startedJob = useAudioStore((state) => state.audioJob);
-    const isStoryOrRunRunning = loading || continuousAutopilot || isAudioAutopilotRunning || isStopping;
-    const audioJob = isStoryOrRunRunning ? null : startedJob;
+    const areCallsStopping = useIsStopping();
+    const startedJob = useAudioStore((state) => state.audioJobs[state.audioJobs.length - 1]);
+    const isStoryOrRunRunning = loading || continuousAutopilot || isAudioAutopilotRunning || areCallsStopping;
+    const audioJob = (!isStoryOrRunRunning && startedJob) || null;
+    const isStopping = areCallsStopping || Boolean(audioJob?.isStopping);
     const isRunning = isStoryOrRunRunning || audioJob !== null;
     const isRecording = isAudioAutopilotRunning && !continuousAutopilot;
     const text = isRecording
@@ -67,7 +70,7 @@ export function useRunningWork({
         if (loading || !isStepHeld.current) return;
         isStepHeld.current = false;
         resumeModelCalls();
-    }, [loading, isStopping]);
+    }, [loading, areCallsStopping]);
 
     const [wasStopped, setWasStopped] = useState(false);
     useEffect(() => {
@@ -89,5 +92,5 @@ export function useRunningWork({
     }, [continuousAutopilot, isManualStep, audioJob, toggleAutopilot, toggleAudioAutopilot]);
 
     const announcement = isStopping ? 'Stopping' : isRunning ? text.title : wasStopped ? 'Stopped' : '';
-    return { ...text, isRunning, since: clock.current.since, isStopping, stop, announcement };
+    return { ...text, isRunning, isAudioJob: audioJob !== null, since: clock.current.since, isStopping, stop, announcement };
 }

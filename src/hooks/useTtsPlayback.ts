@@ -13,6 +13,7 @@ import {
     type UseTtsPlaybackParams,
     type UseTtsPlaybackResult
 } from './ttsPlaybackTypes';
+import { useUiStore } from '@/stores/useUiStore';
 import type { SharedTtsQueueItem } from './useVoiceManagement';
 import { useTtsPlaybackActions } from './useTtsPlaybackActions';
 import { useTtsPlaybackState } from './useTtsPlaybackState';
@@ -118,9 +119,12 @@ export function useTtsPlayback(params: UseTtsPlaybackParams): UseTtsPlaybackResu
         isAnyAudioPlaying,
     } = state;
 
-    // The Reading Room shows it on the player; anywhere else there is no player to show it on.
+    // The Reading Room shows it on the player, and a notice from before it is out of date by then.
+    // Anywhere else there is no player to show it on.
     useEffect(() => {
-        if (ttsError && viewRef.current !== 'reader') state.showToastRef.current(ttsError.title, 'warning');
+        if (!ttsError) return;
+        if (viewRef.current === 'reader') useUiStore.getState().dismissToast();
+        else state.showToastRef.current(ttsError.title, 'warning', { durationMs: 0 });
     }, [ttsError, viewRef, state.showToastRef]);
 
     const actions = useTtsPlaybackActions({

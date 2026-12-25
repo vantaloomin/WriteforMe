@@ -60,7 +60,7 @@ export function ReaderAudioErrorCard({
     };
 
     return (
-        <div className="bg-ember-tint border border-ember-edge text-ink-900 p-2.5 rounded-xl text-left space-y-2 animate-fade-in shadow-xs">
+        <div role="alert" className="bg-ember-tint border border-ember-edge text-ink-900 p-2.5 rounded-xl text-left space-y-2 animate-fade-in shadow-xs">
             <div className="flex items-start gap-1.5">
                 <AlertCircle size={15} aria-hidden="true" className="text-ember-700 shrink-0 mt-0.5" />
                 <div className="flex-1 min-w-0 space-y-1">
@@ -86,7 +86,7 @@ export function ReaderAudioErrorCard({
                 )}
                 {ttsError.suggestedAction === 'switch_to_system' && (
                     <button type="button" onClick={() => letRead(0)} className={PRIMARY}>
-                        Use the device voice
+                        Let the device read
                     </button>
                 )}
                 <button

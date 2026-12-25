@@ -15,13 +15,19 @@ export interface TtsPlayingSceneCoord {
 
 /** A recording or an MP3 that the author started with its own button: see `hooks/audioJob`. */
 export interface AudioJob {
+    id: symbol;
     title: string;
     detail: string;
+    /** The scene it records, as in `story.prose` ("0-2"), for the menu on that scene's page. */
+    sceneKey?: string;
+    /** From the press on Stop until the job has let go. */
+    isStopping: boolean;
     stop: () => void;
 }
 
 export interface AudioStoreState {
-    audioJob: AudioJob | null;
+    /** The oldest first. The header shows the newest, and the one before it when that ends. */
+    audioJobs: AudioJob[];
     ttsStatus: string;
     ttsQueue: Array<Record<string, unknown>>;
     ttsCurrentChunkIndex: number;
@@ -44,7 +50,9 @@ export interface AudioStoreState {
 }
 
 export interface AudioStoreActions {
-    setAudioJob: (job: AudioJob | null) => void;
+    /** Adds a job, or replaces what is known of it. */
+    putAudioJob: (job: AudioJob) => void;
+    dropAudioJob: (id: symbol) => void;
     setTtsStatus: (status: string) => void;
     setTtsQueue: (
         nextOrUpdater:
@@ -73,7 +81,7 @@ export interface AudioStoreActions {
 export type AudioStore = AudioStoreState & AudioStoreActions;
 
 export const useAudioStore = create<AudioStore>((set) => ({
-    audioJob: null,
+    audioJobs: [],
     ttsStatus: 'idle',
     ttsQueue: [],
     ttsCurrentChunkIndex: 0,
@@ -94,7 +102,13 @@ export const useAudioStore = create<AudioStore>((set) => ({
     ttsResolvedSource: null,
     isFollowingAudio: true,
 
-    setAudioJob: (job) => set({ audioJob: job }),
+    putAudioJob: (job) =>
+        set(({ audioJobs }) => ({
+            audioJobs: audioJobs.some(({ id }) => id === job.id)
+                ? audioJobs.map((known) => (known.id === job.id ? job : known))
+                : [...audioJobs, job]
+        })),
+    dropAudioJob: (id) => set(({ audioJobs }) => ({ audioJobs: audioJobs.filter((job) => job.id !== id) })),
     setTtsStatus: (status) => set({ ttsStatus: status }),
     setTtsQueue: (nextOrUpdater) =>
         set((state) => ({

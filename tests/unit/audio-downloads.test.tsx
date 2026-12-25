@@ -2,8 +2,13 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_AUDIO_DRAMA_SETTINGS } from '@/config';
-import { askAboutStoryGaps, computeSceneProseHash, sceneAudioText, type StoryAudioExportPlan } from '@/domain/audio';
-import { runAudioJob, type AudioJobHandle } from '@/hooks/audioJob';
+import {
+    askAboutStoryGaps,
+    computeSceneProseHash,
+    sceneAudioText,
+    type StoryAudioExportPlan
+} from '@/domain/audio';
+import { runAudioJob, untilStopped, type AudioJobHandle } from '@/hooks/audioJob';
 import type { UseAudioProductionResult } from '@/hooks/audioProductionTypes';
 import { useSceneAudioActions } from '@/hooks/sceneAudioActions';
 import { useSequenceStoryAudioExport } from '@/hooks/sequenceStoryAudioExport';
@@ -23,7 +28,7 @@ vi.mock('@/services/browser', async (load) => ({
     downloadBlob: vi.fn()
 }));
 
-const header = () => useAudioStore.getState().audioJob;
+const header = () => useAudioStore.getState().audioJobs.at(-1) ?? null;
 const mp3 = (text = 'mp3') => new Blob([text], { type: 'audio/mpeg' });
 
 const STORY: AudioStoryRecord = {
@@ -150,7 +155,7 @@ describe('audio downloads', () => {
     afterEach(() => {
         act(() => root.unmount());
         delete (window as unknown as { audioStore?: unknown }).audioStore;
-        useAudioStore.getState().setAudioJob(null);
+        useAudioStore.setState({ audioJobs: [] });
     });
 
     it('downloads the saved audio of a scene, and says so once', async () => {
@@ -171,6 +176,14 @@ describe('audio downloads', () => {
         expect(toasts).toEqual([['Scene 1.2 is downloaded', 'success']]);
     });
 
+    it('says when other voices recorded the scene', async () => {
+        record.mockResolvedValueOnce({ mp3Blob: mp3(), readBy: 'kokoro' } as never);
+        await actions.handleRegenerateSceneAudio(0, 0);
+        expect(toasts).toEqual([
+            ['Scene 1.1 is recorded. Drama-3 is not available, so Kokoro reads', 'warning']
+        ]);
+    });
+
     it('names the scene that was not recorded, and why', async () => {
         record.mockRejectedValueOnce(new Error('OpenRouter Authorization Failed (401): Details: No auth'));
         await actions.handleRegenerateSceneAudio(0, 0);
@@ -179,10 +192,10 @@ describe('audio downloads', () => {
         expect(toasts[1]).toEqual(['Scene 1.3 has no text to record yet', 'warning']);
     });
 
-    it('says nothing after Stop, and the header is free at once', async () => {
+    it('says nothing after Stop, and shows that it stops until the recording has let go', async () => {
         record.mockImplementationOnce(async () => {
             header()?.stop();
-            expect(header()).toBeNull();
+            expect(header()).toMatchObject({ isStopping: true, sceneKey: '0-0' });
             throw new Error('Aborted');
         });
         await actions.handleRegenerateSceneAudio(0, 0);
@@ -206,7 +219,7 @@ describe('audio downloads', () => {
         await actions.handleDownloadSequenceAudio(0);
         expect(requestConfirm).not.toHaveBeenCalled();
         expect(spokenWhileRecording).toEqual(['Scene 1.1, line 2 of 9', 'Scene 1.2, line 2 of 9']);
-        expect(toasts).toEqual([['Sequence 1 is downloaded', 'success']]);
+        expect(toasts).toEqual([['Sequence 1 is downloaded without scene 1.3', 'warning']]);
         expect(saveSequenceAudio.mock.calls[0][0]).toMatchObject({
             seqIdx: 0,
             includedSceneIndices: [0, 1],
@@ -261,30 +274,62 @@ describe('audio downloads', () => {
         requestConfirm.mockResolvedValueOnce(true);
         await actions.handleDownloadStoryAudio();
         expect(requestConfirm.mock.calls[0][0].title).toBe('Download the story with scenes missing?');
-        expect(requestConfirm.mock.calls[0][0].message).toBe('1 of 3 scenes have audio. Missing: scenes 1.2 and 1.3.');
+        expect(requestConfirm.mock.calls[0][0].message).toBe(
+            '1 of 3 scenes has audio. Missing: scenes 1.2 and 1.3. Audio Autopilot records those that have text.'
+        );
         expect(toasts[1]).toEqual(['The story is downloaded', 'success']);
     });
 });
 
 describe('an audio job', () => {
-    it('is in the header while it runs, and only its own line is taken away', async () => {
+    it('is in the header while it runs, and comes back when a newer one ends', async () => {
         let first: AudioJobHandle | null = null;
         let letGo = () => {};
         const running = runAudioJob('Recording scene 1.1', async (job) => {
             first = job;
             await new Promise<void>((resolve) => (letGo = resolve));
         });
-        expect(header()).toMatchObject({ title: 'Recording scene 1.1', detail: '' });
-        header()?.stop();
         await runAudioJob('Making the voice of Mara', async (job) => {
             first?.say('Line 3 of 9');
             expect(header()).toMatchObject({ title: 'Making the voice of Mara', detail: '' });
-            job.say('Line 1 of 2');
-            letGo();
-            expect(await running).toBe(false);
-            expect(header()).toMatchObject({ title: 'Making the voice of Mara', detail: 'Line 1 of 2' });
+            job.say('Waiting its turn');
+            expect(header()).toMatchObject({ detail: 'Waiting its turn' });
         });
+        expect(header()).toMatchObject({
+            title: 'Recording scene 1.1',
+            detail: 'Line 3 of 9',
+            isStopping: false
+        });
+        header()?.stop();
+        expect(header()).toMatchObject({ title: 'Recording scene 1.1', isStopping: true });
+        letGo();
+        expect(await running).toBe(false);
         expect(header()).toBeNull();
+    });
+
+    it('tells how far it is, for voices that read line by line and for those that read in parts', async () => {
+        await runAudioJob('Recording scene 1.1', async (job) => {
+            job.sayLine()({ stage: 'synthesizing', current: 3, total: 40 });
+            expect(header()?.detail).toBe('Line 3 of 40');
+            job.sayLine('1.2')({
+                stage: 'chunk_synthesis',
+                current: 45,
+                total: 100,
+                chunkCurrent: 2,
+                chunkTotal: 6
+            });
+            expect(header()?.detail).toBe('Scene 1.2, part 2 of 6');
+            job.sayLine()({ stage: 'mastering', current: 90, total: 100 });
+            expect(header()?.detail).toBe('Scene 1.2, part 2 of 6');
+        });
+    });
+
+    it('lets go at once of work that waits for something else', async () => {
+        const isDone = await runAudioJob('Making the voice of Mara', async (job) => {
+            setTimeout(job.stop, 0);
+            await untilStopped(job.signal, new Promise(() => {}));
+        });
+        expect(isDone).toBe(false);
     });
 
     it('hands on what went wrong, unless it was stopped', async () => {
@@ -297,18 +342,32 @@ describe('an audio job', () => {
     });
 });
 
-it('names whole sequences without audio by their numbers', () => {
+describe('the question before the story is downloaded', () => {
     const plan = (seqNum: number, covered: number[], totalScenes: number) => ({
         seqNum,
         totalScenes,
         items: covered.map(() => ({})),
         missingIndices: [...Array(totalScenes).keys()].filter((sceneIdx) => !covered.includes(sceneIdx))
     });
-    const seqPlans = [plan(1, [0], 2), plan(2, [], 1), plan(3, [0], 1), ...[4, 5, 6, 7, 8].map((n) => plan(n, [], 0))];
-    const { message } = askAboutStoryGaps({
-        seqPlans,
-        coveredSceneCount: 2,
-        totalOutlinedScenes: 4
-    } as unknown as StoryAudioExportPlan);
-    expect(message).toBe('2 of 4 scenes have audio. Missing: scene 1.2, sequences 2 and 4 to 8.');
+    const unplanned = [4, 5, 6, 7, 8].map((seqNum) => plan(seqNum, [], 0));
+    const ask = (seqPlans: Array<ReturnType<typeof plan>>) =>
+        askAboutStoryGaps({
+            seqPlans,
+            coveredSceneCount: seqPlans.reduce((sum, { items }) => sum + items.length, 0),
+            totalOutlinedScenes: seqPlans.reduce((sum, { totalScenes }) => sum + totalScenes, 0)
+        } as unknown as StoryAudioExportPlan);
+
+    it('names whole sequences without audio by their numbers, and leaves out those without scenes', () => {
+        const { title, message } = ask([plan(1, [0], 2), plan(2, [], 1), plan(3, [0], 1), ...unplanned]);
+        expect(title).toBe('Download the story with scenes missing?');
+        expect(message).toBe(
+            '2 of 4 scenes have audio. Missing: scene 1.2, sequence 2. Audio Autopilot records those that have text.'
+        );
+    });
+
+    it('is about the story so far when only unplanned sequences are missing', () => {
+        const { title, message } = ask([plan(1, [0, 1], 2), ...unplanned]);
+        expect(title).toBe('Download the story so far?');
+        expect(message).toBe('Sequences 4 to 8 have no scenes yet.');
+    });
 });

@@ -3,6 +3,7 @@ import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
+import { useAudioStore } from '@/stores';
 import { WriterHarness } from './helpers/writerPipelineFixtures';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -158,6 +159,24 @@ describe('the scene page', () => {
         });
         expect(findButton('Pause').disabled).toBe(false);
         expect(findButton('Record').disabled).toBe(true);
+    });
+
+    it('offers to stop the recording of this scene in place of a second one', () => {
+        const stop = vi.fn();
+        const job = { id: Symbol('scene 1.1'), title: 'Recording scene 1.1', detail: '', sceneKey: '0-0', stop };
+        const { putAudioJob, dropAudioJob } = useAudioStore.getState();
+        renderIntoRoot(<WriterHarness audioStatus="none" />);
+        act(() => putAudioJob({ ...job, isStopping: false }));
+        act(() => findButton('Audio').click());
+        expect(container.textContent).not.toContain('Save as MP3');
+        act(() => findButton('Stop recording').click());
+        expect(stop).toHaveBeenCalledOnce();
+
+        act(() => putAudioJob({ ...job, isStopping: true }));
+        act(() => findButton('Audio').click());
+        expect(findButton('Stopping').disabled).toBe(true);
+        act(() => dropAudioJob(job.id));
+        expect(findButton('Save as MP3').disabled).toBe(false);
     });
 
     it('opens the slop audit, allows a word, rewrites the hits and edits the text', () => {

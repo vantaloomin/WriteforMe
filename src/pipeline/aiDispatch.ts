@@ -315,7 +315,6 @@ export async function dispatchAI(
             );
 
             const {
-                isPermanentError,
                 isClientTimeout,
                 isThinkingOrLengthCeiling,
                 isTransient,
@@ -394,8 +393,11 @@ export async function dispatchAI(
                         : `The call was cut off: ${problem}`
                     : `No answer${tries}: ${problem}`;
                 console.error(`[AI Call - "${logName}"] Final Failure: ${finalMsg}`);
-                if (isPermanentError) {
-                    callbacks.showToast?.(`The model did not answer: ${problem}`, 'error');
+                if (isAuthError || isCreditsError || isNotFoundError) {
+                    // Also when the caller goes on without this answer. A step that ends here says what it
+                    // did not do in the same place: one notice waits for each screen.
+                    const what = `${problem[0].toUpperCase()}${problem.slice(1)}`;
+                    callbacks.showToast?.(what, 'warning', { goTo: 'settings' });
                 }
                 patchPromptLogFinalFailure({
                     finalMsg,

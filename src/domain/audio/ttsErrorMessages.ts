@@ -10,17 +10,18 @@ import type { HumanReadableTtsError } from './voiceProfileTypes';
 /** Voices that come from Audio.cpp, a program on the author's computer. */
 const FROM_AUDIO_CPP = new Set(['hybrid', 'drama3_lines', 'audiocpp', 'breeze']);
 
+/** An event says nothing in its text; only the browser's console knows more. */
 const errorText = (err: unknown): string =>
-    err && typeof err === 'object'
-        ? String((err as { message?: unknown }).message || String(err))
-        : String(err || '');
+    err && typeof err === 'object' ? String((err as { message?: unknown }).message || '') : String(err || '');
 
-/** The device cannot read aloud by itself; `reason` is what its browser said. */
-export function noDeviceVoice(reason: string): HumanReadableTtsError {
+const asSentence = (words: string): string => `${words[0].toUpperCase()}${words.slice(1)}.`;
+
+/** The device cannot read aloud by itself. */
+export function noDeviceVoice(): HumanReadableTtsError {
     return {
         type: 'NO_DEVICE_VOICE',
         title: 'The voice of this device does not work',
-        message: reason || 'The browser gave no reason.',
+        message: 'This browser cannot read aloud. Another browser may, or let Kokoro read.',
         suggestedAction: 'switch_to_browser',
         allowSettings: true
     };
@@ -43,7 +44,7 @@ export function getHumanReadableTtsError(err: unknown, backend = 'audiocpp'): Hu
         return {
             type: 'LOCAL_SERVER_OFFLINE',
             title: 'Audio.cpp is not running',
-            message: 'These voices come from it. Start it on your computer, or let Kokoro read.',
+            message: 'These voices come from it. “Launch EllipsisProse.bat” starts it.',
             suggestedAction: stepIn,
             allowSettings: true
         };
@@ -89,6 +90,16 @@ export function getHumanReadableTtsError(err: unknown, backend = 'audiocpp'): Hu
         };
     }
 
+    if (says('quotaexceeded', 'storage quota', 'exceeded the quota')) {
+        return {
+            type: 'STORAGE_FULL',
+            title: 'There is no room left for audio',
+            message: 'Stored audio can be deleted in the audio settings.',
+            suggestedAction: 'skip_line',
+            allowSettings: true
+        };
+    }
+
     if (says('quota', 'resource_exhausted', '429', 'payment required', '402', 'credits')) {
         const name = ['gemini', 'openrouter'].includes(backend) ? service : 'The voice service';
         return {
@@ -100,7 +111,7 @@ export function getHumanReadableTtsError(err: unknown, backend = 'audiocpp'): Hu
         };
     }
 
-    if (says('worker', 'memory', 'allocation', 'oom', 'wasm')) {
+    if (says('out of memory', 'memory access', 'allocation', 'oom')) {
         return {
             type: 'DEVICE_MEMORY_LIMIT',
             title: 'This device has too little memory for these voices',
@@ -133,7 +144,7 @@ export function getHumanReadableTtsError(err: unknown, backend = 'audiocpp'): Hu
     return {
         type: 'GENERAL_ERROR',
         title: 'This line has no audio',
-        message: raw.slice(0, 200) || 'The voice gave no reason.',
+        message: raw ? asSentence(problemInWords(raw)) : 'The voice gave no reason.',
         suggestedAction: stepIn,
         allowSettings: true
     };
@@ -142,5 +153,6 @@ export function getHumanReadableTtsError(err: unknown, backend = 'audiocpp'): Hu
 /** Why a recording failed, for the end of a sentence. An error nobody has worded yet is told as it came. */
 export function recordingProblem(error: unknown, backend?: string): string {
     const known = getHumanReadableTtsError(error, backend);
+    if (known.type === 'LOCAL_SERVER_OFFLINE') return `${known.title}. “Launch EllipsisProse.bat” starts it`;
     return known.type === 'GENERAL_ERROR' ? problemInWords(error) : asSentenceEnd(known.title);
 }

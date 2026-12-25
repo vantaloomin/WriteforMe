@@ -47,7 +47,8 @@ or a failure with nothing to do elsewhere stays a passing toast.
 | Acts or sequences missing | `structure` |
 | Autopilot finished the story | `reader` |
 | Autopilot finished the story but polishing failed | `editorial` |
-| Autopilot has no key, or the key or account was refused | `settings` |
+| A key, an account or a model was refused: for a step, for Autopilot, or for a call that a step goes on without | `settings` |
+| Autopilot has no key | `settings` |
 | A scene may give away a secret early | `logs` |
 | No written scene yet (editorial harness, illustration) | `writer` |
 | KoboldCPP not reachable when Autopilot starts | `settings` |

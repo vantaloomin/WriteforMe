@@ -9,6 +9,7 @@ import { stitchExportMp3 } from '@/services/audio';
 import { downloadBlob } from '@/services/browser';
 import { buildStoryExportFilename } from '@/services/export';
 import type { AudioJobHandle } from './audioJob';
+import type { UseAudioProductionParams } from './audioProductionTypes';
 import type { AudioStoryRecord } from './useVoiceManagement';
 
 export interface Mp3Clip {
@@ -24,17 +25,19 @@ export interface Mp3DownloadParams {
     clips: Mp3Clip[];
     /** What the closing notice calls it, such as "Scene 1.2". */
     name: string;
+    /** What is not in it and was not asked about, such as "scene 1.3". */
+    leftOut?: string;
     /** The kind of file, and the part of the story it holds, for the file name. */
     format: string;
     scopeTag?: string;
     settings: AudioDramaSettings;
     job: AudioJobHandle;
-    showToast: (message: string, variant?: 'success' | 'warning') => void;
+    showToast: UseAudioProductionParams['showToast'];
 }
 
 /** Hands back the file it downloaded. */
 export async function downloadMp3(params: Mp3DownloadParams): Promise<Blob> {
-    const { story, clips, name, format, scopeTag, settings, job, showToast } = params;
+    const { story, clips, name, leftOut, format, scopeTag, settings, job, showToast } = params;
     let noMusic = '';
     const say = settings.backgroundMusic ? 'Adding the music' : clips.length > 1 ? 'Joining the scenes' : '';
     if (say) job.say(say);
@@ -58,7 +61,8 @@ export async function downloadMp3(params: Mp3DownloadParams): Promise<Blob> {
             increment: true
         })
     );
-    if (noMusic) showToast(`${name} is downloaded without music: ${noMusic}`, 'warning');
+    const missing = [leftOut, noMusic && `music: ${noMusic}`].filter(Boolean).join(' and without ');
+    if (missing) showToast(`${name} is downloaded without ${missing}`, 'warning', { durationMs: 0 });
     else showToast(`${name} is downloaded`, 'success');
     return file;
 }

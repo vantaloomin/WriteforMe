@@ -18,40 +18,61 @@ export interface AudioJobHandle {
     sayLine: (scene?: string) => (progress: Record<string, unknown>) => void;
 }
 
+/** The line a recording is at. Voices that read line by line and those that read in parts tell it differently. */
+function lineIn(progress: Record<string, unknown>): string {
+    const isLineByLine = progress.stage === 'synthesizing';
+    if (!isLineByLine && progress.stage !== 'chunk_synthesis') return '';
+    const current = Number(isLineByLine ? progress.current : progress.chunkCurrent);
+    const total = Number(isLineByLine ? progress.total : progress.chunkTotal);
+    return current && total ? `${isLineByLine ? 'line' : 'part'} ${current} of ${total}` : '';
+}
+
+/** `work`, or a refusal at the press on Stop: for work that waits for something else and cannot let go by itself. */
+export function untilStopped<T>(signal: AbortSignal, work: Promise<T>): Promise<T> {
+    const stopped = new Promise<never>((_, reject) => {
+        signal.addEventListener('abort', () => reject(signal.reason as Error), { once: true });
+    });
+    return Promise.race([work, stopped]);
+}
+
 /** Runs one job. True when it ended by itself, false when the author stopped it. */
 export async function runAudioJob(
     title: string,
-    work: (job: AudioJobHandle) => Promise<void>
+    work: (job: AudioJobHandle) => Promise<void>,
+    { sceneKey }: { sceneKey?: string } = {}
 ): Promise<boolean> {
+    const { putAudioJob, dropAudioJob } = useAudioStore.getState();
     const controller = new AbortController();
-    const isMine = () => useAudioStore.getState().audioJob?.stop === stop;
-    const end = () => {
-        if (isMine()) useAudioStore.getState().setAudioJob(null);
-    };
+    const { signal } = controller;
+    const id = Symbol(title);
+    let detail = '';
+    const show = () => putAudioJob({ id, title, detail, sceneKey, isStopping: signal.aborted, stop });
     const stop = () => {
-        end();
+        if (signal.aborted) return;
         controller.abort();
+        show();
     };
-    const say = (detail: string) => {
-        if (isMine()) useAudioStore.getState().setAudioJob({ title, detail, stop });
+    const say = (now: string) => {
+        if (signal.aborted) return;
+        detail = now;
+        show();
     };
     const sayLine: AudioJobHandle['sayLine'] =
         (scene = '') =>
-        ({ stage, current, total }) => {
-            if (stage !== 'synthesizing' || !Number(total)) return;
-            const line = `line ${String(current)} of ${String(total)}`;
-            say(scene ? `Scene ${scene}, ${line}` : line[0].toUpperCase() + line.slice(1));
+        (progress) => {
+            const line = lineIn(progress);
+            if (line) say(scene ? `Scene ${scene}, ${line}` : line[0].toUpperCase() + line.slice(1));
         };
 
-    useAudioStore.getState().setAudioJob({ title, detail: '', stop });
+    show();
     try {
-        await work({ signal: controller.signal, stop, say, sayLine });
-        return !controller.signal.aborted;
+        await work({ signal, stop, say, sayLine });
+        return !signal.aborted;
     } catch (err) {
-        if (controller.signal.aborted) return false;
+        if (signal.aborted) return false;
         throw err;
     } finally {
-        end();
+        dropAudioJob(id);
     }
 }
 

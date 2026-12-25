@@ -11,7 +11,6 @@ import { DEFAULT_SERVICE_URLS, migrateAudioDramaSettings, type AudioDramaSetting
 import {
     getVoiceReferenceTextForCharacter,
     RAIN_SENTENCE,
-    recordingProblem,
     type MasterVoiceRecordLike,
     type VoiceCastMember
 } from '@/domain/audio';
@@ -28,7 +27,7 @@ import {
 } from '@/services/audio';
 import { fetchWithTimeout } from '@/services/http';
 import type { CastMember } from '@/types';
-import { runAudioJob, type AudioJobHandle } from './audioJob';
+import { reportAudioFailure, runAudioJob, untilStopped, type AudioJobHandle } from './audioJob';
 import type { AudioStoryRecord, ToastOptionsLike } from './voiceManagementTypes';
 
 export interface UseVoiceTestAuditionParams {
@@ -233,9 +232,8 @@ export function useVoiceTestAudition({
                           );
                     if (!masterRec) {
                         const isMade = await makeVoice(async (job) => {
-                            if (isAudioCppQueueBusy())
-                                job.say('Waiting for the scene that is being recorded');
-                            masterRec = await enqueueAudioCppTask(async () => {
+                            if (isAudioCppQueueBusy()) job.say('Waiting its turn');
+                            const making = enqueueAudioCppTask(async () => {
                                 if (job.signal.aborted) return null;
                                 job.say('');
                                 const latestStory = storyRef.current || activeStory;
@@ -263,6 +261,7 @@ export function useVoiceTestAudition({
                                     job.signal
                                 );
                             });
+                            masterRec = await untilStopped(job.signal, making);
                         });
                         if (!isMade) return;
                     }
@@ -382,10 +381,11 @@ export function useVoiceTestAudition({
                     auditionBlobUrlRef.current = null;
                     setIsAuditioningVoice(false);
                     setAuditioningTarget(null);
-                    const problem = recordingProblem(err, backend);
-                    showToastRef.current(
-                        `The voice of ${charName} could not be made: ${problem}`,
-                        'error'
+                    reportAudioFailure(
+                        showToastRef.current,
+                        `The voice of ${charName} could not be made`,
+                        err,
+                        backend
                     );
                 }
             }

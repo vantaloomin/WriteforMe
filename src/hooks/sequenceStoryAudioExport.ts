@@ -7,6 +7,7 @@
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
 import {
     askAboutSequenceGaps,
+    scenesInWords,
     computeSceneProseHash,
     resolveSequenceAudioPlan,
     type AudioStorageRecordLike
@@ -154,6 +155,7 @@ export function useSequenceStoryAudioExport({
                     story: currentStory,
                     clips,
                     name: `Sequence ${seqNum}`,
+                    leftOut: hasAudio ? '' : scenesInWords(seqNum, saved.plan.missingIndices),
                     format: `seq_mp3:${seqNum}`,
                     scopeTag: formatSequenceScopeTag(seqNum),
                     settings,

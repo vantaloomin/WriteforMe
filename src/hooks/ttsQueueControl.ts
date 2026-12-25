@@ -155,7 +155,7 @@ export const createSpeakChunkWithSpeechSynthesis = (shared: TtsPlaybackSharedSta
     const speakChunkWithSpeechSynthesis = (chunkIdx: number) => {
         if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
             setTtsStatusAndRef('error');
-            setTtsError(noDeviceVoice('This browser cannot read aloud'));
+            setTtsError(noDeviceVoice());
             return;
         }
         const win = getTtsWindow();
@@ -230,7 +230,7 @@ export const createSpeakChunkWithSpeechSynthesis = (shared: TtsPlaybackSharedSta
             if (uErr.error === 'interrupted' || uErr.error === 'canceled') return;
             console.error('SpeechSynthesis utterance error:', uErr);
             setTtsStatusAndRef('error');
-            setTtsError(noDeviceVoice(uErr.error));
+            setTtsError(noDeviceVoice());
         };
 
         window.speechSynthesis.speak(utterance);

@@ -307,7 +307,8 @@ export async function exportSceneAudioMp3({
                     settings: runSettings,
                     mainApiKey,
                     mainOpenRouterKey,
-                    kokoroWorkerRef
+                    kokoroWorkerRef,
+                    signal
                 });
                 chunk.audioUrl = audioUrl;
             } catch (synthErr) {
@@ -337,7 +338,8 @@ export async function exportSceneAudioMp3({
                             settings: runSettings,
                             mainApiKey,
                             mainOpenRouterKey,
-                            kokoroWorkerRef
+                            kokoroWorkerRef,
+                            signal
                         });
                         chunk.audioUrl = fallbackUrl;
                         fallbackSucceeded = true;
@@ -425,6 +427,7 @@ export async function exportSceneAudioMp3({
         cueTimeline: Array.isArray(stitchedMeta.cueTimeline) ? stitchedMeta.cueTimeline : [],
         textHash,
         voiceSigHash,
-        totalChunks: workingChunks.length
+        totalChunks: workingChunks.length,
+        ...(effectiveBackend !== backend ? { readBy: effectiveBackend } : {})
     };
 }

@@ -193,8 +193,15 @@ export function readerName(tier: number): string {
     return tier === 0 ? 'the voice of this device' : voicesName(tier);
 }
 
+/** The place of a backend in the list of voices; the last one for what is not in it. */
+export function tierOf(backend: string | undefined): number {
+    const tier = TTS_PIPELINE_TIERS.findIndex(({ id }) => id === backend);
+    return tier < 0 ? TTS_PIPELINE_TIERS.length - 1 : tier;
+}
+
 /** Said when the chosen voices cannot be used and others read instead. */
 export function otherVoicesNotice(chosenTier: number, tier: number): string {
+    if (chosenTier === 0) return `The voice of this device cannot be recorded, so ${readerName(tier)} reads`;
     return `${voicesName(chosenTier)} is not available, so ${readerName(tier)} reads`;
 }
 

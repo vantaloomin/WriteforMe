@@ -78,16 +78,19 @@ describe('useRunningWork', () => {
 
     it('names a recording that was started by its own button when nothing else runs', () => {
         const stop = vi.fn();
-        const audioJob = { title: 'Recording scene 1.2', detail: 'Line 3 of 40', stop };
+        const id = Symbol('job');
+        const audioJob = { id, title: 'Recording scene 1.2', detail: 'Line 3 of 40', isStopping: false, stop };
         render({});
-        act(() => useAudioStore.getState().setAudioJob(audioJob));
+        act(() => useAudioStore.getState().putAudioJob(audioJob));
         expect(result).toMatchObject({ isRunning: true, title: 'Recording scene 1.2', detail: 'Line 3 of 40' });
         act(() => result.stop());
         expect(stop).toHaveBeenCalledTimes(1);
         expect(modelCallsStopped()).toBe(false);
+        act(() => useAudioStore.getState().putAudioJob({ ...audioJob, isStopping: true }));
+        expect(result).toMatchObject({ isRunning: true, isStopping: true, announcement: 'Stopping' });
         render({ loading: true, loadingStep: 'Writing the text' });
         expect(result.title).toBe('Writing the text');
-        act(() => useAudioStore.getState().setAudioJob(null));
+        act(() => useAudioStore.getState().dropAudioJob(id));
         render({});
         expect(result.isRunning).toBe(false);
     });

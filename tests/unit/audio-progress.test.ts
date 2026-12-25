@@ -101,7 +101,9 @@ describe('what a recording is at', () => {
 
 describe('why a scene got no audio', () => {
     it('is told in plain words where the error is known, and as it came where it is not', () => {
-        expect(recordingProblem(new Error('Failed to fetch'), 'hybrid')).toBe('Audio.cpp is not running');
+        expect(recordingProblem(new Error('Failed to fetch'), 'hybrid')).toBe(
+            'Audio.cpp is not running. “Launch EllipsisProse.bat” starts it'
+        );
         expect(recordingProblem(new Error('Failed to fetch dynamically imported module'), 'kokoro')).toBe(
             'Kokoro did not load'
         );
@@ -110,5 +112,9 @@ describe('why a scene got no audio', () => {
             'no reply from http://127.0.0.1:4020'
         );
         expect(recordingProblem(new Error('No voice for Mara'), 'hybrid')).toBe('no voice for Mara');
+        // A full browser store is not an empty account.
+        expect(recordingProblem(new Error('QuotaExceededError: storage quota'), 'gemini')).toBe(
+            'there is no room left for audio'
+        );
     });
 });

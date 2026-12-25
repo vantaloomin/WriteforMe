@@ -308,7 +308,7 @@ export function useAudioAutopilotLoop({
                         );
                     }
                     const problem = recordingProblem(loopErr, audioDramaSettingsRef.current?.backend);
-                    showToastRef.current(`Audio Autopilot stopped: ${problem}`, 'error');
+                    showToastRef.current(`Audio Autopilot stopped: ${problem}`, 'error', { durationMs: 0 });
                 }
             } finally {
                 if (audioAutopilotAbortRef.current === abortController) {
