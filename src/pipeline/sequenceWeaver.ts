@@ -20,6 +20,7 @@ import {
 } from './context';
 import { bookendsWanted, clearBookends, planDestination, planSpine } from './bookendPipeline';
 import { retrievePlannerCanon } from './sceneMemoryAssembly';
+import { replanFrom } from './replanFrom';
 import { planFormSequences } from './sequencePlanning';
 import { reportStepDone, reportStepFailure } from './stepNotices';
 
@@ -48,12 +49,15 @@ export async function generateSequences(
     ctx.setLoadingStep('Planning the sequences');
 
     try {
+        const replan = await replanFrom(ctx, 'sequences');
         // Bookends: keep the fixed points the acts were built on, and anchor the sequences again.
         if (!bookendsWanted()) await clearBookends(ctx);
-        else if (storyBookends(ctx.getStory()) || (await planDestination(ctx))) await planSpine(ctx);
+        else if (storyBookends(ctx.getStory()) || (await planDestination(replan.ctx))) {
+            await planSpine(replan.ctx);
+        }
         ctx.setLoadingStep('Planning the sequences');
 
-        const liveForSeq = ctx.getStory() || storyToUse;
+        const liveForSeq = replan.ctx.getStory() || storyToUse;
         const threads = asArray<Record<string, unknown>>(liveForSeq.threads);
         const threadSummary = threads.map((t) => asString(t.name)).filter(Boolean).join(' ');
         const actWorldDevs = asArray<Record<string, unknown>>(liveForSeq.acts)
@@ -61,7 +65,7 @@ export async function generateSequences(
             .filter(Boolean)
             .join(' ');
         const seqLoreQuery = `Sequence Architecture Objectives: ${asString(liveForSeq.concept)} ${asString(liveForSeq.heart_of_the_dilemma)} ${asString(liveForSeq.core_thematic_argument)} ${threadSummary} ${actWorldDevs}`.trim();
-        const seqLoreDocs = await retrievePlannerCanon(ctx, liveForSeq, seqLoreQuery, {
+        const seqLoreDocs = await retrievePlannerCanon(replan.ctx, liveForSeq, seqLoreQuery, {
             excludeGlobalStatusQuo: true
         });
         const seqLoreBlocks = formatLoreForPrompt(
@@ -69,33 +73,29 @@ export async function generateSequences(
             seqLoreDocs
         );
 
-        const plannedSequences = await planFormSequences(ctx, {
+        const plannedSequences = await planFormSequences(replan.ctx, {
             context: liveForSeq,
             isAutopilot,
             loreBlocks: seqLoreBlocks
         });
 
         const nextStory = ctx.setStory((prev) => ({
-            ...prev,
+            ...replan.clear(prev),
             sequences: normalizeSequences(plannedSequences, formOf(prev)),
             sequence_draft: undefined,
             scenes: {},
             beats: {},
             prose: {},
-            story_so_far:
-                prev.story_so_far && prev.story_so_far !== storyToUse.story_so_far
-                    ? prev.story_so_far
-                    : '',
-            story_memory:
-                prev.story_so_far && prev.story_so_far !== storyToUse.story_so_far
-                    ? prev.story_memory || createEmptyStoryMemory()
-                    : createEmptyStoryMemory()
+            // Nothing is written yet, so there is nothing to sum up.
+            story_so_far: '',
+            story_memory: createEmptyStoryMemory()
         }));
 
         const nextId = asString(nextStory.id);
         if (nextId) {
             await storyStore.saveStory(nextId, nextStory);
         }
+        await replan.forget();
         if (!isAutopilot) reportStepDone(ctx, 'Sequences planned', 'structure');
         return nextStory;
     } catch (e) {

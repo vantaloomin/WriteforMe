@@ -189,7 +189,7 @@ describe('useStoryReset', () => {
     it('returns the confirmation handle and does nothing until confirmed', () => {
         const h = mount();
         expect(h.api().handleResetStoryStage('prose')).toBe('confirm-handle');
-        expect(h.confirms[0]).toMatchObject({ title: 'Reset Story: Delete All Prose?', confirmLabel: 'Delete All Prose' });
+        expect(h.confirms[0]).toMatchObject({ title: 'Delete the text?', confirmLabel: 'Delete text' });
         expect(h.calls).toEqual([]);
     });
 
@@ -227,7 +227,7 @@ describe('useStoryReset', () => {
             'refreshLibrary'
         ]);
         expect(h.ingested).toEqual([]);
-        expect(h.toasts).toEqual([['All prose and writing-time data deleted. Planned scenes preserved.', 'success']]);
+        expect(h.toasts).toEqual([['The text is deleted, the outline is still there', 'success']]);
     });
 
     it('deeper resets clear selection and leave views that lost their content', async () => {
@@ -283,7 +283,7 @@ describe('useStoryReset', () => {
         });
         h.api().handleResetStoryStage('prose');
         await h.confirm();
-        expect(h.toasts).toEqual([['The story was not reset: setReadingProgress is not defined', 'error']]);
+        expect(h.toasts).toEqual([['The text could not be deleted: setReadingProgress is not defined', 'error']]);
     });
 
     it('factory reset erases everything and returns to setup', async () => {
@@ -291,7 +291,7 @@ describe('useStoryReset', () => {
         localStorage.setItem('ellipsisprose_theme', 'dark');
         const h = mount();
         await h.api().handleDeleteStory();
-        expect(h.confirms[0]).toMatchObject({ title: 'Erase everything?', confirmLabel: 'Erase everything' });
+        expect(h.confirms[0]).toMatchObject({ title: 'Delete all stories?', confirmLabel: 'Delete all stories' });
         expect(storage.storyStore.clear).not.toHaveBeenCalled();
         await h.confirm();
 
@@ -314,7 +314,7 @@ describe('useStoryReset', () => {
             'libraryCovers:{}',
             'view:"setup"'
         ]);
-        expect(h.toasts).toEqual([['Everything is erased', 'success']]);
+        expect(h.toasts).toEqual([['All stories are deleted', 'success']]);
     });
 
     it('clears failed review critiques and bumps RAG index revision on stage reset and factory reset', async () => {

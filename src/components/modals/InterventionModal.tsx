@@ -39,24 +39,13 @@ export function InterventionModal({
             subtitle={`The last of ${RETRY_LIMITS.escalationMaxAttempts} versions`}
             footer={
                 <footer className="flex items-center gap-2 px-4 md:px-6 py-3 border-t border-edge">
-                    {tierName === 'Writing Agent' ? (
-                        // The scene keeps this version and says that the reviewer still objects.
-                        <button
-                            type="button"
-                            className={`${QUIET} mr-auto`}
-                            onClick={() => onResolve('abort')}
-                        >
-                            Decide later
-                        </button>
-                    ) : (
-                        <button
-                            type="button"
-                            className={`${BUTTON} mr-auto text-blush-700 hover:bg-blush-tint`}
-                            onClick={() => onResolve('abort')}
-                        >
-                            Discard
-                        </button>
-                    )}
+                    <button
+                        type="button"
+                        className={`${BUTTON} mr-auto text-blush-700 hover:bg-blush-tint`}
+                        onClick={() => onResolve('abort')}
+                    >
+                        Discard
+                    </button>
                     <button type="button" className={QUIET} onClick={() => onResolve('retry')}>
                         Try again
                     </button>

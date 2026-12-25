@@ -10,9 +10,9 @@ works in the browser alone.
 A restore point is a whole copy of the story.
 
 - **Undo points** are taken just before something rewrites the story:
-  rewriting a scene that already has prose, patching a scene's prose, re-planning the scenes of
-  a sequence, an editorial pass, applying or reverting a requested change, a manual slop clean, resetting a
-  stage, and restoring an earlier version. The newest 10 are kept.
+  rewriting a scene that already has prose, patching a scene's prose, planning the arc, the acts, the
+  sequences or the scenes of a sequence again, replacing the story with an import, an editorial pass, applying or reverting a requested change, a manual slop clean, deleting a
+  part under Reset story, and restoring an earlier version. The newest 10 are kept.
 - **Daily backups.** The first save of each day keeps the story as it stood before that save.
   One a day is kept for the last seven days that have one, then one a week for the four weeks
   before those.
@@ -30,7 +30,7 @@ replaced is kept first as its own undo point, so a restore can be undone.
 
 In this browser, in the IndexedDB database `EllipsisRestoreStore`. They do not travel with a JSON
 export and are not written to the local disk vault (which keeps its own rolling files under
-`data/backups`). Deleting a story deletes its restore points; a factory reset deletes them all.
+`data/backups`). Deleting a story deletes its restore points; "Delete all stories" deletes them all.
 If the browser runs out of room, the oldest half of that story's points are given up to make space,
 and if that is not enough the new point is skipped. A failed restore point never blocks the save
 or the step it was protecting.

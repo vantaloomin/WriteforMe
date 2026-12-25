@@ -111,12 +111,12 @@ export function useStoryReset<TStory extends ResetStory = ResetStory>(
     const resetStage = async (stage: StoryResetStageKey, targetStoryObj: TStory | null): Promise<void> => {
         const cfg = STORY_RESET_STAGES[stage];
         const sourceStory = targetStoryObj || storyRef.current || story;
-        if (cfg.ttsOnly || stage === 'tts') {
+        if (stage === 'tts') {
             if (!sourceStory || typeof sourceStory !== 'object') {
                 throw new Error('Cannot reset an empty story object.');
             }
             await params.clearStoryTtsArtifacts(sourceStory.id);
-            showToast(cfg.toastMessage, 'success');
+            showToast(cfg.doneMessage, 'success');
             return;
         }
 
@@ -127,7 +127,7 @@ export function useStoryReset<TStory extends ResetStory = ResetStory>(
                 sourceStory.id,
                 sourceStory as Record<string, unknown>,
                 'before',
-                `Before reset: ${cfg.label}`
+                `Before deleting the ${cfg.what}`
             );
         }
         const { nextStory, removedCharIds, flags } = buildRolledBackStoryState(sourceStory, stage);
@@ -215,7 +215,7 @@ export function useStoryReset<TStory extends ResetStory = ResetStory>(
         }
 
         params.refreshLibrary().catch(() => {});
-        showToast(cfg.toastMessage, 'success');
+        showToast(cfg.doneMessage, 'success');
     };
 
     const handleResetStoryStage = (stage: string, targetStoryObj: TStory | null = null): unknown => {
@@ -225,16 +225,16 @@ export function useStoryReset<TStory extends ResetStory = ResetStory>(
             return Promise.resolve(false);
         }
         return requestConfirm({
-            title: cfg.title,
+            title: `Delete the ${cfg.what}?`,
             message: cfg.message,
-            confirmLabel: cfg.confirmLabel,
+            confirmLabel: `Delete ${cfg.what}`,
             danger: true,
             onConfirm: async () => {
                 try {
                     await resetStage(stage as StoryResetStageKey, targetStoryObj);
                 } catch (err) {
                     console.error('[handleResetStoryStage] Failed:', err);
-                    showToast(`The story was not reset: ${errorMessage(err)}`, 'error');
+                    showToast(`The ${cfg.what} could not be deleted: ${errorMessage(err)}`, 'error');
                 }
             }
         });
@@ -242,10 +242,10 @@ export function useStoryReset<TStory extends ResetStory = ResetStory>(
 
     const handleDeleteStory = async (): Promise<void> => {
         requestConfirm({
-            title: 'Erase everything?',
+            title: 'Delete all stories?',
             message:
-                'Every story on the Bookshelf is deleted, with its cast, world, outline, text, pictures and audio. This cannot be undone.',
-            confirmLabel: 'Erase everything',
+                'Every story on the Bookshelf is deleted, with its pictures, its audio and its History. Your settings stay. This cannot be undone.',
+            confirmLabel: 'Delete all stories',
             danger: true,
             onConfirm: async () => {
                 const defaultStory = createDefaultStoryTemplate('story_default');
@@ -272,7 +272,7 @@ export function useStoryReset<TStory extends ResetStory = ResetStory>(
                 params.setLibraryStories([]);
                 params.setLibraryCovers({});
                 params.setView('setup');
-                showToast('Everything is erased', 'success');
+                showToast('All stories are deleted', 'success');
             }
         });
     };

@@ -225,6 +225,23 @@ describe('Phase 5A: domain templates/stats, image API, export/import, and RAG re
             sceneHashes: { '0': 'abc123' }
         });
         expect(restoredSequence?.blob.size).toBe(5);
+
+        // Replacing the story here keeps the text it had in History, and gives up its audio.
+        const addPoint = vi.fn(async () => null);
+        const before = await storyStore.loadStory(storyId);
+        const replaced = await persistImportedStory(
+            { ...parsedPayload, zipInstance: null },
+            {
+                confirmOverwrite: async () => 'replace',
+                storyStore,
+                imageStore,
+                audioStore: mockAudioStore,
+                restorePointStore: { add: addPoint }
+            }
+        );
+        expect(replaced?.storyId).toBe(storyId);
+        expect(addPoint).toHaveBeenCalledWith(storyId, before, 'before', 'Before replacing it with an import');
+        expect(await mockAudioStore.getSceneAudio(storyId, 0, 0)).toBeNull();
     });
 
     it('ranks lore via BM25 lexical search and falls back cleanly in hybridSearchCanon when embeddings fail', async () => {

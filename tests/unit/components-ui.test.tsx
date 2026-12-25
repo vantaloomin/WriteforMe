@@ -322,6 +322,7 @@ describe('components & hooks Phase 4A', () => {
                 <StoryResetDropdown
                     story={{ acts: [{}], sequences: [{}], scenes: { '0': [{}] }, prose: { '0-0': 'Word' } }}
                     onResetStage={onResetStage}
+                    availableSceneAudioMap={{ '0-0': {} }}
                 />
                 <UniversalModelSearch
                     apiProvider="openrouter"

@@ -31,6 +31,7 @@ import {
 import { bookendsWanted, clearBookends, planDestination, planSpine } from './bookendPipeline';
 import { runActPlannerTier } from './actPlannerTier';
 import { getStoryMemoryForRead, retrievePlannerCanon } from './sceneMemoryAssembly';
+import { replanFrom } from './replanFrom';
 import { planFormSequences } from './sequencePlanning';
 import { chooseStoryForm } from './storyFormChoice';
 import { reportStepDone, reportStepFailure } from './stepNotices';
@@ -60,8 +61,10 @@ export async function generateActsAndSequences(
         // A story that left its form to the outline gets one before anything reads its shape.
         if (await chooseStoryForm(ctx)) storyToUse = ctx.getStory();
         const form = formOf(storyToUse);
+        const replan = await replanFrom(ctx, 'acts');
+        if (replan.ctx !== ctx) storyToUse = replan.ctx.getStory();
         // Bookends: the ends of the story are fixed before the acts are planned.
-        if (bookendsWanted()) await planDestination(ctx);
+        if (bookendsWanted()) await planDestination(replan.ctx);
         else await clearBookends(ctx);
 
         console.log('[generateActsAndSequences] Starting Tier 2.1: Act Planner...');
@@ -78,7 +81,7 @@ export async function generateActsAndSequences(
         const cast = asArray<CastMember & Record<string, unknown>>(storyToUse.cast);
         const threadSummary = threads.map((t) => asString(t.name)).filter(Boolean).join(' ');
         const actLoreQuery = `Act Structure Milestones: ${asString(storyToUse.concept)} ${asString(storyToUse.heart_of_the_dilemma)} ${asString(storyToUse.core_thematic_argument)} ${threadSummary}`.trim();
-        const actLoreDocs = await retrievePlannerCanon(ctx, storyToUse, actLoreQuery, {
+        const actLoreDocs = await retrievePlannerCanon(replan.ctx, storyToUse, actLoreQuery, {
             excludeGlobalStatusQuo: true
         });
         const { formatLoreForPrompt } = await import('@/domain/story');
@@ -87,7 +90,7 @@ export async function generateActsAndSequences(
             actLoreDocs
         );
 
-        const actResult = await runActPlannerTier(ctx, storyToUse, actLoreBlocks, threads, cast, isAutopilot);
+        const actResult = await runActPlannerTier(replan.ctx, storyToUse, actLoreBlocks, threads, cast, isAutopilot);
 
         console.log('[generateActsAndSequences] Tier 2.1 Act Planner complete.');
 
@@ -104,15 +107,18 @@ export async function generateActsAndSequences(
 
         const actsData = actResult.parsedData.acts;
 
-        const intermediateStoryWithActs = ctx.setStory((prev) => ({
-            ...prev,
-            acts: actsData,
-            sequence_draft: undefined,
-            thread_statuses:
-                asArray(actResult.parsedData.thread_statuses).length > 0
-                    ? actResult.parsedData.thread_statuses
-                    : prev.thread_statuses || []
-        }));
+        const intermediateStoryWithActs = ctx.setStory((live) => {
+            const prev = replan.clear(live);
+            return {
+                ...prev,
+                acts: actsData,
+                sequence_draft: undefined,
+                thread_statuses:
+                    asArray(actResult.parsedData.thread_statuses).length > 0
+                        ? actResult.parsedData.thread_statuses
+                        : prev.thread_statuses || []
+            };
+        });
 
         if (!isAutopilot) {
             ctx.setView?.('structure');
@@ -122,6 +128,7 @@ export async function generateActsAndSequences(
         if (interId) {
             await storyStore.saveStory(interId, intermediateStoryWithActs);
         }
+        await replan.forget();
 
         // TIER 3.1 & 3.2: SEQUENCE PLANNER & REVIEWER
         console.log('[generateActsAndSequences] Starting Tier 3.1: Sequence Planner...');

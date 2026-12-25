@@ -147,7 +147,7 @@ export function useStoryTransfer<TStory extends TransferStory = TransferStory>({
                 confirmOverwrite: async ({ mergedStory }) => {
                     const choice = await requestConfirm({
                         title: `“${String(mergedStory.title || 'Untitled')}” is already on the Bookshelf`,
-                        message: 'Replacing it deletes the text, pictures and audio it has here. This cannot be undone.',
+                        message: 'Replacing it deletes the audio it has here. History keeps the text it has now.',
                         confirmLabel: 'Import a copy',
                         secondaryLabel: 'Replace it',
                         isSecondaryDestructive: true

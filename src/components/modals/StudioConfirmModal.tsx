@@ -46,7 +46,7 @@ export function StudioConfirmModal({
             if (e.key === 'Escape') {
                 e.preventDefault();
                 if (onCancel) onCancel();
-            } else if (e.key === 'Enter' && !(e.target as Element | null)?.closest?.('button')) {
+            } else if (e.key === 'Enter' && !danger && !(e.target as Element | null)?.closest?.('button')) {
                 // Enter on a button presses that button, Cancel included.
                 e.preventDefault();
                 if (onConfirm) onConfirm();
@@ -54,7 +54,7 @@ export function StudioConfirmModal({
         };
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [isOpen, onConfirm, onCancel]);
+    }, [isOpen, danger, onConfirm, onCancel]);
 
     if (!isOpen) return null;
 
@@ -105,6 +105,8 @@ export function StudioConfirmModal({
                     )}
                     <button
                         type="button"
+                        // A press on Enter by habit must not delete anything.
+                        data-autofocus={danger || undefined}
                         onClick={onCancel}
                         className="px-3.5 py-2 min-h-11 md:min-h-0 rounded-xl text-xs font-semibold text-ink-600 hover:text-ink-900 hover:bg-wash transition-colors"
                     >
@@ -121,7 +123,7 @@ export function StudioConfirmModal({
                     )}
                     <button
                         type="button"
-                        data-autofocus
+                        data-autofocus={!danger || undefined}
                         onClick={onConfirm}
                         className={`px-4 py-2 min-h-11 md:min-h-0 rounded-xl text-xs font-bold shadow-sm transition-all flex items-center gap-1.5 ${
                             danger

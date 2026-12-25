@@ -411,7 +411,7 @@ describe('Phase 5G: SettingsView across all 5 tabs', () => {
         });
         expect(handleExport).toHaveBeenCalledTimes(1);
         act(() => {
-            findButton('Erase All App Data').click();
+            findButton('Delete all stories').click();
         });
         expect(handleDeleteStory).toHaveBeenCalledTimes(1);
     });

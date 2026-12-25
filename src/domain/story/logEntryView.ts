@@ -9,7 +9,7 @@ import { pipelineStepTitle } from '@/config';
 import { PROVIDER_NAMES, type ProviderId } from '@/types/providers';
 import { formatElapsed } from '@/utils/elapsed';
 import { costOfLogEntry, formatCallCost } from './callCost';
-import { plainFindings } from './stepDraft';
+import { plainFindings } from './plainFindings';
 import type { VerboseLogEntry, VerboseLogRetryError } from './logFormatter';
 import { usagePartsOf } from './usageSummary';
 

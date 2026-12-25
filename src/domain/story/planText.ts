@@ -71,6 +71,12 @@ const ACT_HEADINGS: ReadonlyArray<readonly [RegExp, string]> = [
     [/ANTICIPATED\s*ISSUES\s*(?:&amp;|&|AND)\s*CRITICAL\s*CONSTRAINTS/gi, 'What to watch for']
 ];
 
+/** One heading by what it tells the writer, or in ordinary letters when it is none of the five. */
+export function planHeading(heading: string): string {
+    const plain = readablePlan(heading, []);
+    return plain === heading ? heading.charAt(0) + heading.slice(1).toLowerCase() : plain;
+}
+
 /** An act's description, or a sequence's, with plain headings and named threads. */
 export function readablePlan(text: unknown, threads: NamedThread[]): string {
     const words = typeof text === 'string' ? text : '';

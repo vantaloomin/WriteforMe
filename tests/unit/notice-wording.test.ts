@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
+import { STORY_RESET_STAGES } from '@/domain/lifecycle';
 
 /**
  * What the app tells the writer while they work is in plain words: see "Wording" in
@@ -91,5 +92,14 @@ function brokenRules(file: string): string[] {
 describe('notices, questions and running steps', () => {
     it('are in plain words', () => {
         expect(sourceFiles(path.join(process.cwd(), 'src')).flatMap(brokenRules)).toEqual([]);
+    });
+
+    it('also in the table of what can be deleted from a story', () => {
+        const broken = (rules: Array<[string, RegExp]>, words: string) =>
+            rules.filter(([, pattern]) => pattern.test(words)).map(([why]) => `${why}: ${words}`);
+        for (const { what, message, doneMessage } of Object.values(STORY_RESET_STAGES)) {
+            expect(broken(RULES, `Delete the ${what}? ${message}`)).toEqual([]);
+            expect(broken(rulesFor('showToast'), doneMessage)).toEqual([]);
+        }
     });
 });

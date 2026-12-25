@@ -14,7 +14,14 @@ const REJECTED =
 
 /** A step whose every version is turned down, with a repair that never fits. */
 function runRejectedStep(
-    options: { isAutopilot?: boolean; parses?: boolean; callAI?: (name: string) => string } = {}
+    options: {
+        isAutopilot?: boolean;
+        parses?: boolean;
+        callAI?: (name: string) => string;
+        tierName?: string;
+        firstDraft?: string;
+        parserFn?: (raw: string) => { record: string };
+    } = {}
 ) {
     const callAI = vi.fn(async (_p: string, _s: string, _j: boolean, name: string) => {
         if (options.callAI) return options.callAI(name);
@@ -33,17 +40,18 @@ function runRejectedStep(
         };
     });
     const result = runAgentWithEscalation<{ record: string }>(made.ctx, {
-        tierName: 'Character Record Keeper',
+        tierName: options.tierName || 'Character Record Keeper',
         isAutopilot: options.isAutopilot,
-        initialGenOutput: `<character_record>${'The first draft. '.repeat(10)}</character_record>`,
+        initialGenOutput:
+            options.firstDraft || `<character_record>${'The first draft. '.repeat(10)}</character_record>`,
         generatorPromptFn: () => 'Write the record.',
         systemPrompt: 'System',
         reviewerSystemPrompt: 'Reviewer',
         reviewerPromptFn: (out) => `Review: ${out}`,
-        parserFn: (raw) => {
+        parserFn: options.parserFn || ((raw) => {
             if (options.parses === false) throw new Error('Parser returned null output.');
             return { record: raw.replace(/<[^>]+>/g, '') };
-        }
+        })
     });
     result.catch(() => undefined);
     return { ...made, callAI, result, isAsked, wasAsked: () => asked !== null };
@@ -97,6 +105,32 @@ describe('a step that no version of passes its checks', () => {
         ]);
     });
 
+    describe('a scene', () => {
+        const TEXT = `Mara counts the steps down to the water. ${'The bell rings twice. '.repeat(40)}`;
+        const runRejectedScene = (options: { isAutopilot?: boolean } = {}) =>
+            runRejectedStep({
+                ...options,
+                tierName: 'Writing Agent',
+                firstDraft: `<prose_text>${TEXT}</prose_text>`,
+                callAI: (name) => (name.includes('Reviewer') ? REJECTED : `<prose_text>${TEXT}</prose_text>`),
+                parserFn: (raw) => ({ prose: raw.replace(/<[^>]+>/g, ''), record: '' })
+            });
+
+        it('keeps what is wrong with it when Autopilot keeps it', async () => {
+            const { result } = runRejectedScene({ isAutopilot: true });
+            expect(await result).toMatchObject({ failed: true, critique: 'The record leaves out the fire' });
+        });
+
+        it('is the author’s own choice when the author keeps it, and the old text stays on "Discard"', async () => {
+            const kept = runRejectedScene();
+            void (await kept.isAsked).onResolve!('accept');
+            expect((await kept.result).failed).toBeUndefined();
+            const discarded = runRejectedScene();
+            void (await discarded.isAsked).onResolve!('abort');
+            expect(isModelStop(await discarded.result.catch((err: unknown) => err))).toBe(true);
+        });
+    });
+
     it('stops at once when a repair is stopped', async () => {
         const { result, callAI } = runRejectedStep({
             callAI: (name) => {
@@ -131,7 +165,7 @@ describe('the dialogs about a check', () => {
         isOpen: true,
         tierName: 'Act Agent',
         deviationReasons: ['Act Agent: Act 2 is missing <title>'],
-        rawOutput: '<acts><act><title>Low water</title><mandate>Mara runs</mandate></act></acts>',
+        rawOutput: '<acts><act><title>Low water</title><act_mandate>Mara runs</act_mandate></act></acts>',
         canKeep: true,
         onResolve: vi.fn(),
         ...extra
@@ -142,8 +176,8 @@ describe('the dialogs about a check', () => {
         show(<InterventionModal {...props} />);
         const dialog = document.querySelector('.intervention-dialog')!;
         expect(dialog.getAttribute('aria-label')).toBe('The acts did not pass the checks');
-        expect(dialog.textContent).toContain('Act 2 is missing title');
-        expect(dialog.textContent).toContain('Title: Low water\nMandate: Mara runs');
+        expect(dialog.textContent).toContain('Act 2 is missing “Title”');
+        expect(dialog.textContent).toContain('Title: Low water\nWhat happens: Mara runs');
         expect(dialog.textContent).not.toMatch(/[<>]|Agent/);
         expect(dialog.contains(document.activeElement)).toBe(true);
 
@@ -161,10 +195,7 @@ describe('the dialogs about a check', () => {
         }
     });
 
-    it('offers to decide about a scene later, and to keep only what can be read', () => {
-        show(<InterventionModal {...asked({ tierName: 'Writing Agent' })} />);
-        expect(button('Discard')).toBeUndefined();
-        expect(button('Decide later')).toBeDefined();
+    it('offers to keep only what can be read', () => {
         show(<InterventionModal {...asked({ canKeep: false })} />);
         expect(button('Keep it')).toBeUndefined();
         expect(document.body.textContent).toContain('so it cannot be kept');

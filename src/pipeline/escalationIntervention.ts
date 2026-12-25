@@ -5,10 +5,17 @@
  */
 
 import { RETRY_LIMITS, tierWork } from '@/config';
+import { findingsText, withThreadNames, type NamedThread } from '@/domain/story';
 import { ModelStopError } from '@/services/llm';
 import { extractTag } from '@/utils';
-import type { PipelineRuntimeContext } from './context';
+import { asArray, asString, type PipelineRuntimeContext } from './context';
 import type { EscalationCharacterBrief, EscalationResult } from './escalationTypes';
+
+/** The threads of the story, to name them where the draft and the findings have their codes. */
+const threadsOf = (ctx: PipelineRuntimeContext): NamedThread[] =>
+    asArray<Record<string, unknown>>(ctx.getStory()?.threads)
+        .map((thread) => ({ id: asString(thread.id), name: asString(thread.name) }))
+        .filter(({ id, name }) => id && name);
 
 export async function handleEscalationExhausted<TParsed>(args: {
     ctx: PipelineRuntimeContext;
@@ -43,17 +50,19 @@ export async function handleEscalationExhausted<TParsed>(args: {
         parsedData: lastParsedData,
         spawnedBriefs
     };
-    /** The last text of a scene, which then says that the reviewer still objects. */
-    const keptWithObjections = (): EscalationResult<TParsed> => ({
+    const isScene = tierName === 'Writing Agent';
+    const threads = threadsOf(ctx);
+    const reasonsToRead = deviationReasons.map((reason) => withThreadNames(reason, threads));
+    /** The last text of a scene that nobody has said yes to: the scene then says what is wrong with it. */
+    const keptScene = (): EscalationResult<TParsed> => ({
         genOutput: lastGenOutput,
         parsedData: {
             prose: extractTag(lastGenOutput, 'prose_text') || lastGenOutput
         } as unknown as TParsed,
         failed: true,
-        critique: lastCritique,
+        critique: findingsText(reasonsToRead),
         spawnedBriefs
     });
-    const keepsAnyText = tierName === 'Writing Agent';
 
     ctx.logPipelineValidation(`${tierName} Out of Tries${chunkPrefix}`, false, deviationReasons, null, {
         tierName,
@@ -63,25 +72,26 @@ export async function handleEscalationExhausted<TParsed>(args: {
         errorDetails: lastCritique,
         actionTaken: !isAutopilot
             ? 'You were asked what to do with the last version.'
-            : kept || keepsAnyText
+            : kept || isScene
               ? 'Autopilot kept the last version.'
               : 'No version could be read, so nothing was kept.'
     });
 
     if (isAutopilot) {
-        if (!kept && !keepsAnyText) {
+        if (!kept && !isScene) {
             throw new Error(`No version of ${work} could be read. The Author's Log has the answers.`);
         }
         ctx.showToast(`Kept the last version of ${work}, which did not pass the checks`, 'warning', {
             goTo: 'logs'
         });
-        return kept || keptWithObjections();
+        return isScene ? keptScene() : kept!;
     }
 
     const parse = parserFn ?? ((raw: string) => ({ raw, genOutput: raw }) as unknown as TParsed);
     let lastVersion: TParsed | null = null;
     try {
         lastVersion = parse(lastGenOutput);
+        if (isScene && !(lastVersion as { prose?: string }).prose?.trim()) lastVersion = null;
     } catch {
         // The dialog says so, and does not offer to keep it.
     }
@@ -90,8 +100,8 @@ export async function handleEscalationExhausted<TParsed>(args: {
         ctx.setInterventionState({
             isOpen: true,
             tierName,
-            deviationReasons,
-            rawOutput: lastGenOutput,
+            deviationReasons: reasonsToRead,
+            rawOutput: isScene ? lastGenOutput : withThreadNames(lastGenOutput, threads),
             canKeep: Boolean(lastVersion),
             onResolve: (action) => {
                 ctx.setInterventionState((prev) => ({ ...prev, isOpen: false }));
@@ -100,8 +110,6 @@ export async function handleEscalationExhausted<TParsed>(args: {
                 } else if (action === 'retry') {
                     ctx.setLoadingStep('Trying again');
                     retry().then(resolve, reject);
-                } else if (keepsAnyText) {
-                    resolve(keptWithObjections());
                 } else {
                     // The author ended the step, as a press on Stop does.
                     reject(new ModelStopError(`You discarded ${work}.`));

@@ -55,6 +55,8 @@ export async function runSceneDraftingStep(args: {
 }): Promise<{
     finalProseText: string;
     rawDraft: string;
+    /** What the checks still object to in a text that Autopilot kept. Empty when there is nothing. */
+    openCritique: string;
 }> {
     const {
         ctx,
@@ -411,5 +413,5 @@ BEGIN PROSE CRITIQUE REVIEW`;
             rawDraft = normalizeAudioDramaScript(rawDraft);
         }
     }
-    return { finalProseText, rawDraft };
+    return { finalProseText, rawDraft, openCritique: proseResult.failed ? proseResult.critique || '' : '' };
 }

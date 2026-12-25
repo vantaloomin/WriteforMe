@@ -280,7 +280,7 @@ export function UpdateModal({
                         type="button"
                         onClick={onSkip}
                         disabled={isBusy}
-                        className="px-2.5 py-2 rounded-xl text-xs font-medium text-ink-500 hover:text-ink-800 hover:bg-wash transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                        className="px-2.5 py-2 min-h-11 md:min-h-0 rounded-xl text-xs font-medium text-ink-500 hover:text-ink-800 hover:bg-wash transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                     >
                         Skip this version
                     </button>
@@ -290,7 +290,7 @@ export function UpdateModal({
                             <button
                                 type="button"
                                 onClick={onCancelDownload}
-                                className="px-3.5 py-2 rounded-xl text-xs font-semibold text-ink-700 hover:text-ink-900 hover:bg-wash border border-edge-strong transition-colors cursor-pointer"
+                                className="px-3.5 py-2 min-h-11 md:min-h-0 rounded-xl text-xs font-semibold text-ink-700 hover:text-ink-900 hover:bg-wash border border-edge-strong transition-colors cursor-pointer"
                             >
                                 Cancel
                             </button>
@@ -299,7 +299,7 @@ export function UpdateModal({
                                 type="button"
                                 onClick={onClose}
                                 disabled={isBusy}
-                                className="px-3.5 py-2 rounded-xl text-xs font-semibold text-ink-600 hover:text-ink-900 hover:bg-wash transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                                className="px-3.5 py-2 min-h-11 md:min-h-0 rounded-xl text-xs font-semibold text-ink-600 hover:text-ink-900 hover:bg-wash transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                             >
                                 {isDownloadedManual ? 'Close' : 'Later'}
                             </button>
@@ -310,7 +310,7 @@ export function UpdateModal({
                                 type="button"
                                 onClick={onConfirm}
                                 disabled={isBusy}
-                                className="px-4 py-2 rounded-xl text-xs font-bold text-btn-ink bg-btn hover:bg-btn-hover active:scale-95 shadow-sm transition-all flex items-center gap-1.5 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+                                className="px-4 py-2 min-h-11 md:min-h-0 rounded-xl text-xs font-bold text-btn-ink bg-btn hover:bg-btn-hover active:scale-95 shadow-sm transition-all flex items-center gap-1.5 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
                             >
                                 {updateInfo.environment === 'web' ? (
                                     <RefreshCw

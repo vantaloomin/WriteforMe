@@ -32,7 +32,7 @@ import {
 } from './proseWriteArgs';
 import { markRestorePoint } from './restorePoint';
 import { generateScenes } from './sceneBlueprints';
-import { reportStepDone, reportStepFailure } from './stepNotices';
+import { reportStepFailure } from './stepNotices';
 
 export {
     handleCascadeSceneToProse,
@@ -276,6 +276,7 @@ export async function writeSceneProse(
             beats,
             finalProseText: audioMetricsRes.finalProseText,
             rawDraft: draftRes.rawDraft,
+            openCritique: draftRes.openCritique,
             targetSceneWords: draftCtx.targetSceneWords,
             sceneTarget: draftCtx.sceneTarget,
             injectedCanonIds: draftCtx.injectedCanonIds,
@@ -340,7 +341,6 @@ export async function handleAutoGenerateScene(
         await writeSceneProse(ctx, seq, s, currentStory, false, '', {
             forceFullRewrite: isForceFullRewrite
         });
-        reportStepDone(ctx, isForceFullRewrite ? 'Scene rewritten' : 'Scene written', 'writer');
     } catch (e) {
         reportStepFailure(ctx, 'Scene not written', e);
     } finally {

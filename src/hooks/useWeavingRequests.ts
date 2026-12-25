@@ -70,7 +70,7 @@ export function useWeavingRequests(params: UseWeavingRequestsParams) {
         if (story.sequences && story.sequences.length >= storySequenceCount(story)) {
             requestConfirm({
                 title: "Re-weave the sequences?",
-                message: "Every sequence is planned again, and all scenes and their text are deleted. This cannot be undone.",
+                message: "Every sequence is planned again, and all scenes and their text are deleted. History keeps the ones you have now.",
                 confirmLabel: "Re-weave sequences",
                 danger: true,
                 onConfirm: () => generateSequences()
@@ -98,9 +98,9 @@ export function useWeavingRequests(params: UseWeavingRequestsParams) {
             if (hasLaterContent) {
                 requestConfirm({
                     title: `Re-weave Sequence ${seqNum}?`,
-                    message: `Its scenes are planned again, and their text is deleted. Later sequences have scenes too, and may no longer fit.`,
-                    confirmLabel: `Re-weave this one`,
-                    secondaryLabel: `Delete the later ones too`,
+                    message: `Its scenes are planned again, and their text is deleted. The scenes of later sequences may no longer fit: “From here on” deletes those too. History keeps the ones you have now.`,
+                    confirmLabel: `Only this one`,
+                    secondaryLabel: `From here on`,
                     isSecondaryDestructive: true,
                     danger: true,
                     onConfirm: () => generateScenes(sIdx),
@@ -137,7 +137,7 @@ export function useWeavingRequests(params: UseWeavingRequestsParams) {
             }
             requestConfirm({
                 title: `Re-weave the scenes of Sequence ${seqNum}?`,
-                message: `They are planned again, and their text is deleted. This cannot be undone.`,
+                message: `They are planned again, and their text is deleted. History keeps the ones you have now.`,
                 confirmLabel: "Re-weave scenes",
                 danger: true,
                 onConfirm: () => generateScenes(sIdx)
