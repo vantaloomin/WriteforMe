@@ -188,6 +188,7 @@ export function parseConceptFoundation(args: {
                                       id,
                                       name: decodedName,
                                       role: decodedRole,
+                                      summary: decodeXmlEntities(extractTag(b, 'summary') || ''),
                                       corner_role: cornerRole,
                                       core_flaw: decodedFlaw,
                                       core_desire: decodedDesire
@@ -234,23 +235,17 @@ export function parseConceptFoundation(args: {
             {
                 role: 'Key Supporting Figure / Foil / Confidante',
                 flaw: 'Shields internal vulnerability behind skepticism and emotional reserve.',
-                desire: 'Seeks genuine connection and loyalty, but fears being compromised or abandoned.',
-                cadence:
-                    'A young female voice, mid-twenties, warm and smooth with a slight breathiness. Moderate pace, calm and reassuring delivery. Suitable for guided meditation or audiobook narration.'
+                desire: 'Seeks genuine connection and loyalty, but fears being compromised or abandoned.'
             },
             {
                 role: 'Antagonist / Pressure Agent / Rival',
                 flaw: 'Believes that control, order, or individual victory supersedes all moral compromise.',
-                desire: 'Unyielding ambition to enforce their agenda, directly colliding with the protagonist.',
-                cadence:
-                    'A middle-aged male voice, late forties, deep baritone with a gravelly, hoarse texture. Deliberate pace with pauses, serious and intense delivery. Suitable for dramatic audiobook narration or documentary voice-over.'
+                desire: 'Unyielding ambition to enforce their agenda, directly colliding with the protagonist.'
             },
             {
                 role: 'Mentor / Mirror Character / Unexpected Ally',
                 flaw: 'Haunted by a past failure, hesitant to commit fully until forced by crisis.',
-                desire: 'Quiet yearning for redemption and passing the torch to a worthy successor.',
-                cadence:
-                    'An elderly male voice, mid-sixties, low resonant pitch with a raspy, mellow warmth. Slow, unhurried pace, gentle and soothing delivery. Suitable for historical chronicle narration or reflective audio drama.'
+                desire: 'Quiet yearning for redemption and passing the torch to a worthy successor.'
             }
         ];
 
@@ -284,7 +279,7 @@ export function parseConceptFoundation(args: {
                 core_desire: tpl.desire,
                 initial_core_desire: tpl.desire,
                 created_coord: '0.0',
-                vocal_cadence: synthesized || tpl.cadence,
+                vocal_cadence: synthesized,
                 voice_seed: getDeterministicVoiceSeed({ name: charName }, null)
             });
             existingNames.add(charName.toLowerCase());

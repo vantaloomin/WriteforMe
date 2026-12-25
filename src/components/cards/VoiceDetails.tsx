@@ -13,6 +13,8 @@ export interface VoiceDetailsProps {
     voice: CastVoice;
     isMadeForSpeaker: boolean;
     onEditDescription: () => void;
+    /** Opens the description their profile gives. Null when that is the one they have. */
+    onMatchProfile: (() => void) | null;
     onEditSample: () => void;
     onResetSample: () => void;
     onEditSeed: () => void;
@@ -60,6 +62,18 @@ export function VoiceDetails(props: VoiceDetailsProps) {
                 about={voice.name}
                 text={voice.description}
                 onEdit={props.onEditDescription}
+                extra={
+                    props.onMatchProfile && (
+                        <button
+                            type="button"
+                            onClick={props.onMatchProfile}
+                            aria-label={`Match the profile of ${voice.name}`}
+                            className={`${BUTTON} px-2 hover:bg-lift`}
+                        >
+                            Match the profile
+                        </button>
+                    )
+                }
             />
             {isMadeForSpeaker && (
                 <>

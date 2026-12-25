@@ -117,7 +117,7 @@ export function useVoiceProfileEditors({
     }, [story, storyRef, openEditModal, handleSetVoiceSeed]);
 
     const handleEditCharacterVoiceProfile = useCallback(
-        (char: VoiceCastMember | string) => {
+        (char: VoiceCastMember | string, suggestion?: string) => {
             const charName =
                 typeof char === 'object' && char !== null
                     ? char.name || 'Character'
@@ -128,8 +128,8 @@ export function useVoiceProfileEditors({
             );
             const charKey = `cast.${charName}.vocal_cadence`;
             openEditModal(
-                `How ${charName} sounds`,
-                currentProfile,
+                suggestion ? `New voice for ${charName}` : `How ${charName} sounds`,
+                suggestion || currentProfile,
                 (newValue) => {
                     const cleaned = cleanCharacterNameFromVoiceProfile(
                         String(newValue || '').trim(),
@@ -144,6 +144,8 @@ export function useVoiceProfileEditors({
                             ...newCast[idx],
                             vocal_cadence: cleaned
                         };
+                        // Taken as it was offered, it is still the app's, and a later profile can offer another.
+                        if (cleaned === suggestion) return { ...prev, cast: newCast };
                         return {
                             ...prev,
                             cast: newCast,

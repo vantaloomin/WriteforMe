@@ -29,7 +29,7 @@ keys go through the tabs.
 | In the story | What happened to them, how they are and what they want after their last scene, their arc, how they see the others |
 | Backstory | Their life before the story |
 | Character sheet, Interview | Only for a character who has one |
-| Voice | Hear them, and change how they sound. Not there when the voice of the device reads everyone |
+| Voice | Hear them, and change how they sound (`docs/CHARACTER_VOICES.md`). Not there when the voice of the device reads everyone |
 
 `characterReaderSections.ts` decides which texts are on which tab. An empty text is listed only when
 it is asked of everyone, or of that part in the dilemma (`CORNER_ROLE_FIELDS` in

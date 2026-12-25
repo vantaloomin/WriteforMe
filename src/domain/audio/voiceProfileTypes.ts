@@ -19,8 +19,6 @@ export interface VoiceCastMember extends Partial<CastMember> {
     what_it_costs_them?: string;
     shared_outlook?: string;
     how_they_ended_up?: string;
-    sceneEmotions?: string;
-    sceneDialogueSample?: string;
     details?: {
         history?: string;
         deep_profile?: string;
