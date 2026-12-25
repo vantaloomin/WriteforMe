@@ -225,16 +225,18 @@ describe('the Cast page', () => {
     });
 
     it('does not take the name of someone else', () => {
-        const showToast = vi.fn();
-        open({ showToast });
+        open();
         page.click('Open Ned Garrity');
-        expect(rename('Violet Morgan')).toBe('Ned Garrity');
-        expect(showToast).toHaveBeenCalledWith('There is already a “Violet Morgan” in the cast', 'error');
+        expect(rename('Violet Morgan')).toBe('Violet Morgan');
+        expect(page.reader()!.querySelector('[role="alert"]')!.textContent).toBe('Already in the cast');
         expect(page.story().cast).toBe(STORY.cast);
+        expect(rename('Tom Garrity')).toBe('Tom Garrity');
+        expect(page.reader()!.querySelector('[role="alert"]')).toBeNull();
     });
 
-    it('removes a character after asking', async () => {
-        open();
+    it('removes a character after asking, and puts them back', async () => {
+        const showToast = vi.fn();
+        open({ showToast });
         page.click('Open Ned Garrity');
         page.click('Remove from the cast');
         const asked = useUiStore.getState().confirmModalState;
@@ -244,6 +246,10 @@ describe('the Cast page', () => {
         await vi.waitFor(() => expect(page.story().cast).toEqual([VIOLET]));
         expect(page.story().relationships).toEqual({});
         expect(page.reader()).toBeNull();
+        const [, , undo] = showToast.mock.lastCall!;
+        page.act(() => undo.onAction());
+        expect(page.story().cast).toEqual(STORY.cast);
+        expect(page.story().relationships).toEqual(STORY.relationships);
     });
 
     it('adds a character from a name alone', () => {

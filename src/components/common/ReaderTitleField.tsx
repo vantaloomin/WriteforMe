@@ -18,8 +18,8 @@ export interface ReaderTitleFieldProps {
      * pointed at or typed in, and Escape gives the old name back instead of closing.
      */
     plain?: boolean;
-    /** Returns false when the name cannot be had, which gives the old one back. */
-    onCommit: (value: string) => boolean | void;
+    /** Returns why the name cannot be had, which is then said under it. The words stay to be changed. */
+    onCommit: (value: string) => string | void;
     testId?: string;
 }
 
@@ -44,47 +44,61 @@ export function ReaderTitleField({
         ref.current?.select();
     }, [isNew]);
 
+    const [refusal, setRefusal] = useState('');
+
     const commit = () => {
         const clean = name.trim();
-        if (givenUp.current || !clean) setName(value);
-        else if (clean !== value && onCommit(clean) === false) setName(value);
+        const isLeft = givenUp.current || !clean || clean === value;
+        if (isLeft) setName(value);
+        setRefusal((!isLeft && onCommit(clean)) || '');
         givenUp.current = false;
     };
 
     return (
-        // The copy under the field gives it the height of its text, up to five lines.
-        <span className="grid min-w-0 max-h-36 overflow-hidden">
-            <span
-                aria-hidden="true"
-                className={`${TEXT} invisible border-transparent [grid-area:1/1] min-w-0`}
-            >
-                {name || ' '}
+        <>
+            {/* The copy under the field gives it the height of its text, up to five lines. */}
+            <span className="grid min-w-0 max-h-36 overflow-hidden">
+                <span
+                    aria-hidden="true"
+                    className={`${TEXT} invisible border-transparent [grid-area:1/1] min-w-0`}
+                >
+                    {name || ' '}
+                </span>
+                <textarea
+                    ref={ref}
+                    data-testid={testId}
+                    aria-label={label}
+                    aria-invalid={Boolean(refusal)}
+                    value={name}
+                    maxLength={maxLength}
+                    rows={1}
+                    onChange={(e) => {
+                        setName(e.target.value.replace(/\n/g, ' '));
+                        setRefusal('');
+                    }}
+                    onKeyDown={(e) => {
+                        if (e.nativeEvent.isComposing) return;
+                        // A name is one line: Enter is done, not a new line.
+                        if (e.key === 'Enter') e.currentTarget.blur();
+                        if (e.key === 'Escape' && plain && !isNew) {
+                            e.preventDefault();
+                            givenUp.current = true;
+                            e.currentTarget.blur();
+                        }
+                    }}
+                    onBlur={commit}
+                    className={`${TEXT} [grid-area:1/1] w-full h-full min-h-11 md:min-h-0 rounded-lg resize-none outline-none focus:border-gold focus:bg-surface max-md:py-2 ${
+                        plain
+                            ? 'bg-transparent border-transparent hover:border-edge-strong [@media(hover:none)]:border-edge-strong'
+                            : 'bg-surface border-edge-strong'
+                    }`}
+                />
             </span>
-            <textarea
-                ref={ref}
-                data-testid={testId}
-                aria-label={label}
-                value={name}
-                maxLength={maxLength}
-                rows={1}
-                onChange={(e) => setName(e.target.value.replace(/\n/g, ' '))}
-                onKeyDown={(e) => {
-                    if (e.nativeEvent.isComposing) return;
-                    // A name is one line: Enter is done, not a new line.
-                    if (e.key === 'Enter') e.currentTarget.blur();
-                    if (e.key === 'Escape' && plain && !isNew) {
-                        e.preventDefault();
-                        givenUp.current = true;
-                        e.currentTarget.blur();
-                    }
-                }}
-                onBlur={commit}
-                className={`${TEXT} [grid-area:1/1] w-full h-full min-h-11 md:min-h-0 rounded-lg resize-none outline-none focus:border-gold focus:bg-surface max-md:py-2 ${
-                    plain
-                        ? 'bg-transparent border-transparent hover:border-edge-strong [@media(hover:none)]:border-edge-strong'
-                        : 'bg-surface border-edge-strong'
-                }`}
-            />
-        </span>
+            {refusal && (
+                <span role="alert" className="block px-2 pt-1 text-xs font-semibold font-sans text-blush-700">
+                    {refusal}
+                </span>
+            )}
+        </>
     );
 }

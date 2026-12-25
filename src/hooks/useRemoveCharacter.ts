@@ -5,23 +5,38 @@
  */
 
 import type { MutableRefObject } from 'react';
-import { removeCastMember, scenesWithCastMember } from '@/domain/cast';
+import { castRecordsOf, removeCastMember, scenesWithCastMember } from '@/domain/cast';
 import { restorePointStore } from '@/services/storage';
 import { useUiStore } from '@/stores';
 
 export interface UseRemoveCharacterParams<S> {
     storyRef: MutableRefObject<S>;
     setStory: (updater: (prev: S) => S) => unknown;
-    showToast: (message: string, type?: string) => void;
+    showToast: (
+        message: string,
+        type?: string,
+        options?: { actionLabel: string; onAction: () => void }
+    ) => void;
 }
 
+const many = (count: number, one: string, more: string) =>
+    count === 1 ? one : more.replace('%', String(count));
+
+/** The scenes still to be written come first: those will be written with the character in them. */
 const inScenes = (story: object, index: number): string => {
     const { planned, written } = scenesWithCastMember(story, index);
-    const all = planned + written;
-    if (all === 0) return '';
-    return all === 1
-        ? ' The scene they are in stays as it is.'
-        : ` The ${all} scenes they are in stay as they are.`;
+    if (planned)
+        return many(
+            planned,
+            ' One scene not written yet still has them.',
+            ' % scenes not written yet still have them.'
+        );
+    if (!written) return '';
+    return many(
+        written,
+        ' The scene they are in stays as it is.',
+        ' The % scenes they are in stay as they are.'
+    );
 };
 
 export function useRemoveCharacter<S extends { id?: string; cast?: Array<{ id?: string; name?: string }> }>({
@@ -36,7 +51,7 @@ export function useRemoveCharacter<S extends { id?: string; cast?: Array<{ id?: 
         const name = member.name || 'this character';
         void requestConfirm({
             title: `Remove ${name} from the cast?`,
-            message: `Their relationships, their arc and what they know go with them.${inScenes(storyRef.current, index)} History on the Overview can bring them back.`,
+            message: `Their relationships, their arc and what they know go too.${inScenes(storyRef.current, index)}`,
             confirmLabel: 'Remove',
             danger: true,
             onConfirm: async () => {
@@ -57,7 +72,13 @@ export function useRemoveCharacter<S extends { id?: string; cast?: Array<{ id?: 
                     return removeCastMember(prev, at);
                 });
                 onRemoved();
-                showToast(`${name} is no longer in the cast`, 'success');
+                showToast(`${name} is no longer in the cast`, 'info', {
+                    actionLabel: 'Undo',
+                    onAction: () =>
+                        setStory((prev) =>
+                            prev.id === story.id ? { ...prev, ...castRecordsOf(story) } : prev
+                        )
+                });
             }
         });
     };

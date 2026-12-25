@@ -104,7 +104,28 @@ describe('renameCastMember', () => {
         expect(named.user_edited).toMatchObject({ 'cast:Mr. Baines:all': true });
     });
 
+    it('changes a name, not a word that is spelled like it', () => {
+        const before = {
+            ...story(),
+            theme: 'hope',
+            scenes: { '0': [{ location: 'Hope', pov_character: 'Hope' }] }
+        };
+        before.cast[0] = { id: 'C1', name: 'Hope', summary: '' };
+        const after = renameCastMember(before, 0, 'Ann');
+        expect(after).toMatchObject({
+            theme: 'hope',
+            scenes: { '0': [{ location: 'Hope', pov_character: 'Ann' }] }
+        });
+    });
+
+    it('tells names in any script apart', () => {
+        const before = { cast: [{ name: 'Анна' }, { name: 'Иван' }] };
+        expect(castNameTaken(before, 1, 'Пётр')).toBeUndefined();
+        expect(castNameTaken(before, 1, 'анна')).toBe('Анна');
+    });
+
     it('does not make two people one', () => {
+        expect(castNameTaken(story(), 0, 'Vi')).toBe('Violet Morgan');
         const before = story();
         expect(castNameTaken(before, 0, 'violet  morgan')).toBe('Violet Morgan');
         expect(renameCastMember(before, 0, 'Violet Morgan')).toBe(before);
@@ -125,6 +146,15 @@ describe('removeCastMember', () => {
         });
         expect(next.scenes).toEqual(story().scenes);
         expect(next.user_edited).toEqual({ 'cast:Mr. Barnes:all': true, 'cast.1.goals': true, title: true });
+    });
+
+    it('leaves someone who has their old name alone', () => {
+        const before = story();
+        before.cast[1].aliases = ['Ned Garrity'];
+        expect(Object.keys(removeCastMember(before, 1).character_states)).toEqual([
+            'Ned Garrity',
+            'Mr. Barnes'
+        ]);
     });
 
     it('does nothing for nobody', () => {

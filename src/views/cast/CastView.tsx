@@ -57,7 +57,7 @@ export interface CastViewProps {
     portraitLoading: Record<string, boolean>;
     openEditModal: (title: string, currentVal: string, onSave: (val: string) => void) => void;
     openFormModal: (opts: CastOpenFormOptions) => unknown;
-    showToast: (msg: string, type?: string) => void;
+    showToast: (msg: string, type?: string, options?: { actionLabel: string; onAction: () => void }) => void;
     generateCharacterPortrait: (char: CharacterCardCharacter) => void;
     uploadCharacterPortrait: (char: CharacterCardCharacter, file: File) => void;
     removeCharacterPortrait: (char: CharacterCardCharacter) => void;

@@ -1,6 +1,6 @@
 /**
  * @module hooks/useCastFieldEditor
- * Saves one field of a character, and says whether it did: a name that is taken is not. The sample of a voice comes from the interview, so a new
+ * Saves one field of a character, or says why not: a name can be taken. The sample of a voice comes from the interview, so a new
  * interview gives a new sample, unless the author has written that themselves.
  */
 
@@ -27,14 +27,12 @@ export function useCastFieldEditor({
     index: number,
     field: string,
     value: string
-) => boolean {
+) => string | void {
     return (member, index, field, value) => {
         const open = storyRef.current || {};
         const taken = field === 'name' && castNameTaken(open, index, value);
-        if (taken) {
-            showToast(`There is already a “${taken}” in the cast`, 'error');
-            return false;
-        }
+        if (taken === value) return 'Already in the cast';
+        if (taken) return `${taken} goes by that name`;
         if (field === 'name' && proseStillSays(open, member.name || '', value)) {
             showToast(`The written scenes still call them “${member.name}”`, 'info');
         }
@@ -59,7 +57,7 @@ export function useCastFieldEditor({
                 );
                 return { ...next, cast };
             });
-            return true;
+            return;
         }
         setStory((story) => {
             if (!story) return story;
@@ -67,6 +65,5 @@ export function useCastFieldEditor({
             storyRef.current = next;
             return next;
         });
-        return true;
     };
 }

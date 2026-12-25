@@ -19,6 +19,7 @@ const isDict = (value: unknown): value is Dict =>
 const fold = (value: unknown): string =>
     String(value ?? '')
         .trim()
+        .replace(/\s+/g, ' ')
         .toLowerCase();
 const same = (a: unknown, b: unknown): boolean => fold(a) !== '' && fold(a) === fold(b);
 const castOf = (story: Dict): Member[] => (Array.isArray(story.cast) ? (story.cast as Member[]) : []);
@@ -26,26 +27,41 @@ const PAIR = '->';
 /** `cast:Ned Garrity:core_flaw`, or `cast.Ned Garrity.voice_seed` in older stories. */
 const LOCK = /^(cast[:.])(.+)([:.][a-z_]+)$/;
 
-/** Words of the story and other names of things. A character's name in them is not theirs to change. */
-const NOT_A_RECORD = new Set(['cast', 'prose', 'title', 'aliases', 'initial_aliases', 'user_edited']);
+/** The fields, wherever they are in the story, that hold the name of a character or a list of them. */
+const NAMES_SOMEONE = new Set([
+    ...['from', 'to', 'char_a', 'char_b', 'char_id', 'char_name', 'character', 'character_name'],
+    ...['characters', 'characters_present', 'characters_in_focus', 'characters_involved', 'pov_character'],
+    ...['known_by', 'known_by_characters', 'concealed_from_characters', 'holder', 'initiator', 'speaker']
+]);
+/** The records whose keys are names, or two of them: `Ned Garrity->Violet Morgan`. */
+const KEYED_BY_NAME = new Set(['character_states', 'relationships', 'character_masks']);
+/** Other uses of the same words: what is written, and who is in the cast. */
+const NOT_A_RECORD = new Set(['cast', 'prose', 'user_edited']);
 
-/** `value` with every entry that is exactly `from`, as a value or a key, called `to`. */
-function renamed(value: unknown, from: string, to: string): unknown {
-    if (typeof value === 'string') return same(value, from) ? to : value;
-    if (Array.isArray(value)) return value.map((one) => renamed(one, from, to));
-    if (!isDict(value)) return value;
-    return Object.fromEntries(
-        Object.entries(value).map(([key, one]) => {
-            const ends = key.split(PAIR);
-            const newKey =
-                ends.length === 2 && ends.some((end) => same(end, from))
-                    ? ends.map((end) => (same(end, from) ? to : end)).join(PAIR)
-                    : same(key, from)
-                      ? to
-                      : key;
-            return [newKey, NOT_A_RECORD.has(key) ? one : renamed(one, from, to)];
-        })
-    );
+/** `value`, found under `field`, with a character's name in it changed. */
+function renamed(value: unknown, field: string, from: string, to: string): unknown {
+    if (typeof value === 'string') return NAMES_SOMEONE.has(field) && same(value, from) ? to : value;
+    if (Array.isArray(value)) return value.map((one) => renamed(one, field, from, to));
+    if (!isDict(value) || NOT_A_RECORD.has(field)) return value;
+    const next = Object.entries(value).map(([key, one]) => [
+        KEYED_BY_NAME.has(field)
+            ? key
+                  .split(PAIR)
+                  .map((end) => (same(end, from) ? to : end))
+                  .join(PAIR)
+            : key,
+        renamed(one, key, from, to)
+    ]);
+    return Object.fromEntries(next);
+}
+
+/** The records with one of them, `key`, called `to` where it was called `from`, and also known as `alias`. */
+function withName(records: Dict, key: string, field: string, from: string, to: string, alias?: string): Dict {
+    const record = records[key];
+    if (!isDict(record) || !same(record[field], from)) return records;
+    const known = Array.isArray(record.aliases) ? (record.aliases as string[]) : [];
+    const aliases = alias && !known.some((one) => same(one, alias)) ? [...known, alias] : null;
+    return { ...records, [key]: { ...record, [field]: to, ...(aliases && { aliases }) } };
 }
 
 /** The lock keys with a new name in them; `name` returning null drops the lock. */
@@ -73,11 +89,19 @@ function stillSaid(story: Dict, from: string, to: string): boolean {
     );
 }
 
-/** The other character who already goes by `name`, or undefined. */
+/** What a member goes by that nobody else in the cast is called. */
+function ownNames(cast: Member[], index: number): string[] {
+    const member = cast[index];
+    const others = cast.filter((_, i) => i !== index).map((one) => one?.name);
+    return [member?.name, member?.id, ...(member?.aliases || [])].filter(
+        (name): name is string => Boolean(name) && !others.some((other) => same(other, name))
+    );
+}
+
+/** The name of another character who already goes by `name`, or undefined. */
 export function castNameTaken(story: object, index: number, name: string): string | undefined {
-    const id = normalizeEntityId(name);
     return castOf(story as Dict).find(
-        (one, i) => i !== index && one?.name && normalizeEntityId(one.name) === id
+        (one, i) => i !== index && [one?.name, ...(one?.aliases || [])].some((known) => same(known, name))
     )?.name;
 }
 
@@ -106,25 +130,32 @@ export function renameCastMember<S extends object>(story: S, index: number, name
     const swapped = cast.map((one, i) => (i === index ? member : one));
     if (!from) return { ...story, cast: swapped };
 
-    const next: Dict = { ...(renamed(story, from, to) as Dict), cast: swapped };
+    const next: Dict = { ...(renamed(story, '', from, to) as Dict), cast: swapped };
     const locks = mapLocks((story as Dict).user_edited, (was) => (same(was, from) ? to : was));
     if (locks) next.user_edited = locks;
 
-    const isKept = stillSaid({ ...next, user_edited: undefined }, from, to);
-    const others = (member.aliases || []).filter((alias) => !same(alias, to) && !same(alias, from));
-    if (isKept) member.aliases = [...others, from];
-    else if (member.aliases) member.aliases = others;
-
-    const memory = next.memory;
-    if (isKept && isDict(memory) && isDict(memory.entities)) {
-        const entityId = normalizeEntityId(member.id);
-        const entity = memory.entities[entityId];
-        if (isDict(entity)) {
-            const known = Array.isArray(entity.aliases) ? (entity.aliases as string[]) : [];
-            if (!known.some((alias) => same(alias, from))) {
-                memory.entities[entityId] = { ...entity, aliases: [...known, from] };
-            }
+    const entityId = normalizeEntityId(member.id);
+    const nameEntity = (kept: boolean) => {
+        const { memory, epistemic_graph: graph } = next;
+        const update = (records: Dict, field: string) =>
+            withName(records, entityId, field, kept ? to : from, to, kept ? from : undefined);
+        if (isDict(memory) && isDict(memory.entities)) {
+            next.memory = { ...memory, entities: update(memory.entities, 'canonical_name') };
         }
+        if (isDict(graph) && isDict(graph.entities) && !kept) {
+            next.epistemic_graph = { ...graph, entities: update(graph.entities, 'name') };
+        }
+    };
+    if (isDict(next.character_states))
+        next.character_states = withName(next.character_states, to, 'name', from, to);
+    nameEntity(false);
+
+    const others = (member.aliases || []).filter((alias) => !same(alias, to) && !same(alias, from));
+    if (stillSaid({ ...next, user_edited: undefined }, from, to)) {
+        member.aliases = [...others, from];
+        nameEntity(true);
+    } else if (member.aliases) {
+        member.aliases = others;
     }
     return next as S;
 }
@@ -139,9 +170,11 @@ export function removeCastMember<S extends object>(story: S, index: number): S {
     if (!member) return story;
     const { user_edited, character_states, relationships, character_arcs, secret_vault, epistemic_graph } =
         story as Dict;
-    const names = [member.name, member.id, ...(member.aliases || [])];
+    const names = ownNames(cast, index);
     const isThem = (value: unknown): boolean => names.some((name) => same(name, value));
-    const entityId = normalizeEntityId(member.id || member.name);
+    // Two names without a Latin letter can come to the same id: then nobody's beliefs are taken.
+    const idOf = (one: Member) => normalizeEntityId(one.id || one.name);
+    const entityId = cast.some((one, i) => i !== index && idOf(one) === idOf(member)) ? '' : idOf(member);
     const next: Dict = { ...story, cast: cast.filter((_, i) => i !== index) };
 
     // Older stories lock by place in the list, and everyone after them moves up one.
@@ -193,11 +226,18 @@ export function removeCastMember<S extends object>(story: S, index: number): S {
     return next as S;
 }
 
+/** What `removeCastMember` changes, as it is in `story`, to be put back. */
+export function castRecordsOf<S extends object>(story: S): Partial<S> {
+    const touched = ['cast', 'user_edited', 'character_states', 'relationships', 'character_arcs'];
+    return Object.fromEntries(
+        [...touched, 'secret_vault', 'epistemic_graph'].map((key) => [key, (story as Dict)[key]])
+    ) as Partial<S>;
+}
+
 /** How many scenes have the character in them, and how many of those are not written yet. */
 export function scenesWithCastMember(story: object, index: number): { planned: number; written: number } {
     const { scenes, prose } = story as { scenes?: unknown; prose?: Dict };
-    const member = castOf(story as Dict)[index];
-    const names = [member?.name, member?.id, ...(member?.aliases || [])];
+    const names = ownNames(castOf(story as Dict), index);
     const count = { planned: 0, written: 0 };
     Object.entries(isDict(scenes) || Array.isArray(scenes) ? (scenes as Dict) : {}).forEach(
         ([sequence, list]) => {

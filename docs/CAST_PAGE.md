@@ -40,8 +40,8 @@ A portrait sits in a column beside the text on a wide screen, and is a thumbnail
 narrower one. A press on either shows the whole picture; Escape closes that before it closes the
 reader.
 
-**Remove from the cast** is at the foot of Profile. It asks first, saying how many scenes they are in,
-and keeps the story as it was in History.
+**Remove from the cast** is at the foot of Profile. It asks first, saying how many scenes have them, keeps
+the story as it was in History, and offers Undo.
 
 What another page edits is only shown here, with a link to that page: the arc (Overview) and how
 they see the others (Dynamics).
@@ -67,13 +67,13 @@ requested change alike.
 - `renameCastMember` carries a new name through all of it. Texts are left as they are. When one
   still uses the old name, that name goes under "Also called", so that everything that reads the
   story knows who is meant, and the author is told when it is a written scene. A name that someone
-  else in the cast has is not taken.
+  else in the cast goes by is refused, under the field.
 - `removeCastMember` takes the state, relationships, arc, beliefs and locks away with the character.
   The scenes keep them: a scene that is written has them in it, and one that is planned is built
   around who is there. Their portrait is kept too, for when History brings them back.
 
-A new list in the story that names characters is covered for renaming when it holds the name alone;
-removing has to be told about it.
+A new field in the story that names a character goes in `NAMES_SOMEONE` (or `KEYED_BY_NAME`) in that
+file, and removing has to be told about it.
 
 ## Where the code is
 
