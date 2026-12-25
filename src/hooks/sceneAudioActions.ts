@@ -6,7 +6,7 @@
 
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
 import { otherVoicesNotice, tierOf } from '@/config';
-import { sceneAudioText } from '@/domain/audio';
+import { checkSceneRecording, sceneAudioText } from '@/domain/audio';
 import { formatSceneScopeTag } from '@/services/export';
 import { audioStore } from '@/services/storage';
 import { reportAudioFailure, runAudioJob, type AudioJobHandle } from './audioJob';
@@ -24,12 +24,10 @@ export type UseSceneAudioActionsParams = Pick<
     | 'storyRef'
     | 'selectedSequence'
     | 'selectedScene'
-    | 'audioDramaSettings'
     | 'audioDramaSettingsRef'
 > & {
     isExportingSceneAudio: boolean;
     isRegeneratingSceneAudio: boolean;
-    isStoredSceneAudioFresh: UseAudioProductionResult['isStoredSceneAudioFresh'];
     generateAndStoreSceneAudio: UseAudioProductionResult['generateAndStoreSceneAudio'];
     showToastRef: MutableRefObject<
         (
@@ -49,9 +47,7 @@ export function useSceneAudioActions({
     isRegeneratingSceneAudio,
     story,
     storyRef,
-    audioDramaSettings,
     audioDramaSettingsRef,
-    isStoredSceneAudioFresh,
     generateAndStoreSceneAudio,
     showToastRef,
     setIsExportingSceneAudio,
@@ -95,8 +91,7 @@ export function useSceneAudioActions({
                 scene.targetSeq,
                 scene.targetScene
             );
-            const settings = audioDramaSettingsRef.current || audioDramaSettings;
-            const { fresh } = isStoredSceneAudioFresh(saved, scene.text, scene.currentStory, settings);
+            const { fresh } = checkSceneRecording(saved, scene.text, scene.currentStory);
             return (fresh && saved?.blob) || null;
         } catch (err) {
             console.warn('Could not read the saved audio of the scene:', err);

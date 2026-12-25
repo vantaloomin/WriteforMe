@@ -189,7 +189,6 @@ export function useAudioDomain(params: UseAudioDomainParams) {
         stopAuditionPlayback: voice.stopAuditionPlayback,
         availableSceneAudioMapRef,
         getSceneProseText: production.getSceneProseText,
-        isStoredSceneAudioFresh: production.isStoredSceneAudioFresh,
         ttsStatusRef: params.ttsStatusRef,
         ttsPlayingSceneRef: params.ttsPlayingSceneRef,
         setIsFollowingAudio: params.setIsFollowingAudio,
