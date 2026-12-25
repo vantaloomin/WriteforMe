@@ -31,6 +31,7 @@ import { SAFEGUARD_PROMPTS } from '@/prompts';
 import { isModelStop } from '@/services/llm';
 import { syncCanonEmbeddings } from '@/services/rag';
 import type { CanonEntry, UnifiedStoryMemory } from '@/types';
+import { problemInWords } from '@/utils';
 import type { PipelineRuntimeContext } from './context';
 import { asString } from './context';
 import { ensureWorldPrimerCompiled } from './worldPrimerCompiler';
@@ -103,7 +104,7 @@ export async function buildWorldFromPitch(ctx: PipelineRuntimeContext, request: 
         }
     } catch (err) {
         if (isModelStop(err)) return { ok: false, problem: 'Stopped. Nothing was added.' };
-        return { ok: false, problem: err instanceof Error ? err.message : String(err) };
+        return { ok: false, problem: problemInWords(err) };
     } finally {
         ctx.setLoadingStep('');
     }

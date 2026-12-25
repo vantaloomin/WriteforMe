@@ -45,7 +45,6 @@ type ReaderTopHudProps = Pick<
     | 'ttsPlayingScene'
     | 'ttsProgress'
     | 'ttsStatus'
-    | 'ttsStatusMessage'
     | 'updateReaderSetting'
     | 'visibleScrollChapter'
     | 'visibleScrollSceneRef'
@@ -78,7 +77,6 @@ export function ReaderTopHud({
     ttsPlayingScene,
     ttsProgress,
     ttsStatus,
-    ttsStatusMessage,
     updateReaderSetting,
     visibleScrollChapter = 0,
     visibleScrollSceneRef,
@@ -181,16 +179,16 @@ export function ReaderTopHud({
                                     }`}
                                     title={
                                         ttsStatus === 'playing'
-                                            ? 'Pause Audio'
+                                            ? 'Pause'
                                             : isAuditioningVoice
-                                              ? 'Stop Voice Audition'
+                                              ? 'Stop the sample'
                                               : ttsStatus === 'paused'
-                                                ? 'Resume Audio'
+                                                ? 'Go on listening'
                                                 : isBusy
-                                                  ? ttsStatusMessage || `Loading Model (${ttsProgress}%)`
+                                                  ? `Preparing the voice${ttsProgress > 0 && ttsProgress < 100 ? `, ${ttsProgress}%` : ''}`
                                                   : hasSavedForBtn
-                                                    ? 'Listen to Saved Audio'
-                                                    : 'Listen with Live Narration'
+                                                    ? 'Listen to the saved audio'
+                                                    : 'Listen'
                                     }
                                 >
                                     {isBusy ? (

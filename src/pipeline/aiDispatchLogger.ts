@@ -370,6 +370,8 @@ export function patchPromptLogFinalFailure(input: FinalFailureLogPatchInput): vo
         callbacks
     } = input;
 
+    const serviceSaid = error instanceof Error && error.cause instanceof Error ? `\n\n${error.cause.message}` : '';
+
     callbacks.setPromptLog?.((prev) =>
         prev.map((entry) => {
             if (entry.id !== logId) return entry;
@@ -382,7 +384,7 @@ export function patchPromptLogFinalFailure(input: FinalFailureLogPatchInput): vo
                 validationSummary: finalMsg,
                 error: finalMsg,
                 lastError: errMsg,
-                errorDetails: String(errObj?.stack || errObj?.message || error || finalMsg),
+                errorDetails: String(errObj?.stack || errObj?.message || error || finalMsg) + serviceSaid,
                 attempts: attempt,
                 actionTaken: isCreditsError
                     ? `Add credits at ${CLOUD_API_URLS.openRouterCreditsPage} to go on.`

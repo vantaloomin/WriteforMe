@@ -67,7 +67,6 @@ export function ReaderView({
     setView,
     ttsStatus,
     ttsProgress,
-    ttsStatusMessage,
     ttsError,
     setTtsError,
     ttsIsMiniPlayerVisible,
@@ -254,7 +253,6 @@ export function ReaderView({
                 ttsPlayingScene={ttsPlayingScene}
                 ttsProgress={ttsProgress}
                 ttsStatus={ttsStatus}
-                ttsStatusMessage={ttsStatusMessage}
                 updateReaderSetting={updateReaderSetting}
                 visibleScrollChapter={visibleScrollChapter}
                 visibleScrollSceneRef={visibleScrollSceneRef}
@@ -342,7 +340,6 @@ export function ReaderView({
                     playbackSpeed={playbackSpeed}
                     ttsStatus={ttsStatus}
                     ttsProgress={ttsProgress}
-                    ttsStatusMessage={ttsStatusMessage}
                     ttsError={ttsError}
                     setTtsError={setTtsError}
                     ttsQueue={ttsQueue}

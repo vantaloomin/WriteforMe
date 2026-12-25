@@ -74,10 +74,8 @@ export interface HumanReadableTtsError {
     type: string;
     title: string;
     message: string;
-    suggestedAction: string;
-    actionLabel: string;
-    secondaryAction: string;
-    secondaryLabel: string;
+    /** Which voice can step in, or `skip_line` when another voice would not help. */
+    suggestedAction: 'switch_to_browser' | 'switch_to_system' | 'skip_line';
     allowSettings: boolean;
 }
 
@@ -131,10 +129,6 @@ export interface StoryAudioExportPlan {
     coveredSceneCount: number;
     totalSeqs: number;
     coveredSeqCount: number;
-    missingBeforeLast: AudioExportSlot[];
-    missingAfterLast: AudioExportSlot[];
-    missingBeforeSummary: string;
-    missingAfterSummary: string;
 }
 
 export const RAIN_SENTENCE =

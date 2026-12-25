@@ -14,3 +14,4 @@ export * from './voiceDescription';
 export * from './voiceIdentity';
 export * from './ttsErrorMessages';
 export * from './sequenceAudioPlan';
+export * from './missingAudioQuestion';

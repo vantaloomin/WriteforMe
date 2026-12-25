@@ -135,7 +135,7 @@ export const TTS_PIPELINE_TIERS: readonly TtsPipelineTier[] = [
         id: 'system',
         tier: 0,
         label: 'Lightweight: System Voices',
-        shortLabel: 'System Voices',
+        shortLabel: 'Device voice',
         category: 'Lightweight',
         badge: 'Device Native',
         desc: "Instant playback using your device's built-in speech synthesis. 0MB download, 0ms latency, zero server required.",
@@ -145,7 +145,7 @@ export const TTS_PIPELINE_TIERS: readonly TtsPipelineTier[] = [
         id: 'kokoro',
         tier: 1,
         label: 'CPU-based: Kokoro TTS',
-        shortLabel: 'Kokoro TTS',
+        shortLabel: 'Kokoro',
         category: 'CPU-based',
         badge: 'Neural Ensemble',
         desc: 'Client-side neural speech synthesis running in-browser via WebAssembly / WebGPU with multi-voice character casting.',
@@ -155,7 +155,7 @@ export const TTS_PIPELINE_TIERS: readonly TtsPipelineTier[] = [
         id: 'breeze',
         tier: 2,
         label: 'Expressive: Breeze 2 TTS',
-        shortLabel: 'Breeze 2 TTS',
+        shortLabel: 'Breeze 2',
         category: 'Expressive',
         badge: 'Acoustic Anchoring',
         desc: 'Local high-fidelity Breeze 2 speech model via Audio.cpp with prompt-driven voice design and emotion conditioning.',
@@ -165,7 +165,7 @@ export const TTS_PIPELINE_TIERS: readonly TtsPipelineTier[] = [
         id: 'drama3_lines',
         tier: 3,
         label: 'Consistent: Drama-3 Per-Line',
-        shortLabel: 'Drama-3 Per-Line',
+        shortLabel: 'Drama-3 line by line',
         category: 'Consistent',
         badge: 'Anti-Drift',
         desc: 'Synthesizes each script line individually with Fish Audio Drama-3 using Breeze 2 master voices. Slightly less organic pacing, but strongly resists multi-turn voice drift.',
@@ -175,13 +175,35 @@ export const TTS_PIPELINE_TIERS: readonly TtsPipelineTier[] = [
         id: 'hybrid',
         tier: 4,
         label: 'Dramatic Reading: Hybrid Breeze 2 and Drama-3',
-        shortLabel: 'Hybrid Breeze 2 & Drama-3',
+        shortLabel: 'Drama-3',
         category: 'Dramatic Reading',
         badge: 'Full Cast Production',
         desc: 'Dual-engine local studio: Breeze 2 crafts acoustic master identities and solo narration, while Fish Audio Drama-3 synthesizes expressive multi-speaker dialogue.',
         fallbackTo: 'breeze'
     }
 ];
+
+/** The name of the voices of one tier. */
+export function voicesName(tier: number): string {
+    return (TTS_PIPELINE_TIERS[tier] || TTS_PIPELINE_TIERS[TTS_PIPELINE_TIERS.length - 1]).shortLabel;
+}
+
+/** Who reads, inside a sentence: the voice of the device has no name of its own. */
+export function readerName(tier: number): string {
+    return tier === 0 ? 'the voice of this device' : voicesName(tier);
+}
+
+/** The place of a backend in the list of voices; the last one for what is not in it. */
+export function tierOf(backend: string | undefined): number {
+    const tier = TTS_PIPELINE_TIERS.findIndex(({ id }) => id === backend);
+    return tier < 0 ? TTS_PIPELINE_TIERS.length - 1 : tier;
+}
+
+/** Said when the chosen voices cannot be used and others read instead. */
+export function otherVoicesNotice(chosenTier: number, tier: number): string {
+    if (chosenTier === 0) return `The voice of this device cannot be recorded, so ${readerName(tier)} reads`;
+    return `${voicesName(chosenTier)} is not available, so ${readerName(tier)} reads`;
+}
 
 /** The name of the voices these settings pick. */
 export function ttsTierLabel(settings: Partial<AudioDramaSettings> | null | undefined): string {

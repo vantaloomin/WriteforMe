@@ -22,7 +22,7 @@ import {
     type OpenRouterImageModelInfo,
     setKoboldLoadedModelName
 } from '@/services/llm';
-import { safeSessionStorageSet } from '@/utils';
+import { problemInWords, safeSessionStorageSet } from '@/utils';
 import type { UseProviderCatalogFetchersParams } from './useModelCatalogTypes';
 
 /**
@@ -141,8 +141,7 @@ export function useProviderCatalogFetchers({
                 }
             } catch (err) {
                 console.error('Error fetching Gemini image models:', err);
-                const msg = err instanceof Error ? err.message : String(err);
-                if (showFeedback) stableShowToast(`The list of image models could not be loaded: ${msg}`, 'error');
+                if (showFeedback) stableShowToast(`The list of image models could not be loaded: ${problemInWords(err)}`, 'error');
             } finally {
                 setIsFetchingImageModels(false);
             }
@@ -173,9 +172,8 @@ export function useProviderCatalogFetchers({
                 }
             } catch (err) {
                 console.error('Error fetching OpenRouter image models:', err);
-                const msg = err instanceof Error ? err.message : String(err);
                 if (showFeedback) {
-                    stableShowToast(`The list of image models could not be loaded: ${msg}`, 'error');
+                    stableShowToast(`The list of image models could not be loaded: ${problemInWords(err)}`, 'error');
                 }
             } finally {
                 setIsFetchingImageModels(false);
@@ -232,12 +230,11 @@ export function useProviderCatalogFetchers({
                 setKoboldLoadedModelName(mName);
             } else {
                 setKoboldStatus('offline');
-                setKoboldError(res.error || 'Connection Refused / Server Offline');
+                setKoboldError(res.error || 'KoboldCPP is not running');
             }
         } catch (err) {
             setKoboldStatus('offline');
-            const msg = err instanceof Error ? err.message : String(err);
-            setKoboldError(msg || 'Failed to connect to KoboldCPP');
+            setKoboldError(problemInWords(err) || 'KoboldCPP is not running');
         }
     }, [koboldUrl]);
 

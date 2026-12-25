@@ -35,7 +35,7 @@ export const createPlaySceneAudio = (
         selectedSequence, setAudioDramaActiveEmotion, setAudioDramaActiveSpeaker, setIsAudioDramaModeActiveAndRef,
         setIsFollowingAudio, setIsPlayingMasterSceneMp3, setTtsCurrentChunkIndexAndRef, setTtsCurrentTime,
         setTtsDuration, setTtsError, setTtsIsMiniPlayerVisible, setTtsPlayingScene,
-        setTtsQueueAndRef, setTtsResolvedSource, setTtsStatusAndRef, setTtsStatusMessage,
+        setTtsQueueAndRef, setTtsResolvedSource, setTtsStatusAndRef,
         showToastRef, stopAuditionPlayback, story, storyRef,
         ttsAudioRef, ttsCadenceTimerRef, ttsCurrentChunkIndexRef, ttsPendingRequestsRef,
         ttsPlayingSceneRef, ttsQueueRef, ttsResolvedSourceRef, ttsSessionIdRef,
@@ -116,7 +116,7 @@ export const createPlaySceneAudio = (
         if (storedRecord && storedRecord.blob) {
             if (opts?.isAutoAdvance && opts?.prevSourceMode === 'live') {
                 showToastRef.current(
-                    `Switched back to saved audio for Scene ${sSeq + 1}.${sSc + 1}`,
+                    `Scene ${sSeq + 1}.${sSc + 1} has saved audio, which plays now`,
                     'info',
                     { durationMs: 4500 }
                 );
@@ -194,7 +194,6 @@ export const createPlaySceneAudio = (
             setTtsDuration(storedRecord.durationSec || 0);
             setTtsIsMiniPlayerVisible(true);
             setTtsError(null);
-            setTtsStatusMessage('');
             setAudioDramaActiveSpeaker(null);
             setAudioDramaActiveEmotion(null);
 
@@ -304,12 +303,9 @@ export const createPlaySceneAudio = (
                 setTtsStatusAndRef('error');
                 setTtsError({
                     type: 'PLAYBACK_ERROR',
-                    title: 'Playback Error',
-                    message: 'Failed to play saved scene audio.',
+                    title: 'The saved audio of this scene did not play',
+                    message: 'Record the scene again on its page, or go on with the next one.',
                     suggestedAction: 'skip_line',
-                    actionLabel: 'Skip',
-                    secondaryAction: 'close',
-                    secondaryLabel: 'Close',
                     allowSettings: false
                 });
             };
@@ -349,7 +345,7 @@ export const createPlaySceneAudio = (
         } else if (opts?.isAutoAdvance) {
             advanceToNextAudioScene(sSeq, sSc, opts?.prevSourceMode || null);
         } else {
-            showToastRef.current('No audio or drafted prose found for this scene.', 'warning');
+            showToastRef.current('This scene has no text to listen to yet', 'warning');
         }
     };
 

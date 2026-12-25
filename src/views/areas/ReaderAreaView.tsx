@@ -44,7 +44,7 @@ export function ReaderAreaView(props: ReaderAreaViewProps) {
         skipTtsChunk, startTtsFromProse, stopAllAudioPlayback, stopTtsPlayback, storyAudioSummary,
         toggleTtsPlayPause, ttsActiveDevice, ttsAudioRef, ttsCurrentChunkIndex, ttsCurrentTime, ttsDuration,
         ttsError, ttsGeneratingElapsedSec, ttsIsMiniPlayerVisible, ttsPlayingScene, ttsProgress, ttsQueue,
-        ttsResolvedSource, ttsStatus, ttsStatusMessage, updateAudioDramaSetting
+        ttsResolvedSource, ttsStatus, updateAudioDramaSetting
     } = props.audioDomain;
 
     const { continuousAutopilot, loading, loadingStep } = props.generation;
@@ -105,7 +105,6 @@ export function ReaderAreaView(props: ReaderAreaViewProps) {
             setView={setView}
             ttsStatus={ttsStatus}
             ttsProgress={ttsProgress}
-            ttsStatusMessage={ttsStatusMessage}
             ttsActiveDevice={handOff(ttsActiveDevice)}
             ttsError={ttsError}
             setTtsError={handOff(setTtsError)}

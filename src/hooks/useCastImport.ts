@@ -16,6 +16,7 @@ import {
     type CharacterSheet
 } from '@/domain/imports';
 import { CARD_FILE_ACCEPT, openCardFile } from '@/services/documents';
+import { problemInWords } from '@/utils';
 
 export const CAST_FILE_ACCEPT = `${CARD_FILE_ACCEPT},.md,.markdown,.txt`;
 
@@ -74,7 +75,7 @@ export function useCastImport<TMember extends CastImportMember, TStory extends C
             showToast(`“${name}” added as a supporting character. ${notes.join(' ')}`.trim(), 'success');
             if (picture) uploadCharacterPortrait(newChar, picture);
         } catch (err) {
-            showToast(`The card could not be read: ${err instanceof Error ? err.message : String(err)}`, 'error');
+            showToast(`The card could not be read: ${problemInWords(err)}`, 'error');
         }
     };
 

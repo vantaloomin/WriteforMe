@@ -7,6 +7,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ImageStore } from '@/services/storage';
+import { problemInWords } from '@/utils';
 import type {
     LoadedImagesMap,
     UseStoryImagesParams,
@@ -139,9 +140,8 @@ export function useStoryImages({
                 });
             })
             .catch((err: unknown) => {
-                const msg = err instanceof Error ? err.message : String(err);
                 if (!cancelled) {
-                    showToastRef.current(`The portraits could not be loaded: ${msg}`, 'error');
+                    showToastRef.current(`The portraits could not be loaded: ${problemInWords(err)}`, 'error');
                 }
             });
         return () => {

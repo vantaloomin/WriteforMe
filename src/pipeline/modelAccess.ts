@@ -1,7 +1,8 @@
 /**
  * @module pipeline/modelAccess
  * Whether the models a story needs can be called: a service that needs a key and has none, and
- * the errors that only the author can fix in Settings (a rejected key, an empty account).
+ * the errors that only the author can fix in Settings (a rejected key, an empty account, a model
+ * that is gone).
  */
 
 import { getEffectiveModelConfig } from '@/services/llm';
@@ -30,13 +31,9 @@ export function serviceMissingKey(): string {
     return first ? PROVIDER_NAMES[first] : '';
 }
 
-const KEY_REJECTED = /\b401\b|authorization failed|api key is missing/i;
-const OUT_OF_CREDIT = /\b402\b|insufficient credits|out of credits|credit balance is too low/i;
+/** A rejected or missing key, an empty account, or a model that the service does not have. */
+const FIXED_IN_SETTINGS =
+    /\b40[124]\b|authorization failed|api key is missing|insufficient credits|out of credits|credit balance is too low|model not found/i;
 
-/** What to tell the author when a call failed for a reason only Settings can fix, or ''. */
-export function accessProblem(error: unknown): string {
-    const message = extractErrorMessage(error);
-    if (KEY_REJECTED.test(message)) return 'the API key was not accepted';
-    if (OUT_OF_CREDIT.test(message)) return 'the account is out of credit';
-    return '';
-}
+/** Whether a call failed for a reason that only Settings can fix. */
+export const isAccessProblem = (error: unknown): boolean => FIXED_IN_SETTINGS.test(extractErrorMessage(error));

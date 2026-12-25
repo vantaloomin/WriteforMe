@@ -65,7 +65,7 @@ describe('OpenAI image provider', () => {
                 fallbackGeminiKey: 'gem',
                 fallbackOpenRouterKey: 'or'
             })
-        ).rejects.toThrow('needs an OpenAI API key');
+        ).rejects.toThrow('OpenAI API Key is missing');
         expect(fetchMock).not.toHaveBeenCalled();
     });
 

@@ -18,8 +18,10 @@ import {
     Pause,
     Play,
     RefreshCw,
-    Scale
+    Scale,
+    Square
 } from '@/components';
+import { useAudioStore } from '@/stores';
 import type { WriterSceneRecord, WriterViewProps } from './writerTypes';
 
 type WriterSceneActionsProps = WriterViewProps & {
@@ -68,9 +70,13 @@ function ActionRow({ icon, label, isOld, isBusy, disabled, onClick }: ActionRowP
 export function WriterSceneActions(props: WriterSceneActionsProps) {
     const { story, loading, currentScene, hasSceneProse, selectedSequence, selectedScene } = props;
     const { activeSceneDropdown, setActiveSceneDropdown, isAnyAudioPlaying } = props;
-    const audio = props.getSceneAudioStatus(selectedSequence, selectedScene).status;
+    const place = [selectedSequence, selectedScene] as const;
+    const audio = props.getSceneAudioStatus(...place).status;
     const hasAudio = audio !== 'none';
     const isRecording = props.isExportingSceneAudio || props.isRegeneratingSceneAudio;
+    const recording = useAudioStore((state) =>
+        state.audioJobs.find(({ sceneKey }) => sceneKey === props.writerBeatKey)
+    );
     const isDrama = story.writing_mode === 'audio_drama';
     const prose = story.prose?.[props.writerBeatKey];
     const isMemoryOld = Boolean(prose && typeof prose === 'object' && prose.memory_stale);
@@ -85,14 +91,11 @@ export function WriterSceneActions(props: WriterSceneActionsProps) {
     };
     const write = () =>
         props.handleAutoGenerateScene(selectedSequence, selectedScene, { forceFullRewrite: hasSceneProse });
-    const illustrate = () => props.generateSceneImage(selectedSequence, selectedScene);
+    const illustrate = () => props.generateSceneImage(...place);
     const listen = () => {
         if (isAnyAudioPlaying) return props.stopAllAudioPlayback();
-        props.enterReaderMode(selectedSequence, selectedScene);
-        setTimeout(
-            () => props.playSceneAudio(selectedSequence, selectedScene, { autoplay: true, follow: true }),
-            80
-        );
+        props.enterReaderMode(...place);
+        setTimeout(() => props.playSceneAudio(...place, { autoplay: true, follow: true }), 80);
     };
 
     return (
@@ -187,32 +190,28 @@ export function WriterSceneActions(props: WriterSceneActionsProps) {
                                     label={isAnyAudioPlaying ? 'Pause' : 'Listen'}
                                     onClick={run(listen)}
                                 />
-                                {hasSceneProse && (
+                                {recording && (
+                                    <ActionRow
+                                        icon={<Square size={14} />}
+                                        label={recording.isStopping ? 'Stopping' : 'Stop recording'}
+                                        disabled={recording.isStopping}
+                                        onClick={run(recording.stop)}
+                                    />
+                                )}
+                                {hasSceneProse && !recording && (
                                     <>
                                         <ActionRow
                                             icon={<Download size={14} />}
                                             label="Save as MP3"
                                             isOld={audio === 'stale'}
-                                            isBusy={props.isExportingSceneAudio}
                                             disabled={isRecording}
-                                            onClick={run(() =>
-                                                props.handleDownloadSceneAudio(
-                                                    selectedSequence,
-                                                    selectedScene
-                                                )
-                                            )}
+                                            onClick={run(() => props.handleDownloadSceneAudio(...place))}
                                         />
                                         <ActionRow
                                             icon={<RefreshCw size={14} />}
                                             label={hasAudio ? 'Record again' : 'Record'}
-                                            isBusy={props.isRegeneratingSceneAudio}
                                             disabled={isRecording || isAnyAudioPlaying}
-                                            onClick={run(() =>
-                                                props.handleRegenerateSceneAudio(
-                                                    selectedSequence,
-                                                    selectedScene
-                                                )
-                                            )}
+                                            onClick={run(() => props.handleRegenerateSceneAudio(...place))}
                                         />
                                     </>
                                 )}

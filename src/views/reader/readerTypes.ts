@@ -6,7 +6,7 @@
 
 import type React from 'react';
 import type { ReaderSettings } from '@/config';
-import type { AudioStoryLike, DramaTurnLike } from '@/domain/audio';
+import type { AudioStoryLike, DramaTurnLike, HumanReadableTtsError } from '@/domain/audio';
 
 export interface ReaderSceneEntry {
     sceneKey: string;
@@ -60,14 +60,6 @@ export interface ReaderResolvedAudioSource {
 
 export interface ReaderSceneAudioStatusResult {
     status: string;
-}
-
-export interface ReaderTtsErrorObject {
-    title: string;
-    message: string;
-    suggestedAction?: string;
-    actionLabel?: string;
-    allowSettings?: boolean;
 }
 
 export type ReaderPlayStoredOrLiveFn = (
@@ -149,10 +141,9 @@ export interface ReaderViewProps {
     setView: (view: string) => void;
     ttsStatus: string;
     ttsProgress: number;
-    ttsStatusMessage?: string;
     ttsActiveDevice?: string;
-    ttsError?: string | ReaderTtsErrorObject | null;
-    setTtsError?: (err: string | ReaderTtsErrorObject | null) => void;
+    ttsError?: HumanReadableTtsError | null;
+    setTtsError?: (err: HumanReadableTtsError | null) => void;
     ttsIsMiniPlayerVisible: boolean;
     setTtsIsMiniPlayerVisible?: (visible: boolean) => void;
     ttsQueue: ReaderTtsQueueChunk[];
@@ -224,9 +215,8 @@ export interface ReaderAudioPlayerProps {
     playbackSpeed: number;
     ttsStatus: string;
     ttsProgress: number;
-    ttsStatusMessage?: string;
-    ttsError?: string | ReaderTtsErrorObject | null;
-    setTtsError?: (err: string | ReaderTtsErrorObject | null) => void;
+    ttsError?: HumanReadableTtsError | null;
+    setTtsError?: (err: HumanReadableTtsError | null) => void;
     ttsQueue: ReaderTtsQueueChunk[];
     ttsCurrentChunkIndex: number;
     ttsCurrentTime: number;

@@ -87,7 +87,7 @@ export function useAppUpdates({
     const handleDesktopState = useCallback((next: DesktopUpdaterState) => {
         setDesktopState(next);
         setIsChecking(next.status === 'checking');
-        setError(next.status === 'error' ? next.error || 'Update failed.' : null);
+        setError(next.status === 'error' ? next.error || 'The update was not installed' : null);
 
         const info = desktopStateToUpdateInfo(next);
         if (info) {
@@ -289,7 +289,7 @@ export function useAppUpdates({
                     setError(res.error);
                 }
             } catch (err) {
-                const msg = err instanceof Error ? err.message : 'Update failed.';
+                const msg = err instanceof Error ? err.message : 'The update was not installed';
                 if (msg !== 'Cancelled') setError(msg);
             }
             return;
@@ -307,7 +307,7 @@ export function useAppUpdates({
             await performHardReloadUpdate();
         } catch (err) {
             setIsApplying(false);
-            setError(err instanceof Error ? err.message : 'Hard reload failed.');
+            setError(err instanceof Error ? err.message : 'The new version could not be loaded');
         }
     }, [environment, updateInfo]);
 

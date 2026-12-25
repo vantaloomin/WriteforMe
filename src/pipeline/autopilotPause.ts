@@ -5,8 +5,9 @@
  */
 
 import { sleepUnlessStopped } from '@/services/llm';
-import { extractErrorMessage, type PipelineRuntimeContext } from './context';
-import { accessProblem } from './modelAccess';
+import { problemInWords } from '@/utils';
+import type { PipelineRuntimeContext } from './context';
+import { isAccessProblem } from './modelAccess';
 
 export interface EndAutopilotOptions {
     type?: 'error' | 'warning' | 'info' | 'success';
@@ -34,10 +35,10 @@ export function stopAutopilotOnError(
     where: string,
     error: unknown
 ): false {
-    const access = accessProblem(error);
-    return access
-        ? endAutopilotRun(ctx, `Autopilot stopped: ${access}`, { goTo: 'settings' })
-        : endAutopilotRun(ctx, `Autopilot stopped ${where}: ${extractErrorMessage(error)}`);
+    const problem = problemInWords(error);
+    return isAccessProblem(error)
+        ? endAutopilotRun(ctx, `Autopilot stopped: ${problem}`, { goTo: 'settings' })
+        : endAutopilotRun(ctx, `Autopilot stopped ${where}: ${problem}`);
 }
 
 /** Rests between two steps. Answers whether the run goes on, as a step does. */

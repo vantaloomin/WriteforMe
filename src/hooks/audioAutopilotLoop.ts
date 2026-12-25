@@ -10,7 +10,7 @@
 import { useEffect, useRef } from 'react';
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
 import type { AudioDramaSettings } from '@/config';
-import { computeSceneProseHash, sceneAudioText } from '@/domain/audio';
+import { computeSceneProseHash, recordingProblem, sceneAudioText } from '@/domain/audio';
 import type { AudioRun } from '@/domain/story';
 import { removeSilentSequenceAudio, storedAudioHasVoice, type ExportedSceneAudioResult } from '@/services/audio';
 import { audioStore } from '@/services/storage';
@@ -307,7 +307,8 @@ export function useAudioAutopilotLoop({
                             loopErr
                         );
                     }
-                    showToastRef.current(`Audio Autopilot stopped: ${errMessage}`, 'error');
+                    const problem = recordingProblem(loopErr, audioDramaSettingsRef.current?.backend);
+                    showToastRef.current(`Audio Autopilot stopped: ${problem}`, 'error', { durationMs: 0 });
                 }
             } finally {
                 if (audioAutopilotAbortRef.current === abortController) {

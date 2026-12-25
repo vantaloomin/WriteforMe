@@ -1,12 +1,14 @@
 /**
  * @module hooks/useRunningWork
  * The step that is running: what it is, since when, and how to stop it. Steps started by their
- * own button and Autopilot runs stop through the same button; Audio Autopilot has its own switch.
+ * own button and Autopilot runs stop through the same button; Audio Autopilot has its own switch,
+ * and a recording started by its own button (`hooks/audioJob`) is named when nothing else runs.
  */
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { describeRunningWork, type RunningWork, type RunningWorkText } from '@/domain/story';
 import { modelCallsStopped, onModelHoldChange, resumeModelCalls, stopModelCalls } from '@/services/llm';
+import { useAudioStore } from '@/stores/useAudioStore';
 
 export interface UseRunningWorkParams {
     loading: boolean;
@@ -20,6 +22,8 @@ export interface UseRunningWorkParams {
 
 export interface UseRunningWorkResult extends RunningWorkText {
     isRunning: boolean;
+    /** A recording that was started by its own button. Live Progress does not follow it. */
+    isAudioJob: boolean;
     /** When the work named by `title` began. */
     since: number;
     /** True from the press until the step has let go. */
@@ -43,12 +47,18 @@ export function useRunningWork({
     isAudioAutopilotRunning,
     toggleAudioAutopilot
 }: UseRunningWorkParams): UseRunningWorkResult {
-    const isStopping = useIsStopping();
-    const isRunning = loading || continuousAutopilot || isAudioAutopilotRunning || isStopping;
+    const areCallsStopping = useIsStopping();
+    const startedJob = useAudioStore((state) => state.audioJobs[state.audioJobs.length - 1]);
+    const isStoryOrRunRunning = loading || continuousAutopilot || isAudioAutopilotRunning || areCallsStopping;
+    const audioJob = (!isStoryOrRunRunning && startedJob) || null;
+    const isStopping = areCallsStopping || Boolean(audioJob?.isStopping);
+    const isRunning = isStoryOrRunRunning || audioJob !== null;
     const isRecording = isAudioAutopilotRunning && !continuousAutopilot;
     const text = isRecording
         ? { title: 'Recording the audio', detail: loadingStep }
-        : describeRunningWork(loadingStep, work);
+        : audioJob
+          ? { title: audioJob.title, detail: audioJob.detail }
+          : describeRunningWork(loadingStep, work);
     const clock = useRef({ title: '', since: 0 });
     if (!isRunning) clock.current = { title: '', since: 0 };
     else if (clock.current.title !== text.title) clock.current = { title: text.title, since: Date.now() };
@@ -60,7 +70,7 @@ export function useRunningWork({
         if (loading || !isStepHeld.current) return;
         isStepHeld.current = false;
         resumeModelCalls();
-    }, [loading, isStopping]);
+    }, [loading, areCallsStopping]);
 
     const [wasStopped, setWasStopped] = useState(false);
     useEffect(() => {
@@ -74,11 +84,13 @@ export function useRunningWork({
         } else if (isManualStep) {
             isStepHeld.current = true;
             stopModelCalls({ hold: true });
+        } else if (audioJob) {
+            audioJob.stop();
         } else {
             toggleAudioAutopilot();
         }
-    }, [continuousAutopilot, isManualStep, toggleAutopilot, toggleAudioAutopilot]);
+    }, [continuousAutopilot, isManualStep, audioJob, toggleAutopilot, toggleAudioAutopilot]);
 
     const announcement = isStopping ? 'Stopping' : isRunning ? text.title : wasStopped ? 'Stopped' : '';
-    return { ...text, isRunning, since: clock.current.since, isStopping, stop, announcement };
+    return { ...text, isRunning, isAudioJob: audioJob !== null, since: clock.current.since, isStopping, stop, announcement };
 }

@@ -25,7 +25,7 @@ import {
     type StoryRecord
 } from '@/services/storage';
 import { useUiStore } from '@/stores';
-import { safeLocalStorageSet } from '@/utils';
+import { problemInWords, safeLocalStorageSet } from '@/utils';
 
 type ToastVariant = 'success' | 'error' | 'info' | 'warning';
 type LibraryStory = Record<string, unknown> & { id?: string; title?: string };
@@ -84,8 +84,6 @@ const defaultStores: LibraryStores = {
     audioStore,
     sceneVectorStore: { clearStory: (storyId) => clearSceneMemoryVectors(storyId) }
 };
-const errorMessage = (err: unknown): string => (err instanceof Error ? err.message : String(err));
-
 export function useStoryLibrary<TStory extends LibraryStory = LibraryStory>({
     getActiveStory,
     setStory,
@@ -167,7 +165,7 @@ export function useStoryLibrary<TStory extends LibraryStory = LibraryStory>({
             showToast(`Copied as “${cloned.title}”`, 'success');
         } catch (err) {
             console.error('Failed to duplicate story:', err);
-            showToast('The story was not copied: ' + errorMessage(err), 'error');
+            showToast('The story was not copied: ' + problemInWords(err), 'error');
         }
     };
 
@@ -214,7 +212,7 @@ export function useStoryLibrary<TStory extends LibraryStory = LibraryStory>({
                     showToast(`“${storyTitle}” deleted`, 'success');
                 } catch (err) {
                     console.error('Failed to delete story:', err);
-                    showToast('The story was not deleted: ' + errorMessage(err), 'error');
+                    showToast('The story was not deleted: ' + problemInWords(err), 'error');
                 }
             }
         });

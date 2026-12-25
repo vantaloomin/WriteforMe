@@ -42,7 +42,6 @@ export interface ResolvedLiveTtsTierInfo {
     backend: string;
     engineLabel: string;
     demotedFrom: number | null;
-    demotedFromLabel: string | null;
 }
 
 export interface PlaySceneAudioOptions {
@@ -126,10 +125,9 @@ export interface UseTtsPlaybackResult {
     isTtsBusyOrPlaying: boolean;
     isAnyAudioPlaying: boolean;
     ttsProgress: number;
-    ttsStatusMessage: string;
     ttsActiveDevice: string | null;
-    ttsError: string | HumanReadableTtsError | null;
-    setTtsError: Dispatch<SetStateAction<string | HumanReadableTtsError | null>>;
+    ttsError: HumanReadableTtsError | null;
+    setTtsError: Dispatch<SetStateAction<HumanReadableTtsError | null>>;
     setTtsCurrentTime: Dispatch<SetStateAction<number>>;
     requestChunkAudio: (
         chunkIdx: number,
@@ -230,12 +228,11 @@ export interface TtsPlaybackStateSlice {
     setIsPlayingMasterSceneMp3: Dispatch<SetStateAction<boolean>>;
     setTtsActiveDevice: Dispatch<SetStateAction<string | null>>;
     setTtsCurrentChunkIndex: Dispatch<SetStateAction<number>>;
-    setTtsError: Dispatch<SetStateAction<string | HumanReadableTtsError | null>>;
+    setTtsError: Dispatch<SetStateAction<HumanReadableTtsError | null>>;
     setTtsIsMiniPlayerVisible: Dispatch<SetStateAction<boolean>>;
     setTtsProgress: Dispatch<SetStateAction<number>>;
     setTtsQueue: Dispatch<SetStateAction<SharedTtsQueueItem[]>>;
     setTtsStatus: Dispatch<SetStateAction<string>>;
-    setTtsStatusMessage: Dispatch<SetStateAction<string>>;
     ttsAbortControllersRef: MutableRefObject<Map<number, AbortController>>;
     ttsAutoPlayNextRef: MutableRefObject<boolean>;
     ttsAwaitedChunkRef: MutableRefObject<number | null>;

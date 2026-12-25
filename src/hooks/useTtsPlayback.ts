@@ -5,7 +5,7 @@
  * buffering, automatic tier fallback, and scene-to-scene continuous playback.
  */
 
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import {
     getTtsWindow,
     type PlaySceneAudioOptions,
@@ -13,6 +13,7 @@ import {
     type UseTtsPlaybackParams,
     type UseTtsPlaybackResult
 } from './ttsPlaybackTypes';
+import { useUiStore } from '@/stores/useUiStore';
 import type { SharedTtsQueueItem } from './useVoiceManagement';
 import { useTtsPlaybackActions } from './useTtsPlaybackActions';
 import { useTtsPlaybackState } from './useTtsPlaybackState';
@@ -94,11 +95,9 @@ export function useTtsPlayback(params: UseTtsPlaybackParams): UseTtsPlaybackResu
         setTtsError,
         setTtsIsMiniPlayerVisible,
         setTtsProgress,
-        setTtsStatusMessage,
         ttsAutoPlayNextRef,
         ttsStatus,
         ttsProgress,
-        ttsStatusMessage,
         ttsActiveDevice,
         ttsError,
         setTtsCurrentTime,
@@ -119,6 +118,14 @@ export function useTtsPlayback(params: UseTtsPlaybackParams): UseTtsPlaybackResu
         isTtsBusyOrPlaying,
         isAnyAudioPlaying,
     } = state;
+
+    // The Reading Room shows it on the player, and a notice from before it is out of date by then.
+    // Anywhere else there is no player to show it on.
+    useEffect(() => {
+        if (!ttsError) return;
+        if (viewRef.current === 'reader') useUiStore.getState().dismissToast();
+        else state.showToastRef.current(ttsError.title, 'warning', { durationMs: 0 });
+    }, [ttsError, viewRef, state.showToastRef]);
 
     const actions = useTtsPlaybackActions({
         currentMasterAudioBlobUrlRef,
@@ -174,13 +181,13 @@ export function useTtsPlayback(params: UseTtsPlaybackParams): UseTtsPlaybackResu
         setTtsError,
         setTtsIsMiniPlayerVisible,
         setTtsProgress,
-        setTtsStatusMessage,
         ttsAutoPlayNextRef,
         ttsCadenceTimerRef,
         ttsCurrentChunkIndexRef,
         ttsPendingRequestsRef,
         setTtsQueueAndRef,
         setTtsStatusAndRef,
+        showToastRef: state.showToastRef,
         clearTtsWatchdog,
         changeTtsVoiceFnRef,
         speakChunkWithSpeechSynthesisFnRef,
@@ -297,7 +304,6 @@ export function useTtsPlayback(params: UseTtsPlaybackParams): UseTtsPlaybackResu
         isTtsBusyOrPlaying,
         isAnyAudioPlaying,
         ttsProgress,
-        ttsStatusMessage,
         ttsActiveDevice,
         ttsError,
         setTtsError,

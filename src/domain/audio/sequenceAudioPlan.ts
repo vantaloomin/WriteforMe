@@ -168,39 +168,6 @@ export function resolveSequenceAudioPlan(
     };
 }
 
-/** Formats missing audio slots across sequences into a concise summary string. */
-export function formatMissingAudioSlotsSummary(
-    missingSlots: AudioExportSlot[] | null | undefined,
-    seqPlans: SequenceAudioPlanResult[] | null | undefined
-): string {
-    if (!missingSlots || missingSlots.length === 0) return '';
-    const planBySeq = new Map((seqPlans || []).map((p) => [p.seqIdx, p]));
-    const grouped = new Map<number, AudioExportSlot[]>();
-    missingSlots.forEach((slot) => {
-        if (!grouped.has(slot.seqIdx)) grouped.set(slot.seqIdx, []);
-        grouped.get(slot.seqIdx)!.push(slot);
-    });
-
-    const parts: string[] = [];
-    grouped.forEach((slotsForSeq, sIdx) => {
-        const plan = planBySeq.get(sIdx);
-        const seqNum = plan ? plan.seqNum : sIdx + 1;
-        if (!plan || plan.totalScenes === 0 || slotsForSeq.length >= plan.totalScenes) {
-            parts.push(
-                plan && plan.totalScenes > 0
-                    ? `Sequence ${seqNum} (all ${plan.totalScenes} scenes)`
-                    : `Sequence ${seqNum}`
-            );
-        } else {
-            const labels = slotsForSeq.map((s) => s.label);
-            parts.push(labels.length === 1 ? `Scene ${labels[0]}` : `Scenes ${labels.join(', ')}`);
-        }
-    });
-
-    if (parts.length <= 6) return parts.join('; ');
-    return `${parts.slice(0, 6).join('; ')}, and ${parts.length - 6} more`;
-}
-
 /**
  * Builds the full-novel audio stitching plan across all sequences and scenes,
  * preventing scene duplication and distinguishing trailing gaps from structural gaps.
@@ -319,10 +286,6 @@ export function buildStoryAudioExportPlan(
         totalOutlinedScenes,
         coveredSceneCount,
         totalSeqs,
-        coveredSeqCount,
-        missingBeforeLast,
-        missingAfterLast,
-        missingBeforeSummary: formatMissingAudioSlotsSummary(missingBeforeLast, seqPlans),
-        missingAfterSummary: formatMissingAudioSlotsSummary(missingAfterLast, seqPlans)
+        coveredSeqCount
     };
 }

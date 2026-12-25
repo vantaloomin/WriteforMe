@@ -33,6 +33,7 @@ import {
     restorePointStore,
     storyStore
 } from '@/services/storage';
+import { problemInWords } from '@/utils';
 
 type ToastVariant = 'success' | 'error' | 'info' | 'warning';
 type ResetStory = RollbackStoryState & { id?: string; lore?: unknown[] };
@@ -94,7 +95,6 @@ export interface UseStoryResetResult<TStory extends ResetStory = ResetStory> {
     handleDeleteStory: () => Promise<void>;
 }
 
-const errorMessage = (err: unknown): string => (err instanceof Error ? err.message : String(err));
 const removeStorageKey = (key: string): void => {
     try {
         localStorage.removeItem(key);
@@ -234,7 +234,7 @@ export function useStoryReset<TStory extends ResetStory = ResetStory>(
                     await resetStage(stage as StoryResetStageKey, targetStoryObj);
                 } catch (err) {
                     console.error('[handleResetStoryStage] Failed:', err);
-                    showToast(`The ${cfg.what} could not be deleted: ${errorMessage(err)}`, 'error');
+                    showToast(`The ${cfg.what} could not be deleted: ${problemInWords(err)}`, 'error');
                 }
             }
         });

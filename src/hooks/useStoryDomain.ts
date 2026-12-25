@@ -25,6 +25,7 @@ import { exportSceneAudioDramaTxt, type StoryExportInput } from '@/services/expo
 import { storyStore } from '@/services/storage';
 import { useUiStore } from '@/stores';
 import type { UnifiedStoryMemory } from '@/types';
+import { problemInWords } from '@/utils';
 import type { UseReaderControllerResult } from './readerControllerTypes';
 import { useActiveStory } from './useActiveStory';
 import { useCustomNarrativeModes } from './useCustomNarrativeModes';
@@ -186,7 +187,7 @@ export function useStoryDomain(params: UseStoryDomainParams) {
                 exportSceneAudioDramaTxt(story as StoryExportInput, seq + 1, sc + 1, text.trim());
                 showToast('Script saved', 'success');
             } catch (err) {
-                showToast(`The script could not be saved: ${(err as Error).message}`, 'error');
+                showToast(`The script could not be saved: ${problemInWords(err)}`, 'error');
             }
         } else {
             const textArea = document.createElement("textarea");

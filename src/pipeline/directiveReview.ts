@@ -30,6 +30,7 @@ import {
     type ReviewIssueItem
 } from '@/domain/validation';
 import type { SceneBlueprint, Sequence, UnifiedStoryMemory } from '@/types';
+import { problemInWords } from '@/utils';
 
 export const DIRECTIVE_REVIEW_OUTPUT_FORMAT_SCHEMA = `<output_format_description>
 FORMATTING DIRECTIVE: Return your evaluation strictly as XML tags. Do not use YAML or markdown blocks.
@@ -235,7 +236,7 @@ export function parseDirectiveReview(output: string): DirectiveReviewResult {
 
 /** Constructs a standardized FAIL review payload when verification throws unexpectedly. */
 export function directiveReviewFailure(err: unknown): DirectiveReviewResult {
-    const message = err instanceof Error ? err.message : String(err);
+    const message = problemInWords(err);
     const fixSuggestion = 'Resolve the review error and verify the scene again.';
     return {
         status: 'FAIL',

@@ -41,7 +41,7 @@ The voice model and the music model do not share the graphics card. The bridge s
 it starts the other, so the first scene of an export waits for the music model to load.
 
 If the model is missing or the server refuses the request, the export goes on without music and
-a notice says why.
+its one notice says so: "Scene 1.2 is downloaded without music: …".
 
 ## Not built
 

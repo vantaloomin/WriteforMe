@@ -241,7 +241,7 @@ describe('the music model', () => {
 
         expect(await render(cue, 30)).toBeNull();
         expect(await render({ ...cue, key: 'other' }, 30)).toBeNull();
-        expect(reasons).toEqual(['The music model answered 404: model not found.']);
+        expect(reasons).toEqual(['the music model answered with an error (404): model not found']);
     });
 
     it('points at the download when the music wave will not start', async () => {

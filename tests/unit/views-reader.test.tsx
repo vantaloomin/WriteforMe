@@ -57,7 +57,7 @@ describe('views/reader', () => {
         expect(container.textContent).toContain('Harbor Fog');
         expect(container.textContent).toContain('Lantern light pooled across wet timber.');
         expect(container.textContent).toContain('Page 1 of 3');
-        expect(container.textContent).toContain('Saved Audio · 0:30 / 1:35');
+        expect(container.textContent).toContain('Saved audio · 0:30 / 1:35');
 
         // Scroll mode + open TOC drawer
         const setIsTocOpen = vi.fn();

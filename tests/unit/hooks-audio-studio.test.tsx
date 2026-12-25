@@ -191,7 +191,7 @@ describe('hooks Phase 6E-2 (useVoiceManagement, useAudioProduction)', () => {
         act(() => hook.current.handleToggleAudioAutopilot());
         const question = requestConfirm.mock.calls[0][0];
         expect(question.message).toMatch(/^2 scenes, about 1 minute of audio\./);
-        expect(question.message).toContain('Voices: System Voices');
+        expect(question.message).toContain('Voices: Device voice');
         expect(hook.current.isAudioAutopilotRunning).toBe(false);
 
         await act(async () => {
@@ -200,7 +200,7 @@ describe('hooks Phase 6E-2 (useVoiceManagement, useAudioProduction)', () => {
         });
         expect(setLoading).toHaveBeenCalledWith(true);
         expect(showToast).toHaveBeenCalledWith(
-            'Scene 1.1 got no audio: Cannot generate scene audio without an active story ID.',
+            'Scene 1.1 got no audio: no story is open',
             'warning'
         );
         expect(hook.current.isAudioAutopilotRunning).toBe(false);

@@ -9,6 +9,7 @@ import { useState } from 'react';
 import { FoldedSection } from '@/components';
 import { WORLD_PITCH_MAX_CHARS, WORLD_SIZES, type WorldSize } from '@/domain/lore';
 import type { WorldBuildRequest, WorldBuildResult } from '@/pipeline/worldBuilderPipeline';
+import { problemInWords } from '@/utils';
 
 export interface WorldBuilderPanelProps {
     buildWorld: (request: WorldBuildRequest) => Promise<WorldBuildResult>;
@@ -43,7 +44,7 @@ export function WorldBuilderPanel({ buildWorld, showToast }: WorldBuilderPanelPr
                 setProblem(result.problem);
             }
         } catch (err) {
-            setProblem(err instanceof Error ? err.message : String(err));
+            setProblem(problemInWords(err));
         } finally {
             setBusy(false);
         }

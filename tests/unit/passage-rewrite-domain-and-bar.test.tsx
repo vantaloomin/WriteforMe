@@ -142,7 +142,7 @@ describe('rewriting a passage', () => {
         expect(none.calls.length).toBe(0);
 
         const ctx = { getStory: () => ({}), callAI: vi.fn(async () => { throw new Error('API Error: 500'); }) } as unknown as PipelineRuntimeContext;
-        expect(await rewritePassage(ctx, request)).toEqual({ ok: false, problem: 'API Error: 500' });
+        expect(await rewritePassage(ctx, request)).toEqual({ ok: false, problem: 'the service has a fault of its own (500)' });
     });
 });
 

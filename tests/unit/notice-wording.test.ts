@@ -9,7 +9,7 @@ import { STORY_RESET_STAGES } from '@/domain/lifecycle';
  * `docs/TOASTS.md`. This reads every notice, question and running step in `src` and names each line
  * that breaks a rule.
  */
-const SPOKEN = new Set(['showToast', 'setLoadingStep', 'requestConfirm', 'endAutopilotRun']);
+const SPOKEN = new Set(['showToast', 'setLoadingStep', 'requestConfirm', 'endAutopilotRun', 'runAudioJob', 'reportStepFailure']);
 
 /** The parts of a question that a writer reads. */
 const QUESTION_PARTS = new Set(['title', 'message', 'confirmLabel', 'cancelLabel', 'secondaryLabel']);
@@ -60,10 +60,15 @@ function wordsIn(node: ts.Node): string[] {
     return [];
 }
 
+/** The name of what is called. `showToastRef.current(…)` is a call of `showToast`. */
 const calledName = (call: ts.CallExpression): string => {
     const called = call.expression;
     if (ts.isIdentifier(called)) return called.text;
-    return ts.isPropertyAccessExpression(called) ? called.name.text : '';
+    if (!ts.isPropertyAccessExpression(called)) return '';
+    if (called.name.text !== 'current') return called.name.text;
+    const held = called.expression;
+    const ref = ts.isIdentifier(held) ? held.text : ts.isPropertyAccessExpression(held) ? held.name.text : '';
+    return ref.replace(/Ref$/, '');
 };
 
 function brokenRules(file: string): string[] {

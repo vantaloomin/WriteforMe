@@ -47,7 +47,8 @@ or a failure with nothing to do elsewhere stays a passing toast.
 | Acts or sequences missing | `structure` |
 | Autopilot finished the story | `reader` |
 | Autopilot finished the story but polishing failed | `editorial` |
-| Autopilot has no key, or the key or account was refused | `settings` |
+| A key, an account or a model was refused: for a step, for Autopilot, or for a call that a step goes on without | `settings` |
+| Autopilot has no key | `settings` |
 | A scene may give away a secret early | `logs` |
 | No written scene yet (editorial harness, illustration) | `writer` |
 | KoboldCPP not reachable when Autopilot starts | `settings` |
@@ -61,6 +62,10 @@ A toast is read while the author is doing something else, so it is one line in t
 
 - Say what became of the work, not what the code did: "The story was not copied: the disk is full",
   not "Failed to duplicate story". "Scene 1.2 is written", not "Prose generated successfully!".
+- When a call to a service failed, the reason comes from `problemInWords(error)`: "OpenRouter
+  refused the key", "KoboldCPP is not running". It reads as the end of a sentence. The error itself
+  is not reworded where it is thrown: retries go by its text, and the Author's Log keeps it as it
+  came. For a voice use `recordingProblem(error, backend)`.
 - Name things as the screens do: scene, text, beat, cast, world, check. No names from the code
   (tier, gate, agent, prompt, patch), no ids, no file formats the author did not choose.
 - No exclamation mark, no "please". One sentence has no full stop. Names go in “curly quotes”.

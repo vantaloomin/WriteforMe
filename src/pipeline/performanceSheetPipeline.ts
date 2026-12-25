@@ -23,13 +23,12 @@ import {
 import { SAFEGUARD_PROMPTS } from '@/prompts';
 import { isModelStop } from '@/services/llm';
 import { storyStore } from '@/services/storage';
-import { escapeXml } from '@/utils';
+import { escapeXml, problemInWords } from '@/utils';
 import {
     asArray,
     asOptionalRecord,
     asRecord,
     asString,
-    extractErrorMessage,
     type PipelineRuntimeContext,
     type PipelineStory
 } from './context';
@@ -165,7 +164,7 @@ export async function handleTagScenePerformance(
         );
     } catch (err) {
         if (!isModelStop(err)) {
-            ctx.showToast(`The lines were not cast: ${extractErrorMessage(err)}`, 'error');
+            ctx.showToast(`The lines were not cast: ${problemInWords(err)}`, 'error');
         }
     } finally {
         ctx.setIsDirectingVoices?.(false);

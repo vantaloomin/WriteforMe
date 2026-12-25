@@ -34,6 +34,13 @@ the arrows turn pages as before. Each button's tooltip names its key while it ap
 the bar. The mapping is `readerAudioActionForKey`; `src/hooks/useReaderAudioHotkeys.ts`
 listens for it.
 
+## When a voice does not work
+
+The card on the player says which voice did not answer and offers what helps: another voice, the
+next line, or another try. `getHumanReadableTtsError` in `src/domain/audio/ttsErrorMessages.ts`
+makes its words. When the chosen voices are not there at all, others read and one notice says so
+(`otherVoicesNotice`). The names of the voices are `shortLabel` in `src/config/audioVoices.ts`.
+
 ## Speed
 
 The speed button steps through `TTS_SPEED_STEPS`: 1, 1.1, 1.25, 1.5, 0.8.

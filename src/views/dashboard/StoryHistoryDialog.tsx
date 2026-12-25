@@ -11,6 +11,7 @@ import { ReaderDialog } from '@/components/common/ReaderDialog';
 import { StudioConfirmModal } from '@/components/modals/StudioConfirmModal';
 import { restorePointAge, type RestorePointMeta } from '@/domain/story';
 import { restorePointStore, storyStore } from '@/services/storage';
+import { problemInWords } from '@/utils';
 import type { DashboardStory } from './dashboardTypes';
 
 export interface StoryHistoryProps {
@@ -92,7 +93,7 @@ export function StoryHistoryDialog({
             showToast(`Restored the version from ${restorePointAge(point.timestamp, Date.now())}`, 'success');
             onClose();
         } catch (err) {
-            showToast(`The version was not restored: ${err instanceof Error ? err.message : String(err)}`, 'error');
+            showToast(`The version was not restored: ${problemInWords(err)}`, 'error');
         } finally {
             setConfirmId(null);
             setBusy(false);

@@ -52,7 +52,7 @@ describe('applying a plan', () => {
         );
         await run();
         expect(statuses()).toEqual(['applied', 'failed']);
-        expect(actionsNow()[1].result).toMatchObject({ message: expect.stringContaining('The model is busy') });
+        expect(actionsNow()[1].result).toMatchObject({ message: expect.stringContaining('the model is busy') });
 
         isDown = false;
         await run();

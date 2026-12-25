@@ -7,6 +7,7 @@ import { Cpu, Radio, RefreshCw, ShieldCheck, Trash2 } from '@/components';
 import { DEFAULT_SERVICE_URLS, type AudioDramaSettings } from '@/config';
 import { fetchWithTimeout } from '@/services/http';
 import { studioCacheStore } from '@/services/storage';
+import { problemInWords } from '@/utils';
 import type { SettingsAudioDramaTabProps } from './settingsTypes';
 
 type SettingsAudioDramaAudioCppPanelProps = Pick<
@@ -51,8 +52,7 @@ export function SettingsAudioDramaAudioCppPanel({
                 );
             }
         } catch (err: unknown) {
-            const msg = err instanceof Error ? err.message : String(err);
-            showToast(`The connection could not be tested: ${msg}`, 'error');
+            showToast(`The connection could not be tested: ${problemInWords(err)}`, 'error');
         }
     };
 
@@ -65,8 +65,7 @@ export function SettingsAudioDramaAudioCppPanel({
                 showToast('There is no stored audio', 'warning');
             }
         } catch (cErr: unknown) {
-            const msg = cErr instanceof Error ? cErr.message : String(cErr);
-            showToast(`The stored audio could not be deleted: ${msg}`, 'error');
+            showToast(`The stored audio could not be deleted: ${problemInWords(cErr)}`, 'error');
         }
     };
 

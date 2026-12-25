@@ -444,6 +444,6 @@ export async function checkKoboldCPPStatus(
         const modelName = data?.data?.[0]?.id || 'KoboldCPP Loaded Model';
         return { online: true, model: modelName, error: null };
     } catch {
-        return { online: false, model: null, error: 'Connection Refused / Server Offline' };
+        return { online: false, model: null, error: 'KoboldCPP is not running' };
     }
 }
