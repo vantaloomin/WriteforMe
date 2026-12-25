@@ -1,9 +1,10 @@
 /**
  * @module domain/audio/recordingMoves
  * Recordings are stored by the place of their scene. When scenes are added, moved, deleted or
- * brought back, each recording is found by its text and goes to where that scene is now.
+ * brought back, each recording goes to where its scene is now.
  */
 
+import { placeOfScene, type KnownScene, type SceneEditableStory } from '@/domain/story';
 import { sceneAudioText } from './performanceSheet';
 import { computeSceneProseHash } from './sequenceAudioPlan';
 import type { SceneRecording } from './sceneRecordings';
@@ -14,38 +15,57 @@ export interface RecordingMove {
     to: string;
 }
 
+/** Recordings of scenes that are gone wait from here on, where no scene ever stands. */
+const WAITING_FROM = 1000;
+export const isWaitingRecording = (place: string): boolean => Number(place.split('-')[1]) >= WAITING_FROM;
+
 /**
- * Where recordings have to go. No recording is lost: one that has to make room and has no scene of
- * its own takes the place of the one that came. Empty when all are where they belong.
+ * Where recordings have to go. A recording is known by the text it was made from, and one whose
+ * scene was written again since by the scene it was at (`scenes`, by place). No recording is lost:
+ * one without a scene waits, and goes back when an undo or History brings the scene back.
  */
 export function recordingMoves(
     story: AudioStoryLike | null | undefined,
-    recordings: Record<string, SceneRecording>
+    recordings: Record<string, SceneRecording>,
+    scenes: Record<string, KnownScene | undefined> = {}
 ): RecordingMove[] {
     const places = Object.keys(recordings);
-    if (places.length === 0) return [];
+    if (!story || places.length === 0) return [];
     const wanted = new Map<string, string>();
-    Object.keys(story?.prose || {}).forEach((place) => {
+    Object.keys(story.prose || {}).forEach((place) => {
         const [sequence, scene] = place.split('-').map(Number);
         const text = sceneAudioText(story, sequence, scene).trim();
         if (text) wanted.set(place, computeSceneProseHash(text));
     });
-    const isHome = (place: string) => recordings[place]?.textHash === wanted.get(place);
-    // Without its voices a recording is dated by when it was stored, which moving it would change.
-    const astray = places.filter((place) => recordings[place].voiceSigHash && !isHome(place));
 
-    const moves: RecordingMove[] = [];
-    const takenFrom = new Set<string>();
-    wanted.forEach((hash, to) => {
-        if (isHome(to)) return;
-        const from = astray.find((place) => !takenFrom.has(place) && recordings[place].textHash === hash);
-        if (!from) return;
-        takenFrom.add(from);
-        moves.push({ from, to });
+    const goesTo = new Map<string, string>();
+    const taken = new Set<string>();
+    const settle = (from: string, to: string): void => {
+        goesTo.set(from, to);
+        taken.add(to);
+    };
+    places.forEach((place) => {
+        const { textHash } = recordings[place];
+        if (textHash && textHash === wanted.get(place)) settle(place, place);
     });
-    const filled = new Set(moves.map(({ to }) => to));
-    const freed = [...takenFrom].filter((place) => !filled.has(place));
-    const pushedOut = places.filter((place) => filled.has(place) && !takenFrom.has(place));
-    pushedOut.forEach((from, i) => moves.push({ from, to: freed[i] }));
-    return moves;
+    wanted.forEach((hash, to) => {
+        if (taken.has(to)) return;
+        const from = places.find((place) => !goesTo.has(place) && recordings[place].textHash === hash);
+        if (from) settle(from, to);
+    });
+
+    const old = places.filter((place) => !goesTo.has(place));
+    old.forEach((from) => {
+        const scene = scenes[from];
+        const to = scene ? placeOfScene(story as SceneEditableStory, scene) : from;
+        if (to && !taken.has(to)) settle(from, to);
+        else if (isWaitingRecording(from)) settle(from, from);
+    });
+    old.filter((from) => !goesTo.has(from)).forEach((from) => {
+        const sequence = from.split('-')[0];
+        let at = WAITING_FROM;
+        while (taken.has(`${sequence}-${at}`) || recordings[`${sequence}-${at}`]) at += 1;
+        settle(from, `${sequence}-${at}`);
+    });
+    return [...goesTo].filter(([from, to]) => from !== to).map(([from, to]) => ({ from, to }));
 }

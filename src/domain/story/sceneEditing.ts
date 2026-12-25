@@ -164,7 +164,8 @@ export function insertSceneAt<T extends SceneEditableStory>(
             ...story,
             scenes: { ...(story.scenes || {}), [sequenceKey]: reindexed },
             beats: nextBeats,
-            prose: nextProse
+            prose: nextProse,
+            ...(story.performance_sheets !== undefined && { performance_sheets: nextSheets })
         },
         insertIdx,
         title
@@ -179,7 +180,7 @@ export interface MoveSceneResult<T> {
     toIdx: number;
 }
 
-/** Swaps a scene with its neighbour (`direction` -1 up, +1 down), carrying its beats and prose along. */
+/** Swaps a scene with its neighbour (`direction` -1 up, +1 down), carrying its beats, prose and speakers along. */
 export function moveSceneBy<T extends SceneEditableStory>(
     story: T,
     sequenceIndex: number,
@@ -234,7 +235,10 @@ export function moveSceneBy<T extends SceneEditableStory>(
             ...story,
             scenes: { ...(story.scenes || {}), [sequenceKey]: reindexed },
             beats: swapMapKeys(story.beats),
-            prose: swapMapKeys(story.prose)
+            prose: swapMapKeys(story.prose),
+            ...(story.performance_sheets !== undefined && {
+                performance_sheets: swapMapKeys(story.performance_sheets as Record<string, unknown>)
+            })
         },
         moved: true,
         title,

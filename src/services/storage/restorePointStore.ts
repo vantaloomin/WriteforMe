@@ -13,7 +13,7 @@ import {
     type RestorePointKind,
     type RestorePointMeta
 } from '@/domain/story';
-import { safeJsonStringify } from '@/utils';
+import { hashText, safeJsonStringify } from '@/utils';
 import { ResilientIdbStore, isQuotaExceededIdbError } from './idbBase';
 
 const RESTORE_DB = IDB_DATABASES.restore;
@@ -21,7 +21,7 @@ const META_STORE = RESTORE_DB.stores.meta;
 const DATA_STORE = RESTORE_DB.stores.data;
 const BOTH = [META_STORE, DATA_STORE];
 
-/** A second `before` point with the same label inside this window replaces nothing: it is skipped. */
+/** The same story under the same label is not kept twice inside this window. */
 const SAME_LABEL_WINDOW_MS = 60 * 1000;
 
 interface RestoreDataRecord {
@@ -128,6 +128,7 @@ export class RestorePointStore extends ResilientIdbStore {
             // An untouched template is not worth a restore point.
             if (metrics.score === 0) return null;
 
+            const print = hashText(json);
             const existing = await this.list(storyId);
             const newest = existing[0];
             if (
@@ -135,9 +136,10 @@ export class RestorePointStore extends ResilientIdbStore {
                 newest &&
                 newest.kind === 'before' &&
                 newest.label === label &&
+                newest.print === print &&
                 now - newest.timestamp < SAME_LABEL_WINDOW_MS
             ) {
-                return null;
+                return newest;
             }
 
             const meta: RestorePointMeta = {
@@ -147,7 +149,8 @@ export class RestorePointStore extends ResilientIdbStore {
                 label,
                 timestamp: now,
                 words: metrics.totalWords,
-                scenes: metrics.draftedScenes
+                scenes: metrics.draftedScenes,
+                print
             };
             try {
                 await this._write(meta, data);

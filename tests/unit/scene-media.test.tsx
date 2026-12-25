@@ -5,6 +5,10 @@ import { computeSceneProseHash, recordingMoves } from '@/domain/audio';
 import {
     insertSceneAt,
     removeSceneAt,
+    moveBoardScene,
+    moveSceneBy,
+    placeOfScene,
+    sceneAsItIs,
     scenePictureKey,
     withPicturesOnScenes,
     withScenePicture
@@ -54,6 +58,27 @@ const recorded = () => ({
     '0-2': recording('Text c.')
 });
 
+describe('a scene that changes place', () => {
+    it('takes along who speaks in it', () => {
+        const cast = { ...story(), sequences: [{ number: 1 }, { number: 2 }], performance_sheets: { '0-0': 'sheet a' } };
+        const sheets = (one: object) => (one as { performance_sheets: unknown }).performance_sheets;
+        expect(sheets(moveSceneBy(cast as never, 0, 0, 1).story)).toEqual({ '0-1': 'sheet a' });
+        expect(sheets(insertSceneAt(cast as never, 0, 0).story)).toEqual({ '0-1': 'sheet a' });
+        const from = { seqIdx: 0, sceneIdx: 0 };
+        const moved = moveBoardScene(cast as never, 'thread', from, { seqIdx: 1, laneId: '' });
+        expect(sheets(moved.story)).toEqual({ '1-0': 'sheet a' });
+    });
+
+    it('is found by its plan, by its text when the plan was changed, and not when it is gone', () => {
+        const a = sceneAsItIs(story(), '0-0');
+        const later = insertSceneAt(story(), 0, 0).story;
+        expect(placeOfScene(later, a)).toBe('0-1');
+        const replanned = { ...later, scenes: { '0': later.scenes!['0'].map((one) => ({ ...one, title: 'New' })) } };
+        expect(placeOfScene(replanned as never, a)).toBe('0-1');
+        expect(placeOfScene(removeSceneAt(story(), 0, 0), a)).toBeNull();
+    });
+});
+
 describe('recordings', () => {
     it('stay when each is at its scene', () => {
         expect(recordingMoves(story(), recorded())).toEqual([]);
@@ -61,21 +86,34 @@ describe('recordings', () => {
         expect(recordingMoves(null, recorded())).toEqual([]);
     });
 
-    it('move up behind a deleted scene, and come back with it', () => {
+    it('move up behind a deleted scene, whose own waits until it is back', () => {
         const without = removeSceneAt(story(), 0, 0);
         const moves = recordingMoves(without, recorded());
         expect(moves).toEqual([
             { from: '0-1', to: '0-0' },
             { from: '0-2', to: '0-1' },
-            { from: '0-0', to: '0-2' }
+            { from: '0-0', to: '0-1000' }
         ]);
         const before = recorded() as Record<string, ReturnType<typeof recording>>;
         const after = Object.fromEntries(moves.map(({ from, to }) => [to, before[from]]));
+        expect(recordingMoves(without, after)).toEqual([]);
         expect(recordingMoves(story(), after)).toHaveLength(3);
     });
 
-    it('without their voices stay, because moving would date them anew', () => {
-        expect(recordingMoves(removeSceneAt(story(), 0, 0), { '0-1': recording('Text b.', '') })).toEqual([]);
+    it('never pass for the scene that moved up, and are known by their scene when its text is newer', () => {
+        const known = Object.fromEntries(['0-0', '0-1', '0-2'].map((at) => [at, sceneAsItIs(story(), at)]));
+        const without = removeSceneAt(story(), 0, 0);
+        expect(recordingMoves(without, { '0-0': recording('Text a.') }, known)).toEqual([
+            { from: '0-0', to: '0-1000' }
+        ]);
+        expect(recordingMoves(without, { '0-2': recording('An older c.') }, known)).toEqual([
+            { from: '0-2', to: '0-1' }
+        ]);
+        const edited = { ...story(), prose: { ...story().prose, '0-0': { final: 'Text a, written again.' } } };
+        expect(recordingMoves(edited, { '0-0': recording('Text a.') }, known)).toEqual([]);
+        expect(recordingMoves(story(), { '0-1000': recording('An older a.') }, { '0-1000': known['0-0'] })).toEqual([
+            { from: '0-1000', to: '0-0' }
+        ]);
     });
 
     const store = () => {
@@ -94,14 +132,14 @@ describe('recordings', () => {
         };
     };
 
-    it('are all read before one is written', async () => {
+    it('change places without one being lost', async () => {
         const one = store();
         await moveRecordings(one as never, 's1', [
             { from: '0-0', to: '0-1' },
             { from: '0-1', to: '0-0' }
         ]);
         expect([...one.kept.values()].map(({ blob }) => blob)).toEqual(['b', 'a', 'c']);
-        expect(one.deleteSceneAudio).not.toHaveBeenCalled();
+        expect(one.kept.size).toBe(3);
         await moveRecordings(one as never, 's1', [{ from: '0-2', to: '1-0' }]);
         expect(one.kept.has('0:2')).toBe(false);
         expect(one.kept.get('1:0')?.blob).toBe('c');
@@ -129,6 +167,7 @@ describe('recordings', () => {
         // The list was not read again here: the same move is not made twice.
         await act(async () => root.render(<Probe isBusy={false} />));
         expect(one.saveSceneAudio).toHaveBeenCalledTimes(3);
+        expect(one.kept.get('0:1000')?.blob).toBe('a');
         act(() => root.unmount());
     });
 });

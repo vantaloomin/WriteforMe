@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { DirectiveActionItem, DirectivePlan } from '@/domain/story';
 import { executeDirectivePlan, revertDirectivePlan, runDirectivePlanner, type CallAiFn, type PipelineStory } from '@/pipeline';
 import { ModelStopError } from '@/services/llm';
+import { restorePointStore } from '@/services/storage';
 import { makeDirectiveTestContext } from './helpers/pipelineDirectiveFixtures';
 
 const story = (): PipelineStory => ({
@@ -172,6 +173,28 @@ describe('putting a plan back', () => {
         harness.ctx.requestConfirm = async () => true;
         await revertDirectivePlan(harness.ctx, harness.getUndoSnapshot());
         expect(harness.getStorySnapshot()).toMatchObject({ title: 'Old title', prose: story().prose });
+    });
+
+    it('asks when the work was done between two runs, or is a note, and reverts nothing it cannot keep', async () => {
+        const { harness, run } = setup([
+            step('MODIFY_STORY_METADATA', { title: 'New title' }),
+            step('DELETE_THREAD', { thread_id: 'T9' })
+        ]);
+        const requestConfirm = vi.fn(async () => false);
+        harness.ctx.requestConfirm = requestConfirm;
+        await run();
+        harness.ctx.setStory((prev) => ({ ...prev, author_note: 'Mine.' }));
+        await revertDirectivePlan(harness.ctx, harness.getUndoSnapshot());
+        await run();
+        await revertDirectivePlan(harness.ctx, harness.getUndoSnapshot());
+        expect(requestConfirm).toHaveBeenCalledTimes(2);
+
+        harness.ctx.requestConfirm = async () => true;
+        const add = vi.spyOn(restorePointStore, 'add').mockResolvedValue(null);
+        await revertDirectivePlan(harness.ctx, harness.getUndoSnapshot());
+        add.mockRestore();
+        expect(harness.getStorySnapshot()).toMatchObject({ title: 'New title', author_note: 'Mine.' });
+        expect(harness.toasts.at(-1)?.message).toContain('Nothing was reverted');
     });
 
     it('never writes one story into another', async () => {

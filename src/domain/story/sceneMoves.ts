@@ -37,6 +37,36 @@ export function locateScene(
     return found >= 0 ? found : sceneIdx;
 }
 
+/** A scene as it was at some moment: its plan, and its text when it had one. */
+export interface KnownScene {
+    scene: unknown;
+    text: string;
+    /** Where it stood ("2-0"). */
+    place: string;
+}
+
+export function sceneAsItIs(story: SceneEditableStory | null | undefined, place: string): KnownScene {
+    const [sequence, at] = place.split('-').map(Number);
+    return { scene: story?.scenes?.[sequence]?.[at], text: proseEntryText(story?.prose?.[place]), place };
+}
+
+/**
+ * Where a scene is now, in any sequence, or null when it is gone. It is known by its plan, and by
+ * its text when the plan was changed.
+ */
+export function placeOfScene(story: SceneEditableStory, known: KnownScene): string | null {
+    if (!known.scene) return null;
+    const scenes = story.scenes || {};
+    const now = sceneAsItIs(story, known.place).scene;
+    if (now === known.scene) return known.place;
+    const places = Object.keys(scenes).flatMap((sequence) => scenes[sequence].map((_, i) => `${sequence}-${i}`));
+    places.sort((a, b) => Number(b === known.place) - Number(a === known.place));
+    const wanted = sceneContent(known.scene);
+    const samePlan = places.find((place) => sceneContent(sceneAsItIs(story, place).scene) === wanted);
+    if (samePlan || !known.text) return samePlan ?? null;
+    return places.find((place) => sceneAsItIs(story, place).text === known.text) ?? null;
+}
+
 /**
  * Says of a scene that was just moved that its text was written for another place. A scene that is
  * back where it was written loses the mark; plan edits it was marked for stay.

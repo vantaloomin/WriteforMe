@@ -6,12 +6,14 @@
  * confirmation dialogs, toasts and persistence.
  */
 
-import type { Dispatch, SetStateAction } from 'react';
+import { useRef, type Dispatch, type SetStateAction } from 'react';
 import {
     applySceneBlueprintUpdate,
     dismissStaleProse,
     insertSceneAt,
     markProseMoved,
+    placeOfScene,
+    sceneAsItIs,
     undoSceneMove,
     moveSceneBy,
     removeSceneAt,
@@ -33,6 +35,8 @@ import {
     type RestorePointStore
 } from '@/services/storage';
 
+import type { SceneBlueprint } from '@/types';
+
 export type EditorStory = SceneEditableStory & { id?: string; slop_allowlist?: unknown };
 
 type ToastVariant = 'success' | 'error' | 'info' | 'warning';
@@ -49,7 +53,7 @@ export interface UseStoryEditorsParams<TStory extends EditorStory = EditorStory>
     showToast: (
         message: string,
         variant?: ToastVariant,
-        options?: { actionLabel?: string; onAction?: () => void }
+        options?: { actionLabel?: string; onAction?: () => void; goTo?: string; durationMs?: number }
     ) => void;
     requestConfirm: (options: {
         title: string;
@@ -95,6 +99,8 @@ export function useStoryEditors<TStory extends EditorStory = EditorStory>({
     restorePointStoreInstance
 }: UseStoryEditorsParams<TStory>): UseStoryEditorsResult<TStory> {
     const points = restorePointStoreInstance || defaultRestorePointStore;
+    const current = useRef(story);
+    current.current = story;
     const store = storyStoreInstance || (defaultStoryStore as unknown as NonNullable<typeof storyStoreInstance>);
 
     const fallbackSequence = (): number => (selectedSequence !== null ? selectedSequence : 0);
@@ -109,20 +115,20 @@ export function useStoryEditors<TStory extends EditorStory = EditorStory>({
         }
     };
 
-    /** Takes back a scene that was moved or deleted, unless the scenes were changed since. */
-    const undoSceneChange = (before: TStory, after: TStory, failureLabel: string): boolean => {
+    /** Takes back a scene that was moved or deleted, unless the scenes were changed since. `goTo` is where the version before is kept. */
+    const undoSceneChange = (before: TStory, after: TStory, failureLabel: string, goTo?: string): boolean => {
         let undone: TStory | null = null;
         setStory((prev) => (undone = undoSceneMove(prev, before, after)) ?? prev);
         if (undone) persist(undone, failureLabel);
+        else if (goTo) showToast('The story has changed since. The scene is still in History', 'warning', { goTo });
         else showToast('The story has changed since', 'warning');
         return Boolean(undone);
     };
 
     const handleDeleteScene: UseStoryEditorsResult<TStory>['handleDeleteScene'] = (seqIdx, sceneIdx) => {
-        const sIdx = resolveSequence(seqIdx);
-        const scene = (story.scenes?.[`${sIdx}`] || [])[sceneIdx];
-        if (!scene) return;
-        const label = scene.title || `Scene ${sceneIdx + 1}`;
+        const known = sceneAsItIs(story, `${resolveSequence(seqIdx)}-${sceneIdx}`);
+        if (!known.scene) return;
+        const label = (known.scene as SceneBlueprint).title || `Scene ${sceneIdx + 1}`;
 
         requestConfirm({
             title: `Delete “${label}”?`,
@@ -130,9 +136,13 @@ export function useStoryEditors<TStory extends EditorStory = EditorStory>({
             confirmLabel: 'Delete',
             danger: true,
             onConfirm: async () => {
-                await points
-                    .add(String(story.id || ''), story as Record<string, unknown>, 'before', `Before deleting “${label}”`)
-                    .catch((err: unknown) => console.warn('[RestorePoints] Skipped a restore point:', err));
+                const kept = await points
+                    .add(String(story.id || ''), current.current as Record<string, unknown>, 'before', `Before deleting “${label}”`)
+                    .catch(() => null);
+                // Autopilot can have put scenes before it while the question was open.
+                const place = placeOfScene(current.current, known);
+                if (!place) return;
+                const [sIdx, sceneIdx] = place.split('-').map(Number);
                 let before: TStory | null = null;
                 const without = setStory((prev) => {
                     before = prev;
@@ -149,9 +159,19 @@ export function useStoryEditors<TStory extends EditorStory = EditorStory>({
                     shiftMemoryCoordsAfterSceneDelete(cloned as never, sIdx, sceneIdx);
                     return cloned;
                 });
-                showToast(`“${label}” deleted`, 'info', {
+                const undo = (): void => {
+                    const isBack = undoSceneChange(
+                        before as unknown as TStory,
+                        without,
+                        'Failed bringing a scene back:',
+                        kept ? 'dashboard' : undefined
+                    );
+                    if (isBack) showToast(`“${label}” is back`, 'success');
+                };
+                showToast(kept ? `“${label}” deleted` : `“${label}” deleted. History had no room to keep it`, 'info', {
                     actionLabel: 'Undo',
-                    onAction: () => undoSceneChange(before as unknown as TStory, without, 'Failed bringing a scene back:')
+                    onAction: undo,
+                    ...(kept ? {} : { durationMs: 0 })
                 });
             }
         });
