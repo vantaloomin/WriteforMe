@@ -68,3 +68,4 @@ export * from './useSceneToShow';
 export * from './useKeepsPlace';
 export * from './useRunningWork';
 export * from './useStoryProgress';
+export * from './useKokoroCast';

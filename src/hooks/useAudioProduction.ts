@@ -19,6 +19,7 @@ import type {
     UseAudioProductionParams,
     UseAudioProductionResult
 } from './audioProductionTypes';
+import { useKokoroCast } from './useKokoroCast';
 import { useRecordingsFollowScenes } from './useRecordingsFollowScenes';
 import { useSceneAudioActions } from './sceneAudioActions';
 import { useSceneAudioGeneration } from './sceneAudioGeneration';
@@ -74,6 +75,8 @@ export function useAudioProduction(params: UseAudioProductionParams): UseAudioPr
         Record<string, SequenceAudioMeta>
     >({});
 
+    const [listedStoryId, setListedStoryId] = useState('');
+
     const [isAudioAutopilotRunning, setIsAudioAutopilotRunning] = useState(false);
     const [isAudioAutopilotQueued, setIsAudioAutopilotQueued] = useState(false);
     const isAudioAutopilotRunningRef = useRef(false);
@@ -106,6 +109,7 @@ export function useAudioProduction(params: UseAudioProductionParams): UseAudioPr
                 });
                 availableSceneAudioMapRef.current = map;
                 setAvailableSceneAudioMap(map);
+                setListedStoryId(resolvedTargetId);
 
                 if (typeof activeAudioStore.listStorySequenceAudioMeta === 'function') {
                     const seqMetaList =
@@ -137,6 +141,13 @@ export function useAudioProduction(params: UseAudioProductionParams): UseAudioPr
             setAvailableSequenceAudioMap({});
         }
     }, [storyId, availableSceneAudioMapRef]);
+
+    useKokoroCast({
+        story,
+        setStory,
+        listedStoryId,
+        hasRecordings: Object.keys(availableSceneAudioMap).length > 0
+    });
 
     useRecordingsFollowScenes({
         story,

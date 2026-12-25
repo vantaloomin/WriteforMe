@@ -12,6 +12,7 @@ export * from './voiceReferenceText';
 export * from './voiceSession';
 export * from './voiceDescription';
 export * from './voiceIdentity';
+export * from './kokoroVoices';
 export * from './ttsErrorMessages';
 export * from './sequenceAudioPlan';
 export * from './missingAudioQuestion';

@@ -36,6 +36,17 @@ the cast (`voiceProfilePools.ts`), so people can be told apart and each keeps th
 The words are in `voicePersonWords.ts`. A new manner is one entry in `MANNERS`: its words, its pace
 and how it is said.
 
+## Kokoro's voices
+
+Kokoro has ready-made voices, so a character gets one of those (`src/domain/audio/kokoroVoices.ts`): the
+right sex and accent, the best answer to the description, and nobody else's in the cast while there are
+others. George is the narrator's. Each entry in `READERS` has the words it suits, the best recordings first.
+
+`useKokoroCast` writes it to the character as `kokoro_voice` once the recordings of the story are listed,
+and it stays when others join or leave. It is picked again when the author changes the description, or when
+sex or accent no longer fit. A story recorded before voices were kept stays with the voices it was
+recorded with.
+
 ## When the profile and the voice disagree
 
 A stored voice does not change by itself, because recorded scenes have it. When it says another

@@ -142,7 +142,9 @@ export function useVoiceProfileEditors({
                         if (idx === -1) return null;
                         newCast[idx] = {
                             ...newCast[idx],
-                            vocal_cadence: cleaned
+                            vocal_cadence: cleaned,
+                            // `useKokoroCast` picks one that fits the new words.
+                            kokoro_voice: undefined
                         };
                         // Taken as it was offered, it is still the app's, and a later profile can offer another.
                         if (cleaned === suggestion) return { ...prev, cast: newCast };

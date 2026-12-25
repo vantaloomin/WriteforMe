@@ -14,6 +14,8 @@ export interface VoiceCastMember extends Partial<CastMember> {
     archetype?: string;
     voice?: unknown;
     reference_text?: string;
+    /** The Kokoro voice they keep (`kokoroVoices.ts`). */
+    kokoro_voice?: string;
     way_of_living?: string;
     why_it_makes_sense?: string;
     what_it_costs_them?: string;
