@@ -1,11 +1,6 @@
-import { act } from 'react';
-import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { DEFAULT_IMAGE_MODELS, OPENAI_IMAGE_MODELS } from '@/config';
+import { DEFAULT_IMAGE_MODELS } from '@/config';
 import { generateImage, openAiImageSize } from '@/services/images';
-import { OpenAiImageModel } from '@/views/settings/OpenAiImageModel';
-
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 function stubFetch(response: () => Response) {
     const fetchMock = vi.fn<(input: RequestInfo | URL, init?: RequestInit) => Promise<Response>>(
@@ -79,49 +74,5 @@ describe('OpenAI image provider', () => {
         await expect(
             generateImage('Cover', '1:1', { provider: 'openai', apiKey: 'sk-test' })
         ).rejects.toThrow('No image returned from OpenAI');
-    });
-});
-
-describe('OpenAiImageModel', () => {
-    let root: Root | null = null;
-    let host: HTMLDivElement | null = null;
-
-    function mount(imageModel: string, setImageModel = vi.fn()) {
-        host = document.createElement('div');
-        document.body.appendChild(host);
-        root = createRoot(host);
-        act(() => root!.render(<OpenAiImageModel imageModel={imageModel} setImageModel={setImageModel} />));
-        return { host, setImageModel };
-    }
-
-    afterEach(() => {
-        act(() => root?.unmount());
-        host?.remove();
-        root = null;
-        host = null;
-    });
-
-    it('lists the known models and has the default among them', () => {
-        const { host } = mount(DEFAULT_IMAGE_MODELS.openai);
-        const select = host.querySelector('select')!;
-        expect(select.value).toBe(DEFAULT_IMAGE_MODELS.openai);
-        expect(select.options.length).toBe(OPENAI_IMAGE_MODELS.length + 1);
-        expect(host.querySelector('input')).toBeNull();
-    });
-
-    it('opens a text field for a custom model id', () => {
-        const { host, setImageModel } = mount(DEFAULT_IMAGE_MODELS.openai);
-        const select = host.querySelector('select')!;
-        act(() => {
-            select.value = '__custom__';
-            select.dispatchEvent(new Event('change', { bubbles: true }));
-        });
-        expect(setImageModel).toHaveBeenCalledWith('');
-    });
-
-    it('shows a hand-typed id in the text field', () => {
-        const { host } = mount('gpt-image-9');
-        expect(host.querySelector('select')!.value).toBe('__custom__');
-        expect(host.querySelector('input')!.value).toBe('gpt-image-9');
     });
 });

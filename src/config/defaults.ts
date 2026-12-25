@@ -49,11 +49,12 @@ export const DEFAULT_COMFY_CONFIG = {
     timeoutSec: 600
 } as const;
 
+/** "Medium" in `thinkingLevels`. "Long" made the first run of a new author slow and costly. */
 export const DEFAULT_THINKING_BUDGETS = {
-    storyArc: 16384,
-    act: 16384,
-    scene: 16384,
-    writing: 16384
+    storyArc: 4096,
+    act: 4096,
+    scene: 4096,
+    writing: 4096
 } as const;
 
 export const DEFAULT_TOKEN_LIMITS = {

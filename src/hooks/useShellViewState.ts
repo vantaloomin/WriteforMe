@@ -30,36 +30,6 @@ export function useNarrativeLensesToggle(): [boolean, Setter<boolean>] {
     return [enabled, setEnabled];
 }
 
-export interface SettingsDisclosureParams {
-    reviewModel?: unknown;
-    proseModel?: unknown;
-    reviewProvider?: unknown;
-    proseProvider?: unknown;
-}
-
-export interface UseSettingsDisclosuresResult {
-    showAdvancedModelRouting: boolean;
-    setShowAdvancedModelRouting: Setter<boolean>;
-    showOtherApiKeys: boolean;
-    setShowOtherApiKeys: Setter<boolean>;
-}
-
-/** True when any per-role model or provider override is set, so its section should start open. */
-export function hasModelRoutingOverrides(params: SettingsDisclosureParams): boolean {
-    return [params.reviewModel, params.proseModel, params.reviewProvider, params.proseProvider].some(
-        (value) => typeof value === 'string' && value.length > 0
-    );
-}
-
-/** Which collapsible Settings sections are open. Decided once, from the settings at first render. */
-export function useSettingsDisclosures(params: SettingsDisclosureParams): UseSettingsDisclosuresResult {
-    const [showAdvancedModelRouting, setShowAdvancedModelRouting] = useState(() =>
-        hasModelRoutingOverrides(params)
-    );
-    const [showOtherApiKeys, setShowOtherApiKeys] = useState(false);
-    return { showAdvancedModelRouting, setShowAdvancedModelRouting, showOtherApiKeys, setShowOtherApiKeys };
-}
-
 export interface UseAudioFollowStateResult {
     /** Whether the reader keeps scrolling to the line being spoken. */
     isFollowingAudio: boolean;

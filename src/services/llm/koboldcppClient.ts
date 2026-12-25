@@ -245,7 +245,7 @@ export async function callKoboldCPP(
                 response.status === 404 &&
                 basaltAvailableModels.length > 0 &&
                 (!modelId || !basaltAvailableModels.includes(modelId))
-                    ? ` Available models on Basalt: ${basaltAvailableModels.join(', ')}. Open Settings > Models and click Refresh to select one.`
+                    ? ` Available models on Basalt: ${basaltAvailableModels.join(', ')}. Pick one in Settings, Models.`
                     : '';
             const appendAvailable = (detail: string): string => {
                 if (!availableSuffix) return detail;

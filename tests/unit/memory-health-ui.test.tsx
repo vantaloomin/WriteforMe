@@ -9,7 +9,6 @@ import {
 } from '@/domain/memory';
 import type { EntityCandidateInput, TrackedEntity, UnifiedStoryMemory } from '@/types';
 import { StoryNow } from '@/views/lore/StoryNow';
-import { SettingsModelsRoleRouting } from '@/views/settings/SettingsModelsRoleRouting';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -93,56 +92,5 @@ describe('memory health and embedding warning UI', () => {
         expect(container.textContent).toContain('The mill');
         expect(container.textContent).toContain('The cup');
         expect(container.textContent).not.toMatch(/Dark|Intact/);
-    });
-
-    it('shows missing embedding key warning badge and alert inside SettingsModelsRoleRouting', () => {
-        const noop = vi.fn();
-        act(() => {
-            root.render(
-                <SettingsModelsRoleRouting
-                    koboldUrl=""
-                    koboldModel=""
-                    koboldStatus="offline"
-                    koboldError={null}
-                    koboldLoadedModel=""
-                    savedModels={[]}
-                    saveModel={noop}
-                    deleteModel={noop}
-                    showAdvancedModelRouting={true}
-                    setShowAdvancedModelRouting={noop}
-                    reviewProvider=""
-                    setReviewProvider={noop}
-                    reviewModel=""
-                    setReviewModel={noop}
-                    reviewModelSearchQuery=""
-                    setReviewModelSearchQuery={noop}
-                    isSearchingReviewModels={false}
-                    reviewSearchResults={[]}
-                    isReviewModelDropdownOpen={false}
-                    setIsReviewModelDropdownOpen={noop}
-                    proseProvider=""
-                    setProseProvider={noop}
-                    proseModel=""
-                    setProseModel={noop}
-                    proseModelSearchQuery=""
-                    setProseModelSearchQuery={noop}
-                    isSearchingProseModels={false}
-                    proseSearchResults={[]}
-                    isProseModelDropdownOpen={false}
-                    setIsProseModelDropdownOpen={noop}
-                    handleCatalogRefresh={noop}
-                    embeddingProvider="gemini"
-                    setEmbeddingProvider={noop}
-                    getEffectiveModelConfig={() => ({ provider: 'gemini', model: 'm' })}
-                    effRevProv="gemini"
-                    effPrsProv="gemini"
-                    revBridge={{ name: 'Codex', cli: 'Codex', model: '', setModel: noop, models: [], status: {} }}
-                    prsBridge={{ name: 'Codex', cli: 'Codex', model: '', setModel: noop, models: [], status: {} }}
-                    hasMissingEmbeddingKey={true}
-                />
-            );
-        });
-        expect(container.textContent).toContain('Embeddings inactive');
-        expect(container.querySelector('[role="alert"]')?.textContent).toContain('gemini');
     });
 });

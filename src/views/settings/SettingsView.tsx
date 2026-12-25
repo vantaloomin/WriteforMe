@@ -5,10 +5,11 @@
 
 import React from 'react';
 import { SETTINGS_TABS, VIEW_LABELS, type SettingsTabId } from '@/config';
-import { Cpu, Database, Feather, FileText, Headphones, Paintbrush } from '@/components';
+import { Cpu, Database, Feather, FileText, Headphones, Image, Paintbrush } from '@/components';
 import { SettingsAppearanceTab, SettingsDangerTab } from './SettingsAppearanceDangerTabs';
 import { SettingsAudioDramaTab } from './SettingsAudioDramaTab';
 import { SettingsModelsTab } from './SettingsModelsTab';
+import { SettingsPicturesTab } from './SettingsPicturesTab';
 import { SettingsPipelineTab } from './SettingsPipelineTab';
 import { SettingsPromptsTab } from './SettingsPromptsTab';
 import type { SettingsViewProps } from './settingsTypes';
@@ -17,6 +18,7 @@ const TAB_ICONS: Record<SettingsTabId, typeof Cpu> = {
     models: Cpu,
     pipeline: Feather,
     prompts: FileText,
+    pictures: Image,
     audio_drama: Headphones,
     appearance: Paintbrush,
     danger: Database
@@ -37,7 +39,7 @@ export const SettingsView: React.FC<SettingsViewProps> = (props) => {
 
             <nav
                 aria-label={VIEW_LABELS.settings}
-                className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5 p-1.5 bg-mist-100 border border-edge-strong rounded-2xl mb-6 shadow-2xs"
+                className="grid grid-cols-[repeat(auto-fit,minmax(5.125rem,1fr))] sm:grid-cols-4 lg:grid-cols-7 gap-1 sm:gap-1.5 p-1.5 bg-mist-100 border border-edge-strong rounded-2xl mb-6 shadow-2xs"
             >
                 {SETTINGS_TABS.map(({ id, label }) => {
                     const TabIcon = TAB_ICONS[id];
@@ -47,13 +49,13 @@ export const SettingsView: React.FC<SettingsViewProps> = (props) => {
                             type="button"
                             onClick={() => setSettingsTab(id)}
                             aria-current={settingsTab === id ? 'page' : undefined}
-                            className={`min-w-0 whitespace-nowrap min-h-11 md:min-h-[2.375rem] py-2 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
+                            className={`min-w-0 whitespace-nowrap min-h-11 md:min-h-[2.375rem] py-2 px-1 sm:px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
                                 settingsTab === id
                                     ? 'bg-btn text-btn-ink shadow-2xs'
                                     : 'text-ink-600 hover:text-ink-900 hover:bg-mist-200/60'
                             }`}
                         >
-                            <TabIcon size={14} aria-hidden="true" />
+                            <TabIcon size={14} aria-hidden="true" className="max-sm:hidden" />
                             {label}
                         </button>
                     );
@@ -63,8 +65,9 @@ export const SettingsView: React.FC<SettingsViewProps> = (props) => {
             {settingsTab === 'models' && <SettingsModelsTab {...props} />}
             {settingsTab === 'pipeline' && <SettingsPipelineTab {...props} />}
             {settingsTab === 'prompts' && <SettingsPromptsTab />}
+            {settingsTab === 'pictures' && <SettingsPicturesTab {...props} />}
             {settingsTab === 'audio_drama' && <SettingsAudioDramaTab {...props} />}
-            {settingsTab === 'appearance' && <SettingsAppearanceTab {...props} />}
+            {settingsTab === 'appearance' && <SettingsAppearanceTab />}
             {settingsTab === 'danger' && <SettingsDangerTab {...props} />}
         </div>
     );

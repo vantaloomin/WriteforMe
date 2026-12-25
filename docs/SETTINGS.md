@@ -1,13 +1,14 @@
 # Settings
 
-Six tabs, named in `src/config/settingsTabs.ts`. Name a tab by its label from there, also when another
+Seven tabs, named in `src/config/settingsTabs.ts`. Name a tab by its label from there, also when another
 page points to it. The ids (`pipeline`, `danger`) are stored, so they stay.
 
 | Tab | Holds |
 | --- | --- |
-| **Models** | The AI service and its key, the model, how long it may think, pictures |
+| **Models** | The AI service and its key, the model, how long it may think, models of their own for some steps, the search by meaning |
 | **Writing** | What is checked, what else is done for a scene, Autopilot, lenses, the slop audit |
 | **Prompts** | The text of each step's instructions (`docs/EDITABLE_PROMPTS.md`) |
+| **Pictures** | The style of the open story, the author's own styles, the service that draws (`docs/OPENAI_IMAGES.md`, `docs/COMFYUI_LAUNCH.md`) |
 | **Audio** | Voices and recording |
 | **Appearance** | Colours, sizes, fonts (`docs/APPEARANCE_SIZE.md`) |
 | **Data** | Backup, reset, delete |
@@ -23,6 +24,24 @@ What most authors change comes first, and what one in a hundred needs comes last
 5. The slop audit. Its lists are folded; a search opens the ones that have the word.
 6. The Antigravity bridge, for developers.
 
+## Models
+
+- **A key is asked for once**, under the first row that uses its service (`isFirstUse` in `SettingsModelsTab.tsx`,
+  `SettingsServiceAccess`). Keys of services that no row uses are folded at the end.
+- **Thinking** is one choice for all steps: Off, Short, Medium or Long (`src/config/thinkingLevels.ts`). "By step"
+  shows a menu per step. New authors start on Medium; what an author had is kept and shown as the choice it matches.
+  Anthropic, OpenRouter and Gemini take three levels, so nothing above Long would think longer there.
+- **"Same as above"** is a step without a model of its own. Picking a service clears the model, because the id
+  means nothing to another service. The scenes model also writes characters and interviews (role `prose`); the
+  checks model reviews, repairs and keeps the memory (role `review`).
+
+## Pictures
+
+- Gemini and OpenRouter take the key from Models unless one is typed here. OpenAI has none to take.
+- "Another model" takes any id the list does not have.
+- A style added here is used by the open story. What is typed in the form is kept when the tab is left
+  (`imageStyleDraft`), and another style takes its place only after a question.
+
 ## A row
 
 `SettingRow` in a `SettingGroup` (`src/components/common/SettingRow.tsx`): the name on the left, the
@@ -32,6 +51,7 @@ control on the right.
   says it all. For a check it says what the chosen state does, and Off has none.
 - The help line is read out with a `Switch` or `ChoiceBar` in the row (`useSettingHelp`). Another control
   takes it with `aria-describedby={useSettingHelp()}`.
+- A menu is a `SettingMenu`, or a `ProviderSelect` for a service, so all of them look and measure the same.
 - A setting works by itself. If another one decides whether it does anything, the help line says so, as the
   slop audit does when the Reviewer is not on Auto-fix.
 - A group has a title only where its rows do not say by themselves what they are about ("Pause" needs

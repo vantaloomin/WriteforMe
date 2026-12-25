@@ -6,7 +6,7 @@
  * Owns the UI/pipeline/settings store reads (inspector mode, dialogs, toasts,
  * act/sequence/scene selection, view + viewRef, theme, sidebar, the prompt-log
  * surface), the app-update + desktop-backend hooks, slop configuration, scene
- * workspace UI, settings disclosures, outline collapse, autopilot bookkeeping,
+ * workspace UI, outline collapse, autopilot bookkeeping,
  * the setup draft, prompt-log hydration/persistence, pipeline view state, the
  * audio-follow state and the shell modals. The shared `ttsStatusRef` /
  * `ttsPlayingSceneRef` live here so the reader and audio composers can both
@@ -35,16 +35,13 @@ import { useShellModals } from './useShellModals';
 import type { UseShellModalsResult } from './useShellModals';
 import { useSlopConfig } from './useSlopConfig';
 import {
-    useAudioFollowState, useNarrativeLensesToggle, useSettingsDisclosures
+    useAudioFollowState, useNarrativeLensesToggle
 } from './useShellViewState';
 import type { UseGenerationStatusResult } from './useGenerationStatus';
-import type { UsePipelineDomainResult } from './usePipelineDomain';
 
 export interface UseShellDomainParams {
     story: Story;
     activeStoryId: string;
-    /** Catalog model config; drives the Settings disclosure heuristics. */
-    modelConfig: Pick<UsePipelineDomainResult, 'reviewModel' | 'proseModel' | 'reviewProvider' | 'proseProvider'>;
     /** Generation-status subset for autopilot bookkeeping and the scene-key reset. */
     generation: Pick<UseGenerationStatusResult, 'loading' | 'setLoading' | 'continuousAutopilot' | 'setContinuousAutopilot'>;
 }
@@ -125,9 +122,6 @@ export function useShellDomain(params: UseShellDomainParams) {
 
     const settingsTab = useUiStore(s => s.settingsTab);
     const setSettingsTab = useUiStore(s => s.setSettingsTab);
-
-    // Which collapsible Settings sections are open (Phase 7).
-    const disclosures = useSettingsDisclosures(params.modelConfig);
 
     const isSidebarOpen = useUiStore(s => s.isSidebarOpen);
     const setIsSidebarOpen = useUiStore(s => s.setIsSidebarOpen);
@@ -291,7 +285,6 @@ export function useShellDomain(params: UseShellDomainParams) {
         ...slop,
         ...sceneWorkspace,
         theme, setTheme, toggleTheme, settingsTab, setSettingsTab,
-        ...disclosures,
         isSidebarOpen, setIsSidebarOpen, isSidebarCollapsed, setIsSidebarCollapsed,
         ...outlineCollapse,
         toggleAct,

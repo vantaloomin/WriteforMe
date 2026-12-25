@@ -6,7 +6,7 @@
  */
 
 import React, { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
-import { RefreshCw, SettingGroup, SettingRow, Switch } from '@/components';
+import { RefreshCw, SettingGroup, SettingMenu, SettingRow, Switch } from '@/components';
 import { formatUsd } from '@/domain/story';
 import {
     AUTOPILOT_PAUSE_CHOICES,
@@ -88,20 +88,19 @@ export const SettingsAutopilotLimits: React.FC<SettingsAutopilotLimitsProps> = (
     return (
         <SettingGroup title="Autopilot" testId="autopilot-limits">
             <SettingRow title={PAUSE}>
-                <select
+                <SettingMenu
+                    name={PAUSE}
                     value={options.autopilotPauseAt}
-                    onChange={(e) => {
-                        if (isAutopilotPauseAt(e.target.value)) setOption('autopilotPauseAt', e.target.value);
+                    onChange={(place) => {
+                        if (isAutopilotPauseAt(place)) setOption('autopilotPauseAt', place);
                     }}
-                    aria-label={PAUSE}
-                    className={`${field} px-2.5`}
                 >
                     {AUTOPILOT_PAUSE_CHOICES.map((choice) => (
                         <option key={choice.value} value={choice.value}>
                             {choice.label}
                         </option>
                     ))}
-                </select>
+                </SettingMenu>
             </SettingRow>
             <SettingRow title={STOP_AT} help="Looked at between two steps, so a run can go a little over.">
                 <div

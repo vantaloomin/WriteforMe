@@ -322,14 +322,14 @@ describe('Config Banks & Audio Settings Migration', () => {
 
     it('provides the 14 curated image style presets across 4 categories and joins prompts cleanly', () => {
         expect(IMAGE_STYLE_CATEGORIES).toEqual([
-            'Painting & Fine Art',
-            'Illustration & Printmaking',
-            'Animation & Retro-Digital',
-            'Photography & Cinema'
+            'Painting and fine art',
+            'Illustration and printmaking',
+            'Animation and retro digital',
+            'Photography and cinema'
         ]);
         expect(DEFAULT_IMAGE_STYLES[0]).toEqual({
             id: 'none',
-            name: 'None (No added style)',
+            name: 'None',
             description: ''
         });
         const curated = DEFAULT_IMAGE_STYLES.slice(1);
