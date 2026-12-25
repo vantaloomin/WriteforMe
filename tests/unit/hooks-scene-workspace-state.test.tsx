@@ -134,12 +134,10 @@ describe('useSceneWorkspaceState', () => {
 });
 
 describe('panel state hooks', () => {
-    it('usePipelineViewState starts on the detailed stage view with no filter', () => {
+    it('usePipelineViewState starts on the Story tab with no filter', () => {
         const h = mountHook(usePipelineViewState);
         expect(h()).toMatchObject({
-            inspectedStepId: null,
-            pipelineViewMode: 'detailed',
-            pipelineDisplayMode: 'stage',
+            pipelineDisplayMode: 'story',
             activePipelineWork: null,
             audioAutopilotProgress: null,
             logFilter: 'all'

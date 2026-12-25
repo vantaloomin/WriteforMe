@@ -17,7 +17,6 @@ import {
     LogDetailModal,
     LoreCard,
     LoreFileCard,
-    PIPELINE_STEPS,
     SceneRow,
     StoryResetDropdown,
     StudioConfirmModal,
@@ -351,7 +350,7 @@ describe('components & hooks Phase 4A', () => {
         expect(document.activeElement).toBe(button('Opener'));
     });
 
-    it('mounts cover art, nav, creation island, reset dropdown, model search, cards, and PIPELINE_STEPS cleanly', () => {
+    it('mounts cover art, nav, creation island, reset dropdown, model search and cards cleanly', () => {
         const onSelectView = vi.fn();
         const onResetStage = vi.fn();
         const onSelectModel = vi.fn();
@@ -359,8 +358,6 @@ describe('components & hooks Phase 4A', () => {
         const setIsDropdownOpen = vi.fn();
         const setSelectedScene = vi.fn();
         const handleDeleteScene = vi.fn();
-
-        expect(PIPELINE_STEPS.length).toBeGreaterThan(5);
 
         renderIntoRoot(
             <div>

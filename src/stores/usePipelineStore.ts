@@ -5,7 +5,7 @@
  */
 
 import { create } from 'zustand';
-import { getPipelineStepInfo } from '@/config';
+import { mapLogNameToStepId } from '@/config';
 import { capLog } from '@/domain/story/logCap';
 
 export const STORE_PROMPT_LOG_CAP = 250;
@@ -16,8 +16,6 @@ export interface PipelineLogEntry extends Record<string, unknown> {
     isoTimestamp?: string;
     function: string;
     stepId?: number | null;
-    stepTier?: string | null;
-    stepTitle?: string | null;
     status?: string;
     validationSummary?: string;
     prompt?: string;
@@ -46,9 +44,6 @@ export interface PipelineStoreState {
     loading: boolean;
     loadingStep: string;
     currentPipelineStep: number | null;
-    inspectedStepId: number | null;
-    pipelineViewMode: string;
-    pipelineDisplayMode: string;
     activePipelineWork: Record<string, unknown> | null;
     promptLog: PipelineLogEntry[];
     /** Story ID that the current in-memory `promptLog` belongs to (guards against cross-story saves). */
@@ -70,11 +65,6 @@ export interface PipelineStoreActions {
     setCurrentPipelineStep: (
         nextOrUpdater: (number | null) | ((prev: number | null) => number | null)
     ) => void;
-    setInspectedStepId: (
-        nextOrUpdater: (number | null) | ((prev: number | null) => number | null)
-    ) => void;
-    setPipelineViewMode: (mode: string) => void;
-    setPipelineDisplayMode: (mode: string) => void;
     setActivePipelineWork: (work: Record<string, unknown> | null) => void;
     setPromptLog: (
         nextOrUpdater: PipelineLogEntry[] | ((prev: PipelineLogEntry[]) => PipelineLogEntry[])
@@ -157,9 +147,6 @@ export const usePipelineStore = create<PipelineStore>((set, get) => ({
     loading: false,
     loadingStep: '',
     currentPipelineStep: null,
-    inspectedStepId: null,
-    pipelineViewMode: 'detailed',
-    pipelineDisplayMode: 'stage',
     activePipelineWork: null,
     promptLog: [],
     promptLogStoryId: null,
@@ -174,10 +161,11 @@ export const usePipelineStore = create<PipelineStore>((set, get) => ({
     isRunningEditorialHarness: false,
 
     setLoading: (nextOrUpdater) =>
-        set((state) => ({
-            loading:
-                typeof nextOrUpdater === 'function' ? nextOrUpdater(state.loading) : nextOrUpdater
-        })),
+        set((state) => {
+            const loading = typeof nextOrUpdater === 'function' ? nextOrUpdater(state.loading) : nextOrUpdater;
+            // A step that has ended is not the one that runs when the next work starts.
+            return loading ? { loading } : { loading, currentPipelineStep: null };
+        }),
 
     setLoadingStep: (nextOrUpdater) =>
         set((state) => ({
@@ -195,16 +183,6 @@ export const usePipelineStore = create<PipelineStore>((set, get) => ({
                     : nextOrUpdater
         })),
 
-    setInspectedStepId: (nextOrUpdater) =>
-        set((state) => ({
-            inspectedStepId:
-                typeof nextOrUpdater === 'function'
-                    ? nextOrUpdater(state.inspectedStepId)
-                    : nextOrUpdater
-        })),
-
-    setPipelineViewMode: (mode) => set({ pipelineViewMode: mode }),
-    setPipelineDisplayMode: (mode) => set({ pipelineDisplayMode: mode }),
     setActivePipelineWork: (work) => set({ activePipelineWork: work }),
 
     setPromptLog: (nextOrUpdater) =>
@@ -269,17 +247,15 @@ export const usePipelineStore = create<PipelineStore>((set, get) => ({
     logPipelineDelay: (stageName, durationMs, reason = 'Cooldown delay') => {
         const logId = Date.now() + Math.random();
         const durationSec = (durationMs / 1000).toFixed(2);
-        const stepInfo = getPipelineStepInfo(stageName);
-        if (stepInfo?.stepId) {
-            get().setCurrentPipelineStep(stepInfo.stepId);
+        const stepId = mapLogNameToStepId(stageName);
+        if (stepId) {
+            get().setCurrentPipelineStep(stepId);
         }
         get().appendPromptLog({
             id: logId,
             timestamp: new Date().toLocaleTimeString(),
             function: stageName || 'Pipeline Delay',
-            stepId: stepInfo?.stepId || null,
-            stepTier: stepInfo?.stepTier || null,
-            stepTitle: stepInfo?.stepTitle || null,
+            stepId,
             isDelay: true,
             status: 'delay',
             durationSec,
@@ -293,9 +269,9 @@ export const usePipelineStore = create<PipelineStore>((set, get) => ({
     logPipelineValidation: (stageName, isPassed, details, durationSec = null, meta = {}) => {
         const logId = Date.now() + Math.random();
         const detailText = Array.isArray(details) ? details.join('\n') : String(details || '');
-        const stepInfo = getPipelineStepInfo(stageName || meta.tierName);
-        if (stepInfo?.stepId) {
-            get().setCurrentPipelineStep(stepInfo.stepId);
+        const stepId = mapLogNameToStepId(stageName || meta.tierName);
+        if (stepId) {
+            get().setCurrentPipelineStep(stepId);
         }
         const attempts = parseAttemptNumbers(stageName, meta);
         get().appendPromptLog({
@@ -303,9 +279,7 @@ export const usePipelineStore = create<PipelineStore>((set, get) => ({
             timestamp: new Date().toLocaleTimeString(),
             isoTimestamp: new Date().toISOString(),
             function: stageName,
-            stepId: stepInfo?.stepId || null,
-            stepTier: stepInfo?.stepTier || null,
-            stepTitle: stepInfo?.stepTitle || null,
+            stepId,
             isValidation: true,
             status: isPassed ? 'success' : 'validation_failed',
             durationSec,
@@ -326,9 +300,9 @@ export const usePipelineStore = create<PipelineStore>((set, get) => ({
 
     logPipelineError: (stageName, errorMsg, errorDetails = null, meta = {}) => {
         const logId = Date.now() + Math.random();
-        const stepInfo = getPipelineStepInfo(stageName || meta.tierName);
-        if (stepInfo?.stepId) {
-            get().setCurrentPipelineStep(stepInfo.stepId);
+        const stepId = mapLogNameToStepId(stageName || meta.tierName);
+        if (stepId) {
+            get().setCurrentPipelineStep(stepId);
         }
         const attempts = parseAttemptNumbers(stageName, meta);
         get().appendPromptLog({
@@ -336,9 +310,7 @@ export const usePipelineStore = create<PipelineStore>((set, get) => ({
             timestamp: new Date().toLocaleTimeString(),
             isoTimestamp: new Date().toISOString(),
             function: stageName,
-            stepId: stepInfo?.stepId || null,
-            stepTier: stepInfo?.stepTier || null,
-            stepTitle: stepInfo?.stepTitle || null,
+            stepId,
             isError: true,
             status: 'error',
             durationSec: meta.durationSec || null,
@@ -373,8 +345,6 @@ export const usePipelineStore = create<PipelineStore>((set, get) => ({
             isoTimestamp: new Date().toISOString(),
             function: `[Audio Drama] ${stageTitle}`,
             stepId: 22,
-            stepTier: 'Tier 7.0',
-            stepTitle: 'Audio Drama Multi-Voice Production',
             stageKey,
             isAudio: true,
             category: 'audio',
@@ -413,8 +383,6 @@ export const usePipelineStore = create<PipelineStore>((set, get) => ({
             isoTimestamp: new Date().toISOString(),
             function: `[Audio Drama] ${stageTitle}`,
             stepId: 22,
-            stepTier: 'Tier 7.0',
-            stepTitle: 'Audio Drama Multi-Voice Production',
             stageKey,
             isAudio: true,
             category: 'audio',
@@ -445,8 +413,6 @@ export const usePipelineStore = create<PipelineStore>((set, get) => ({
             isoTimestamp: new Date().toISOString(),
             function: `[Audio Drama ERROR] ${stageTitle}`,
             stepId: 22,
-            stepTier: 'Tier 7.0',
-            stepTitle: 'Audio Drama Multi-Voice Production',
             stageKey,
             isAudio: true,
             category: 'audio',

@@ -12,7 +12,6 @@ import {
     API_TIMEOUT_BOUNDS,
     DEFAULT_API_TIMEOUT_SEC,
     RETRY_LIMITS,
-    getPipelineStepInfo,
     mapLogNameToStepId
 } from '@/config';
 import {
@@ -99,7 +98,6 @@ export async function dispatchAI(
     const logId = Date.now();
     const startTime = performance.now();
     const activeStepId = mapLogNameToStepId(logName);
-    const stepInfo = getPipelineStepInfo(logName, activeStepId);
     if (activeStepId) {
         callbacks.setCurrentPipelineStep?.(activeStepId);
     }
@@ -200,7 +198,6 @@ export async function dispatchAI(
         activeRole,
         modelRoleOrSize,
         targetProvider,
-        stepInfo,
         activeStepId,
         initialEstimatedPromptTokens
     });

@@ -27,8 +27,6 @@ import {
     NARRATIVE_MODE_CATEGORIES,
     NARRATIVE_MODE_ICONS,
     NARRATIVE_SEQUENCES,
-    PIPELINE_STEPS_META,
-    PIPELINE_STEP_SPEC,
     STORAGE_KEYS,
     STRUCTURAL_MODALITIES,
     TTS_PIPELINE_TIERS,
@@ -36,10 +34,8 @@ import {
     appendImageStylePrompt,
     formatActiveActAndSequenceXml,
     formatModalityHand,
-    getPipelineStepInfo,
     groupNarrativeModesForSelect,
     inferNarrativeModeForScene,
-    mapLogNameToStepId,
     migrateAudioDramaSettings,
     resolveNarrativeActForSequence,
     resolveNarrativeModeId,
@@ -195,7 +191,7 @@ describe('Config Banks & Audio Settings Migration', () => {
         expect(proseHand).not.toContain('[Structural Movement:');
     });
 
-    it('maps pipeline step names, premise taxonomy, banned defaults, and view labels', () => {
+    it('maps premise taxonomy, banned defaults, and view labels', () => {
         expect(PREMISE_GENRES).toHaveLength(14);
         expect(PREMISE_THEMES).toHaveLength(9);
         expect(PREMISE_MOODS).toHaveLength(32);
@@ -207,11 +203,6 @@ describe('Config Banks & Audio Settings Migration', () => {
         expect(DEFAULT_READER_SETTINGS.fontFamily).toBe('Merriweather');
         expect(VIEW_LABELS.library).toBe('Bookshelf');
 
-        expect(PIPELINE_STEPS_META).toHaveLength(20);
-        expect(Object.keys(PIPELINE_STEP_SPEC)).toHaveLength(20);
-        expect(mapLogNameToStepId('Tier 3.2 Sequence Reviewer')).toBe(10);
-        expect(mapLogNameToStepId('Tier 7.0 Audio Drama')).toBe(22);
-        expect(getPipelineStepInfo('Archivist')?.stepTitle).toBe('Archivist (End of Scene)');
     });
 
     it('matches the root package.json version', async () => {

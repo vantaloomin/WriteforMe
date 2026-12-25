@@ -4,6 +4,7 @@
  */
 
 import { AlertOctagon, AlertTriangle, ArrowRight, ArrowUpRight, Brain, CheckCircle2, ChevronDown, Maximize2, MessageSquare } from '@/components/icons';
+import { pipelineStepTitle } from '@/config';
 import { type VerboseLogParameters } from '@/domain/story';
 import { LogCacheTokens, LogCost } from './LogCallFigures';
 import type { LogsViewEntry, LogsViewProps } from './logsTypes';
@@ -161,20 +162,11 @@ export function LogsEntryBody({
                                                     </span>
                                                 </div>
                                             )}
-                                            {entry.stepTier && (
-                                                <div>
-                                                    Tier:{' '}
-                                                    <span className="text-gold-ink font-bold tabular-nums">
-                                                        {entry.stepTier}
-                                                    </span>
-                                                </div>
-                                            )}
                                             {entry.stepId && (
                                                 <div>
                                                     Step:{' '}
-                                                    <span className="text-ink-900 font-bold tabular-nums">
-                                                        #{entry.stepId}
-                                                        {entry.stepTitle ? ` (${entry.stepTitle})` : ''}
+                                                    <span className="text-ink-900 font-bold">
+                                                        {pipelineStepTitle(entry.stepId) || entry.stepId}
                                                     </span>
                                                 </div>
                                             )}

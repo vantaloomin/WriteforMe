@@ -15,6 +15,16 @@ A part shows once it has something to say. A new story starts with what comes ne
 
 What was done when is in the Author's Log, not here.
 
+## The Audio tab
+
+The same layout for the recordings. The figure is the share of written scenes that have a recording matching their text and voices; the bar also shows the part of the scene that is being recorded. Under it how many characters have a voice (opens the Cast page) and the voice engine (opens its settings). Then the written scenes by sequence: one that is ready plays from here, any other opens its page.
+
+A tile says why a scene is not ready: not recorded, the text has changed, a voice has changed, or it failed. Why it failed is at the top once the scene is next, and is kept until the next run.
+
+## The All steps tab
+
+Every step in the order it runs. See `docs/STORY_STEPS.md`.
+
 ## Sequences while they are planned
 
 A long story's sequences are planned a few per call. Those that are ready are kept on the story as `sequence_draft` and show under their own names on Live Progress. If the run is cut short, the next one plans only the rest. They become the outline when the last one is there. A change to the acts, or a reset, drops them.
@@ -28,6 +38,8 @@ A long story's sequences are planned a few per call. Those that are ready are ke
 | `src/domain/story/partTitles.ts` | `actHeading`, `sequenceTitle`: the number is said once |
 | `src/pipeline/autopilotNextWork.ts` | `describeNextWork` |
 | `src/hooks/useStoryProgress.ts` | All of it for Live Progress |
+| `src/domain/story/audioProgress.ts` | The figure and the scenes of the Audio tab, and what a recording is at |
+| `src/views/pipeline/PipelineHero.tsx` | The top of both tabs: figure, now or next, one button |
 | `src/pipeline/sequenceDraft.ts` | Keeping and picking up planned sequences |
 
-Tests: `tests/unit/story-progress.test.tsx`, `tests/unit/sequence-draft.test.ts`.
+Tests: `tests/unit/story-progress.test.tsx`, `tests/unit/audio-progress.test.ts`, `tests/unit/views-pipeline.test.tsx`, `tests/unit/sequence-draft.test.ts`.

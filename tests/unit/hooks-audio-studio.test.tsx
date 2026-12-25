@@ -173,7 +173,6 @@ describe('hooks Phase 6E-2 (useVoiceManagement, useAudioProduction)', () => {
             ttsQueueRef: makeRef<SharedTtsQueueItem[]>([]),
             stopTtsPlaybackRef: makeRef(vi.fn()),
             availableSceneAudioMapRef: makeRef({}),
-            audioAutopilotProgress: null,
             setAudioAutopilotProgress: vi.fn()
         };
         const hook = mountHook(() => useAudioProduction(params));

@@ -171,3 +171,10 @@ export function getHumanReadableTtsError(
         allowSettings: true
     };
 }
+
+/** Why a scene got no audio, in one line. An error nobody has worded yet is told as it came. */
+export function recordingProblem(error: unknown, backend?: string): string {
+    const known = getHumanReadableTtsError(error, backend);
+    if (known.type !== 'GENERAL_ERROR') return known.title;
+    return error instanceof Error ? error.message : String(error);
+}

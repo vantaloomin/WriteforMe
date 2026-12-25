@@ -13,9 +13,9 @@
 
 import { useEffect, useMemo, useRef } from 'react';
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
-import { handOff, setStoryFor } from '@/compat/shellBoundary';
+import { setStoryFor } from '@/compat/shellBoundary';
 import type { SetStory } from '@/compat/shellBoundary';
-import { computeAudioProductionEstimate } from '@/domain/story';
+import { audioProgress as measureAudio } from '@/domain/story';
 import type { KokoroWorkerHandle } from '@/services/audio';
 import type { SceneAudioMeta, SequenceAudioMeta } from '@/services/storage';
 import { useUiStore } from '@/stores';
@@ -123,7 +123,6 @@ export function useAudioDomain(params: UseAudioDomainParams) {
         ttsQueueRef,
         stopTtsPlaybackRef,
         availableSceneAudioMapRef,
-        audioAutopilotProgress: params.audioAutopilotProgress,
         setAudioAutopilotProgress: params.setAudioAutopilotProgress
     });
     setAvailableSceneAudioMapRef.current = production.setAvailableSceneAudioMap;
@@ -141,7 +140,7 @@ export function useAudioDomain(params: UseAudioDomainParams) {
     }, [production.isAudioAutopilotRunning]);
     useEffect(() => {
         if (!prevContinuousAutopilotRunningRef.current && params.continuousAutopilot) {
-            params.setPipelineDisplayMode(prev => prev === 'audio' ? 'stage' : prev);
+            params.setPipelineDisplayMode(prev => prev === 'audio' ? 'story' : prev);
         }
         prevContinuousAutopilotRunningRef.current = params.continuousAutopilot;
     }, [params.continuousAutopilot]);
@@ -157,14 +156,14 @@ export function useAudioDomain(params: UseAudioDomainParams) {
 
     const storyProgress = useStoryProgress(params.story, params.enableEditorialHarnessAutopilot);
 
-    const audioProgress = useMemo(() => computeAudioProductionEstimate(
-        params.story,
-        handOff(production.availableSceneAudioMap),
-        production.getSceneAudioStatus,
-        handOff(params.audioAutopilotProgress),
-        voice.audioDramaSettings,
-        production.isAudioAutopilotRunning
-    ), [params.story, production.availableSceneAudioMap, production.getSceneAudioStatus, params.audioAutopilotProgress, voice.audioDramaSettings, production.isAudioAutopilotRunning]);
+    const audioProgress = useMemo(() => measureAudio({
+        story: params.story,
+        recordings: production.availableSceneAudioMap,
+        statusOf: production.getSceneAudioStatus,
+        run: params.audioAutopilotProgress,
+        isRunning: production.isAudioAutopilotRunning,
+        settings: voice.audioDramaSettings
+    }), [params.story, production.availableSceneAudioMap, production.getSceneAudioStatus, params.audioAutopilotProgress, voice.audioDramaSettings, production.isAudioAutopilotRunning]);
 
     const tts = useTtsPlayback({
         story: params.story,

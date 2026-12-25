@@ -1,8 +1,7 @@
 /**
  * @module hooks/usePanelState
  * Plain UI state for three panels, extracted from the legacy shell in Phase 7:
- *   - `usePipelineViewState`: the Pipeline view (inspected step, layout modes, live work
- *     indicator, audio autopilot progress, log filter).
+ *   - `usePipelineViewState`: Live Progress (open tab, live work indicator, audio autopilot progress, log filter).
  *   - `useRagPanelState`: the RAG index status and the RAG inspector's test query.
  *   - `useOutlineCollapseState`: folded acts in the outline.
  * State only; the pipeline and the index are driven from `@/pipeline` and the shell.
@@ -10,41 +9,31 @@
 
 import { useState } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
-import type { RunningWork } from '@/domain/story';
-import type { AudioAutopilotProgressState } from './useAudioProduction';
+import type { AudioRun, RunningWork } from '@/domain/story';
 
 type Setter<T> = Dispatch<SetStateAction<T>>;
 
+export type PipelineTab = 'story' | 'audio' | 'steps';
+
 export interface UsePipelineViewStateResult {
-    inspectedStepId: string | null;
-    setInspectedStepId: Setter<string | null>;
-    /** 'detailed' or a compact layout. */
-    pipelineViewMode: string;
-    setPipelineViewMode: Setter<string>;
-    /** 'stage' (Story) | 'audio' (Audio) | 'graph' (All Steps) */
-    pipelineDisplayMode: string;
-    setPipelineDisplayMode: Setter<string>;
+    /** The open tab of Live Progress. */
+    pipelineDisplayMode: PipelineTab;
+    setPipelineDisplayMode: Setter<PipelineTab>;
     /** What the pipeline is working on right now, for the live indicator. */
     activePipelineWork: RunningWork | null;
     setActivePipelineWork: Setter<RunningWork | null>;
-    audioAutopilotProgress: AudioAutopilotProgressState | null;
-    setAudioAutopilotProgress: Setter<AudioAutopilotProgressState | null>;
+    audioAutopilotProgress: AudioRun | null;
+    setAudioAutopilotProgress: Setter<AudioRun | null>;
     logFilter: string;
     setLogFilter: Setter<string>;
 }
 
 export function usePipelineViewState(): UsePipelineViewStateResult {
-    const [inspectedStepId, setInspectedStepId] = useState<string | null>(null);
-    const [pipelineViewMode, setPipelineViewMode] = useState('detailed');
-    const [pipelineDisplayMode, setPipelineDisplayMode] = useState('stage');
+    const [pipelineDisplayMode, setPipelineDisplayMode] = useState<PipelineTab>('story');
     const [activePipelineWork, setActivePipelineWork] = useState<RunningWork | null>(null);
-    const [audioAutopilotProgress, setAudioAutopilotProgress] = useState<AudioAutopilotProgressState | null>(null);
+    const [audioAutopilotProgress, setAudioAutopilotProgress] = useState<AudioRun | null>(null);
     const [logFilter, setLogFilter] = useState('all');
     return {
-        inspectedStepId,
-        setInspectedStepId,
-        pipelineViewMode,
-        setPipelineViewMode,
         pipelineDisplayMode,
         setPipelineDisplayMode,
         activePipelineWork,
