@@ -24,12 +24,13 @@ export interface CastCardsProps extends Pick<
     | 'uploadCharacterPortrait'
     | 'removeCharacterPortrait'
 > {
-    saveField: (member: CastCharacterRecord, index: number, field: string, value: string) => void;
+    saveField: (member: CastCharacterRecord, index: number, field: string, value: string) => boolean | void;
+    /** Asks first; calls back once the character is gone. */
+    removeCharacter: (index: number, onRemoved: () => void) => void;
 }
 
 export function CastCards(props: CastCardsProps) {
-    const { story, setStory, setView, audio, loadedImages, portraitLoading, openEditModal, saveField } =
-        props;
+    const { story, setStory, audio, loadedImages, portraitLoading, openEditModal, saveField } = props;
     const [reading, setReading] = useState<number | null>(null);
     // The next character opens on the tab last read, so going through the cast stays on, say, Interview.
     const [section, setSection] = useState<ReaderSectionId | undefined>();
@@ -52,11 +53,7 @@ export function CastCards(props: CastCardsProps) {
                         <CharacterCard
                             character={{ ...member, core_desire: desiresOf(story, member, index).lasting }}
                             portraitSrc={portraitOf(member)}
-                            isDead={dead.has(
-                                String(member.name || '')
-                                    .trim()
-                                    .toLowerCase()
-                            )}
+                            isDead={dead.has(String(member.name || '').trim().toLowerCase())}
                             onOpen={() => {
                                 setSection(undefined);
                                 setReading(index);
@@ -95,8 +92,9 @@ export function CastCards(props: CastCardsProps) {
                     onStep={cast.length > 1 ? (delta) => setReading(reading + delta) : undefined}
                     hasPrevious={reading > 0}
                     hasNext={reading < cast.length - 1}
-                    onNavigateView={setView}
+                    onNavigateView={props.setView}
                     onMark={(as) => mark(reading, as)}
+                    onRemove={() => props.removeCharacter(reading, () => setReading(null))}
                     onEdit={(field, label, text) =>
                         openEditModal(`${open.name}: ${label}`, text, (next) =>
                             saveField(open, reading, field, next)

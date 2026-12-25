@@ -18,14 +18,12 @@ import { CORNER_ROLE_OPTIONS, VIEW_LABELS } from '@/config';
 import { CHARACTER_LABELS } from '@/config/storyFieldLabels';
 import type { AudioStoryLike } from '@/domain/audio';
 import { castChecks, newCastMember } from '@/domain/cast';
-import { CAST_FILE_ACCEPT, useCastFieldEditor, useCastImport } from '@/hooks';
+import { CAST_FILE_ACCEPT, useCastFieldEditor, useCastImport, useRemoveCharacter } from '@/hooks';
 import { CastBoardPanel } from './CastBoardPanel';
 import { CastCards } from './CastCards';
 import type { CastAudio } from './CharacterVoice';
 
-export type CastCharacterRecord = CharacterCardCharacter & {
-    name: string;
-};
+export type CastCharacterRecord = CharacterCardCharacter & { name: string };
 
 export interface CastStory extends AudioStoryLike {
     cast?: CastCharacterRecord[];
@@ -94,8 +92,10 @@ export function CastView(props: CastViewProps) {
     const saveField = useCastFieldEditor({
         storyRef: storyRef as never,
         setStory: setStory as never,
-        commitVoiceEditUpdate: audio.commitVoiceEditUpdate
+        commitVoiceEditUpdate: audio.commitVoiceEditUpdate,
+        showToast
     });
+    const removeCharacter = useRemoveCharacter({ storyRef, setStory, showToast });
     const { importCastFiles } = useCastImport({
         story,
         storyRef,
@@ -103,10 +103,7 @@ export function CastView(props: CastViewProps) {
         showToast,
         uploadCharacterPortrait: props.uploadCharacterPortrait
     });
-    const warnings = useMemo(
-        () => castChecks(story).filter((check) => check.severity === 'warn').length,
-        [story]
-    );
+    const warnings = useMemo(() => castChecks(story).filter((c) => c.severity === 'warn').length, [story]);
     const board = useRef<HTMLDetailsElement | null>(null);
     const showChecks = () => {
         if (!board.current) return;
@@ -193,6 +190,7 @@ export function CastView(props: CastViewProps) {
                 portraitLoading={props.portraitLoading}
                 openEditModal={props.openEditModal}
                 saveField={saveField}
+                removeCharacter={removeCharacter}
                 generateCharacterPortrait={props.generateCharacterPortrait}
                 uploadCharacterPortrait={props.uploadCharacterPortrait}
                 removeCharacterPortrait={props.removeCharacterPortrait}

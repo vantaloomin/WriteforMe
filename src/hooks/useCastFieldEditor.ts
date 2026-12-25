@@ -1,12 +1,12 @@
 /**
  * @module hooks/useCastFieldEditor
- * Saves one field of a character. The sample of a voice comes from the interview, so a new
+ * Saves one field of a character, and says whether it did: a name that is taken is not. The sample of a voice comes from the interview, so a new
  * interview gives a new sample, unless the author has written that themselves.
  */
 
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
 import { extractPersonalizedReferenceTextFromInterview, type VoiceCastMember } from '@/domain/audio';
-import { editCastField, isCastFieldLocked } from '@/domain/cast';
+import { castNameTaken, editCastField, isCastFieldLocked, proseStillSays } from '@/domain/cast';
 import { findCastIndexForChar } from './speakerAliasResolver';
 import type { AudioStoryRecord, UseVoiceManagementResult } from './voiceManagementTypes';
 
@@ -14,14 +14,30 @@ export interface UseCastFieldEditorParams {
     storyRef: MutableRefObject<AudioStoryRecord | null>;
     setStory: Dispatch<SetStateAction<AudioStoryRecord | null>>;
     commitVoiceEditUpdate: UseVoiceManagementResult['commitVoiceEditUpdate'];
+    showToast: (message: string, type?: string) => void;
 }
 
 export function useCastFieldEditor({
     storyRef,
     setStory,
-    commitVoiceEditUpdate
-}: UseCastFieldEditorParams): (member: VoiceCastMember, index: number, field: string, value: string) => void {
+    commitVoiceEditUpdate,
+    showToast
+}: UseCastFieldEditorParams): (
+    member: VoiceCastMember,
+    index: number,
+    field: string,
+    value: string
+) => boolean {
     return (member, index, field, value) => {
+        const open = storyRef.current || {};
+        const taken = field === 'name' && castNameTaken(open, index, value);
+        if (taken) {
+            showToast(`There is already a “${taken}” in the cast`, 'error');
+            return false;
+        }
+        if (field === 'name' && proseStillSays(open, member.name || '', value)) {
+            showToast(`The written scenes still call them “${member.name}”`, 'info');
+        }
         const edited = (story: AudioStoryRecord): AudioStoryRecord => {
             const found = findCastIndexForChar(story.cast || [], member);
             return editCastField(
@@ -43,7 +59,7 @@ export function useCastFieldEditor({
                 );
                 return { ...next, cast };
             });
-            return;
+            return true;
         }
         setStory((story) => {
             if (!story) return story;
@@ -51,5 +67,6 @@ export function useCastFieldEditor({
             storyRef.current = next;
             return next;
         });
+        return true;
     };
 }

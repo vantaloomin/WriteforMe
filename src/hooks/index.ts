@@ -55,6 +55,7 @@ export * from './useSearchReindex';
 export * from './useComfyLauncher';
 export * from './useAudioCppStatus';
 export * from './useCastFieldEditor';
+export * from './useRemoveCharacter';
 export * from './useSpeakerVoice';
 export * from './useVoicesThatRead';
 export * from './useVoiceTrials';

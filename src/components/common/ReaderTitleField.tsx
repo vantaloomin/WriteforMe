@@ -18,7 +18,8 @@ export interface ReaderTitleFieldProps {
      * pointed at or typed in, and Escape gives the old name back instead of closing.
      */
     plain?: boolean;
-    onCommit: (value: string) => void;
+    /** Returns false when the name cannot be had, which gives the old one back. */
+    onCommit: (value: string) => boolean | void;
     testId?: string;
 }
 
@@ -46,7 +47,7 @@ export function ReaderTitleField({
     const commit = () => {
         const clean = name.trim();
         if (givenUp.current || !clean) setName(value);
-        else if (clean !== value) onCommit(clean);
+        else if (clean !== value && onCommit(clean) === false) setName(value);
         givenUp.current = false;
     };
 

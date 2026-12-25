@@ -144,7 +144,8 @@ export function ToastNotification({
     return (
         <section
             aria-label="Notifications"
-            className="fixed z-50 flex flex-col items-center gap-2 pointer-events-none"
+            // Over a reader that is open: what is said may be about what was just done in it.
+            className={`${toast ? 'z-[90]' : 'z-50'} fixed flex flex-col items-center gap-2 pointer-events-none`}
             style={{
                 ...(position === 'top' && !toast?.bookCard
                     ? { top: 'max(4.5rem, calc(3.75rem + env(safe-area-inset-top, 0px)))' }

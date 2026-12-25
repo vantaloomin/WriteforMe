@@ -8,6 +8,7 @@ import React, { useEffect, useId, useRef, useState } from 'react';
 import { CHARACTER_LABELS } from '@/config/storyFieldLabels';
 import { castTextAsMarkdown } from '@/domain/cast/castText';
 import { parseMarkdown } from '@/utils';
+import { Trash2 } from '../icons';
 import { EditButton } from '../common/EditButton';
 import { ReaderDialog } from '../common/ReaderDialog';
 import { ReaderTitleField } from '../common/ReaderTitleField';
@@ -46,6 +47,8 @@ export interface CharacterReaderProps
     hasNext?: boolean;
     /** Opens the editor on a longer text. Without it the reader is read-only. */
     onEdit?: (fieldPath: string, label: string, currentValue: string) => void;
+    /** Takes the character out of the story. */
+    onRemove?: () => void;
 }
 
 const TABS: ReaderSectionId[] = ['profile', 'story', 'history', 'sheet', 'interview', 'voice'];
@@ -254,6 +257,15 @@ export function CharacterReader(props: CharacterReaderProps) {
                             <h3 className={`${READER_HEADING} mb-2`}>Portrait</h3>
                             {actions}
                         </section>
+                    )}
+                    {active === 'profile' && props.onRemove && (
+                        <button
+                            type="button"
+                            onClick={props.onRemove}
+                            className="-ml-3 px-3 min-h-11 md:min-h-[2.25rem] rounded-xl text-xs font-bold inline-flex items-center gap-2 text-blush-700 hover:bg-blush-tint cursor-pointer"
+                        >
+                            <Trash2 size={14} aria-hidden="true" /> Remove from the cast
+                        </button>
                     )}
                     {active === 'story' && props.story && (
                         <CharacterInStoryPanel

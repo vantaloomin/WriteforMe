@@ -18,7 +18,8 @@ export interface CharacterFactsProps {
     character: CharacterCardCharacter;
     story?: Record<string, unknown>;
     /** Saves a fact. Without it they are read-only. */
-    onEditInline?: (fieldPath: string, value: string) => void;
+    /** Returns false when the value was not taken. */
+    onEditInline?: (fieldPath: string, value: string) => boolean | void;
     /** Overrules what the story says about them being dead. */
     onMark?: (mark: DeadMark) => void;
 }
