@@ -1,63 +1,12 @@
 /**
  * @module views/directive/ChangeRows
- * What a change alters, in full: each field with the words that go struck through and the words
- * that come marked. Where little is kept, the old text is read first and the new text after it.
+ * What a change alters, in full: each field with its old and its new words.
  */
 
 import type React from 'react';
-import { passageDiff } from '@/domain/editing';
+import { plainWords, Redline } from '@/components';
 import type { DirectiveChangeRow } from '@/domain/story';
 import { MoreFields } from './MoreFields';
-
-/** Emphasis marks are kept in the story but only get in the way of comparing words. */
-const words = (text: string): string => text.replace(/\*\*|__/g, '');
-
-/** A number or a few words: read side by side on one line. */
-const ONE_LINE = 48;
-
-export function Redline({ before, after }: { before: string; after: string }) {
-    if (before && after && before.length + after.length <= ONE_LINE) {
-        return (
-            <p>
-                <del className="passage-cut">{words(before)}</del> → <ins className="passage-added">{words(after)}</ins>
-            </p>
-        );
-    }
-    const parts = before && after ? passageDiff(words(before), words(after)) : null;
-    if (parts) {
-        return (
-            <p className="whitespace-pre-wrap">
-                {parts.map((part, at) =>
-                    part.kind === 'cut' ? (
-                        <del key={at} className="passage-cut">
-                            {part.text}
-                        </del>
-                    ) : part.kind === 'added' ? (
-                        <ins key={at} className="passage-added">
-                            {part.text}
-                        </ins>
-                    ) : (
-                        part.text
-                    )
-                )}
-            </p>
-        );
-    }
-    return (
-        <>
-            {before && (
-                <p className="whitespace-pre-wrap">
-                    <del className="passage-cut">{words(before)}</del>
-                </p>
-            )}
-            {after && (
-                <p className="whitespace-pre-wrap">
-                    <ins className="passage-added">{words(after)}</ins>
-                </p>
-            )}
-        </>
-    );
-}
 
 export function ChangeRow({ label, children }: { label: string; children: React.ReactNode }) {
     return (
@@ -85,7 +34,7 @@ export function ChangeRows({ rows, isNew = false, children }: ChangeRowsProps) {
     const show = (row: DirectiveChangeRow) => (
         <ChangeRow key={row.id} label={row.field.label}>
             {row.field.isAsk || (isNew && !row.before) ? (
-                <p className="whitespace-pre-wrap">{words(row.after)}</p>
+                <p className="whitespace-pre-wrap">{plainWords(row.after)}</p>
             ) : (
                 <Redline before={row.before} after={row.after} />
             )}

@@ -138,9 +138,6 @@ describe('useEditorialHarnessState', () => {
         const h = mountHook(useEditorialHarnessState);
         expect(h()).toMatchObject({
             isRunningEditorialHarness: false,
-            editorialHarnessPhase: '',
-            editorialHarnessProgress: 0,
-            editorialHarnessTab: 'overview',
             editorialScopeSceneId: 'ALL',
             editorialUseDeepLLM: false,
             enableEditorialHarnessAutopilot: true,

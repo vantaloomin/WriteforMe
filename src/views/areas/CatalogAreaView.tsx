@@ -41,28 +41,28 @@ export function CatalogAreaView(props: CatalogAreaViewProps) {
         handleRemoveNovelIgnoreRule, handleSelectLibraryStory, handleUpdateLoreFile,
         handleUpdateStoryCoverStyle, importedLoreFiles, importingLore, initializingStoryId, isDraggingLoreTab,
         isDraggingSetupLore, libraryAudioCounts, libraryCovers, librarySearchQuery, libraryStories,
-        loadedImages, lorePage, loreSearch, novelIgnoreDraftRule, paginatedLore, portraitLoading,
+        loadedImages, lorePage, loreSearch, paginatedLore, portraitLoading,
         removeCharacterPortrait, setIsDraggingLoreTab, setIsDraggingSetupLore, setLibrarySearchQuery,
-        setLorePage, setLoreSearch, setNovelIgnoreDraftRule, setStory, story, storyRef, totalLorePages,
+        setLorePage, setLoreSearch, setStory, story, storyRef, totalLorePages,
         uploadCharacterPortrait
     } = props.storyDomain;
     const {
-        editorialHarnessPhase, editorialHarnessProgress, editorialHarnessTab, editorialScopeSceneId,
+        editorialScopeSceneId,
         editorialToolArgs, editorialToolName, editorialToolOutput, editorialUseDeepLLM,
-        enableEditorialHarnessAutopilot, handleRagTest, isRebuildingRag, isRunningEditorialHarness,
+        handleRagTest, isRebuildingRag, isRunningEditorialHarness,
         matrixScroll, matrixScrollRef, matrixView, measureMatrixScroll, ragStatus, ragTestLoading, ragTestQuery,
-        ragTestResults, selectMatrixRelationship, selectedRel, setEditorialHarnessTab, setEditorialScopeSceneId,
-        setEditorialToolArgs, setEditorialToolName, setEditorialUseDeepLLM, setEnableEditorialHarnessAutopilot,
+        ragTestResults, selectMatrixRelationship, selectedRel, setEditorialScopeSceneId,
+        setEditorialToolArgs, setEditorialToolName, setEditorialUseDeepLLM,
         setMatrixView, setRagTestQuery, setSelectedRel
     } = props.pipelineDomain;
     const {
-        bannedPhrases, inputAuthorNote, inputBookType, inputConcept, inputContentPreset,
+        inputAuthorNote, inputBookType, inputConcept, inputContentPreset,
         inputCustomWords, inputSerial, inputSerialRotation, inputSeriesOpener, inputSeriesTitle, inputStoryForm,
         inputTitle, inputWritingMode, isInspectorMode, logFilter, openEditModal, openFormModal,
         openLogDetailModal, promptLog, requestConfirm, selectedScene, selectedSequence,
         setInputAuthorNote, setInputBookType, setInputConcept, setInputContentPreset, setInputCustomWords,
         setInputSerial, setInputSerialRotation, setInputSeriesOpener, setInputSeriesTitle, setInputStoryForm,
-        setInputTitle, setInputWritingMode, setLogFilter, setPromptLog, setView, showToast, slopConfig, theme,
+        setInputTitle, setInputWritingMode, setLogFilter, setPromptLog, setSelectedScene, setSelectedSequence, setView, showToast, theme,
         view
     } = props.shellDomain;
     const { scenesByAct } = props.readerDomain;
@@ -215,25 +215,21 @@ export function CatalogAreaView(props: CatalogAreaViewProps) {
                     isInspectorMode={isInspectorMode}
                     selectedSequence={selectedSequence}
                     selectedScene={selectedScene}
-                    bannedPhrases={bannedPhrases}
-                    slopConfig={slopConfig}
-                    editorialHarnessTab={editorialHarnessTab}
-                    setEditorialHarnessTab={setEditorialHarnessTab}
+                    openScene={(sequence, scene) => {
+                        setSelectedSequence(sequence);
+                        setSelectedScene(scene);
+                        setView('writer');
+                    }}
+                    isBusy={loading || continuousAutopilot || isRunningEditorialHarness}
+                    isRunningEditorialHarness={isRunningEditorialHarness}
                     editorialScopeSceneId={editorialScopeSceneId}
                     setEditorialScopeSceneId={setEditorialScopeSceneId}
                     editorialUseDeepLLM={editorialUseDeepLLM}
                     setEditorialUseDeepLLM={setEditorialUseDeepLLM}
-                    enableEditorialHarnessAutopilot={enableEditorialHarnessAutopilot}
-                    setEnableEditorialHarnessAutopilot={setEnableEditorialHarnessAutopilot}
-                    isRunningEditorialHarness={isRunningEditorialHarness}
-                    editorialHarnessPhase={editorialHarnessPhase}
-                    editorialHarnessProgress={editorialHarnessProgress}
                     runAutonomousEditorialHarness={handOff(runAutonomousEditorialHarness)}
                     revertAllHarnessTransactions={revertAllHarnessTransactions}
                     executeSingleHarnessTransaction={executeSingleHarnessTransaction}
                     revertHarnessTransaction={revertHarnessTransaction}
-                    novelIgnoreDraftRule={novelIgnoreDraftRule}
-                    setNovelIgnoreDraftRule={handOff(setNovelIgnoreDraftRule)}
                     handleAddNovelIgnoreRule={handleAddNovelIgnoreRule}
                     handleRemoveNovelIgnoreRule={handleRemoveNovelIgnoreRule}
                     editorialToolName={editorialToolName}

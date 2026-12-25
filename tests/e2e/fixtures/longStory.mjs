@@ -84,6 +84,79 @@ const SEQUENCE_TITLES = [
     'What Was in the Drawer All Along, and Who Put It There'
 ];
 
+/** A pass of Polish with one of each outcome, and everything it stores beside them. */
+function buildPolish() {
+    const edit = (id, sceneId, status, summary, more = {}) => ({
+        transactionId: id,
+        sceneId,
+        startAnchor: `${sceneId}:p${id.length}`,
+        status,
+        verbatimOriginal: PROSE_PARAGRAPH,
+        tickets: [{ dossierId: `d_${id}`, category: 'FORBIDDEN_SLOP_PHRASE', summary }],
+        ...more
+    });
+    const PASS = {
+        verdict: 'VETOED_FALSE_POSITIVE',
+        isArgued: true,
+        prosecutorArgument: 'The reader has met this gesture four times since the party and no longer sees it.',
+        defenseArgument: `The repetition is the point: ${CAST[0].name} does it whenever she lies.`,
+        judicialRationale: 'The gesture is a tell the later scenes depend on, so it stays exactly as it is.'
+    };
+    return {
+        lastRunAt: '2026-12-24T15:12:00.000Z',
+        customConstitutionOverrides: [
+            { rule_type: 'ALLOW_PHRASE', pattern: 'the drawer that nobody in this house has ever admitted to opening' },
+            { rule_type: 'EXEMPT_SCENE', pattern: 'sc_0_1' }
+        ],
+        editPlan: {
+            waves: [
+                {
+                    transactions: [
+                        edit('a', 'sc_0_0', 'COMMITTED', `Does not sound like ${CAST[0].name}`, {
+                            beforeSpan: PROSE_PARAGRAPH,
+                            afterSpan: PROSE_PARAGRAPH.replace(/\. /, `, and ${UNBREAKABLE} said nothing. `)
+                        }),
+                        edit('ab', 'sc_0_0', 'PENDING', 'Stock wording: “a silence that said more than words ever could”'),
+                        edit('abc', 'sc_0_1', 'PENDING', 'Repeated word: “drawer”'),
+                        edit('abcd', 'sc_0_1', 'ROLLED_BACK', `Same body reaction again: ${UNBREAKABLE}`, {
+                            gateResults: [{ gate: 'Gate 2', passed: false }]
+                        })
+                    ]
+                }
+            ]
+        },
+        tribunalResult: {
+            tribunalCases: [
+                { ...PASS, dossierId: 'd_a', verdict: 'APPROVED_FOR_COMPILATION' },
+                {
+                    ...PASS,
+                    dossierId: 'd_left',
+                    ticket: { sceneId: 'sc_0_0', summary: 'The place drops out of view', verbatimOriginal: PROSE_PARAGRAPH }
+                }
+            ]
+        },
+        fullTelemetry: {
+            sceneTelemetryMap: {
+                sc_0_0: { sentenceLengthCV: 0.1, filterWordDensityPer1k: 9, lexicalEchoes: [1, 2], whiteRoomSpans: [1], hardSlopViolations: [1] }
+            }
+        },
+        layer0Map: {
+            sc_0_0: {
+                takeawaySummary: `${CAST[0].name} knows who opened the drawer, and would rather the whole house suspected her than say so.`,
+                memoryTraces: [
+                    { id: 't1', label: 'The email that at least two people have read', evaporated: true, wordsSinceLastReinforcement: 14250 }
+                ]
+            }
+        },
+        voiceDna: {
+            syntacticCadence: { meanWords: 14.2 },
+            perceptualProfile: { dialogueRatio: 0.31 },
+            signatureLexicon: [{ lemma: 'drawer', count: 9 }, UNBREAKABLE, 'walnut'],
+            exemplars: [{ verbatimText: PROSE_PARAGRAPH }]
+        }
+    };
+}
+
 /** A sequence brief the way the arc builder writes it: five labelled paragraphs in one list. */
 const SEQUENCE_BRIEF = [
     '- **THEMATIC & STRUCTURAL FUNCTION:** This sequence establishes the household\'s courtesy as both real and a decision made alone. Nobody asks about the table because asking would end the arrangement, and the glass already back on the draining board shows the habit being practised in return.',
@@ -306,6 +379,7 @@ export function buildLongStory() {
             ]
         },
         prose: buildProse(),
+        editorial_harness: buildPolish(),
         lore: LORE,
         relationships: buildRelationships(),
         secret_vault: [

@@ -16,6 +16,6 @@ Outline and Scenes both know what the story needs next, so the author never has 
 | `src/views/writer/SceneWithoutText.tsx` | Not written yet, being written, and a draft that was not saved |
 | `src/stores/useSceneWritingStore.ts` | The scene being written, since when, its draft, and a draft a stopped step left behind |
 
-Autopilot has its own order of work in `src/pipeline/autopilotNextWork.ts`, because it also plans scenes that are blank and runs the last check.
+Autopilot has its own order of work in `src/pipeline/autopilotNextWork.ts`, because it also plans scenes that are blank and polishes the finished story.
 
 Tests: `tests/unit/next-step.test.tsx`.

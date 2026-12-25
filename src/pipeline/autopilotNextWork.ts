@@ -4,6 +4,7 @@
  * named here, and the question before a run is worded from it.
  */
 
+import { VIEW_LABELS } from '@/config';
 import { proseEntryText, sceneNumber, sequenceTitle, storyActCount, storySequenceCount } from '@/domain/story';
 import { asArray, asOptionalRecord, asRecord, asString, type PipelineStory } from './context';
 import { sequenceNeedsPlanning } from './sceneFill';
@@ -34,7 +35,7 @@ export function plannedScenesLeft(story: PipelineStory): number {
 export const isStoryChecked = (story: PipelineStory): boolean =>
     Boolean(asOptionalRecord(story.editorial_harness)?.autopilotCompleted);
 
-/** The first thing the story still needs. `wantsCheck` is the setting for the last check. */
+/** The first thing the story still needs. `wantsCheck` is the setting for polishing the finished story. */
 export function nextAutopilotWork(story: PipelineStory, wantsCheck: boolean): AutopilotWork {
     const sequences = asArray(story.sequences);
     const hasBible = Boolean(
@@ -104,7 +105,7 @@ export function describeNextWork(story: PipelineStory, wantsCheck: boolean): Nex
             return { title: named(`Scene ${number}`, title), elementType: 'scene', seqIdx, sceneIdx };
         }
         case 'check':
-            return { title: 'Last check', elementType: 'editorial' };
+            return { title: VIEW_LABELS.editorial, elementType: 'editorial' };
         case 'done':
             return null;
     }

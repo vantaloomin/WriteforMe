@@ -46,7 +46,7 @@ progress ("Cooling down...") or a failure with nothing to do elsewhere stays a p
 | Story Arc comes next after setup | `dashboard` |
 | Acts or sequences missing | `structure` |
 | Autopilot finished the story | `reader` |
-| Autopilot finished the story but its last check failed | `editorial` |
+| Autopilot finished the story but polishing failed | `editorial` |
 | Autopilot has no key, or the key or account was refused | `settings` |
 | A scene may give away a secret early | `logs` |
 | No written scene yet (editorial harness, illustration) | `writer` |

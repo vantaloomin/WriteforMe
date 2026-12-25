@@ -5,6 +5,7 @@
  */
 
 import { DEFAULT_LLM_MODELS } from '@/config';
+import { isLocalProvider } from '@/types';
 import { isCloudModelName } from './koboldcpp';
 import { getKoboldLoadedModelName } from './koboldRuntime';
 import { getOpenRouterModelLimits } from './openrouter';
@@ -449,4 +450,11 @@ export function buildKoboldSamplerSettings({
         adaptive_p: 0.0,
         adaptive_p_decay: 0.9
     };
+}
+
+/** Whether any of the three roles runs on a service that charges, and not on this computer. */
+export function usesChargedModel(settings: ProviderModelSettings): boolean {
+    return (['dev', 'review', 'prose'] as const).some(
+        (role) => !isLocalProvider(getEffectiveModelConfig(role, settings).provider)
+    );
 }

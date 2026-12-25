@@ -45,9 +45,7 @@ export function DashboardView({
     loading,
     initializingStoryId,
     continuousAutopilot,
-    isRunningEditorialHarness,
     setEditorialScopeSceneId,
-    runAutonomousEditorialHarness,
     handleExportEpub,
     handleDownloadStoryAudio,
     handleExportAudioDramaTxt,
@@ -112,7 +110,6 @@ export function DashboardView({
                     story={story}
                     setStory={setStory}
                     theme={theme}
-                    isInspectorMode={isInspectorMode}
                     loadedImages={loadedImages}
                     loadingCover={loadingCover}
                     coverUploadInputRef={coverUploadInputRef}
@@ -124,10 +121,8 @@ export function DashboardView({
                     readingProgress={readingProgress}
                     enterReaderMode={enterReaderMode}
                     loading={loading}
-                    isRunningEditorialHarness={isRunningEditorialHarness}
                     setView={setView}
                     setEditorialScopeSceneId={setEditorialScopeSceneId}
-                    runAutonomousEditorialHarness={runAutonomousEditorialHarness}
                     handleExportEpub={handleExportEpub}
                     handleDownloadStoryAudio={handleDownloadStoryAudio}
                     handleExportAudioDramaTxt={handleExportAudioDramaTxt}

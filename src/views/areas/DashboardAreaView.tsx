@@ -32,7 +32,7 @@ export function DashboardAreaView(props: DashboardAreaViewProps) {
         setStory, story
     } = props.storyDomain;
     const {
-        apiKey, embeddingProvider, isRunningEditorialHarness, nanoGptKey, openRouterKey, setEditorialScopeSceneId
+        apiKey, embeddingProvider, nanoGptKey, openRouterKey, setEditorialScopeSceneId
     } = props.pipelineDomain;
     const memoryHealthOptions = {
         embeddingProvider,
@@ -55,7 +55,7 @@ export function DashboardAreaView(props: DashboardAreaViewProps) {
     const {
         generateStoryArc, handleExportAudioDramaTxt, handleExportEpub, handleExportMarkdown, handleExportPdf,
         handleResetStoryStage, initStory, rebuildStorySoFar, retroactivelyInjectClue,
-        runAutonomousEditorialHarness, startNextBook
+        startNextBook
     } = props.orchestrationDomain;
     const { continuousAutopilot, loading, loadingStep } = props.generation;
     const { coverUploadInputRef } = props;
@@ -83,9 +83,7 @@ export function DashboardAreaView(props: DashboardAreaViewProps) {
             loadingStep={loadingStep}
             initializingStoryId={initializingStoryId}
             continuousAutopilot={continuousAutopilot}
-            isRunningEditorialHarness={isRunningEditorialHarness}
             setEditorialScopeSceneId={setEditorialScopeSceneId}
-            runAutonomousEditorialHarness={handOff(runAutonomousEditorialHarness)}
             handleExportEpub={handleExportEpub}
             handleDownloadStoryAudio={handleDownloadStoryAudio}
             handleExportAudioDramaTxt={handleExportAudioDramaTxt}

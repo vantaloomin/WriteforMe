@@ -34,7 +34,7 @@ pause or a cap set in Settings.
 
 `endAutopilotRun` switches it off and says why, in a message that stays, also in the Reading Room. A rejected key or an
 empty account links to Settings. A finished story gives its scenes and words and links to the
-Reading Room; if the last check failed, it says that instead of claiming it was done.
+Reading Room; if polishing failed, it says that instead of claiming it was done.
 
 Steps do not raise their own error when Autopilot runs them. They throw, and the runner says it
 once.

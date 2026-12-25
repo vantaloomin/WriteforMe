@@ -40,7 +40,8 @@ interface SubNavItem {
     label: string;
     icon: LucideIcon;
     badge: number | null;
-    tooltip: string;
+    /** Only what the label does not say. */
+    tooltip?: string;
 }
 
 export function EditorialSubNav({
@@ -81,36 +82,31 @@ export function EditorialSubNav({
                 id: 'dashboard',
                 label: VIEW_LABELS.dashboard,
                 icon: Activity,
-                badge: null,
-                tooltip: 'Story overview, premise, core thesis, and metrics'
+                badge: null
             },
             {
                 id: 'cast',
                 label: VIEW_LABELS.cast,
                 icon: Users,
-                badge: castCount > 0 ? castCount : null,
-                tooltip: 'Dramatis personae, voice profiles, and character arcs'
+                badge: castCount > 0 ? castCount : null
             },
             {
                 id: 'relationships',
                 label: VIEW_LABELS.relationships,
                 icon: Heart,
-                badge: null,
-                tooltip: 'Interpersonal tensions, alliances, and relational axes'
+                badge: null
             },
             {
                 id: 'lore',
                 label: VIEW_LABELS.lore,
                 icon: Globe,
-                badge: loreCount > 0 ? loreCount : null,
-                tooltip: 'World bible, canon knowledge, and historical archives'
+                badge: loreCount > 0 ? loreCount : null
             },
             {
                 id: 'inspector',
                 label: VIEW_LABELS.inspector,
                 icon: Search,
-                badge: null,
-                tooltip: 'Vector database semantic memory search'
+                badge: null
             }
         ];
     } else if (isManuscriptGroup) {
@@ -125,15 +121,13 @@ export function EditorialSubNav({
                 id: 'structure',
                 label: VIEW_LABELS.structure,
                 icon: Layers,
-                badge: null,
-                tooltip: 'Acts, sequence architecture, and pacing outline'
+                badge: null
             },
             {
                 id: 'board',
                 label: VIEW_LABELS.board,
                 icon: Columns3,
-                badge: null,
-                tooltip: 'Every scene as a card, by sequence and plot thread'
+                badge: null
             },
             {
                 id: 'writer',
@@ -147,16 +141,13 @@ export function EditorialSubNav({
                 id: 'directive',
                 label: VIEW_LABELS.directive,
                 icon: Edit3,
-                badge: null,
-                tooltip:
-                    'Request a change and the AI will evaluate how to implement that change into the novel'
+                badge: null
             },
             {
                 id: 'editorial',
                 label: VIEW_LABELS.editorial,
                 icon: Scale,
-                badge: null,
-                tooltip: 'Autonomous editorial review, surgical edits, and prose polish'
+                badge: null
             }
         ];
     }
