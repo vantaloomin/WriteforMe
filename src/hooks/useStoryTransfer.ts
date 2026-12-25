@@ -125,7 +125,12 @@ export function useStoryTransfer<TStory extends TransferStory = TransferStory>({
 
     const handleExportEpub = async (appendix = false): Promise<void> => {
         try {
-            await exportStoryEpub(story as ExportableStory, { imageStore, audioStore, appendix });
+            const result = await exportStoryEpub(story as ExportableStory, { imageStore, audioStore, appendix });
+            const { oldAudioCount: old } = result;
+            if (old > 0) {
+                const which = old === 1 ? 'recording in it is' : 'recordings in it are';
+                showToast(`EPUB saved. ${old} ${which} out of date`, 'warning', { durationMs: 0 });
+            }
         } catch (e) {
             const msg = problemInWords(e);
             if (msg.startsWith('Could not load the EPUB library')) {

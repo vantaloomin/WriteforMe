@@ -27,6 +27,8 @@ export interface Mp3DownloadParams {
     name: string;
     /** What is not in it and was not asked about, such as "scene 1.3". */
     leftOut?: string;
+    /** That other voices than the chosen ones recorded part of it (`otherVoicesNotice`). */
+    othersRead?: string;
     /** The kind of file, and the part of the story it holds, for the file name. */
     format: string;
     scopeTag?: string;
@@ -37,7 +39,7 @@ export interface Mp3DownloadParams {
 
 /** Hands back the file it downloaded. */
 export async function downloadMp3(params: Mp3DownloadParams): Promise<Blob> {
-    const { story, clips, name, leftOut, format, scopeTag, settings, job, showToast } = params;
+    const { story, clips, name, leftOut, othersRead, format, scopeTag, settings, job, showToast } = params;
     let noMusic = '';
     const say = settings.backgroundMusic ? 'Adding the music' : clips.length > 1 ? 'Joining the scenes' : '';
     if (say) job.say(say);
@@ -62,7 +64,10 @@ export async function downloadMp3(params: Mp3DownloadParams): Promise<Blob> {
         })
     );
     const missing = [leftOut, noMusic && `music: ${noMusic}`].filter(Boolean).join(' and without ');
-    if (missing) showToast(`${name} is downloaded without ${missing}`, 'warning', { durationMs: 0 });
-    else showToast(`${name} is downloaded`, 'success');
+    const others = othersRead ? `. ${othersRead}` : '';
+    if (missing || others) {
+        const without = missing && ` without ${missing}`;
+        showToast(`${name} is downloaded${without}${others}`, 'warning', { durationMs: 0 });
+    } else showToast(`${name} is downloaded`, 'success');
     return file;
 }

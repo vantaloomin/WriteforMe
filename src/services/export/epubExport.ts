@@ -5,7 +5,7 @@
  * holds the whole story so that Import can restore it.
  */
 
-import { recordingsInCurrentVoices, type AudioStoryLike } from '@/domain/audio';
+import { outOfDateRecordings, type AudioStoryLike } from '@/domain/audio';
 import { scenePictureKey } from '@/domain/story';
 import { ensureJSZip } from '@/services/documents';
 import {
@@ -102,12 +102,11 @@ export async function buildStoryEpubBlob(
 
     // Fetch all audio records for this story from AudioStore
     const audioMap: Record<string, { rec: SceneAudioRecord; buffer: ArrayBuffer }> = {};
+    let oldRecordings: string[] = [];
     if (story.id) {
         try {
-            const recordings = recordingsInCurrentVoices(
-                await targetAudioStore.getAllStoryAudioRecords(story.id),
-                story as AudioStoryLike
-            );
+            const recordings = await targetAudioStore.getAllStoryAudioRecords(story.id);
+            oldRecordings = outOfDateRecordings(recordings, story as AudioStoryLike);
             for (const rec of recordings) {
                 if (rec && rec.blob) {
                     const buffer =
@@ -240,7 +239,8 @@ ${story.author ? `<p>${escapeXml(story.author)}</p>\n` : ''}<p>Written with Elli
     return {
         blob: content,
         filename,
-        audioCount: Object.keys(audioManifest).length
+        audioCount: Object.keys(audioManifest).length,
+        oldAudioCount: oldRecordings.filter((place) => audioManifest[place]).length
     };
 }
 

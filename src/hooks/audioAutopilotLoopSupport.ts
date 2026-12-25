@@ -73,7 +73,7 @@ export interface PendingFinalizeFlusherDeps {
     setAudioAutopilotProgressRef: MutableRefObject<
         Dispatch<SetStateAction<AudioRun | null>>
     >;
-    onSceneProcessed: () => void;
+    onSceneProcessed: (result: ExportedSceneAudioResult) => void;
     onSceneFailed: (seqIdx: number, sceneIdx: number, error: unknown) => void;
 }
 
@@ -90,8 +90,7 @@ export function createPendingFinalizeFlusher(deps: PendingFinalizeFlusherDeps) {
         const job = holder.job;
         holder.job = null;
         try {
-            await job.promise;
-            onSceneProcessed();
+            onSceneProcessed(await job.promise);
             if (markAsDone) {
                 setAudioAutopilotProgressRef.current((prev) =>
                     prev && { ...prev, activeStageId: 'done', stagePct: 100, activeSpeaker: null }

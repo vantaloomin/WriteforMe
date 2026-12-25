@@ -222,6 +222,8 @@ export function buildActChapters(
                                 href: `Audio/${audioFilename}`,
                                 durationSec: audioRec.durationSec || 0,
                                 textHash: audioRec.textHash || '',
+                                voiceSigHash: audioRec.voiceSigHash || '',
+                                updatedAt: audioRec.updatedAt || 0,
                                 cueCount: audioRec.cueCount || 0,
                                 cueTimeline: Array.isArray(audioRec.cueTimeline)
                                     ? audioRec.cueTimeline

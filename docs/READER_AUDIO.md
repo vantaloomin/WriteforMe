@@ -59,6 +59,20 @@ makes its words. When the chosen voices are not there at all, others read and on
 
 The speed button steps through `TTS_SPEED_STEPS`: 1, 1.1, 1.25, 1.5, 0.8.
 
+## Downloads
+
+A download takes every recording there is, and says which are out of date (`outOfDateRecordings`). The MP3 of a
+sequence offers to record those and the missing ones first (`askAboutSequenceGaps`), the MP3 of the story names
+them and leaves that to Audio Autopilot, and a notice says it of an EPUB once it is saved. The EPUB keeps the
+voices and the date of each recording, so an import still knows which are out of date.
+
+The joined audio of a sequence is used only while every scene in it has the text it had then
+(`isJoinedAudioCurrent`).
+
+When the chosen voices cannot be used and others record, that is said with the file or the scene
+(`othersReadNotice`). Audio Autopilot says so with the first scene, and at the end how many scenes they read. The
+voice of the device can never be recorded, so the question before the run names Kokoro instead.
+
 ## When a voice changes
 
 A voice is its description, its seed and the text of its sample (`resolveSpeakerVoiceIdentity`). Every change
@@ -66,11 +80,9 @@ goes through `commitVoiceEditUpdate` (`src/hooks/voiceCacheInvalidation.ts`).
 
 - **Recorded scenes are never deleted by it.** A recording keeps the signature of the voices it was made with,
   and counts as old while they differ from the voices the scene has now (`checkSceneRecording`). With the old
-  voice back it is up to date again. A notice says how many recorded scenes have the old voice.
+  voice back it is up to date again. A notice says how many recorded scenes have the old voice, and has Undo.
 - Only the scenes the character speaks in are old, not the ones that name the character.
 - A recording from before signatures were kept is old when any voice changed after it was made.
-- Joined MP3s, and the EPUB, leave out recordings in an old voice (`recordingsInCurrentVoices`). A sequence or
-  story download asks about them as it does about scenes without audio.
 - The sample, the joined sequences and the lines waiting to be played are dropped: they are made again when
   they are needed.
 - Listening to a voice changes nothing. The same seed makes the same voice.

@@ -49,15 +49,19 @@ export function checkSceneRecording(
     return { fresh: true, reason: null };
 }
 
-/** What a joined MP3 may take: a sequence in which a character changes voice halfway is no use. */
-export function recordingsInCurrentVoices<T extends object>(
-    recordings: T[] | null | undefined,
+/** The places ("0-2") of recordings whose scene has another text or other voices by now, in order. */
+export function outOfDateRecordings(
+    recordings: object[] | null | undefined,
     story: CastStory | null | undefined
-): T[] {
-    return (recordings || []).filter((recording) => {
+): string[] {
+    const old = (recordings || []).filter((recording) => {
         const { seqIdx, sceneIdx } = recording as SceneRecording;
-        return !hasOldVoice(recording, sceneAudioText(story, Number(seqIdx), Number(sceneIdx)), story);
-    });
+        const text = sceneAudioText(story, Number(seqIdx), Number(sceneIdx));
+        return Boolean(text.trim()) && !checkSceneRecording(recording, text, story).fresh;
+    }) as SceneRecording[];
+    return old
+        .sort((a, b) => Number(a.seqIdx) - Number(b.seqIdx) || Number(a.sceneIdx) - Number(b.sceneIdx))
+        .map(({ seqIdx, sceneIdx }) => `${seqIdx}-${sceneIdx}`);
 }
 
 /** The scenes ("0-2") that sound different in `after`, where a voice of the cast was changed. */

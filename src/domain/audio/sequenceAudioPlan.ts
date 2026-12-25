@@ -4,6 +4,7 @@
  * stitching/export planning across sequences and stories.
  */
 
+import { sceneAudioText } from './performanceSheet';
 import type {
     AudioExportSlot,
     AudioStorageRecordLike,
@@ -23,6 +24,17 @@ export function computeSceneProseHash(text: unknown): string {
         hash = Math.imul(hash, 0x01000193);
     }
     return (hash >>> 0).toString(16);
+}
+
+/** Whether the joined audio of a sequence still has the text of every scene in it. */
+export function isJoinedAudioCurrent(
+    story: AudioStoryLike | null | undefined,
+    seqIdx: number,
+    sceneHashes: Record<string, string> | null | undefined
+): boolean {
+    return Object.entries(sceneHashes || {}).every(
+        ([sceneIdx, hash]) => !hash || hash === computeSceneProseHash(sceneAudioText(story, seqIdx, Number(sceneIdx)))
+    );
 }
 
 /** Builds a deduplicated audio stitching plan for one sequence from scene and sequence recordings. */
@@ -54,7 +66,11 @@ export function resolveSequenceAudioPlan(
     const validSceneIndices = Array.from(sceneMap.keys()).sort((a, b) => a - b);
     const sceneSet = new Set(validSceneIndices);
 
-    const hasSeqBlob = Boolean(seqRecord && seqRecord.blob && Number(seqRecord.seqIdx ?? safeSeq) === safeSeq);
+    const hasSeqBlob = Boolean(
+        seqRecord?.blob &&
+        Number(seqRecord.seqIdx ?? safeSeq) === safeSeq &&
+        isJoinedAudioCurrent(story, safeSeq, seqRecord.sceneHashes)
+    );
     const rawSeqIncluded =
         hasSeqBlob && Array.isArray(seqRecord?.includedSceneIndices) && seqRecord.includedSceneIndices.length > 0
             ? seqRecord.includedSceneIndices

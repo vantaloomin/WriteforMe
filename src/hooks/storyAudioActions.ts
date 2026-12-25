@@ -6,12 +6,12 @@
 
 import { useCallback } from 'react';
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
-import { ttsTierLabel } from '@/config';
+import { recordingVoices } from '@/config';
 import {
     askAboutStoryGaps,
     buildStoryAudioExportPlan,
     askAboutAudioRun,
-    recordingsInCurrentVoices,
+    outOfDateRecordings,
     type AudioStorageRecordLike
 } from '@/domain/audio';
 import {
@@ -99,10 +99,9 @@ export function useStoryAudioActions({
         let scenes: AudioStorageRecordLike[];
         let sequences: AudioStorageRecordLike[];
         try {
-            scenes = recordingsInCurrentVoices(
-                await activeAudioStore.getAllStoryAudioRecords(currentStory.id),
-                currentStory
-            ) as unknown as AudioStorageRecordLike[];
+            scenes = (await activeAudioStore.getAllStoryAudioRecords(
+                currentStory.id
+            )) as unknown as AudioStorageRecordLike[];
             sequences = ((await activeAudioStore.getAllStorySequenceAudioRecords?.(currentStory.id)) ||
                 []) as unknown as AudioStorageRecordLike[];
         } catch (err) {
@@ -116,7 +115,9 @@ export function useStoryAudioActions({
             showToastRef.current(NO_AUDIO_YET, 'warning');
             return;
         }
-        if (plan.status !== 'complete' && !(await requestConfirm(askAboutStoryGaps(plan)))) return;
+        const old = outOfDateRecordings(scenes, currentStory);
+        const isWhole = plan.status === 'complete' && old.length === 0;
+        if (!isWhole && !(await requestConfirm(askAboutStoryGaps(plan, old)))) return;
 
         setIsExportingStoryAudio(true);
         try {
@@ -224,7 +225,7 @@ export function useStoryAudioActions({
                 scenes: scenesToRecord,
                 replaced: staleCount,
                 words: wordsToRecord,
-                voices: ttsTierLabel(audioDramaSettingsRef.current)
+                voices: recordingVoices(audioDramaSettingsRef.current)
             }),
             onConfirm: start
         });

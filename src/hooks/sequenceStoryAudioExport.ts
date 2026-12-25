@@ -4,12 +4,13 @@
  * the clips, and keeps the result when all of it was recorded here.
  */
 
+import { othersReadNotice } from '@/config';
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
 import {
     askAboutSequenceGaps,
     scenesInWords,
     computeSceneProseHash,
-    recordingsInCurrentVoices,
+    outOfDateRecordings,
     resolveSequenceAudioPlan,
     type AudioStorageRecordLike
 } from '@/domain/audio';
@@ -67,10 +68,9 @@ export function useSequenceStoryAudioExport({
         let sequence: AudioStorageRecordLike | null = null;
         if (activeAudioStore && currentStory?.id) {
             try {
-                scenes = recordingsInCurrentVoices(
-                    await activeAudioStore.getAllStoryAudioRecords(currentStory.id),
-                    currentStory
-                ) as unknown as AudioStorageRecordLike[];
+                scenes = (await activeAudioStore.getAllStoryAudioRecords(
+                    currentStory.id
+                )) as unknown as AudioStorageRecordLike[];
                 sequence = (await activeAudioStore.getSequenceAudio?.(
                     currentStory.id,
                     targetSeq
@@ -81,6 +81,10 @@ export function useSequenceStoryAudioExport({
         }
         return {
             plan: resolveSequenceAudioPlan(currentStory, targetSeq, scenes, sequence),
+            old: outOfDateRecordings(
+                scenes.filter(({ seqIdx }) => Number(seqIdx) === targetSeq),
+                currentStory
+            ).map((place) => Number(place.split('-')[1])),
             lengthOf: (sceneIdx: number) =>
                 Number(scenes.find((r) => Number(r.seqIdx) === targetSeq && Number(r.sceneIdx) === sceneIdx)?.durationSec) || 0
         };
@@ -129,15 +133,16 @@ export function useSequenceStoryAudioExport({
             showToastRef.current(`No scene in sequence ${seqNum} has text to record yet`, 'warning');
             return;
         }
-        if (hasAudio && missingIndices.length > 0) {
-            const choice = await requestConfirm(askAboutSequenceGaps(saved.plan, toRecord));
+        if (hasAudio && missingIndices.length + saved.old.length > 0) {
+            const choice = await requestConfirm(askAboutSequenceGaps(saved.plan, toRecord, saved.old));
             if (!choice) return;
-            if (choice !== true) toRecord = [];
+            toRecord = choice === true ? [...toRecord, ...saved.old].sort((a, b) => a - b) : [];
         }
 
         setIsExportingSequenceAudio(true);
         try {
             await runAudioJob(`Making the MP3 of sequence ${seqNum}`, async (job) => {
+                let othersRead = '';
                 for (const sceneIdx of toRecord) {
                     const name = `${seqNum}.${sceneIdx + 1}`;
                     job.say(`Scene ${name}`);
@@ -147,7 +152,8 @@ export function useSequenceStoryAudioExport({
                         onProgress: job.sayLine(name),
                         signal: job.signal
                     });
-                    if ('deferred' in recorded) await recorded.finalize();
+                    const { readBy } = 'deferred' in recorded ? await recorded.finalize() : recorded;
+                    othersRead ||= othersReadNotice(audioDramaSettingsRef.current?.backend, readBy);
                 }
                 if (toRecord.length > 0) saved = await planOf(currentStory, targetSeq);
                 const clips = saved.plan.items;
@@ -158,6 +164,7 @@ export function useSequenceStoryAudioExport({
                     clips,
                     name: `Sequence ${seqNum}`,
                     leftOut: hasAudio ? '' : scenesInWords(seqNum, saved.plan.missingIndices),
+                    othersRead,
                     format: `seq_mp3:${seqNum}`,
                     scopeTag: formatSequenceScopeTag(seqNum),
                     settings,

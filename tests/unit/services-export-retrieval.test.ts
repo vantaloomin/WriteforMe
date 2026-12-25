@@ -9,6 +9,7 @@ import {
     parseStoryImportFile,
     persistImportedStory
 } from '@/services/export';
+import { computeSceneProseHash } from '@/domain/audio';
 import { hybridSearchCanon, searchLoreLexical } from '@/services/rag';
 import {
     imageStore,
@@ -99,7 +100,7 @@ describe('Phase 5A: domain templates/stats, image API, export/import, and RAG re
                 durationSec: 40,
                 includedSceneIndices: [0],
                 totalScenesInStructure: 1,
-                sceneHashes: { '0': 'abc123' }
+                sceneHashes: { '0': computeSceneProseHash(story.prose['0-0'].final) }
             }
         ];
         const mockAudioStore = {
@@ -222,7 +223,7 @@ describe('Phase 5A: domain templates/stats, image API, export/import, and RAG re
             seqIdx: 0,
             durationSec: 40,
             includedSceneIndices: [0],
-            sceneHashes: { '0': 'abc123' }
+            sceneHashes: { '0': computeSceneProseHash(story.prose['0-0'].final) }
         });
         expect(restoredSequence?.blob.size).toBe(5);
 
