@@ -8,7 +8,7 @@
 
 import { handOff, setStoryFor, storyFor, storyRefFor } from '@/compat/shellBoundary';
 import { storyMemoryOf } from '@/domain/memory';
-import { findCastIndexForChar, useCanonEditors } from '@/hooks';
+import { useCanonEditors } from '@/hooks';
 import type { RefObject } from 'react';
 import type { UseAudioDomainResult, UseGenerationStatusResult, UseOrchestrationDomainResult, UsePipelineDomainResult, UseReaderDomainResult, UseShellDomainResult, UseStoryDomainResult } from '@/hooks';
 import { CastView } from '../cast/CastView';
@@ -66,10 +66,6 @@ export function CatalogAreaView(props: CatalogAreaViewProps) {
         setInputTitle, setInputWritingMode, setLogFilter, setPromptLog, setSelectedScene, setSelectedSequence, setView, showToast, theme,
         view
     } = props.shellDomain;
-    const {
-        commitVoiceEditUpdate, handleRerollCharacterSeed, handleResetCharacterReferenceText, isAnyAudioPlaying,
-        isAuditioningVoice, stopAllAudioPlayback, testAuditionCharacterVoice
-    } = props.audioDomain;
     const {
         executeSingleHarnessTransaction, handleAutopilot, handleBuildWorld, handleImport, initStory,
         rebuildRagIndex, revertAllHarnessTransactions, revertHarnessTransaction, runAutonomousEditorialHarness,
@@ -136,20 +132,13 @@ export function CatalogAreaView(props: CatalogAreaViewProps) {
                     selectedScene={selectedScene}
                     loadedImages={loadedImages}
                     portraitLoading={portraitLoading}
-                    isAnyAudioPlaying={isAnyAudioPlaying}
-                    isAuditioningVoice={isAuditioningVoice}
                     openEditModal={openEditModal}
                     openFormModal={handOff(openFormModal)}
                     showToast={showToast}
-                    findCastIndexForChar={findCastIndexForChar}
-                    commitVoiceEditUpdate={handOff(commitVoiceEditUpdate)}
                     generateCharacterPortrait={generateCharacterPortrait}
                     uploadCharacterPortrait={uploadCharacterPortrait}
                     removeCharacterPortrait={removeCharacterPortrait}
-                    handleRerollCharacterSeed={handleRerollCharacterSeed}
-                    handleResetCharacterReferenceText={handleResetCharacterReferenceText}
-                    testAuditionCharacterVoice={testAuditionCharacterVoice}
-                    stopAllAudioPlayback={stopAllAudioPlayback}
+                    audio={props.audioDomain}
                 />
             )}
 

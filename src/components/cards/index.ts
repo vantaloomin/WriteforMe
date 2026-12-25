@@ -1,4 +1,6 @@
 export * from './CharacterCard';
+export * from './CharacterInStoryPanel';
+export * from './CharacterPortraitActions';
 export * from './CharacterReader';
 export * from './characterReaderSections';
 export * from './LoreCard';

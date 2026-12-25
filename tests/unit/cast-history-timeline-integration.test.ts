@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { castTextToRead, editCastField, upsertCastTimelineEntry } from '@/domain/cast';
 import {
     rollbackCastHistoryForScene,
     syncWorldUpdateCast,
@@ -9,7 +10,6 @@ import {
 import { cleanPreservedCastMember } from '@/domain/lifecycle';
 import { PROMPTS } from '@/prompts';
 import { executeLocalTool } from '@/services/llm/tools';
-import { applyCastNestedFieldUpdate } from '@/views/cast/CastView';
 import type { CastDetails } from '@/types';
 
 describe('Cast Timeline: worldUpdates.ts integration', () => {
@@ -214,19 +214,19 @@ describe('Cast Timeline: cleanPreservedCastMember', () => {
     });
 });
 
-describe('Cast Timeline: CastView manual edit clears stale entries', () => {
-    it('clears history_entries on details.history edit and story_event_entries on details.story_events edit', () => {
-        const initialDetails: CastDetails = {
-            history: 'Old backstory.\n[New]: Stale scene note.',
-            history_entries: [{ coord: '1.1', text: 'Stale scene note.', source: 'archivist' }],
-            story_events: 'Initial.\n- Stale event.',
-            story_event_entries: [{ coord: '1.1', text: 'Stale event.', source: 'archivist' }]
-        };
+describe('Cast Timeline: an edit by the author', () => {
+    const edit = (details: CastDetails, field: string, value: string): CastDetails =>
+        editCastField({ cast: [{ name: 'Clara Vance', details }] }, 0, field, value).cast[0].details;
 
-        const afterHistoryEdit = applyCastNestedFieldUpdate(
-            initialDetails,
+    it('makes what the scenes had added part of the text, for the edited field only', () => {
+        const afterHistoryEdit = edit(
+            {
+                history: 'Old backstory.\n[New]: Stale scene note.',
+                history_entries: [{ coord: '1.1', text: 'Stale scene note.', source: 'archivist' }],
+                story_events: 'Initial.\n- Stale event.',
+                story_event_entries: [{ coord: '1.1', text: 'Stale event.', source: 'archivist' }]
+            },
             'details.history',
-            'history',
             'User rewritten backstory.'
         );
         expect(afterHistoryEdit.history).toBe('User rewritten backstory.');
@@ -235,14 +235,34 @@ describe('Cast Timeline: CastView manual edit clears stale entries', () => {
             { coord: '1.1', text: 'Stale event.', source: 'archivist' }
         ]);
 
-        const afterEventsEdit = applyCastNestedFieldUpdate(
-            afterHistoryEdit,
-            'details.story_events',
-            'story_events',
-            'User rewritten events.'
-        );
+        const afterEventsEdit = edit(afterHistoryEdit, 'details.story_events', 'User rewritten events.');
         expect(afterEventsEdit.story_events).toBe('User rewritten events.');
         expect(afterEventsEdit.story_event_entries).toEqual([]);
+    });
+
+    it('keeps the list the author left in the text when the next scene adds to it', () => {
+        const details: CastDetails = {
+            history: 'Raised at the lighthouse.\n[New]: Has a sister in Vell.',
+            history_entries: [{ coord: '1.1', text: 'Has a sister in Vell.', source: 'archivist' }],
+            story_events: 'Identified in conceptual worldbuilding\n- Found the logbook.',
+            story_event_entries: [{ coord: '1.1', text: 'Found the logbook.', source: 'archivist' }]
+        };
+        const seen = castTextToRead(details.story_events);
+        expect(seen).toBe('• Found the logbook.');
+
+        const events = edit(details, 'details.story_events', `${seen}\n- Hid it from her father.`);
+        const later = upsertCastTimelineEntry(events, 'story_events', '1.2', 'Lost the logbook.', 'archivist');
+        expect(castTextToRead(later.story_events)).toBe(
+            '• Found the logbook.\n• Hid it from her father.\n• Lost the logbook.'
+        );
+        // Who was there from the start is read from the first line.
+        expect(later.story_events).toMatch(/^Identified in conceptual worldbuilding\n/);
+
+        const past = edit(details, 'details.history', castTextToRead(details.history));
+        const grown = upsertCastTimelineEntry(past, 'history', '1.2', 'Cannot swim.', 'archivist');
+        expect(castTextToRead(grown.history)).toBe(
+            'Raised at the lighthouse.\n• Has a sister in Vell.\n• Cannot swim.'
+        );
     });
 });
 

@@ -7,6 +7,7 @@
 
 import {
     CHARACTER_ARC_LABELS,
+    CHARACTER_LABELS,
     OUTLINE_LABELS,
     SCENE_LABELS,
     SCENE_TYPE_LABELS,
@@ -68,23 +69,27 @@ const CAST_TARGET = line('target_character_id', 'Character', { kind: 'castMember
 const THREAD_TARGET = line('thread_id', 'Thread', { kind: 'thread', isTarget: true });
 
 const CHARACTER_FIELDS: DirectiveField[] = [
-    line('name', 'Name', { keepsWhenEmpty: true }),
-    line('role', 'Role', { keepsWhenEmpty: true }),
-    text('core_desire', 'Core yearning & motivation'),
-    text('core_flaw', 'Safety habit / core flaw'),
-    line('corner_role', 'Four-corner role', { keepsWhenEmpty: true }),
-    line('aliases', 'Known as / aliases'),
-    text('vocal_cadence', 'Vocal cadence & speech', { keepsWhenEmpty: true }),
-    text('why_it_makes_sense', 'Why it makes sense'),
-    text('what_it_costs_them', 'What it costs them'),
-    text('way_of_living', 'Way of living'),
-    text('why_it_is_appealing', 'Why it pulls protagonist'),
-    text('shared_outlook', 'Shared outlook'),
-    text('the_hidden_trap', 'The hidden trap'),
-    text('how_they_ended_up', 'How they ended up'),
-    text('human_sympathy', 'Human sympathy'),
-    text('the_wake_up_call', 'The wake-up call'),
-    text('deep_profile', 'Interview')
+    line('name', CHARACTER_LABELS.name, { keepsWhenEmpty: true }),
+    line('role', CHARACTER_LABELS.role, { keepsWhenEmpty: true }),
+    text('core_desire', CHARACTER_LABELS.core_desire),
+    text('core_flaw', CHARACTER_LABELS.core_flaw),
+    line('corner_role', CHARACTER_LABELS.corner_role, { keepsWhenEmpty: true }),
+    line('aliases', CHARACTER_LABELS.aliases),
+    text('vocal_cadence', CHARACTER_LABELS.vocal_cadence, { keepsWhenEmpty: true }),
+    ...(
+        [
+            'why_it_makes_sense',
+            'what_it_costs_them',
+            'way_of_living',
+            'why_it_is_appealing',
+            'shared_outlook',
+            'the_hidden_trap',
+            'how_they_ended_up',
+            'human_sympathy',
+            'the_wake_up_call',
+            'deep_profile'
+        ] as const
+    ).map((field) => text(field, CHARACTER_LABELS[field]))
 ];
 
 const THREAD_FIELDS: DirectiveField[] = [line('name', 'Name'), text('description', 'Description')];
@@ -203,7 +208,7 @@ export const DIRECTIVE_FIELDS: Record<string, DirectiveField[]> = {
         text('truth_needed', CHARACTER_ARC_LABELS.truth_needed),
         text('arc_catalyst', CHARACTER_ARC_LABELS.arc_catalyst),
         text('web_pressure', CHARACTER_ARC_LABELS.web_pressure),
-        line('corner_role', 'Four-corner role')
+        line('corner_role', CHARACTER_LABELS.corner_role)
     ],
     ADD_THREAD: THREAD_FIELDS,
     MODIFY_THREAD: [THREAD_TARGET, ...THREAD_FIELDS],

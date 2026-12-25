@@ -98,6 +98,11 @@ async function openVoices() {
     document.querySelectorAll('main section button[aria-expanded="false"]').forEach((row) => row.click());
 }
 
+/** Runs in the page: opens the first character of the cast. */
+function openFirstCharacter() {
+    document.querySelector('main .character-card button[aria-label^="Open"]').click();
+}
+
 /**
  * One entry per screen. `view` is the id `setView` takes. `before` runs in the page once the
  * screen is up. `each` names controls to click one at a time (tabs, mostly), auditing after each
@@ -109,6 +114,7 @@ const SCREENS = [
     { view: 'setup', before: openMoreOptions, open: ['[data-testid="story-form-trigger"]', '[data-testid="story-idea-trigger"]'] },
     { view: 'dashboard', open: '[data-testid="export-menu-trigger"]' },
     { view: 'cast' },
+    { view: 'cast', before: openFirstCharacter, each: '.character-reader [role="tab"]' },
     { view: 'relationships' },
     { view: 'lore' },
     { view: 'inspector' },

@@ -335,14 +335,9 @@ describe('components & hooks Phase 4A', () => {
                     setIsDropdownOpen={setIsDropdownOpen}
                 />
                 <CharacterCard
-                    c={{
-                        id: 'c1',
-                        name: 'Mara',
-                        role: 'Protagonist',
-                        corner_role: 'MAIN_CHARACTER',
-                        vocal_cadence: 'Warm mezzo soprano, steady conversational cadence.'
-                    }}
-                    story={{ id: 's-1', genre: 'Mystery' }}
+                    character={{ id: 'c1', name: 'Mara', role: 'Protagonist', corner_role: 'MAIN_CHARACTER' }}
+                    onOpen={() => {}}
+                    onEditRole={() => {}}
                 />
                 <LoreCard lore={{ topic: 'Breakwater', detail: 'An old seawall built from basalt blocks.' }} />
                 <LoreFileCard file={{ id: 'f1', name: 'notes.md', text: 'Harbor map notes' }} />

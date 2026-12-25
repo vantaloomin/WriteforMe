@@ -14,6 +14,7 @@ import {
 import { useLoreImport, type UseLoreImportResult } from '@/hooks';
 import { lorebookIn, openCardFile, openLorebookFile } from '@/services/documents';
 import { CastView } from '@/views';
+import { castAudio } from './helpers/castPage';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -328,25 +329,18 @@ describe('in the app', () => {
                         selectedScene={null}
                         loadedImages={{}}
                         portraitLoading={{}}
-                        isAnyAudioPlaying={false}
-                        isAuditioningVoice={false}
                         openEditModal={vi.fn()}
                         openFormModal={vi.fn()}
                         showToast={showToast}
-                        findCastIndexForChar={() => 0}
-                        commitVoiceEditUpdate={vi.fn()}
                         generateCharacterPortrait={vi.fn()}
                         uploadCharacterPortrait={uploadCharacterPortrait}
                         removeCharacterPortrait={vi.fn()}
-                        handleRerollCharacterSeed={vi.fn()}
-                        handleResetCharacterReferenceText={vi.fn()}
-                        testAuditionCharacterVoice={vi.fn()}
-                        stopAllAudioPlayback={vi.fn()}
+                        audio={castAudio()}
                     />
                 )
             );
         render();
-        expect(host.textContent).toContain('Import Characters');
+        expect(host.textContent).toContain('Import characters');
 
         const pick = async (file: File): Promise<void> => {
             const input = host.querySelector<HTMLInputElement>('#characterCardFileInput')!;

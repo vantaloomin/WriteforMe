@@ -5,7 +5,7 @@ apps, can be brought into a story instead of being typed again. Everything is re
 
 ## Character cards
 
-On the **Cast** page, press **Import Characters** and pick a file, or several.
+On the **Cast** page, press **Import characters** and pick a file, or several.
 
 | File | What is read |
 | --- | --- |
@@ -33,7 +33,7 @@ A card whose name is already in the cast is refused, so a second import cannot m
 
 ## Character sheets in Markdown
 
-**Import Characters** also takes `.md`, `.markdown` and `.txt` files, any number at once. Each
+**Import characters** also takes `.md`, `.markdown` and `.txt` files, any number at once. Each
 `# Heading` starts a character, so one file can hold one character or a whole cast.
 
 Sheets are written by hand and laid out differently by every author, so the reader is loose:
