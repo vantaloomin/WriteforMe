@@ -8,7 +8,7 @@ import React from 'react';
 import { LiveCreationIsland } from '@/components/common';
 import { ChevronRight, Feather, Menu, Moon, Square, Sun } from '@/components/icons';
 import { VIEW_LABELS } from '@/config';
-import { hasStoryStarted } from '@/domain/lifecycle';
+import { BLANK_STORY_TITLE, hasStoryStarted } from '@/domain/lifecycle';
 import type { RunningWork } from '@/domain/story';
 import { useRunningWork } from '@/hooks';
 import type { Story } from '@/types';
@@ -114,7 +114,7 @@ export const StudioHeader: React.FC<StudioHeaderProps> = ({
                                         running.isRunning ? 'hidden sm:inline' : ''
                                     }`}
                                 >
-                                    {story.title || 'Untitled novel'}
+                                    {story.title || BLANK_STORY_TITLE}
                                 </button>
                             </>
                         )}

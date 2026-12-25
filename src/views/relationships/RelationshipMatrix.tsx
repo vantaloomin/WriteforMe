@@ -54,7 +54,9 @@ export function RelationshipMatrix({
     };
 
     return (
-        <div className="lg:col-span-2 min-w-0 bg-surface border border-edge rounded-2xl overflow-hidden shadow-sm">
+        <div
+            className={`${picker.shown ? 'lg:col-span-2' : 'lg:col-span-3'} min-w-0 bg-surface border border-edge rounded-2xl overflow-hidden shadow-sm`}
+        >
             <div className="p-4 border-b border-edge flex flex-wrap items-center justify-between gap-3">
                 <ChoiceBar
                     name="Layout"

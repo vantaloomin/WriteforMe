@@ -48,6 +48,8 @@ export interface RelationshipPickerProps {
     shown: RelationshipPair | null;
     /** Opens the pair, or asks for its feeling where it has none. */
     onPick: (pair: RelationshipPair) => void;
+    /** The pair's card, for a list that opens it under the row. */
+    detailsOf: (pair: RelationshipPair, inRow: boolean) => React.ReactNode;
 }
 
 export interface RelationshipsViewProps {

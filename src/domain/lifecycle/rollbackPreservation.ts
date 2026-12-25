@@ -10,10 +10,12 @@ import {
     renderCastTimelineText
 } from '@/domain/cast';
 import { isStatusQuoTopic } from '@/domain/memory/canonKeyHelpers';
+import { HAND_EDIT_CHAPTER, type RelationshipHandEdit } from '@/domain/story/relationshipEdits';
 import type {
     RollbackCastMember,
     RollbackLoreItem,
     RollbackRelationshipEntry,
+    RollbackRelationshipHistoryEntry,
     RollbackStoryState,
     StoryResetStageKey
 } from './rollbackStageConfig';
@@ -248,6 +250,28 @@ export function rebuildBaselineCharacterStates(
     return nextStates;
 }
 
+/**
+ * The relationship as its author last wrote it. The values it had before that edit go too, so the
+ * next scene starts from the edit.
+ */
+function relationshipAsHandEdited(
+    rel: RollbackRelationshipEntry,
+    edit: RelationshipHandEdit,
+    history: RollbackRelationshipHistoryEntry[]
+): RollbackRelationshipEntry {
+    const next: RollbackRelationshipEntry = {
+        ...rel,
+        current: edit.feeling,
+        hidden_tension: edit.hidden_tension || undefined,
+        trust_level: edit.trust_level,
+        history: history.map((entry) => ({ ...entry }))
+    };
+    delete next.initial_feeling;
+    delete next.initial_hidden_tension;
+    delete next.initial_trust_level;
+    return next;
+}
+
 /** Rewinds relationship dynamics and prunes dynamically spawned character pairs. */
 export function cleanRelationshipsForRollback(
     sourceRels: Record<string, RollbackRelationshipEntry> | null | undefined,
@@ -277,11 +301,16 @@ export function cleanRelationshipsForRollback(
         const keptHistory = origHistory.filter((h) => {
             if (!h) return false;
             const chap = String(h.chapter || '').trim();
-            if (chap === 'Act 1, Starting' || chap === 'Manual' || chap === 'Initial') return true;
+            if (chap === 'Act 1, Starting' || chap === HAND_EDIT_CHAPTER || chap === 'Initial') return true;
             if (!clearActs && chap === 'Act Structure planning') return true;
             return false;
         });
         if (origHistory.length > 0 && keptHistory.length === 0) {
+            return;
+        }
+        const lastKept = keptHistory[keptHistory.length - 1];
+        if (lastKept?.chapter === HAND_EDIT_CHAPTER && lastKept.feeling) {
+            nextRels[key] = relationshipAsHandEdited(rel, lastKept as RelationshipHandEdit, keptHistory);
             return;
         }
         let restoredCurrent = rel.current || '';

@@ -4,8 +4,8 @@
  * how it came to be so.
  */
 
-import { ArrowRight, EditButton } from '@/components';
-import { trustOutOfTen, type RelationshipPair } from '@/domain/story';
+import { EditButton } from '@/components';
+import { relationshipSteps, trustOutOfTen, type RelationshipPair } from '@/domain/story';
 import type { Relationship } from '@/types';
 
 export interface RelationshipDetailsProps {
@@ -13,40 +13,38 @@ export interface RelationshipDetailsProps {
     relationship: Relationship;
     onEdit: () => void;
     onClearHistory: () => void;
+    /** Under its own row in the list, which already says who, whom and what. */
+    inRow?: boolean;
 }
 
 export function RelationshipDetails({
     pair,
     relationship,
     onEdit,
-    onClearHistory
+    onClearHistory,
+    inRow = false
 }: RelationshipDetailsProps) {
-    const history = relationship.history || [];
+    const steps = relationshipSteps(relationship);
     const trust = trustOutOfTen(relationship);
+    const title = `How ${pair.from} sees ${pair.to}`;
     return (
-        <section
-            aria-label={`How ${pair.from} sees ${pair.to}`}
-            className="bg-surface border border-edge rounded-2xl shadow-sm p-6 space-y-5"
-        >
-            <div className="space-y-2">
-                <h3 className="text-sm font-bold font-serif text-ink-900 flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <span>{pair.from}</span>
-                    <ArrowRight size={13} className="text-ink-400" />
-                    <span>{pair.to}</span>
-                    <EditButton
-                        title="feeling"
-                        about={`${pair.from} about ${pair.to}`}
-                        onSave={onEdit}
-                        className="ml-auto max-md:w-11 max-md:h-11 max-md:-my-3 max-md:-mr-3"
-                    />
-                </h3>
-                <p className="text-lg font-serif italic text-ink-800 leading-snug break-words">
-                    {relationship.current}
-                </p>
-            </div>
+        <section aria-label={title} className={inRow ? 'px-4 pb-4 pt-1 space-y-4' : 'p-6 space-y-5'}>
+            {!inRow && (
+                <div className="space-y-2">
+                    <div className="flex items-start gap-2">
+                        <h3 className="flex-1 min-w-0 break-words text-sm font-bold font-serif text-ink-900">
+                            {title}
+                        </h3>
+                        <EditButton title="relationship" about={title} onSave={onEdit} />
+                    </div>
+                    <p className="text-lg font-serif italic text-ink-800 leading-snug break-words">
+                        {relationship.current}
+                    </p>
+                </div>
+            )}
 
             {(relationship.hidden_tension || trust !== null) && (
-                <dl className="text-sm space-y-3 border-t border-edge pt-4">
+                <dl className={`text-sm space-y-3 ${inRow ? '' : 'border-t border-edge pt-4'}`}>
                     {relationship.hidden_tension && (
                         <div>
                             <dt className="text-xs font-semibold text-ink-500">Unspoken</dt>
@@ -64,26 +62,41 @@ export function RelationshipDetails({
                 </dl>
             )}
 
-            {history.length > 0 && (
+            {steps.length > 0 && (
                 <div className="border-t border-edge pt-4 space-y-4">
                     <h4 className="text-xs font-semibold text-ink-500">How it got here</h4>
                     <ol className="border-l border-edge-strong pl-4 space-y-4">
-                        {history.map((step, index) => (
+                        {steps.map((step, index) => (
                             <li key={index} className="text-sm space-y-0.5">
-                                {step.chapter && <div className="text-xs text-ink-500">{step.chapter}</div>}
-                                <div className="text-ink-700 leading-relaxed break-words">
-                                    {step.change || step.feeling}
-                                </div>
+                                {step.when && <div className="text-xs text-ink-500">{step.when}</div>}
+                                <div className="text-ink-700 leading-relaxed break-words">{step.what}</div>
                             </li>
                         ))}
                     </ol>
-                    <button
-                        type="button"
-                        onClick={onClearHistory}
-                        className="text-xs font-semibold text-ink-500 hover:text-blush-700 min-h-11 md:min-h-0"
-                    >
-                        Clear history
-                    </button>
+                </div>
+            )}
+
+            {(steps.length > 0 || inRow) && (
+                <div className="flex items-center justify-between gap-4">
+                    {steps.length > 0 && (
+                        <button
+                            type="button"
+                            onClick={onClearHistory}
+                            className="text-xs font-semibold text-ink-500 hover:text-blush-700 min-h-11 md:min-h-0"
+                        >
+                            Clear history
+                        </button>
+                    )}
+                    {inRow && (
+                        <button
+                            type="button"
+                            onClick={onEdit}
+                            aria-label={`Edit ${title.charAt(0).toLowerCase()}${title.slice(1)}`}
+                            className="ml-auto text-xs font-semibold text-ink-700 border border-edge-strong rounded-xl px-4 min-h-11 md:min-h-[2.25rem] bg-surface"
+                        >
+                            Edit
+                        </button>
+                    )}
                 </div>
             )}
         </section>

@@ -8,7 +8,7 @@ import { relationshipKey } from '@/domain/story';
 import { RelationshipFace } from './RelationshipFace';
 import type { RelationshipPickerProps, RelationshipsViewProps } from './relationshipsTypes';
 
-type RelationshipGridProps = RelationshipPickerProps & {
+type RelationshipGridProps = Omit<RelationshipPickerProps, 'detailsOf'> & {
     scroll: RelationshipsViewProps['matrixScroll'];
     scrollRef: React.RefObject<HTMLDivElement>;
     onScroll: () => void;
@@ -58,8 +58,9 @@ export function RelationshipGrid({
                             <tr key={from.name}>
                                 <th scope="row" className={`${HEAD} text-left`}>
                                     <span className="line-clamp-2" title={from.name}>
-                                        {from.name} sees…
+                                        {from.name}
                                     </span>
+                                    <span className="font-sans font-normal text-ink-500">feels</span>
                                 </th>
                                 {cast.map((to) => {
                                     if (from.name === to.name) {
@@ -76,7 +77,7 @@ export function RelationshipGrid({
                                                 aria-pressed={feeling ? isShown : undefined}
                                                 aria-label={`${pair.from} about ${pair.to}: ${feeling || 'add a feeling'}`}
                                                 title={feeling}
-                                                className={`w-full h-full min-h-[3.5rem] p-3 text-xs text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-gold ${
+                                                className={`w-full h-full min-h-[3.5rem] p-3 text-xs text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-gold-ink ${
                                                     isShown
                                                         ? 'bg-gold-tint text-ink-900 font-semibold ring-1 ring-inset ring-gold'
                                                         : feeling

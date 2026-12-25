@@ -6,7 +6,14 @@
 import { act, createRef, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { pairToShow, trustOutOfTen, withFeeling, withoutHistory } from '@/domain/story';
+import { cleanRelationshipsForRollback } from '@/domain/lifecycle';
+import {
+    pairToShow,
+    relationshipSteps,
+    trustOutOfTen,
+    withRelationshipEdit,
+    withoutHistory
+} from '@/domain/story';
 import {
     RelationshipsView,
     type RelationshipsOpenFormOptions,
@@ -25,31 +32,86 @@ const STORED = {
 };
 
 describe('relationship edits', () => {
+    const MARA_ELIAS = { from: 'Mara', to: 'Elias' };
+    const TRUCE = { feeling: 'Uneasy truce', tension: '', trust: 5 };
+
     it('shows the chosen pair, else the first with a feeling, else none', () => {
-        expect(pairToShow(CAST, STORED, null)).toEqual({ from: 'Mara', to: 'Elias' });
-        expect(pairToShow(CAST, STORED, { from: 'Dov', to: 'Mara' })).toEqual({ from: 'Dov', to: 'Mara' });
-        expect(pairToShow(CAST, STORED, { from: 'Gone', to: 'Mara' })).toEqual({ from: 'Mara', to: 'Elias' });
+        const two = { ...STORED, 'Dov->Mara': { current: 'Fond' } };
+        expect(pairToShow(CAST, two, null)).toEqual(MARA_ELIAS);
+        expect(pairToShow(CAST, two, { from: 'Dov', to: 'Mara' })).toEqual({ from: 'Dov', to: 'Mara' });
+        expect(pairToShow(CAST, STORED, { from: 'Dov', to: 'Mara' })).toEqual(MARA_ELIAS);
+        expect(pairToShow(CAST, two, { from: 'Gone', to: 'Mara' })).toEqual(MARA_ELIAS);
         expect(pairToShow(CAST, {}, null)).toBeNull();
         expect(pairToShow(undefined, undefined, null)).toBeNull();
     });
 
-    it('keeps trust, tension and history when a feeling is rewritten', () => {
-        const pair = { from: 'Mara', to: 'Elias' };
-        const next = withFeeling(STORED, pair, 'Uneasy truce')['Mara->Elias'];
-        expect(next).toMatchObject({
-            current: 'Uneasy truce',
-            trust_level: 2,
-            hidden_tension: 'He sold the boat'
-        });
-        expect(next.history).toEqual([
-            { chapter: 'Act 1', change: 'They met' },
-            { chapter: 'Your edit', change: 'Uneasy truce' }
+    it('files an edit after the steps that were there', () => {
+        const next = withRelationshipEdit(STORED, MARA_ELIAS, TRUCE)['Mara->Elias'];
+        expect(next).toMatchObject({ current: 'Uneasy truce', trust_level: 5 });
+        expect(next.hidden_tension).toBeUndefined();
+        expect(relationshipSteps(next)).toEqual([
+            { when: 'Act 1', what: 'They met' },
+            { when: 'Your edit', what: 'Uneasy truce' }
         ]);
-        expect(withoutHistory(STORED, pair)['Mara->Elias']).toMatchObject({
+        expect(withoutHistory(STORED, MARA_ELIAS)['Mara->Elias']).toMatchObject({
             current: 'Open hostility',
             history: []
         });
-        expect(withoutHistory({}, pair)).toEqual({});
+        expect(withoutHistory({}, MARA_ELIAS)).toEqual({});
+    });
+
+    it('survives a story reset, for an added pair and for an edited one', () => {
+        const cast = CAST.map((member) => ({ ...member }));
+        const added = withRelationshipEdit({}, { from: 'Dov', to: 'Mara' }, { ...TRUCE, tension: 'A debt' });
+        const later = {
+            'Dov->Mara': {
+                ...added['Dov->Mara'],
+                current: 'Hatred',
+                initial_feeling: 'Something older',
+                trust_level: 1,
+                history: [
+                    ...added['Dov->Mara'].history!,
+                    { chapter: 'Act 1, Scene 1.2', change: 'Hatred (the fire)' }
+                ]
+            }
+        };
+        expect(cleanRelationshipsForRollback(later, cast, false)['Dov->Mara']).toMatchObject({
+            current: 'Uneasy truce',
+            hidden_tension: 'A debt',
+            trust_level: 5
+        });
+        const planned = {
+            'Mara->Elias': {
+                current: 'Warm',
+                history: [{ chapter: 'Act 1, Starting', change: 'Warm (Initial Dynamic)' }]
+            }
+        };
+        const edited = withRelationshipEdit(planned, MARA_ELIAS, TRUCE);
+        expect(cleanRelationshipsForRollback(edited, cast, true)['Mara->Elias'].current).toBe('Uneasy truce');
+    });
+
+    it('drops the filing notes, and a history that only repeats the feeling', () => {
+        const history = (...changes: string[]) =>
+            changes.map((change) => ({ chapter: 'Act 1, Starting', change }));
+        expect(relationshipSteps({ current: 'Warm', history: history('Warm (Initial Dynamic)') })).toEqual(
+            []
+        );
+        expect(
+            relationshipSteps({
+                current: 'Cold',
+                history: [
+                    ...history('Warm (Initial Dynamic)'),
+                    { chapter: 'Manual Edit', change: 'Wary (Edited manually)' },
+                    { chapter: 'Act 1, Scene 1.2', change: 'Cold (the letter)' },
+                    { chapter: 'Act 1, Scene 1.3', change: 'Cold ()' }
+                ]
+            })
+        ).toEqual([
+            { when: 'At the start', what: 'Warm' },
+            { when: 'Your edit', what: 'Wary' },
+            { when: 'Act 1, Scene 1.2', what: 'Cold (the letter)' },
+            { when: 'Act 1, Scene 1.3', what: 'Cold' }
+        ]);
     });
 
     it('does not invent a trust score', () => {
@@ -123,26 +185,39 @@ describe('Dynamics page', () => {
 
     it.each(['grid', 'list'])('asks for the feeling of an empty pair in the %s, then shows it', (layout) => {
         mount({ cast: CAST.slice(0, 2), relationships: STORED }, layout);
-        const add = button((b) => /Add$/.test(b.textContent || '') && b.closest('tr, section') !== null);
-        act(() => add.click());
+        act(() => button((b) => b.getAttribute('aria-label') === 'Elias about Mara: add a feeling').click());
         const form = openFormModal.mock.calls[0][0];
         expect(form.title).toBe('How Elias sees Mara');
-        act(() => form.onSubmit?.({ feeling: ' Guilt ' }));
+        act(() => form.onSubmit?.({ feeling: ' Guilt ', tension: '', trust: '' }));
         expect(details()?.getAttribute('aria-label')).toBe('How Elias sees Mara');
-        expect(details()?.textContent).toContain('Guilt');
+        expect(container.textContent).toContain('Guilt');
         expect(details()?.textContent).not.toContain('out of 10');
+        expect(details()?.textContent).not.toContain('How it got here');
     });
 
-    it('refuses a relationship with oneself and keeps the rest when one is added again', () => {
+    it('edits the feeling, what is unspoken and the trust together', () => {
         mount({ cast: CAST, relationships: STORED });
-        act(() => button((b) => b.textContent?.trim() === 'Add relationship').click());
+        act(() => button((b) => b.title === 'Edit relationship').click());
         const form = openFormModal.mock.calls[0][0];
-        act(() => form.onSubmit?.({ from: 'Mara', to: 'Mara', feeling: 'Pride' }));
-        expect(showToast).toHaveBeenCalledWith('Choose two different characters.', 'warning');
-        act(() => form.onSubmit?.({ from: 'Mara', to: 'Elias', feeling: 'Uneasy truce' }));
-        expect(details()?.textContent).toContain('Uneasy truce');
-        expect(details()?.textContent).toContain('He sold the boat');
-        expect(details()?.textContent).toContain('They met');
+        expect(form.fields.map((field) => field.defaultValue)).toEqual([
+            'Open hostility',
+            'He sold the boat',
+            '2'
+        ]);
+        act(() => form.onSubmit?.({ feeling: 'Devoted', tension: '', trust: '9' }));
+        expect(details()?.textContent).toContain('9 out of 10');
+        expect(details()?.textContent).not.toContain('He sold the boat');
+    });
+
+    it('opens the card under its row in the list, and folds it on a second tap', () => {
+        mount({ cast: CAST, relationships: STORED }, 'list');
+        const row = button((b) => b.getAttribute('aria-label') === 'Mara about Elias: Open hostility');
+        const inRow = () => row.parentElement?.querySelector('section');
+        expect(inRow()?.textContent).toContain('He sold the boat');
+        act(() => row.click());
+        expect(inRow()).toBeNull();
+        act(() => row.click());
+        expect(inRow()).not.toBeNull();
     });
 
     it('asks before the history goes, and the button goes with it', () => {

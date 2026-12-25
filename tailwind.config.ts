@@ -25,6 +25,9 @@ const config: Config = {
     content: ['./index.html', './src/**/*.{js,jsx,ts,tsx}'],
     theme: {
         screens: {},
+        // `ring-inset` puts a ring inside its box. With a ring colour of that name it would also
+        // paint the ring in the page's own background, and nobody would see what has the focus.
+        ringColor: ({ theme }) => ({ DEFAULT: theme('colors.blue.500'), ...theme('colors'), inset: undefined }),
         extend: {
             // A border that names no colour, or one Tailwind cannot make, is the plain line in both themes.
             borderColor: { DEFAULT: 'var(--border-subtle)' },

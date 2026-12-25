@@ -39,8 +39,8 @@ export function DropInitialMonogramComposition({
                     <div className="absolute bottom-0 right-0 w-2 h-2 border-b-2 border-r-2 border-[#C9A96E]" />
                 </div>
 
-                <div className="text-center z-10 pt-1">
-                    <span className={`text-sm ${isDark ? 'text-[#C9A96E]' : 'text-gold-ink'}`}>✹</span>
+                <div className={`text-center text-sm leading-none z-10 pt-1 ${isDark ? 'text-[#C9A96E]' : 'text-gold-ink'}`}>
+                    ✹
                 </div>
 
                 <div className="my-auto z-10 text-center px-2 py-1">

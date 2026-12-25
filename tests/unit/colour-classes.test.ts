@@ -51,6 +51,14 @@ describe('colour classes', () => {
         const where = missing.map((name) => `${name}: ${files.filter(({ text }) => usedIn(text).includes(name))[0].path}`);
         expect(where).toEqual([]);
     });
+
+    it('leave ring-inset to mean where a ring sits, not its colour', async () => {
+        const { css } = await postcss([
+            tailwind({ ...config, content: [{ raw: 'ring-2 ring-inset ring-gold' }] })
+        ]).process('@tailwind utilities;', { from: undefined });
+        expect(css.match(/--tw-ring-color:[^;]+/g)).toHaveLength(1);
+        expect(css).toContain('--tw-ring-inset: inset');
+    });
 });
 
 describe('text size', () => {

@@ -4,21 +4,27 @@
  * feeling, tension, trust and history beside it.
  */
 
-import { useRef } from 'react';
 import { VIEW_LABELS } from '@/config';
 import {
     pairToShow,
-    withFeeling,
-    withoutHistory,
     relationshipKey,
+    trustOutOfTen,
+    withRelationshipEdit,
+    withoutHistory,
     type RelationshipPair
 } from '@/domain/story';
-import { EditorialSubNav, Plus, Share2, Users, type EditorialSubNavProps } from '@/components';
+import { EditorialSubNav, Share2, Users, type EditorialSubNavProps } from '@/components';
 import { RelationshipDetails } from './RelationshipDetails';
 import { RelationshipMatrix } from './RelationshipMatrix';
 import type { RelationshipsViewProps } from './relationshipsTypes';
 
-const FEELING_PLACEHOLDER = 'e.g. Grudging respect';
+const TRUST_OPTIONS = [
+    { value: '', label: 'Not set' },
+    ...Array.from({ length: 10 }, (_, index) => ({
+        value: String(index + 1),
+        label: `${index + 1} out of 10`
+    }))
+];
 
 export function RelationshipsView({
     view,
@@ -40,70 +46,57 @@ export function RelationshipsView({
     requestConfirm,
     showToast
 }: RelationshipsViewProps) {
-    const detailsRef = useRef<HTMLDivElement>(null);
     const cast = story.cast || [];
     const relationships = story.relationships || {};
     const shown = pairToShow(cast, relationships, selectedPair);
 
-    const saveFeeling = (pair: RelationshipPair, feeling: string) => {
-        setStory((prev) => ({ ...prev, relationships: withFeeling(prev.relationships, pair, feeling) }));
-        setSelectedPair(pair);
-    };
-
-    const editPair = (pair: RelationshipPair) =>
+    const editPair = (pair: RelationshipPair) => {
+        const relationship = relationships[relationshipKey(pair)];
         openFormModal({
             title: `How ${pair.from} sees ${pair.to}`,
             fields: [
                 {
                     key: 'feeling',
                     label: 'Feeling',
-                    defaultValue: relationships[relationshipKey(pair)]?.current || '',
-                    placeholder: FEELING_PLACEHOLDER,
+                    defaultValue: relationship?.current || '',
+                    placeholder: 'e.g. Grudging respect',
                     type: 'text',
                     required: true
-                }
-            ],
-            onSubmit: (data) => {
-                const feeling = (data.feeling || '').trim();
-                if (feeling) saveFeeling(pair, feeling);
-            }
-        });
-
-    const addRelationship = () => {
-        const names = cast.map((member) => member.name);
-        openFormModal({
-            title: 'Add a relationship',
-            fields: [
-                { key: 'from', label: 'Who', type: 'select', defaultValue: names[0], options: names },
-                { key: 'to', label: 'About whom', type: 'select', defaultValue: names[1], options: names },
+                },
                 {
-                    key: 'feeling',
-                    label: 'Feeling',
-                    placeholder: FEELING_PLACEHOLDER,
-                    type: 'text',
-                    required: true
+                    key: 'tension',
+                    label: 'Unspoken',
+                    defaultValue: relationship?.hidden_tension || '',
+                    placeholder: 'e.g. He knows who sold the boat',
+                    type: 'textarea',
+                    rows: 2
+                },
+                {
+                    key: 'trust',
+                    label: 'Trust',
+                    defaultValue: String(trustOutOfTen(relationship) ?? ''),
+                    type: 'select',
+                    options: TRUST_OPTIONS
                 }
             ],
-            onSubmit: ({ from, to, feeling = '' }) => {
-                if (!from || !to || !feeling.trim()) return;
-                if (from === to) {
-                    showToast('Choose two different characters.', 'warning');
-                    return;
-                }
-                saveFeeling({ from, to }, feeling.trim());
+            onSubmit: ({ feeling = '', tension = '', trust = '' }) => {
+                if (!feeling.trim()) return;
+                const edit = {
+                    feeling: feeling.trim(),
+                    tension: tension.trim(),
+                    trust: Number(trust) || null
+                };
+                setStory((prev) => ({
+                    ...prev,
+                    relationships: withRelationshipEdit(prev.relationships, pair, edit)
+                }));
+                setSelectedPair(pair);
             }
         });
     };
 
-    const pick = (pair: RelationshipPair) => {
-        if (!relationships[relationshipKey(pair)]?.current) {
-            editPair(pair);
-            return;
-        }
-        setSelectedPair(pair);
-        // On a phone the pair opens below the whole list, out of sight of the row that was tapped.
-        detailsRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
-    };
+    const pick = (pair: RelationshipPair) =>
+        relationships[relationshipKey(pair)]?.current ? setSelectedPair(pair) : editPair(pair);
 
     const clearHistory = (pair: RelationshipPair) =>
         requestConfirm({
@@ -115,6 +108,16 @@ export function RelationshipsView({
                 setStory((prev) => ({ ...prev, relationships: withoutHistory(prev.relationships, pair) }))
         });
 
+    const detailsOf = (pair: RelationshipPair, inRow: boolean) => (
+        <RelationshipDetails
+            pair={pair}
+            relationship={relationships[relationshipKey(pair)] || {}}
+            onEdit={() => editPair(pair)}
+            onClearHistory={() => clearHistory(pair)}
+            inRow={inRow}
+        />
+    );
+
     return (
         <div className="max-w-7xl mx-auto space-y-6 animate-fade-in pb-24">
             <EditorialSubNav
@@ -125,19 +128,10 @@ export function RelationshipsView({
                 selectedSequence={selectedSequence}
                 selectedScene={selectedScene}
             />
-            <div className="bg-surface p-6 sm:p-7 rounded-2xl border border-edge shadow-sm flex flex-wrap justify-between items-center gap-4">
+            <div className="bg-surface p-6 sm:p-7 rounded-2xl border border-edge shadow-sm">
                 <h2 className="text-2xl font-bold font-serif text-ink-900 flex items-center gap-2.5 tracking-tight">
                     <Share2 className="text-gold-ink" size={22} /> {VIEW_LABELS.relationships}
                 </h2>
-                {cast.length >= 2 && (
-                    <button
-                        type="button"
-                        onClick={addRelationship}
-                        className="text-xs bg-surface hover:bg-wash text-ink-700 border border-edge-strong font-semibold px-4 py-2.5 min-h-11 md:min-h-0 rounded-xl flex items-center gap-1.5 transition-colors"
-                    >
-                        <Plus size={14} /> Add relationship
-                    </button>
-                )}
             </div>
 
             {cast.length < 2 ? (
@@ -163,6 +157,7 @@ export function RelationshipsView({
                         portraits={loadedImages.portraits}
                         shown={shown}
                         onPick={pick}
+                        detailsOf={detailsOf}
                         matrixView={matrixView}
                         setMatrixView={setMatrixView}
                         matrixScroll={matrixScroll}
@@ -171,13 +166,13 @@ export function RelationshipsView({
                         showToast={showToast}
                     />
                     {shown && (
-                        <div ref={detailsRef} className="min-w-0 scroll-mt-4">
-                            <RelationshipDetails
-                                pair={shown}
-                                relationship={relationships[relationshipKey(shown)] || {}}
-                                onEdit={() => editPair(shown)}
-                                onClearHistory={() => clearHistory(shown)}
-                            />
+                        <div
+                            className={`min-w-0 bg-surface border border-edge rounded-2xl shadow-sm lg:sticky lg:top-24 lg:max-h-[75vh] lg:overflow-y-auto custom-scrollbar ${
+                                // The list opens the card under its row where there is no room beside it.
+                                matrixView === 'grid' ? '' : 'max-lg:hidden'
+                            }`}
+                        >
+                            {detailsOf(shown, false)}
                         </div>
                     )}
                 </div>
