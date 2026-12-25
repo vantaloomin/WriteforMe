@@ -10,6 +10,8 @@ import {
     formatSceneSummary,
     getSceneActiveCast,
     proseEntryText,
+    scenePictureKey,
+    withScenePicture,
     type ActiveCastMember
 } from '@/domain/story';
 import { cleanImagePrompt, sceneReferenceCast } from '@/services/images';
@@ -19,6 +21,7 @@ import type { UseSceneImagesParams } from './useStoryImagesTypes';
 
 export function useSceneImages({
     story,
+    setStory,
     storyId,
     callAI,
     callImageAPI,
@@ -31,7 +34,7 @@ export function useSceneImages({
 }: UseSceneImagesParams) {
     /** Asks first. `stored` is its key in IndexedDB, `shown` the one among the loaded images. */
     const deleteImage = useCallback(
-        (stored: string, shown: string) =>
+        (stored: string, shown: string, onDeleted?: () => void) =>
             requestConfirm({
                 title: 'Delete the illustration?',
                 message: 'This cannot be undone. The exported book loses it too.',
@@ -40,6 +43,7 @@ export function useSceneImages({
                 onConfirm: async () => {
                     try {
                         await imageStore.deleteImage(stored);
+                        onDeleted?.();
                         setLoadedImages((prev) => {
                             const copy = { ...prev };
                             delete copy[shown];
@@ -60,7 +64,9 @@ export function useSceneImages({
     };
     const deleteSceneImage = (seqIdx: number, sceneIdx: number): void => {
         const key = `${seqIdx}-${sceneIdx}`;
-        deleteImage(`scene_${storyId}_${key}`, `scene_${key}`);
+        deleteImage(`scene_${storyId}_${scenePictureKey(story, seqIdx, sceneIdx)}`, `scene_${key}`, () =>
+            setStory?.((prev) => withScenePicture(prev, seqIdx, sceneIdx, ''))
+        );
     };
 
     const generateSceneImage = useCallback(
@@ -156,7 +162,9 @@ BEGIN GENERATING IMAGE PROMPT`;
                 const finalPrompt = appendImageStylePrompt(cleanImagePrompt(promptBase), styleDescription);
 
                 const dataUrl = await callImageAPI(finalPrompt, '16:9', sceneReferenceCast(sceneCast));
-                await imageStore.saveImage(`scene_${storyId}_${sId}`, dataUrl);
+                const own = scenePictureKey(story, seq, s) || `${sId}-${Date.now().toString(36)}`;
+                await imageStore.saveImage(`scene_${storyId}_${own}`, dataUrl);
+                setStory?.((prev) => withScenePicture(prev, seq, s, own));
                 setLoadedImages((prev) => ({ ...prev, [sceneKey]: dataUrl }));
                 showToast(`Illustration ready: ${sceneTitle}`);
             } catch (err) {
@@ -171,6 +179,7 @@ BEGIN GENERATING IMAGE PROMPT`;
             callImageAPI,
             customImageStyles,
             imageStore,
+            setStory,
             showToast,
             story?.cast,
             story?.imageStyle,

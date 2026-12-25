@@ -27,7 +27,11 @@ import {
     statusQuoChange,
     storyMemoryOf
 } from '@/domain/memory';
-import { storyStore as defaultStoryStore } from '@/services/storage';
+import {
+    restorePointStore as defaultRestorePointStore,
+    storyStore as defaultStoryStore,
+    type RestorePointStore
+} from '@/services/storage';
 
 export type EditorStory = SceneEditableStory & { id?: string; slop_allowlist?: unknown };
 
@@ -56,6 +60,8 @@ export interface UseStoryEditorsParams<TStory extends EditorStory = EditorStory>
     }) => void;
     /** Test seam; defaults to the app's story store. */
     storyStoreInstance?: { saveStory: (id: string, data: TStory) => Promise<unknown> };
+    /** Test seam; defaults to the app's restore points. */
+    restorePointStoreInstance?: Pick<RestorePointStore, 'add'>;
 }
 
 export interface UseStoryEditorsResult<TStory extends EditorStory = EditorStory> {
@@ -85,8 +91,10 @@ export function useStoryEditors<TStory extends EditorStory = EditorStory>({
     setSelectedScene,
     showToast,
     requestConfirm,
-    storyStoreInstance
+    storyStoreInstance,
+    restorePointStoreInstance
 }: UseStoryEditorsParams<TStory>): UseStoryEditorsResult<TStory> {
+    const points = restorePointStoreInstance || defaultRestorePointStore;
     const store = storyStoreInstance || (defaultStoryStore as unknown as NonNullable<typeof storyStoreInstance>);
 
     const fallbackSequence = (): number => (selectedSequence !== null ? selectedSequence : 0);
@@ -101,6 +109,15 @@ export function useStoryEditors<TStory extends EditorStory = EditorStory>({
         }
     };
 
+    /** Takes back a scene that was moved or deleted, unless the scenes were changed since. */
+    const undoSceneChange = (before: TStory, after: TStory, failureLabel: string): boolean => {
+        let undone: TStory | null = null;
+        setStory((prev) => (undone = undoSceneMove(prev, before, after)) ?? prev);
+        if (undone) persist(undone, failureLabel);
+        else showToast('The story has changed since', 'warning');
+        return Boolean(undone);
+    };
+
     const handleDeleteScene: UseStoryEditorsResult<TStory>['handleDeleteScene'] = (seqIdx, sceneIdx) => {
         const sIdx = resolveSequence(seqIdx);
         const scene = (story.scenes?.[`${sIdx}`] || [])[sceneIdx];
@@ -109,12 +126,16 @@ export function useStoryEditors<TStory extends EditorStory = EditorStory>({
 
         requestConfirm({
             title: `Delete “${label}”?`,
-            message:
-                'Its plan and its text are deleted, and the scenes after it move up. This cannot be undone.',
+            message: 'Its plan and its text are deleted, and the scenes after it move up.',
             confirmLabel: 'Delete',
             danger: true,
-            onConfirm: () => {
-                setStory((prev) => {
+            onConfirm: async () => {
+                await points
+                    .add(String(story.id || ''), story as Record<string, unknown>, 'before', `Before deleting “${label}”`)
+                    .catch((err: unknown) => console.warn('[RestorePoints] Skipped a restore point:', err));
+                let before: TStory | null = null;
+                const without = setStory((prev) => {
+                    before = prev;
                     const next = removeSceneAt(prev, sIdx, sceneIdx);
                     const rawMem = (prev as { memory?: import('@/types').UnifiedStoryMemory }).memory;
                     if (rawMem?.version !== 1) return next;
@@ -128,7 +149,10 @@ export function useStoryEditors<TStory extends EditorStory = EditorStory>({
                     shiftMemoryCoordsAfterSceneDelete(cloned as never, sIdx, sceneIdx);
                     return cloned;
                 });
-                showToast(`“${label}” deleted`);
+                showToast(`“${label}” deleted`, 'info', {
+                    actionLabel: 'Undo',
+                    onAction: () => undoSceneChange(before as unknown as TStory, without, 'Failed bringing a scene back:')
+                });
             }
         });
     };
@@ -202,14 +226,8 @@ export function useStoryEditors<TStory extends EditorStory = EditorStory>({
         showToast(`Moved \u201c${movedTitle}\u201d ${direction < 0 ? 'up' : 'down'}`, 'info', {
             actionLabel: 'Undo',
             onAction: () => {
-                let undone: TStory | null = null;
-                setStory((prev) => (undone = undoSceneMove(prev, before as TStory, updatedStory)) ?? prev);
-                if (!undone) {
-                    showToast('The story has changed since', 'warning');
-                    return;
-                }
-                persist(undone, 'Failed saving scene reorder:');
-                if (selectedSequence === sIdx) setSelectedScene(selectedScene);
+                const isBack = undoSceneChange(before as TStory, updatedStory, 'Failed saving scene reorder:');
+                if (isBack && selectedSequence === sIdx) setSelectedScene(selectedScene);
             }
         });
     };

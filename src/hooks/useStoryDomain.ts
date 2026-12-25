@@ -72,6 +72,7 @@ export function useStoryDomain(params: UseStoryDomainParams) {
 
     const images = useStoryImages({
         story,
+        setStory: setStory as never,
         selectedSequence,
         selectedScene,
         getLlmKeys: () => llmKeysRef.current,

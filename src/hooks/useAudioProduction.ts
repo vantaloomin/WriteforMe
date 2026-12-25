@@ -19,6 +19,7 @@ import type {
     UseAudioProductionParams,
     UseAudioProductionResult
 } from './audioProductionTypes';
+import { useRecordingsFollowScenes } from './useRecordingsFollowScenes';
 import { useSceneAudioActions } from './sceneAudioActions';
 import { useSceneAudioGeneration } from './sceneAudioGeneration';
 import { useSequenceStoryAudioExport } from './sequenceStoryAudioExport';
@@ -137,6 +138,17 @@ export function useAudioProduction(params: UseAudioProductionParams): UseAudioPr
         }
     }, [storyId, availableSceneAudioMapRef]);
 
+    useRecordingsFollowScenes({
+        story,
+        recordings: availableSceneAudioMap,
+        store: getWindowGlobals().audioStore || audioStore,
+        isBusy: [
+            ...[isAudioAutopilotRunning, isRegeneratingSceneAudio, isExportingSceneAudio],
+            ...[isExportingSequenceAudio, isExportingStoryAudio]
+        ].some(Boolean),
+        onMoved: refreshAvailableSceneAudio
+    });
+
     const getSceneProseText = useCallback(
         (storyObj: AudioStoryRecord | null | undefined, seqIdx: number, sceneIdx: number) =>
             sceneAudioText(storyObj || storyRef.current || story, seqIdx, sceneIdx),
@@ -149,6 +161,8 @@ export function useAudioProduction(params: UseAudioProductionParams): UseAudioPr
             const meta = availableSceneAudioMap?.[sId];
             if (!meta) return { status: 'none', meta: null };
             const proseText = getSceneProseText(story, seqIdx, sceneIdx);
+            // Planned again and not written yet: the recording is of the scene that was here before.
+            if (!proseText) return { status: 'none', meta: null };
             const check = checkSceneRecording(meta, proseText, story);
             if (!check.fresh) {
                 return { status: 'stale', meta, reason: check.reason };
@@ -170,7 +184,6 @@ export function useAudioProduction(params: UseAudioProductionParams): UseAudioPr
             const scList = story?.scenes?.[`${qIdx}`] || story?.scenes?.[qIdx] || [];
             (Array.isArray(scList) ? scList : []).forEach((__, sIdx) => {
                 totalScenes++;
-                const sId = `${qIdx}-${sIdx}`;
                 const proseText = getSceneProseText(story, qIdx, sIdx);
                 if (proseText) {
                     totalDrafted++;
@@ -181,13 +194,11 @@ export function useAudioProduction(params: UseAudioProductionParams): UseAudioPr
                         scenesToRecord++;
                         wordsToRecord += countWords(proseText);
                     }
-                } else if (availableSceneAudioMap?.[sId]) {
-                    readyCount++;
                 }
             });
         });
         return { readyCount, staleCount, totalDrafted, totalScenes, scenesToRecord, wordsToRecord };
-    }, [story, availableSceneAudioMap, getSceneProseText, getSceneAudioStatus]);
+    }, [story, getSceneProseText, getSceneAudioStatus]);
 
     const { generateAndStoreSceneAudio } = useSceneAudioGeneration({
         story,

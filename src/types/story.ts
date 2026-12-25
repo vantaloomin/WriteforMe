@@ -108,6 +108,8 @@ export interface SceneBlueprint {
     setting_id?: string;
     fact_requests?: import('./memory').FactRequest[];
     timeline_mode?: import('./memory').TimelineMode;
+    /** The end of the name its picture is stored under (`domain/story/scenePictures`). */
+    illustration?: string;
     [key: string]: unknown;
 }
 

@@ -10,6 +10,7 @@ import {
     chapterHeading,
     formOf,
     parseActNumber,
+    scenePictureKey,
     sequenceTitle
 } from '@/domain/story';
 import type { SceneAudioRecord } from '@/services/storage';
@@ -153,7 +154,7 @@ export function buildActChapters(
                     }
 
                     // Scene Illustration
-                    const sceneImgKey = `scene_${story.id}_${item.sId}`;
+                    const sceneImgKey = `scene_${story.id}_${scenePictureKey(story, seqIdx, item.sceneIdx)}`;
                     const sceneImgData =
                         imagesMap[sceneImgKey] ||
                         imagesMap[`scene_${story.id}_${actIdx}-${seqIdx}-${item.sceneIdx}`];

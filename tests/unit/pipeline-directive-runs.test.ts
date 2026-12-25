@@ -159,6 +159,21 @@ describe('putting a plan back', () => {
         expect(harness.getUndoSnapshot()).toBeNull();
     });
 
+    it('asks before it takes later work back too', async () => {
+        const { harness, run } = setup([step('MODIFY_STORY_METADATA', { title: 'New title' })]);
+        await run();
+        harness.ctx.setStory((prev) => ({ ...prev, prose: { '0-0': { final: 'Rewritten since.' } } }));
+        const requestConfirm = vi.fn(async () => false);
+        harness.ctx.requestConfirm = requestConfirm;
+        await revertDirectivePlan(harness.ctx, harness.getUndoSnapshot());
+        expect(requestConfirm).toHaveBeenCalledTimes(1);
+        expect(harness.getStorySnapshot().title).toBe('New title');
+
+        harness.ctx.requestConfirm = async () => true;
+        await revertDirectivePlan(harness.ctx, harness.getUndoSnapshot());
+        expect(harness.getStorySnapshot()).toMatchObject({ title: 'Old title', prose: story().prose });
+    });
+
     it('never writes one story into another', async () => {
         const { harness, run } = setup([step('MODIFY_STORY_METADATA', { title: 'New title' })]);
         await run();

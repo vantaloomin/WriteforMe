@@ -59,6 +59,7 @@ export * from './editableStory';
 export * from './characterNameSanitizer';
 export * from './sceneEditing';
 export * from './sceneMoves';
+export * from './scenePictures';
 export * from './customNarrativeModes';
 export * from './logEntryView';
 export * from './outlineExpansion';

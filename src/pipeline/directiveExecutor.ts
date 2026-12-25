@@ -66,10 +66,34 @@ const LAYOUT_CHANGES: Record<string, SceneLayoutMutation['type'] | undefined> = 
 /** A position as the planner gives it: a number, a number as text, or nothing for the first. */
 const wholeNumber = (value: unknown): number => (value === undefined || value === null ? 0 : parseInt(String(value), 10));
 
-/** Puts the story back as it was before the plan was applied. The plan stays, to change and apply again. */
+/** What an author can work on after a plan is applied. */
+const WORKED_ON = [
+    ...['title', 'concept', 'style', 'acts', 'sequences', 'scenes', 'beats', 'prose', 'cast'],
+    ...['relationships', 'character_states', 'secret_vault', 'memory', 'length_control']
+];
+/** The story as the last plan left it, to tell whether it was worked on since. */
+let storyAfterPlan: PipelineStory | null = null;
+
+const wasWorkedOnSince = (story: PipelineStory): boolean =>
+    storyAfterPlan?.id === story.id && WORKED_ON.some((key) => storyAfterPlan?.[key] !== story[key]);
+
+/**
+ * Puts the story back as it was before the plan was applied, and asks first when that takes later
+ * work with it. The plan stays, to change and apply again.
+ */
 export async function revertDirectivePlan(ctx: PipelineRuntimeContext, before: PipelineStory | null): Promise<void> {
     if (!before || ctx.getIsPlanningDirective?.() || ctx.getIsExecutingDirective?.()) return;
     if (before.id !== ctx.getStory().id) return;
+    if (wasWorkedOnSince(ctx.getStory())) {
+        const answer = await ctx.requestConfirm?.({
+            title: 'Revert the later work too?',
+            message:
+                'The story was changed after this request. Revert takes all of it back to before the request. History keeps the story as it is now.',
+            confirmLabel: 'Revert all of it',
+            danger: true
+        });
+        if (answer !== true) return;
+    }
     await markRestorePoint(ctx, 'Before reverting a requested change');
     ctx.setStory(() => before);
     ctx.setDirectiveUndoSnapshot?.(null);
@@ -401,6 +425,7 @@ export async function executeDirectivePlan(
     } catch (err) {
         reportStepFailure(ctx, 'Changes not finished', err);
     } finally {
+        storyAfterPlan = ctx.getStory();
         ctx.setActivePipelineWork?.(null);
         ctx.setLoading(false);
         ctx.setIsExecutingDirective?.(false);

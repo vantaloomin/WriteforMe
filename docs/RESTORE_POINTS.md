@@ -11,7 +11,7 @@ A restore point is a whole copy of the story.
 
 - **Undo points** are taken just before something rewrites the story:
   rewriting a scene that already has prose, patching a scene's prose, planning the arc, the acts, the
-  sequences or the scenes of a sequence again, replacing the story with an import, an editorial pass, applying or reverting a requested change, a manual slop clean, removing a character, deleting a
+  sequences or the scenes of a sequence again, replacing the story with an import, an editorial pass, applying or reverting a requested change, a manual slop clean, removing a character, deleting a scene, deleting a
   part under Reset story, and restoring an earlier version. The newest 10 are kept.
 - **Daily backups.** The first save of each day keeps the story as it stood before that save.
   One a day is kept for the last seven days that have one, then one a week for the four weeks
@@ -45,6 +45,6 @@ or the step it was protecting.
 
 ## Limits
 
-- Scene audio and images are not part of a restore point. Restoring an older text leaves audio
-  made from the newer text in place.
+- Scene audio and images are not part of a restore point. A picture that was drawn again, or deleted,
+  is not brought back. The others are: see `docs/SCENE_MEDIA.md`. A recording that was replaced is not.
 - Copies are whole stories, so a long novel's points can add up to tens of megabytes.
