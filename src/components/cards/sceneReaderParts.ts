@@ -5,12 +5,11 @@
  */
 
 import { SCENE_LABELS, SCENE_TYPE_LABELS } from '@/config/storyFieldLabels';
-import { parseValueShiftInput } from '@/domain/story';
+import { SCENE_PLAN, parseValueShiftInput } from '@/domain/story';
 import { cleanCharacterNames } from '@/domain/continuity/characterNames';
 import type { SceneRowData } from './SceneRow';
 
 export interface SceneReaderPart {
-    id: string;
     label: string;
     text: string;
     /** The change saving `value` makes to the scene. Without one the part is read-only. */
@@ -47,44 +46,24 @@ const text = (value: unknown): string => (typeof value === 'string' ? value.trim
 export const SCENE_FIELD_UNSET = 'Not set';
 
 /**
- * The long texts of a scene. Empty ones are left out, unless `editable`: then every text that
- * can be written is listed, so it can be filled in from the reader.
+ * The long texts of a scene: what its plan shows first. Empty ones are left out, unless
+ * `editable`: then every text that can be written is listed, so it can be filled in from the reader.
  */
 export function sceneReaderParts(scene: SceneRowData, editable = false): SceneReaderPart[] {
-    const causality = scene.causality;
+    const { causality } = scene;
     const parts: SceneReaderPart[] = [
+        ...SCENE_PLAN.flatMap((part) =>
+            part.kind === 'text'
+                ? [
+                      {
+                          label: part.label,
+                          text: text(part.read(scene)),
+                          patch: (value: string) => ({ ...part.change(scene, value) })
+                      }
+                  ]
+                : []
+        ),
         {
-            id: 'scene_events',
-            label: SCENE_LABELS.scene_events,
-            text: text(scene.scene_events),
-            patch: (value) => ({ scene_events: value })
-        },
-        {
-            id: 'objective',
-            label: SCENE_LABELS.objective,
-            text: text(scene.objective) || text(scene.goal),
-            patch: (value) => ({ objective: value, goal: value })
-        },
-        {
-            id: 'surface_activity',
-            label: SCENE_LABELS.surface_activity,
-            text: text(scene.surface_activity),
-            patch: (value) => ({ surface_activity: value })
-        },
-        {
-            id: 'the_hinge_moment',
-            label: SCENE_LABELS.the_hinge_moment,
-            text: text(scene.the_hinge_moment),
-            patch: (value) => ({ the_hinge_moment: value })
-        },
-        {
-            id: 'transition_jump',
-            label: SCENE_LABELS.transition_jump,
-            text: text(scene.transition_jump),
-            patch: (value) => ({ transition_jump: value })
-        },
-        {
-            id: 'causality',
             label: SCENE_LABELS.causality,
             text: text(causality?.justification) || text(causality?.rationale)
         }

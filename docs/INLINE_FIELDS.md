@@ -25,8 +25,9 @@ On a character card (`CharacterCard`, through `onEditInline`):
 On a scene:
 
 - **Scene title** on the scene's page, and on scene rows through the pencil (clicking the title there opens the scene reader).
-- **Point of view** on scene rows and on the scene's page: free text, with the scene's characters (rows) or the cast (scene's page) as suggestions. It can be cleared.
+- **Point of view** on scene rows, in the scene reader and on the scene's page: free text, with the scene's characters first and then the rest of the cast as suggestions. It can be cleared.
 - **Setting** in the same places: plain text. It can be cleared.
+- **Before and after**, **Since the last scene** and **Who is there** in the reader and on the scene's page (`SceneFacts`). Add offers the cast and takes any name.
 
 A scene row leaves out a point of view or setting that is not set, and on a phone the two are plain text: a tap there opens the scene reader, which edits both at a size a thumb can hit.
 

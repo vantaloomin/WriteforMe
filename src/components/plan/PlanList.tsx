@@ -33,35 +33,42 @@ export function PlanList({ label, noun, entries, onEdit, onAdd }: PlanListProps)
                     <Plus size={13} />
                 </button>
             </div>
-            {entries.length === 0 && <p className="mt-1 text-sm text-ink-500">Nothing yet</p>}
-            <ul className="mt-1 divide-y divide-edge-soft">
-                {entries.map((entry, index) => (
-                    <li key={index} className="flex items-start gap-2 py-2.5 first:pt-0 last:pb-0">
-                        <div className="min-w-0 flex-1">
-                            {entry.heading && (
-                                <p className="text-sm font-semibold text-ink-900 break-words">
-                                    {entry.heading}
-                                </p>
-                            )}
-                            <p className={PLAN_TEXT}>{entry.text}</p>
-                            {entry.notes.map((note) => (
-                                <p
-                                    key={note.label}
-                                    className="mt-0.5 text-xs text-ink-600 leading-relaxed break-words"
-                                >
-                                    <span className="text-ink-500">{note.label}:</span> {note.text}
-                                </p>
-                            ))}
-                        </div>
-                        <EditButton
-                            title={noun}
-                            about={entry.heading || entry.text}
-                            onSave={() => onEdit(index)}
-                            className={PLAN_TOUCH}
-                        />
-                    </li>
-                ))}
-            </ul>
+            <div className="mt-1">
+                <PlanEntries noun={noun} entries={entries} onEdit={onEdit} />
+            </div>
         </div>
+    );
+}
+
+export type PlanEntriesProps = Pick<PlanListProps, 'noun' | 'entries' | 'onEdit'>;
+
+export function PlanEntries({ noun, entries, onEdit }: PlanEntriesProps) {
+    return (
+        <ul className="divide-y divide-edge-soft">
+            {entries.map((entry, index) => (
+                <li key={index} className="flex items-start gap-2 py-2.5 first:pt-0 last:pb-0">
+                    <div className="min-w-0 flex-1">
+                        {entry.heading && (
+                            <p className="text-sm font-semibold text-ink-900 break-words">{entry.heading}</p>
+                        )}
+                        {entry.text && <p className={PLAN_TEXT}>{entry.text}</p>}
+                        {entry.notes.map((note) => (
+                            <p
+                                key={note.label}
+                                className="mt-0.5 text-xs text-ink-600 leading-relaxed break-words"
+                            >
+                                <span className="text-ink-500">{note.label}:</span> {note.text}
+                            </p>
+                        ))}
+                    </div>
+                    <EditButton
+                        title={noun}
+                        about={entry.heading || entry.text}
+                        onSave={() => onEdit(index)}
+                        className={PLAN_TOUCH}
+                    />
+                </li>
+            ))}
+        </ul>
     );
 }

@@ -155,7 +155,7 @@ export async function runCoreSuite({ cdp, exceptions, badStaticResponses, baseUr
 
     const scnClick = await clickButton('1.1. The Salt-Stained Page', 'text');
     await sleep(300);
-    await clickButton('Manuscript', 'text');
+    await clickButton('Text', 'text');
     await sleep(250);
     const writerInfo = await cdp.eval(`(() => {
         const m = document.querySelector('main');

@@ -5,7 +5,7 @@ Now a selected passage can be rewritten on its own.
 
 ## How to use it
 
-**While reading.** In the Writer's Manuscript tab, select some of the scene. A small menu appears
+**While reading.** On Text, on the scene's page, select some of the scene. A small menu appears
 at the selection:
 
 - **Edit** opens a box holding only the selected words. Change them and press Save (or

@@ -1,271 +1,90 @@
 /**
  * @module views/writer/WriterView
- * Scene Studio view (`view === 'writer'`): Director Card, 6-cell Bento Metadata Grid,
- * and Unified Scene Workspace (Blueprint | Manuscript | Split View).
+ * One scene on its own page (`view === 'writer'`): its title and what can be done with it, then its
+ * plan and its text, one at a time or side by side.
  */
 
-import React from 'react';
 import { EditorialSubNav } from '@/components';
-import { STRUCTURAL_MODALITIES } from '@/config';
-import { parseValueShiftInput } from '@/domain/story';
-import { buildDraftFromScene, extractCleanNames } from './sceneBlueprintDraft';
-import type { SceneBlueprintDraft, WriterProseRecord, WriterSceneRecord, WriterViewProps } from './writerTypes';
-import { WriterSceneStepper } from './WriterSceneStepper';
+import type { WriterProseRecord, WriterSceneRecord, WriterViewProps } from './writerTypes';
+import { WriterManuscriptPane } from './WriterManuscriptPane';
 import { WriterSceneActions } from './WriterSceneActions';
-import { WriterSceneBento } from './WriterSceneBento';
+import { WriterScenePlan } from './WriterScenePlan';
+import { WriterSceneStepper } from './WriterSceneStepper';
 import { WriterWorkspaceBar } from './WriterWorkspaceBar';
-import { WriterWorkspacePanes } from './WriterWorkspacePanes';
 
-export const WriterView: React.FC<WriterViewProps> = ({
-    view,
-    setView,
-    story,
-    storyRef,
-    setStory,
-    isInspectorMode,
-    selectedSequence,
-    selectedScene,
-    setSelectedScene,
-    activeSceneDropdown,
-    setActiveSceneDropdown,
-    sceneWorkspaceTab,
-    setSceneWorkspaceTab,
-    isSceneSplitView,
-    setIsSceneSplitView,
-    setIsBlueprintCollapsed,
-    blueprintActiveTab,
-    setBlueprintActiveTab,
-    isEditingSceneBlueprint,
-    setIsEditingSceneBlueprint,
-    sceneBlueprintDraft,
-    setSceneBlueprintDraft,
-    allNarrativeModes,
-    enableNarrativeLenses,
-    setEnableNarrativeLenses,
-    openBeats,
-    toggleBeats,
-    expandedBeatAnalysis,
-    toggleBeatAnalysis,
-    loading,
-    loadingImages,
-    loadedImages,
-    isExportingSceneAudio,
-    isRegeneratingSceneAudio,
-    isDirectingVoices,
-    isAnyAudioPlaying,
-    isRunningManualSlopClean,
-    writerSlopAudit,
-    slopAuditDrawerOpen,
-    setSlopAuditDrawerOpen,
-    getSceneAudioStatus,
-    updateSceneBlueprint,
-    updateCharacterStateForScene,
-    handleAutoGenerateScene,
-    handleCascadeSceneToProse,
-    handleDismissStaleProse,
-    handleDownloadSceneAudio,
-    handleRegenerateSceneAudio,
-    handleDirectSceneVoices,
-    handleRearchiveSceneMemory,
-    handleAddBeat,
-    handleBeatChange,
-    handleDeleteBeat,
-    generateSceneImage,
-    generateBeatImage,
-    deleteSceneImage,
-    deleteBeatImage,
-    copyFullScene,
-    enterReaderMode,
-    playSceneAudio,
-    stopAllAudioPlayback,
-    setEditorialScopeSceneId,
-    handleRunManualSlopClean,
-    handleRewritePassage,
-    handleAddStoryAllowlistItem,
-    handleRemoveStoryAllowlistItem,
-    openEditModal,
-    openCritiqueModal,
-    showToast
-}) => {
-    if (view !== 'writer' || selectedSequence === null || selectedScene === null) {
-        return null;
-    }
+export function WriterView(props: WriterViewProps) {
+    const { view, story, selectedSequence, selectedScene, sceneWorkspaceTab, isSceneSplitView } = props;
+    if (view !== 'writer' || selectedSequence === null || selectedScene === null) return null;
 
-    const writerSceneKey = `${selectedSequence}`;
-    const writerBeatKey = `${selectedSequence}-${selectedScene}`;
-    const seqScenes = (story.scenes?.[writerSceneKey] || []) as WriterSceneRecord[];
+    const seqScenes = (story.scenes?.[`${selectedSequence}`] || []) as WriterSceneRecord[];
     const currentScene = seqScenes[selectedScene];
     if (!currentScene) return null;
 
+    const writerBeatKey = `${selectedSequence}-${selectedScene}`;
     const currentProseRaw = story.prose?.[writerBeatKey];
-    const currentProseObj: WriterProseRecord | null =
+    const currentProseObj =
         currentProseRaw && typeof currentProseRaw === 'object'
             ? (currentProseRaw as WriterProseRecord)
             : null;
-    const hasSceneProse = Boolean(
-        currentProseRaw &&
-            ((currentProseObj &&
-                (currentProseObj.final || currentProseObj.draft || currentProseObj.prose)) ||
-                (typeof currentProseRaw === 'string' && currentProseRaw.trim()))
-    );
-    const parsedVS = parseValueShiftInput(currentScene.value_shift);
-    const allModalityNames = Object.values(STRUCTURAL_MODALITIES || {}).map((m) => m.name);
-
-    const presentCharList = extractCleanNames(currentScene.characters_present);
-    const enterBlueprintEditMode = (
-        targetTab: string | null = null,
-        mutateDraft: ((base: SceneBlueprintDraft) => SceneBlueprintDraft) | null = null
-    ) => {
-        const baseDraft = (isEditingSceneBlueprint && sceneBlueprintDraft) || buildDraftFromScene(currentScene);
-        setSceneBlueprintDraft(mutateDraft ? mutateDraft(baseDraft) : baseDraft);
-        setIsEditingSceneBlueprint(true);
-        setIsBlueprintCollapsed(false);
-        setSceneWorkspaceTab('blueprint');
-        if (targetTab) setBlueprintActiveTab(targetTab);
+    const hasSceneProse =
+        typeof currentProseRaw === 'string'
+            ? Boolean(currentProseRaw.trim())
+            : Boolean(currentProseObj?.final || currentProseObj?.draft || currentProseObj?.prose);
+    const sequence = story.sequences?.[selectedSequence];
+    const scene = {
+        selectedSequence,
+        selectedScene,
+        currentScene,
+        sceneNumber: String(
+            currentScene.number || `${sequence?.number || selectedSequence + 1}.${selectedScene + 1}`
+        ),
+        writerBeatKey,
+        hasSceneProse
     };
-
-    const bento = (
-        <WriterSceneBento
-            story={story}
-            allNarrativeModes={allNarrativeModes}
-            enableNarrativeLenses={enableNarrativeLenses}
-            setEnableNarrativeLenses={setEnableNarrativeLenses}
-            updateSceneBlueprint={updateSceneBlueprint}
-            openEditModal={openEditModal}
-            showToast={showToast}
-            currentScene={currentScene}
-            presentCharList={presentCharList}
-            selectedSequence={selectedSequence}
-            selectedScene={selectedScene}
-        />
-    );
 
     return (
         <div className="max-w-7xl mx-auto space-y-4 animate-fade-in pb-32">
             <EditorialSubNav
                 activeView={view}
-                onSelectView={setView}
+                onSelectView={props.setView}
                 story={story}
-                isInspectorMode={isInspectorMode}
+                isInspectorMode={props.isInspectorMode}
                 selectedSequence={selectedSequence}
                 selectedScene={selectedScene}
             />
 
             <div className="bg-surface p-4 sm:p-5 rounded-2xl border border-edge shadow-sm">
-                <WriterSceneStepper
-                    setView={setView}
-                    setSelectedScene={setSelectedScene}
-                    story={story}
-                    seqScenes={seqScenes}
-                    currentScene={currentScene}
-                    selectedSequence={selectedSequence}
-                    selectedScene={selectedScene}
-                />
-                <WriterSceneActions
-                    setView={setView}
-                    story={story}
-                    activeSceneDropdown={activeSceneDropdown}
-                    setActiveSceneDropdown={setActiveSceneDropdown}
-                    loading={loading}
-                    loadingImages={loadingImages}
-                    loadedImages={loadedImages}
-                    isExportingSceneAudio={isExportingSceneAudio}
-                    isRegeneratingSceneAudio={isRegeneratingSceneAudio}
-                    isDirectingVoices={isDirectingVoices}
-                    isAnyAudioPlaying={isAnyAudioPlaying}
-                    getSceneAudioStatus={getSceneAudioStatus}
-                    updateSceneBlueprint={updateSceneBlueprint}
-                    handleAutoGenerateScene={handleAutoGenerateScene}
-                    handleDownloadSceneAudio={handleDownloadSceneAudio}
-                    handleRegenerateSceneAudio={handleRegenerateSceneAudio}
-                    handleDirectSceneVoices={handleDirectSceneVoices}
-                    handleRearchiveSceneMemory={handleRearchiveSceneMemory}
-                    generateSceneImage={generateSceneImage}
-                    copyFullScene={copyFullScene}
-                    enterReaderMode={enterReaderMode}
-                    playSceneAudio={playSceneAudio}
-                    stopAllAudioPlayback={stopAllAudioPlayback}
-                    setEditorialScopeSceneId={setEditorialScopeSceneId}
-                    currentScene={currentScene}
-                    writerBeatKey={writerBeatKey}
-                    hasSceneProse={hasSceneProse}
-                    selectedSequence={selectedSequence}
-                    selectedScene={selectedScene}
-                />
-                <div className="max-md:hidden mt-3.5 pt-3.5 border-t border-edge">{bento}</div>
+                <WriterSceneStepper {...props} {...scene} sceneCount={seqScenes.length} />
+                <WriterSceneActions {...props} {...scene} />
             </div>
 
             {/* Clipped, not hidden: `overflow-hidden` would make this the scroll box and stop the
                 full editor's rewrite bar from sticking to the foot of the window. */}
             <div className="bg-surface rounded-2xl border border-edge shadow-sm overflow-clip">
                 <WriterWorkspaceBar
-                    setActiveSceneDropdown={setActiveSceneDropdown}
-                    sceneWorkspaceTab={sceneWorkspaceTab}
-                    setSceneWorkspaceTab={setSceneWorkspaceTab}
-                    isSceneSplitView={isSceneSplitView}
-                    setIsSceneSplitView={setIsSceneSplitView}
-                    loading={loading}
-                    handleAutoGenerateScene={handleAutoGenerateScene}
-                    handleCascadeSceneToProse={handleCascadeSceneToProse}
-                    handleDismissStaleProse={handleDismissStaleProse}
-                    hasSceneProse={hasSceneProse}
+                    {...props}
+                    {...scene}
                     currentProseObj={currentProseObj}
                     currentProseRaw={currentProseRaw}
-                    selectedSequence={selectedSequence}
-                    selectedScene={selectedScene}
                 />
-                {/* On a phone the scene's facts are part of its plan, so the text comes first. */}
-                {sceneWorkspaceTab === 'blueprint' && <div className="md:hidden p-4 pb-0">{bento}</div>}
-                <WriterWorkspacePanes
-                    story={story}
-                    storyRef={storyRef}
-                    setStory={setStory}
-                    isInspectorMode={isInspectorMode}
-                    sceneWorkspaceTab={sceneWorkspaceTab}
-                    isSceneSplitView={isSceneSplitView}
-                    blueprintActiveTab={blueprintActiveTab}
-                    setBlueprintActiveTab={setBlueprintActiveTab}
-                    isEditingSceneBlueprint={isEditingSceneBlueprint}
-                    setIsEditingSceneBlueprint={setIsEditingSceneBlueprint}
-                    sceneBlueprintDraft={sceneBlueprintDraft}
-                    setSceneBlueprintDraft={setSceneBlueprintDraft}
-                    openBeats={openBeats}
-                    toggleBeats={toggleBeats}
-                    expandedBeatAnalysis={expandedBeatAnalysis}
-                    toggleBeatAnalysis={toggleBeatAnalysis}
-                    loading={loading}
-                    loadingImages={loadingImages}
-                    loadedImages={loadedImages}
-                    isRunningManualSlopClean={isRunningManualSlopClean}
-                    writerSlopAudit={writerSlopAudit}
-                    slopAuditDrawerOpen={slopAuditDrawerOpen}
-                    setSlopAuditDrawerOpen={setSlopAuditDrawerOpen}
-                    updateSceneBlueprint={updateSceneBlueprint}
-                    updateCharacterStateForScene={updateCharacterStateForScene}
-                    handleAutoGenerateScene={handleAutoGenerateScene}
-                    handleAddBeat={handleAddBeat}
-                    handleBeatChange={handleBeatChange}
-                    handleDeleteBeat={handleDeleteBeat}
-                    generateSceneImage={generateSceneImage}
-                    generateBeatImage={generateBeatImage}
-                    deleteSceneImage={deleteSceneImage}
-                    deleteBeatImage={deleteBeatImage}
-                    handleRunManualSlopClean={handleRunManualSlopClean}
-                    handleRewritePassage={handleRewritePassage}
-                    handleAddStoryAllowlistItem={handleAddStoryAllowlistItem}
-                    handleRemoveStoryAllowlistItem={handleRemoveStoryAllowlistItem}
-                    openEditModal={openEditModal}
-                    openCritiqueModal={openCritiqueModal}
-                    showToast={showToast}
-                    currentScene={currentScene}
-                    writerBeatKey={writerBeatKey}
-                    parsedVS={parsedVS}
-                    allModalityNames={allModalityNames}
-                    enterBlueprintEditMode={enterBlueprintEditMode}
-                    selectedSequence={selectedSequence}
-                    selectedScene={selectedScene}
-                />
+                <div
+                    className={
+                        isSceneSplitView ? 'grid grid-cols-1 lg:grid-cols-2 lg:divide-x lg:divide-edge' : ''
+                    }
+                >
+                    <WriterScenePlan
+                        {...props}
+                        {...scene}
+                        isVisible={sceneWorkspaceTab === 'blueprint' || isSceneSplitView}
+                        isNarrow={isSceneSplitView}
+                    />
+                    <WriterManuscriptPane
+                        {...props}
+                        {...scene}
+                        isVisible={sceneWorkspaceTab === 'manuscript' || isSceneSplitView}
+                    />
+                </div>
             </div>
         </div>
     );
-};
+}

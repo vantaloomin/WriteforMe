@@ -185,7 +185,7 @@ describe('sceneEditing: blueprint edits', () => {
         expect(edited.story.scenes?.['0'][1]).toMatchObject({ setting: 'Cellar', user_edited: true, number: '1.2' });
         expect(edited.story.prose?.['0-1']).toEqual({
             final: 'Prose B',
-            stale: { reason: 'Scene blueprint was manually edited.', changedFields: ['setting'], at: 777 }
+            stale: { reason: 'The plan changed after this was written', changedFields: ['setting'], at: 777 }
         });
 
         const same = applySceneBlueprintUpdate(story, 0, 1, { setting: 'Lamp room' });

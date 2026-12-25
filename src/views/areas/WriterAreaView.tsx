@@ -27,15 +27,11 @@ export function WriterAreaView(props: WriterAreaViewProps) {
     } = props.storyDomain;
     const { setEditorialScopeSceneId } = props.pipelineDomain;
     const {
-        activeSceneDropdown, blueprintActiveTab, openBeats, enableNarrativeLenses, expandedBeatAnalysis,
-        isEditingSceneBlueprint, isInspectorMode,
-        isRunningManualSlopClean, isSceneSplitView, openCritiqueModal, openEditModal, sceneBlueprintDraft,
-        sceneWorkspaceTab, selectedScene, selectedSequence, setActiveSceneDropdown, setBlueprintActiveTab,
-        setEnableNarrativeLenses, setIsBlueprintCollapsed, 
-        setIsEditingSceneBlueprint, setIsSceneSplitView, setSceneBlueprintDraft, setSceneWorkspaceTab,
-        setSelectedScene, setSlopAuditDrawerOpen, setView,
-        showToast, slopAuditDrawerOpen, toggleBeatAnalysis, toggleBeats,
-        view, writerSlopAudit
+        activeSceneDropdown, openBeats, enableNarrativeLenses, expandedBeatAnalysis, isInspectorMode,
+        isRunningManualSlopClean, isSceneSplitView, openCritiqueModal, openEditModal, openFormModal,
+        requestConfirm, sceneWorkspaceTab, selectedScene, selectedSequence, setActiveSceneDropdown,
+        setIsSceneSplitView, setSceneWorkspaceTab, setSelectedScene, setSlopAuditDrawerOpen, setView,
+        showToast, slopAuditDrawerOpen, toggleBeatAnalysis, toggleBeats, view, writerSlopAudit
     } = props.shellDomain;
     const { enterReaderMode } = props.readerDomain;
     const {
@@ -65,16 +61,8 @@ export function WriterAreaView(props: WriterAreaViewProps) {
             setSceneWorkspaceTab={setSceneWorkspaceTab}
             isSceneSplitView={isSceneSplitView}
             setIsSceneSplitView={setIsSceneSplitView}
-            setIsBlueprintCollapsed={setIsBlueprintCollapsed}
-            blueprintActiveTab={blueprintActiveTab}
-            setBlueprintActiveTab={setBlueprintActiveTab}
-            isEditingSceneBlueprint={isEditingSceneBlueprint}
-            setIsEditingSceneBlueprint={setIsEditingSceneBlueprint}
-            sceneBlueprintDraft={handOff(sceneBlueprintDraft)}
-            setSceneBlueprintDraft={handOff(setSceneBlueprintDraft)}
             allNarrativeModes={allNarrativeModes}
             enableNarrativeLenses={enableNarrativeLenses}
-            setEnableNarrativeLenses={setEnableNarrativeLenses}
             openBeats={openBeats}
             toggleBeats={toggleBeats}
             expandedBeatAnalysis={expandedBeatAnalysis}
@@ -117,6 +105,8 @@ export function WriterAreaView(props: WriterAreaViewProps) {
             handleAddStoryAllowlistItem={handleAddStoryAllowlistItem}
             handleRemoveStoryAllowlistItem={handleRemoveStoryAllowlistItem}
             openEditModal={openEditModal}
+            openFormModal={handOff(openFormModal)}
+            requestConfirm={requestConfirm}
             openCritiqueModal={openCritiqueModal}
             showToast={showToast}
         />

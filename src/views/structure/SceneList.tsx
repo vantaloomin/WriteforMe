@@ -5,6 +5,7 @@
  */
 
 import { Plus, SceneRow } from '@/components';
+import { castNames } from '@/domain/story';
 import { getStaleMeta, hasSceneProseEntry } from './structureViewHelpers';
 import type { StructureSceneItem, StructureSequenceItem, StructureViewProps } from './structureViewTypes';
 
@@ -36,6 +37,7 @@ export type SceneListProps = Pick<
 export function SceneList(props: SceneListProps) {
     const { story, sequence, seqIdx } = props;
     const scenes = (story.scenes?.[String(seqIdx)] || []) as StructureSceneItem[];
+    const people = castNames(story);
     return (
         <div className="divide-y divide-edge">
             {scenes.map((scene, sceneIdx) => {
@@ -48,6 +50,7 @@ export function SceneList(props: SceneListProps) {
                         seqIdx={seqIdx}
                         siblings={scenes}
                         sequence={sequence}
+                        people={people}
                         proseStale={getStaleMeta(prose)}
                         hasProse={hasSceneProseEntry(prose)}
                         allNarrativeModes={props.allNarrativeModes}

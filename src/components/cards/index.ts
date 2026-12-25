@@ -4,6 +4,7 @@ export * from './characterReaderSections';
 export * from './LoreCard';
 export * from './LoreFileCard';
 export * from './SceneRow';
+export * from './SceneFacts';
 export * from './SceneReader';
 export * from './sceneReaderParts';
 export * from './SceneLensSelect';

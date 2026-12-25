@@ -22,6 +22,7 @@ import { VIEW_LABELS } from '@/config';
 import {
     addBoardScene,
     buildStoryBoard,
+    castNames,
     moveBoardScene,
     removeSceneAt,
     undoSceneMove,
@@ -49,11 +50,7 @@ export interface StoryBoardViewProps {
     setStory: (updater: (prev: SceneEditableStory) => SceneEditableStory) => void;
     enableNarrativeLenses?: boolean;
     allNarrativeModes?: Record<string, unknown>;
-    updateSceneBlueprint: (
-        seqIdx: number,
-        sceneIdx: number,
-        patch: Record<string, unknown>
-    ) => void;
+    updateSceneBlueprint: (seqIdx: number, sceneIdx: number, patch: Record<string, unknown>) => void;
     openEditModal: (title: string, initialVal: string, onSave: (val: string) => void) => void;
     showToast: (msg: string, type?: string, options?: Record<string, unknown>) => void;
     requestConfirm: (opts: {
@@ -373,6 +370,7 @@ export function StoryBoardView({
                 <SceneReader
                     scene={openScene}
                     number={open.number}
+                    people={castNames(story)}
                     onClose={closeReader}
                     isNew={fresh.current === open.key}
                     onStep={(delta) => {

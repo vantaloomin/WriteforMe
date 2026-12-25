@@ -26,7 +26,7 @@ Now a Stop press cancels the call in flight.
 ## What is kept
 
 Nothing from the cancelled call is kept. A finished draft that was still being checked stays on
-screen, not saved, with Keep Draft and Write Again. Many pipeline checks fail open (a review that errors
+screen, not saved, with Keep draft and Write again. Many pipeline checks fail open (a review that errors
 lets the draft through) or fall back to something simpler, so guards stop a half-finished result from
 being saved as done: while a stop is being honoured the pipeline cannot change the story at all
 (`refuseChangesAfterStop` wraps `setStory` and `updateStoryById`), and the escalation runner refuses to

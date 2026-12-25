@@ -20,18 +20,18 @@ const VAULT: SceneRowData = { number: '1.2', title: 'The Vault', scene_type: 'RE
 
 describe('sceneReaderParts', () => {
     it('lists the texts a scene has, and every writable one when it can be edited', () => {
-        expect(sceneReaderParts(PIER).map((p) => p.id)).toEqual([
-            'scene_events',
-            'objective',
-            'the_hinge_moment'
+        expect(sceneReaderParts(PIER).map((p) => p.label)).toEqual([
+            'What happens',
+            'Goal',
+            'Turning point'
         ]);
         expect(sceneReaderParts(VAULT)).toEqual([]);
-        expect(sceneReaderParts(VAULT, true).map((p) => p.id)).toEqual([
-            'scene_events',
-            'objective',
-            'surface_activity',
-            'the_hinge_moment',
-            'transition_jump'
+        expect(sceneReaderParts(VAULT, true).map((p) => p.label)).toEqual([
+            'What happens',
+            'Goal',
+            'What stands in the way',
+            'Turning point',
+            'How it ends'
         ]);
     });
 
@@ -147,10 +147,7 @@ describe('SceneRow reader', () => {
 
     it('picks the scene type and edits the shift where they are read', () => {
         click(host.querySelector('h4 button'));
-        const reactive = Array.from(reader()!.querySelectorAll('[role="radio"]')).find(
-            (el) => el.getAttribute('aria-checked') === 'false'
-        );
-        click(reactive);
+        click(inReader('[aria-label="Kind"] input:not(:checked)'));
         expect(onUpdateField).toHaveBeenCalledWith(2, 0, { scene_type: 'REACTIVE' });
         expect(inReader('[aria-label^="Edit Before and after"]')?.textContent).toBe('Calm → Panic');
     });

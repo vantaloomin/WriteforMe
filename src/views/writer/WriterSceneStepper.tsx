@@ -1,95 +1,78 @@
 /**
  * @module views/writer/WriterSceneStepper
- * Director card row 1: inline Seq/Scene highlight, back link, and scene stepper.
+ * Which scene this is: the way back to its sequence, its number, and the scenes beside it.
  */
 
-import { ChevronLeft, ChevronRight } from '@/components';
-import { VIEW_LABELS } from '@/config';
+import { ArrowLeft, ChevronLeft, ChevronRight } from '@/components';
+import { BRIDGE_SCENE_LABEL } from '@/config/storyFieldLabels';
 import type { WriterSceneRecord, WriterViewProps } from './writerTypes';
 
-type WriterSceneStepperProps = Pick<
-    WriterViewProps,
-    | 'setView'
-    | 'setSelectedScene'
-    | 'story'
-> & {
-    seqScenes: WriterSceneRecord[];
+type WriterSceneStepperProps = Pick<WriterViewProps, 'setView' | 'setSelectedScene' | 'story'> & {
+    sceneCount: number;
     currentScene: WriterSceneRecord;
+    sceneNumber: string;
     selectedSequence: number;
     selectedScene: number;
 };
 
-export function WriterSceneStepper({
-    setView,
-    setSelectedScene,
-    story,
-    seqScenes,
-    currentScene,
-    selectedSequence,
-    selectedScene,
-}: WriterSceneStepperProps) {
-    const currentSequence = (story.sequences || [])[selectedSequence];
+const BADGE = 'text-xs font-semibold px-2.5 py-0.5 rounded-full border whitespace-nowrap';
+const ARROW =
+    'w-11 h-11 md:w-9 md:h-8 flex items-center justify-center text-ink-600 hover:text-ink-900 hover:bg-wash disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer transition-colors';
+
+export function WriterSceneStepper(props: WriterSceneStepperProps) {
+    const { currentScene, sceneCount, selectedSequence, selectedScene, setSelectedScene } = props;
+    const sequence = props.story.sequences?.[selectedSequence];
+    const number = `Sequence ${sequence?.number || selectedSequence + 1}`;
 
     return (
-        <>
-                {/* Row 1: Inline Bold Highlight Seq. # · Scene # + Stepper */}
-                <div className="flex items-center justify-between gap-2 mb-2.5">
-                    <div className="flex items-center gap-1.5 flex-wrap min-w-0">
-                        <button
-                            type="button"
-                            onClick={() => setView('structure')}
-                            className="inline-flex items-center gap-0.5 text-xs font-bold text-gold-ink hover:underline cursor-pointer"
-                            title={`Back to ${VIEW_LABELS.structure}`}
-                        >
-                            <ChevronLeft size={12} className="w-3 h-3 shrink-0" /> Seq.{' '}
-                            {currentSequence ? currentSequence.number : selectedSequence + 1}
-                        </button>
-                        <span className="text-xs tabular-nums font-bold text-gold-ink">·</span>
-                        <span className="text-xs font-bold text-gold-ink">
-                            Scene {currentScene.number || selectedScene + 1}
+        <div className="flex items-start justify-between gap-3 mb-2">
+            <div className="min-w-0">
+                <button
+                    type="button"
+                    onClick={() => props.setView('sequence_dashboard')}
+                    className="max-w-full min-h-11 md:min-h-8 text-left text-xs text-ink-500 flex items-center gap-1.5 hover:text-ink-900 transition-colors font-medium cursor-pointer"
+                >
+                    <ArrowLeft size={13} aria-hidden="true" className="shrink-0" />
+                    <span className="min-w-0 break-words">
+                        {sequence?.title ? `${number}: ${sequence.title}` : number}
+                    </span>
+                </button>
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <span className="text-xs text-ink-500 tabular-nums">Scene {props.sceneNumber}</span>
+                    {currentScene.user_edited && (
+                        <span className={`${BADGE} text-gold-ink border-gold-edge`}>Edited by you</span>
+                    )}
+                    {currentScene.is_bridge_scene && (
+                        <span className={`${BADGE} text-plum-800 border-plum-edge`}>
+                            {BRIDGE_SCENE_LABEL}
                         </span>
-                        {currentScene.user_edited && (
-                            <span
-                                className="ml-1 text-xs font-bold px-1.5 py-0.2 rounded bg-gold-tint text-gold-ink border border-gold-edge"
-                                title="Manually edited by user — Continuity Bridge will not overwrite fields or splice bridge scenes"
-                            >
-                                Edited
-                            </span>
-                        )}
-                        {currentScene.is_bridge_scene && (
-                            <span className="ml-1 text-xs font-bold px-1.5 py-0.2 rounded bg-plum-tint text-plum-800 border border-plum-edge">
-                                Bridge
-                            </span>
-                        )}
-                    </div>
-
-                    <div className="inline-flex items-center rounded-lg border border-edge-strong bg-inset overflow-hidden text-xs shrink-0">
-                        <button
-                            type="button"
-                            onClick={() => selectedScene > 0 && setSelectedScene(selectedScene - 1)}
-                            disabled={selectedScene <= 0}
-                            className="px-2 py-1 text-ink-600 hover:text-ink-900 hover:bg-wash disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer flex items-center"
-                            title="Previous Scene"
-                            aria-label="Previous Scene"
-                        >
-                            <ChevronLeft size={13} className="w-3.5 h-3.5" />
-                        </button>
-                        <span className="px-2 py-1 tabular-nums text-xs text-ink-500 border-x border-edge">
-                            {selectedScene + 1} / {seqScenes.length || 1}
-                        </span>
-                        <button
-                            type="button"
-                            onClick={() => selectedScene < seqScenes.length - 1 && setSelectedScene(selectedScene + 1)}
-                            disabled={selectedScene >= seqScenes.length - 1}
-                            className="px-2 py-1 text-ink-600 hover:text-ink-900 hover:bg-wash disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer flex items-center"
-                            title="Next Scene"
-                            aria-label="Next Scene"
-                        >
-                            <ChevronRight size={13} className="w-3.5 h-3.5" />
-                        </button>
-                    </div>
+                    )}
                 </div>
-
-        </>
+            </div>
+            {sceneCount > 1 && (
+                <div className="inline-flex items-center rounded-xl border border-edge-strong bg-surface overflow-hidden shrink-0 divide-x divide-edge">
+                    <button
+                        type="button"
+                        onClick={() => setSelectedScene(selectedScene - 1)}
+                        disabled={selectedScene <= 0}
+                        className={ARROW}
+                        title="Previous scene"
+                        aria-label="Previous scene"
+                    >
+                        <ChevronLeft size={15} />
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => setSelectedScene(selectedScene + 1)}
+                        disabled={selectedScene >= sceneCount - 1}
+                        className={ARROW}
+                        title="Next scene"
+                        aria-label="Next scene"
+                    >
+                        <ChevronRight size={15} />
+                    </button>
+                </div>
+            )}
+        </div>
     );
 }

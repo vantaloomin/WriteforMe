@@ -84,7 +84,11 @@ export const SCENE_LABELS = {
     modality_hand: 'How it plays',
     scene_pacing_tempo: 'Pace',
     character_voice_directives: 'How they speak',
+    active_thread_ids: OUTLINE_LABELS.threads,
+    thread_weaving_notes: OUTLINE_LABELS.collisions,
     plot_commitments: 'What it sets up',
+    relationship_changes: OUTLINE_LABELS.relationships,
+    target_epistemic_deltas: 'Who learns what',
     epistemic_friction_level: 'Risk to the secrets',
     value_shift: 'Before and after',
     scene_type: 'Kind',
@@ -93,6 +97,20 @@ export const SCENE_LABELS = {
     characters_present: 'Who is there',
     dominant_narrative_mode: 'Lens'
 } as const;
+
+/** How someone is when a scene ends. The keys are the stored fields. */
+export const STATE_LABELS = {
+    location: 'Where they are',
+    emotional_state: 'How they feel',
+    physical_state: 'Physical state',
+    unresolved_tension: 'What is unsettled',
+    holding: 'What they carry',
+    immediate_objective: 'What they want now',
+    epistemic_knowledge: 'What they know'
+} as const;
+
+/** A scene the review put in because the one before did not lead to the one after. */
+export const BRIDGE_SCENE_LABEL = 'Added to link two scenes';
 
 /** Someone goes after something, or takes in what just happened. */
 export const SCENE_TYPE_LABELS = { PROACTIVE: 'Action', REACTIVE: 'Reaction' } as const;

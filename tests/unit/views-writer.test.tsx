@@ -27,7 +27,7 @@ function findButton(text: string): HTMLButtonElement {
 }
 
 
-describe('Phase 5F: WriterView', () => {
+describe('the scene page', () => {
     beforeEach(() => {
         container = document.createElement('div');
         document.body.appendChild(container);
@@ -42,118 +42,116 @@ describe('Phase 5F: WriterView', () => {
         vi.restoreAllMocks();
     });
 
-    it('renders WriterView Director Card, handles Write/Read actions, Stale bar, and Blueprint Edit save', () => {
-        const updateSceneBlueprint = vi.fn();
+    it('says what changed in the plan, and offers to update the text or write it again', () => {
         const handleCascadeSceneToProse = vi.fn();
         const handleAutoGenerateScene = vi.fn();
         const enterReaderMode = vi.fn();
         const setSelectedScene = vi.fn();
-        const showToast = vi.fn();
-
         renderIntoRoot(
             <WriterHarness
-                onUpdateSceneBlueprint={updateSceneBlueprint}
                 onCascade={handleCascadeSceneToProse}
                 onAutoGenerate={handleAutoGenerateScene}
                 onEnterReader={enterReaderMode}
                 onSetSelectedScene={setSelectedScene}
-                onToast={showToast}
             />
         );
-
         expect(container.textContent).toContain('Signal Fire');
-        expect(container.textContent).toContain('Edited');
-        expect(container.textContent).toContain('Recover the logbook before the tide rises.');
+        expect(container.textContent).toContain('Edited by you');
+        expect(findButton('Sequence 1: The Cold Pier')).toBeTruthy();
 
-        // Next scene button
-        const nextBtn = container.querySelector('button[aria-label="Next Scene"]') as HTMLButtonElement;
-        act(() => {
-            nextBtn.click();
-        });
+        act(() => container.querySelector<HTMLButtonElement>('[aria-label="Next scene"]')!.click());
         expect(setSelectedScene).toHaveBeenCalledWith(1);
 
-        // Stale bar Patch Prose
-        act(() => {
-            findButton('Patch Prose').click();
-        });
+        expect(container.textContent).toContain('The plan changed after this was written: Goal');
+        act(() => findButton('Update the text').click());
         expect(handleCascadeSceneToProse).toHaveBeenCalledWith(0, 0);
-
-        // Open Write popover & click Re-Write Scene
-        act(() => {
-            findButton('Write').click();
-        });
-        act(() => {
-            findButton('Re-Write Scene').click();
-        });
+        act(() => findButton('Write again').click());
         expect(handleAutoGenerateScene).toHaveBeenCalledWith(0, 0, { forceFullRewrite: true });
 
-        // Read button
-        act(() => {
-            findButton('Read').click();
-        });
+        act(() => findButton('More').click());
+        expect(findButton('Polish this scene').disabled).toBe(false);
+        act(() => findButton('Read').click());
         expect(enterReaderMode).toHaveBeenCalledWith(0, 0);
-
-        // Blueprint Edit -> modify title -> Save
-        act(() => {
-            findButton('Edit').click();
-        });
-        const titleInput = container.querySelector('input[type="text"]') as HTMLInputElement;
-        expect(titleInput).toBeTruthy();
-        act(() => {
-            findButton('Save').click();
-        });
-        expect(updateSceneBlueprint).toHaveBeenCalledWith(
-            0,
-            0,
-            expect.objectContaining({
-                title: 'Signal Fire',
-                pov_character: 'Nora Vale'
-            })
-        );
-        expect(showToast).toHaveBeenCalledWith('Scene 1 blueprint saved', 'success');
-
-        // Cancel with nothing changed just closes; with a changed title it asks first
-        act(() => findButton('Edit').click());
-        act(() => findButton('Cancel').click());
-        expect(container.querySelector('input[type="text"]')).toBeNull();
-
-        act(() => findButton('Edit').click());
-        const box = container.querySelector('input[type="text"]') as HTMLInputElement;
-        act(() => {
-            Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(box, 'Beacon');
-            box.dispatchEvent(new Event('input', { bubbles: true }));
-        });
-        act(() => findButton('Cancel').click());
-        expect(document.body.textContent).toContain('Save your changes?');
-        const discard = [...document.body.querySelectorAll('button')].find((b) => b.textContent === 'Discard')!;
-        act(() => discard.click());
-        expect(updateSceneBlueprint).toHaveBeenCalledTimes(1);
-        expect(container.querySelector('input[type="text"]')).toBeNull();
     });
 
-    it('offers Regen Audio when a scene has prose but no finished audio, and holds it while audio plays', () => {
+    it('edits each part of the plan where it is read', () => {
+        const updateSceneBlueprint = vi.fn();
+        const updateState = vi.fn();
+        const openEditor = vi.fn();
+        const openForm = vi.fn();
+        renderIntoRoot(
+            <WriterHarness
+                onUpdateSceneBlueprint={updateSceneBlueprint}
+                onUpdateState={updateState}
+                onOpenEditor={openEditor}
+                onOpenForm={openForm}
+            />
+        );
+        const press = (label: string) =>
+            act(() => container.querySelector<HTMLButtonElement>(`[aria-label="${label}"]`)!.click());
+
+        press('Edit Goal: Scene 1');
+        const [title, value, save] = openEditor.mock.calls[0];
+        expect([title, value]).toEqual(['Scene 1: Goal', 'Recover the logbook before the tide rises.']);
+        save(' Burn it. ');
+        expect(updateSceneBlueprint).toHaveBeenLastCalledWith(0, 0, { objective: 'Burn it.', goal: 'Burn it.' });
+
+        press('Take Nora Vale out of the scene');
+        expect(updateSceneBlueprint).toHaveBeenLastCalledWith(0, 0, { characters_present: [] });
+
+        // What the plan does not have yet is offered, what it has is not.
+        const offered = [...container.querySelectorAll('[aria-label^="Add "]')].map((b) => b.textContent);
+        expect(offered).toContain('Pace');
+        expect(offered).toContain('What stands in the way');
+        expect(offered).not.toContain('Goal');
+        expect(offered).not.toContain('Place and mood');
+        press('Add Risk to the secrets');
+        const risk = openForm.mock.calls[0][0];
+        expect(risk.title).toBe('Scene 1: Risk to the secrets');
+        risk.onSubmit({ level: 'HIGH' });
+        expect(updateSceneBlueprint).toHaveBeenLastCalledWith(0, 0, { epistemic_friction_level: 'HIGH' });
+
+        press('Edit state: Nora Vale');
+        const state = openForm.mock.calls[1][0];
+        expect(state.title).toBe('Nora Vale');
+        state.onSubmit({ holding: 'The logbook' });
+        expect(updateState).toHaveBeenCalledWith('Nora Vale', { holding: 'The logbook' });
+    });
+
+    it('offers to write a scene without text, once', () => {
+        const handleAutoGenerateScene = vi.fn();
+        renderIntoRoot(<WriterHarness selectedScene={1} audioStatus="none" onAutoGenerate={handleAutoGenerateScene} />);
+        const actions = () => container.querySelector('.scene-action-tiles-wrap')!.textContent;
+        expect(actions()).toBe('Illustrate Write scene');
+        act(() => findButton('Text').click());
+        expect(actions()).toBe('Illustrate');
+        act(() => findButton('Write scene').click());
+        expect(handleAutoGenerateScene).toHaveBeenCalled();
+    });
+
+    it('records a scene that has text but no finished audio, and waits while audio plays', () => {
         const handleRegenerateSceneAudio = vi.fn();
 
-        // A run that stopped part-way leaves no saved audio: Regen Audio is still there.
+        // A run that stopped part-way leaves no saved audio: recording is still offered.
         renderIntoRoot(<WriterHarness audioStatus="none" onRegenerateAudio={handleRegenerateSceneAudio} />);
         act(() => {
             findButton('Audio').click();
         });
-        expect(findButton('Regen Audio').disabled).toBe(false);
+        expect(findButton('Record').disabled).toBe(false);
         act(() => {
-            findButton('Regen Audio').click();
+            findButton('Record').click();
         });
         expect(handleRegenerateSceneAudio).toHaveBeenCalledWith(0, 0);
 
-        // While audio is playing or being made, it waits for Pause Audio.
+        // While audio is playing or being made, it waits.
         renderIntoRoot(
             <WriterHarness audioStatus="none" isAnyAudioPlaying onRegenerateAudio={handleRegenerateSceneAudio} />
         );
         act(() => {
             findButton('Audio').click();
         });
-        expect(findButton('Pause Audio').disabled).toBe(false);
-        expect(findButton('Regen Audio').disabled).toBe(true);
+        expect(findButton('Pause').disabled).toBe(false);
+        expect(findButton('Record').disabled).toBe(true);
     });
 
     it('opens the slop audit, allows a word, rewrites the hits and edits the text', () => {
@@ -209,25 +207,4 @@ describe('Phase 5F: WriterView', () => {
         expect(container.querySelector('textarea[aria-label="Scene text"]')).toBeNull();
         expect(showToast).not.toHaveBeenCalled();
     });
-
-    it('keeps a plan that was being edited when the page is left', () => {
-        const updateSceneBlueprint = vi.fn();
-        const edit = () => {
-            act(() => root.render(<WriterHarness onUpdateSceneBlueprint={updateSceneBlueprint} />));
-            act(() => findButton('Edit').click());
-        };
-        edit();
-        act(() => root.render(<div />));
-        expect(updateSceneBlueprint).not.toHaveBeenCalled();
-
-        edit();
-        const title = Array.from(container.querySelectorAll('input')).find((i) => i.value)!;
-        act(() => {
-            Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(title, 'A new title');
-            title.dispatchEvent(new Event('input', { bubbles: true }));
-        });
-        act(() => root.render(<div />));
-        expect(updateSceneBlueprint.mock.calls[0]).toMatchObject([0, 0, { title: 'A new title' }]);
-    });
-
 });
