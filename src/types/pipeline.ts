@@ -48,6 +48,8 @@ export interface PromptLogEntry extends Record<string, unknown> {
     provider: string;
     status: 'pending' | 'success' | 'error';
     isError?: boolean;
+    /** Ended by the author, so `status` is an error but nothing went wrong. */
+    isStopped?: boolean;
     attempts: number;
     maxRetries: number;
     pipelineAttempt: number | null;

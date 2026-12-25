@@ -20,6 +20,7 @@ import {
     type AgenticLoopSession
 } from './agenticLoopTypes';
 import type { LlmCallOptions, LlmSuccessMetadata } from './llmTypes';
+import { isModelStop, STOPPED_CALL } from './stop';
 import { noteModelUsageFrom } from './usageMeter';
 
 export function createAgenticLoopSession(params: AgenticLoopParams): AgenticLoopSession {
@@ -76,7 +77,7 @@ OUTPUT PROTOCOL:
             (typeof systemPrompt === 'string' &&
                 systemPrompt.includes('MANDATORY OVERRIDE: AUDIO DRAMA SCRIPT'))
     );
-    const baseLogName = options?.logName || 'Writing Agent (Agentic Loop)';
+    const baseLogName = options?.logName || 'Writing Agent';
     // Scene after scene the prompt opens with the same cast and story so far. A builder that
     // marks its prompt wants caching, so the start shared with the last scene is marked too.
     const cacheSharedPoints =
@@ -201,7 +202,7 @@ OUTPUT PROTOCOL:
                 reasoningText: '',
                 response: '',
                 responseSnippet: '',
-                validationSummary: `Dispatched to ${model} [${effectiveProvider} / prose] (Turn ${turnNum}/${maxTurns}). Waiting for response...`
+                validationSummary: ''
             };
             logPromptFn((prev) => capLog([entry, ...(prev || [])], logCap));
         }
@@ -254,8 +255,7 @@ OUTPUT PROTOCOL:
                                   ? fullResp.length > 300
                                       ? fullResp.slice(0, 300) + '...'
                                       : fullResp
-                                  : e.responseSnippet,
-                              validationSummary: `Valid response received in ${durationSec}s (${durationMs}ms)`
+                                  : e.responseSnippet
                           }
                 )
             );
@@ -293,7 +293,6 @@ OUTPUT PROTOCOL:
                                 ? Number(e.responseTokens)
                                 : estRespToks;
                         const finalThinkToks = Number(e.thinkingTokens) || 0;
-                        const prevValidation = String(e.validationSummary || '');
                         return {
                             ...e,
                             status: 'success',
@@ -304,10 +303,7 @@ OUTPUT PROTOCOL:
                             promptTokens: finalPromptToks,
                             responseTokens: finalRespToks,
                             tokensUsed:
-                                e.tokensUsed ?? finalPromptToks + finalThinkToks + finalRespToks,
-                            validationSummary: prevValidation.startsWith('Valid response')
-                                ? prevValidation
-                                : `Valid response received (${respStr.length} chars) in ${durationSec}s`
+                                e.tokensUsed ?? finalPromptToks + finalThinkToks + finalRespToks
                         };
                     })
                 );
@@ -325,6 +321,7 @@ OUTPUT PROTOCOL:
                             : {
                                   ...e,
                                   status: 'error',
+                                  ...(isModelStop(err) ? { isStopped: true, validationSummary: STOPPED_CALL } : {}),
                                   durationSec,
                                   durationMs,
                                   error: errMsg,
@@ -336,8 +333,7 @@ OUTPUT PROTOCOL:
                                           timestamp: new Date().toLocaleTimeString(),
                                           error: errMsg
                                       }
-                                  ],
-                                  validationSummary: `Turn ${turnNum}/${maxTurns} failed: ${errMsg}`
+                                  ]
                               }
                     )
                 );

@@ -60,7 +60,7 @@ export * from './characterNameSanitizer';
 export * from './sceneEditing';
 export * from './sceneMoves';
 export * from './customNarrativeModes';
-export * from './logDetail';
+export * from './logEntryView';
 export * from './outlineExpansion';
 export * from './restorePoints';
 export * from './contentDial';

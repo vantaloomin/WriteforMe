@@ -289,7 +289,7 @@ describe('Live Progress, All steps', () => {
         openTab('All steps');
         expect(row('Story arc')?.textContent).not.toContain('Failed');
         press('Story arc');
-        expect(actions.openLogDetailModal).toHaveBeenCalledWith('verbose', latest);
+        expect(actions.openLogDetailModal).toHaveBeenCalledWith(latest);
         expect(row('Acts')?.textContent).toContain('Failed last time');
         expect(row('Sequences')?.querySelector('button')).toBeNull();
         expect(running()).toEqual([]);

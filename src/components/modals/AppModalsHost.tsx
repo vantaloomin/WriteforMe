@@ -27,7 +27,7 @@ export interface AppModalsHostProps {
 export function AppModalsHost(props: AppModalsHostProps) {
     const {
         editingState, setEditingState, interventionState, setInterventionState,
-        critiqueState, setCritiqueState, logModalState, setLogModalState,
+        critiqueState, setCritiqueState, logDetail,
         confirmModalState, formModalState, showToast,
         isModalOpen: isUpdateModalOpen,
         updateInfo,
@@ -74,20 +74,8 @@ export function AppModalsHost(props: AppModalsHostProps) {
                 critique={critiqueState.critique}
                 onClose={() => setCritiqueState(prev => ({ ...prev, isOpen: false }))}
             />
-            {/* PROMPT LOG DETAIL MODAL (THINKING & RESPONSE POP-UP WINDOW) */}
-            <LogDetailModal
-                isOpen={logModalState.isOpen}
-                type={logModalState.type}
-                title={logModalState.title}
-                functionName={logModalState.functionName}
-                timestamp={logModalState.timestamp}
-                model={logModalState.model}
-                tokens={logModalState.tokens}
-                content={logModalState.content}
-                entry={logModalState.entry}
-                onClose={() => setLogModalState(prev => ({ ...prev, isOpen: false }))}
-                showToast={showToast}
-            />
+            {/* AUTHOR'S LOG: ONE ENTRY */}
+            <LogDetailModal {...logDetail} showToast={showToast} />
             {/* CUSTOM EDITORIAL CONFIRM MODAL */}
             <StudioConfirmModal
                 isOpen={confirmModalState.isOpen}

@@ -78,6 +78,9 @@ export function onModelStop(listener: StopListener): () => void {
     };
 }
 
+/** What the log says about a call that a Stop press ended. */
+export const STOPPED_CALL = 'You stopped it before the model finished. Nothing from it was kept.';
+
 /** True when `error` is, or was caused by, a Stop press. */
 export function isModelStop(error: unknown): boolean {
     let current: unknown = error;

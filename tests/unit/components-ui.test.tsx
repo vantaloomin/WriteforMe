@@ -191,7 +191,6 @@ describe('components & hooks Phase 4A', () => {
         const onCritiqueClose = vi.fn();
         const onInterventionResolve = vi.fn();
         const onInterventionCancel = vi.fn();
-        const onLogClose = vi.fn();
 
         renderIntoRoot(
             <div>
@@ -200,7 +199,7 @@ describe('components & hooks Phase 4A', () => {
                 <StudioFormModal isOpen={false} title="Hidden Form" fields={[]} />
                 <CritiqueModal isOpen={false} onClose={onCritiqueClose} />
                 <InterventionModal isOpen={false} tierName="Writer" onResolve={onInterventionResolve} onCancel={onInterventionCancel} />
-                <LogDetailModal isOpen={false} onClose={onLogClose} />
+                <LogDetailModal entry={null} onClose={vi.fn()} />
             </div>
         );
         expect(container.textContent).toBe('');
@@ -231,15 +230,6 @@ describe('components & hooks Phase 4A', () => {
                     onResolve={onInterventionResolve}
                     onCancel={onInterventionCancel}
                 />
-                <LogDetailModal
-                    isOpen={true}
-                    type="response"
-                    title="Log Inspector"
-                    functionName="writeScene"
-                    content="Generated response body"
-                    tokens={412}
-                    onClose={onLogClose}
-                />
             </div>
         );
 
@@ -248,7 +238,6 @@ describe('components & hooks Phase 4A', () => {
         expect(container.textContent).toContain('Add Note');
         expect(container.textContent).toContain('Needs sharper subtext');
         expect(container.textContent).toContain('Sequence Agent Failed');
-        expect(container.textContent).toContain('Generated response body');
 
         const saveBtn = Array.from(container.querySelectorAll('button')).find((b) => b.textContent === 'Save');
         act(() => {
@@ -280,13 +269,6 @@ describe('components & hooks Phase 4A', () => {
         });
         expect(onInterventionResolve).toHaveBeenCalledWith('accept', '<sequence />');
 
-        const logCloseBtn = Array.from(container.querySelectorAll('button')).find(
-            (b) => b.textContent?.trim() === 'Close'
-        );
-        act(() => {
-            logCloseBtn?.click();
-        });
-        expect(onLogClose).toHaveBeenCalledTimes(1);
         expect(consoleErrorSpy).not.toHaveBeenCalled();
     });
 

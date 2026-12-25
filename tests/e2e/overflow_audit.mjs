@@ -80,8 +80,8 @@ function openMoreOptions() {
 /**
  * One entry per screen. `view` is the id `setView` takes. `before` runs in the page once the
  * screen is up. `each` names controls to click one at a time (tabs, mostly), auditing after each
- * click, so every tab's content is checked. `open` names one control that opens a menu, audited
- * while it is open.
+ * click, so every tab's content is checked. `open` names controls that open a menu or a window,
+ * audited while it is open.
  */
 const SCREENS = [
     { view: 'library' },
@@ -99,7 +99,7 @@ const SCREENS = [
     { view: 'editorial' },
     { view: 'pipeline' },
     { view: 'reader' },
-    { view: 'logs' },
+    { view: 'logs', open: [1, 2, 3, 4].map((row) => `[data-testid="log-entries"] li:nth-child(${row}) button`) },
     { view: 'settings', each: 'main h2 + div > button' }
 ];
 

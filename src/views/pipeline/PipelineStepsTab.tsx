@@ -6,6 +6,7 @@
 
 import { ChevronRight, Icon, WorkingMark } from '@/components';
 import { PIPELINE_STEP_GROUPS, type PipelineStep } from '@/config';
+import { logEntryFailed } from '@/domain/story';
 import type { PipelinePromptLogEntry } from './pipelineTypes';
 
 export interface PipelineStepsTabProps {
@@ -13,7 +14,7 @@ export interface PipelineStepsTabProps {
     runningStepId: number | null;
     /** The newest call first. */
     promptLog: PipelinePromptLogEntry[];
-    openLogDetailModal: (kind: string, entry: PipelinePromptLogEntry) => void;
+    openLogDetailModal: (entry: PipelinePromptLogEntry) => void;
 }
 
 const ROW = 'w-full px-4 sm:px-5 py-3 flex items-start gap-3 text-left text-sm';
@@ -25,7 +26,7 @@ export function PipelineStepsTab({ runningStepId, promptLog, openLogDetailModal 
         );
         const isChecking = Boolean(check && runningStepId === check.id);
         const isRunning = runningStepId === id || isChecking;
-        const hasFailed = lastCall?.status === 'error' || lastCall?.status === 'validation_failed';
+        const hasFailed = Boolean(lastCall && logEntryFailed(lastCall));
         const note = isChecking ? 'Checking' : !isRunning && hasFailed ? 'Failed last time' : '';
         const content = (
             <>
@@ -57,7 +58,7 @@ export function PipelineStepsTab({ runningStepId, promptLog, openLogDetailModal 
                     <button
                         type="button"
                         title="See what it did last"
-                        onClick={() => openLogDetailModal('verbose', lastCall)}
+                        onClick={() => openLogDetailModal(lastCall)}
                         className={`${ROW} hover:bg-wash transition-colors cursor-pointer`}
                     >
                         {content}

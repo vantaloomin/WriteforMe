@@ -254,15 +254,14 @@ export const usePipelineStore = create<PipelineStore>((set, get) => ({
         get().appendPromptLog({
             id: logId,
             timestamp: new Date().toLocaleTimeString(),
-            function: stageName || 'Pipeline Delay',
+            isoTimestamp: new Date().toISOString(),
+            function: stageName || 'Pause',
             stepId,
             isDelay: true,
             status: 'delay',
             durationSec,
             durationMs: Math.round(durationMs),
-            validationSummary: `[Delay Timer] ${reason} (${durationSec}s / ${Math.round(durationMs)}ms)`,
-            prompt: `Delay timer paused execution for ${durationSec}s (${Math.round(durationMs)}ms). Reason: ${reason}`,
-            systemPrompt: 'SYSTEM TIMER'
+            validationSummary: reason
         });
     },
 
@@ -283,11 +282,8 @@ export const usePipelineStore = create<PipelineStore>((set, get) => ({
             isValidation: true,
             status: isPassed ? 'success' : 'validation_failed',
             durationSec,
-            validationSummary:
-                meta.summary ||
-                `[Validation Gate] ${isPassed ? 'PASS' : 'FAIL'}: ${detailText.split('\n')[0]}`,
+            validationSummary: meta.summary || detailText.split('\n')[0],
             prompt: detailText,
-            systemPrompt: meta.systemPrompt || 'PIPELINE VALIDATION GATE',
             pipelineAttempt: attempts.pipelineAttempt,
             pipelineMaxAttempts: attempts.pipelineMaxAttempts,
             actionTaken: meta.actionTaken || null,
@@ -314,9 +310,8 @@ export const usePipelineStore = create<PipelineStore>((set, get) => ({
             isError: true,
             status: 'error',
             durationSec: meta.durationSec || null,
-            validationSummary: meta.summary || `[Pipeline Failure] ${errorMsg}`,
-            prompt: errorDetails ? `${errorMsg}\n\nDetails:\n${errorDetails}` : errorMsg,
-            systemPrompt: meta.systemPrompt || 'PIPELINE ERROR / FAILURE',
+            validationSummary: meta.summary || errorMsg,
+            prompt: errorDetails ? `${errorMsg}\n\n${errorDetails}` : errorMsg,
             error: errorMsg,
             errorDetails,
             pipelineAttempt: attempts.pipelineAttempt,
@@ -337,13 +332,13 @@ export const usePipelineStore = create<PipelineStore>((set, get) => ({
         const formattedPrompt =
             typeof meta.formattedPrompt === 'string' && meta.formattedPrompt.trim()
                 ? meta.formattedPrompt
-                : `[RUNNING STAGE: ${stageKey}]\n${stageTitle}\n\n${detailText}`;
+                : detailText;
         get().setCurrentPipelineStep(22);
         get().appendPromptLog({
             id: logId,
             timestamp: new Date().toLocaleTimeString(),
             isoTimestamp: new Date().toISOString(),
-            function: `[Audio Drama] ${stageTitle}`,
+            function: stageTitle,
             stepId: 22,
             stageKey,
             isAudio: true,
@@ -352,7 +347,6 @@ export const usePipelineStore = create<PipelineStore>((set, get) => ({
             isValidation: false,
             validationSummary: stageTitle,
             prompt: formattedPrompt,
-            systemPrompt: 'AUDIO DRAMA TTS PIPELINE: ' + String(stageKey).toUpperCase(),
             tierName: 'Tier 7.0: Audio Drama',
             ...(meta.modelUsed ? { modelUsed: meta.modelUsed } : {}),
             ...(meta.provider ? { provider: meta.provider } : {}),
@@ -381,7 +375,7 @@ export const usePipelineStore = create<PipelineStore>((set, get) => ({
             id: logId,
             timestamp: new Date().toLocaleTimeString(),
             isoTimestamp: new Date().toISOString(),
-            function: `[Audio Drama] ${stageTitle}`,
+            function: stageTitle,
             stepId: 22,
             stageKey,
             isAudio: true,
@@ -390,8 +384,7 @@ export const usePipelineStore = create<PipelineStore>((set, get) => ({
             durationSec,
             isValidation: false,
             validationSummary: stageTitle,
-            prompt: `[COMPLETED STAGE: ${stageKey}]\n${stageTitle}\n\n${detailText}`,
-            systemPrompt: 'AUDIO DRAMA TTS PIPELINE: ' + String(stageKey).toUpperCase(),
+            prompt: detailText,
             tierName: 'Tier 7.0: Audio Drama',
             parameters: (details as Record<string, unknown>) || {},
             meta: meta || {}
@@ -411,7 +404,7 @@ export const usePipelineStore = create<PipelineStore>((set, get) => ({
             id: logId,
             timestamp: new Date().toLocaleTimeString(),
             isoTimestamp: new Date().toISOString(),
-            function: `[Audio Drama ERROR] ${stageTitle}`,
+            function: stageTitle,
             stepId: 22,
             stageKey,
             isAudio: true,
@@ -419,9 +412,8 @@ export const usePipelineStore = create<PipelineStore>((set, get) => ({
             isError: true,
             status: 'error',
             durationSec: meta.durationSec || null,
-            validationSummary: `[Audio Drama TTS Error] ${stageTitle}: ${errorMsg}`,
-            prompt: `[STAGE FAILED: ${stageKey}]\n${stageTitle}\n\nError: ${errorMsg}\n\nDetails:\n${detailText}`,
-            systemPrompt: 'AUDIO DRAMA TTS PIPELINE ERROR',
+            validationSummary: errorMsg,
+            prompt: detailText,
             error: errorMsg,
             errorDetails: detailText,
             tierName: 'Tier 7.0: Audio Drama',

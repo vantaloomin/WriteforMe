@@ -61,7 +61,7 @@ export interface PipelineViewProps {
     ) => void | Promise<void>;
     stopAllAudioPlayback: () => void;
     enterReaderMode: (seqIdx?: number, sceneIdx?: number) => void;
-    openLogDetailModal: (kind: string, entry: PipelinePromptLogEntry) => void;
+    openLogDetailModal: (entry: PipelinePromptLogEntry) => void;
 }
 
 export interface PipelineStoryTabProps extends Pick<
