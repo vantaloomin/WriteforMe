@@ -3,6 +3,7 @@
  * Verbose pipeline log formatting utilities for individual log dossiers and full audit exports.
  */
 
+import { pipelineStepTitle } from '@/config';
 import { costOfLogEntry, formatUsd } from './callCost';
 
 export interface VerboseLogThinkingConfig {
@@ -33,9 +34,7 @@ export interface VerboseLogRetryError {
 
 export interface VerboseLogEntry {
     function?: string;
-    stepTier?: string;
     stepId?: string | number;
-    stepTitle?: string;
     timestamp?: string;
     isoTimestamp?: string;
     status?: string;
@@ -93,11 +92,8 @@ export function formatVerboseLogEntry(entry: VerboseLogEntry | null | undefined)
     lines.push('================================================================================');
     lines.push(`STAGE / AGENT: ${entry.function || 'Unknown Step'}`);
     lines.push('================================================================================');
-    if (entry.stepTier || entry.stepId) {
-        lines.push(
-            `Pipeline Tier: [${entry.stepTier || 'N/A'}] Step #${entry.stepId || 'N/A'}${entry.stepTitle ? ` - ${entry.stepTitle}` : ''}`
-        );
-    }
+    const step = pipelineStepTitle(entry.stepId);
+    if (step) lines.push(`Step:          ${step} (${entry.stepId})`);
     lines.push(
         `Timestamp:     ${entry.timestamp || 'N/A'}${entry.isoTimestamp ? ` (${entry.isoTimestamp})` : ''}`
     );

@@ -26,9 +26,6 @@ import { useSequenceStoryAudioExport } from './sequenceStoryAudioExport';
 import { useStoryAudioActions } from './storyAudioActions';
 
 export type {
-    AudioAutopilotErrorEntry,
-    AudioAutopilotLastCompletedScene,
-    AudioAutopilotProgressState,
     DeferredGenerateSceneAudioResult,
     GenerateAndStoreSceneAudioOptions,
     SceneAudioFreshnessResult,

@@ -7,7 +7,7 @@
 import {
     CLOUD_API_URLS,
     DEFAULT_SERVICE_URLS,
-    getPipelineStepInfo
+    mapLogNameToStepId
 } from '@/config';
 import { takeCachePoint } from '@/domain/prompt/cacheLayout';
 import { sharedPrefixPoints } from '@/domain/prompt/sharedPrefix';
@@ -146,7 +146,6 @@ OUTPUT PROTOCOL:
         const startTime = performance.now();
         const logId = `agentic_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
         const turnLogName = `${baseLogName} (Turn ${turnNum}/${maxTurns})`;
-        const stepInfo = getPipelineStepInfo(baseLogName);
         const initialEstPromptToks = Math.round(
             ((systemPrompt || '') + ' ' + (turnPromptText || '')).trim().split(/\s+/).length * 1.33
         );
@@ -172,9 +171,7 @@ OUTPUT PROTOCOL:
                 timestamp: new Date().toLocaleTimeString(),
                 isoTimestamp: new Date().toISOString(),
                 function: turnLogName,
-                stepId: stepInfo?.stepId || null,
-                stepTier: stepInfo?.stepTier || 'Tier 5.1',
-                stepTitle: stepInfo?.stepTitle || 'Writing Agent (Prose Generator)',
+                stepId: mapLogNameToStepId(baseLogName),
                 prompt: turnPromptText,
                 systemPrompt,
                 finalSystemPrompt: systemPrompt,

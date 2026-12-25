@@ -10,7 +10,7 @@ import { ChevronRight, Feather, Menu, Moon, Square, Sun } from '@/components/ico
 import { VIEW_LABELS } from '@/config';
 import { BLANK_STORY_TITLE, hasStoryStarted } from '@/domain/lifecycle';
 import type { RunningWork } from '@/domain/story';
-import { useRunningWork } from '@/hooks';
+import { useRunningWork, type PipelineTab } from '@/hooks';
 import type { Story } from '@/types';
 
 export interface StudioHeaderProps {
@@ -29,7 +29,7 @@ export interface StudioHeaderProps {
     handleToggleAudioAutopilot: () => void;
     isMcpConnected: boolean;
     activePipelineWork: RunningWork | null;
-    setPipelineDisplayMode: (mode: string) => void;
+    setPipelineDisplayMode: (tab: PipelineTab) => void;
 }
 
 export const StudioHeader: React.FC<StudioHeaderProps> = ({
@@ -145,7 +145,7 @@ export const StudioHeader: React.FC<StudioHeaderProps> = ({
                             detail={running.detail}
                             since={running.since}
                             onOpen={() => {
-                                setPipelineDisplayMode(isAudioAutopilotRunning ? 'audio' : 'stage');
+                                setPipelineDisplayMode(isAudioAutopilotRunning ? 'audio' : 'story');
                                 setView('pipeline');
                             }}
                         />

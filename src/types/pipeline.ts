@@ -38,8 +38,6 @@ export interface PromptLogEntry extends Record<string, unknown> {
     isoTimestamp: string;
     function: string;
     stepId: number | null;
-    stepTier: string | null;
-    stepTitle: string | null;
     prompt: string;
     systemPrompt: string;
     finalSystemPrompt: string;

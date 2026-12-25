@@ -7,8 +7,7 @@
 import {
     CLOUD_API_URLS,
     LOG_AND_PROMPT_LIMITS,
-    RETRY_LIMITS,
-    type ResolvedPipelineStepInfo
+    RETRY_LIMITS
 } from '@/config';
 import {
     costLogFields,
@@ -30,7 +29,6 @@ export interface PendingPromptLogInput {
     activeRole: string;
     modelRoleOrSize: string;
     targetProvider: string;
-    stepInfo: ResolvedPipelineStepInfo | null;
     activeStepId: number | null;
     initialEstimatedPromptTokens: number;
 }
@@ -47,7 +45,6 @@ export function buildPendingPromptLogEntry(input: PendingPromptLogInput): Prompt
         activeRole,
         modelRoleOrSize,
         targetProvider,
-        stepInfo,
         activeStepId,
         initialEstimatedPromptTokens
     } = input;
@@ -60,9 +57,7 @@ export function buildPendingPromptLogEntry(input: PendingPromptLogInput): Prompt
         timestamp: new Date().toLocaleTimeString(),
         isoTimestamp: new Date().toISOString(),
         function: logName,
-        stepId: stepInfo?.stepId || activeStepId || null,
-        stepTier: stepInfo?.stepTier || null,
-        stepTitle: stepInfo?.stepTitle || null,
+        stepId: activeStepId || null,
         prompt,
         systemPrompt,
         finalSystemPrompt,

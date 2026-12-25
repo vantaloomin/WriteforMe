@@ -4,7 +4,8 @@
  */
 
 import { useEffect, useState } from 'react';
-import { ArrowUpRight, Brain, Copy, Download, FileText, Layers, MessageSquare, X } from '@/components/icons';
+import { ArrowUpRight, Brain, Copy, Download, FileText, MessageSquare, X } from '@/components/icons';
+import { pipelineStepTitle } from '@/config';
 import { formatVerboseLogEntry, type VerboseLogEntry } from '@/domain/story';
 import { copyVerboseLogToClipboard, downloadVerboseLogFile } from '@/services/browser';
 
@@ -99,6 +100,7 @@ export function LogDetailModal({
     };
 
     const displayContent = getTabContent(activeTab);
+    const stepTitle = pipelineStepTitle(entry?.stepId);
     const isVerbose = activeTab === 'verbose';
     const isThinking = activeTab === 'thinking';
     const isPrompt = activeTab === 'prompt';
@@ -196,21 +198,14 @@ export function LogDetailModal({
                                 <h3 className="text-base font-bold font-serif truncate">
                                     {isVerbose ? 'Complete Verbose Dossier' : title || 'Pipeline Step Inspector'}
                                 </h3>
-                                {(entry?.stepTier || entry?.stepId) && (
-                                    <span className="text-xs font-bold font-mono px-2.5 py-0.5 rounded-full bg-gold-tint text-gold-ink border border-gold-edge flex items-center gap-1 shrink-0">
-                                        <Layers size={11} className="text-gold-ink" />
-                                        {entry.stepTier || `Step ${entry.stepId}`}
-                                        {entry.stepId && <span className="opacity-70 font-normal">#{entry.stepId}</span>}
+                                {stepTitle && (
+                                    <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-gold-tint text-gold-ink border border-gold-edge shrink-0">
+                                        {stepTitle}
                                     </span>
                                 )}
                                 <span className="text-xs font-bold font-mono px-2.5 py-0.5 rounded-full bg-mist-200/90 text-ink-800 border border-edge-300 shrink-0">
                                     {functionName || 'AI Step'}
                                 </span>
-                                {entry?.stepTitle && (
-                                    <span className="text-xs text-ink-500 font-sans italic truncate">
-                                        {entry.stepTitle}
-                                    </span>
-                                )}
                             </div>
                             <div className="flex flex-wrap items-center gap-3 text-xs text-ink-600 mt-1 font-mono">
                                 {timestamp && <span>{timestamp}</span>}

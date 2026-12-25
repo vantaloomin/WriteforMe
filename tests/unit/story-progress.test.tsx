@@ -15,8 +15,8 @@ import { describeNextWork } from '@/pipeline/autopilotNextWork';
 import type { PipelineStory } from '@/pipeline';
 import type { RunningWork } from '@/domain/story';
 import type { Story } from '@/types';
-import { LibraryView, PipelineNovelMode } from '@/views';
-import { PipelineStorySteps } from '@/views/pipeline/PipelineStorySteps';
+import { LibraryView } from '@/views';
+import { PipelineStoryTab } from '@/views/pipeline/PipelineStoryTab';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -147,12 +147,13 @@ describe('what the story is made of', () => {
     it('tells a screen reader the state, and marks the one that is being made', () => {
         const work = { elementType: 'sequence', title: 'Scenes' } as RunningWork;
         const setView = vi.fn();
-        act(() => {
-            root.render(<PipelineStorySteps steps={steps(story())} runningWork={work} setView={setView} />);
-        });
+        act(() => root.render(<LiveProgress value={story({ sequences: [], scenes: {}, prose: {} })} />));
+        const open = [...host.querySelectorAll('[role="img"]')].map((mark) => mark.getAttribute('aria-label'));
+        expect(open).toEqual(['Done', 'Done', 'Started']);
+        act(() => root.render(<LiveProgress value={story()} isRunning work={work} setView={setView} />));
         const marks = [...host.querySelectorAll('[role="img"]')].map((mark) => mark.getAttribute('aria-label'));
         expect(marks).toEqual(['Done', 'Done', 'Running now']);
-        act(() => host.querySelectorAll('button')[2].click());
+        act(() => host.querySelectorAll<HTMLButtonElement>('li button')[2].click());
         expect(setView).toHaveBeenCalledWith('structure');
     });
 });
@@ -160,20 +161,24 @@ describe('what the story is made of', () => {
 function LiveProgress({
     value,
     isRunning = false,
-    isAutopilot = isRunning
+    isAutopilot = isRunning,
+    work = null,
+    setView = vi.fn()
 }: {
     value: Story;
     isRunning?: boolean;
     isAutopilot?: boolean;
+    work?: RunningWork | null;
+    setView?: (view: string) => void;
 }) {
     const storyProgress = useStoryProgress(value, false);
     return (
-        <PipelineNovelMode
+        <PipelineStoryTab
             story={value}
             runningText={isRunning ? { title: 'Writing scene 1.2', detail: 'Checking it' } : null}
-            artifacts={{ latestProse: null, latestCharacter: null } as never}
-            isNovelGenerating={isRunning}
-            activePipelineWork={null}
+            artifacts={{ latestProse: null, latestCharacter: null }}
+            isStoryRunning={isRunning}
+            activePipelineWork={work}
             continuousAutopilot={isAutopilot}
             storyProgress={storyProgress}
             isAudioAutopilotRunning={false}
@@ -181,7 +186,7 @@ function LiveProgress({
             handleAutopilot={vi.fn()}
             enterReaderMode={vi.fn()}
             setSelectedSequence={vi.fn()}
-            setView={vi.fn()}
+            setView={setView}
         />
     );
 }

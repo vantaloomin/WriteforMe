@@ -1,15 +1,7 @@
 /**
  * @module domain/story/progressFormatters
- * Audio duration, size and stage formatters.
+ * Audio duration and stage formatters.
  */
-
-export const AUDIO_PRODUCTION_STAGE_ORDER: readonly string[] = [
-    'parsing',
-    'casting',
-    'synthesis',
-    'mastering',
-    'archiving'
-];
 
 /** Formats seconds cleanly as `0s`, `45s`, `3m 05s`, or `1h 04m`. */
 export function formatAudioDuration(seconds: number | string | null | undefined): string {
@@ -23,14 +15,7 @@ export function formatAudioDuration(seconds: number | string | null | undefined)
     return `${secs}s`;
 }
 
-/** Formats a byte count cleanly in KB or MB. */
-export function formatBytesCompact(bytes: number | string | null | undefined): string {
-    const b = Math.max(0, Number(bytes) || 0);
-    if (b < 1024 * 1024) return `${Math.round(b / 1024)} KB`;
-    return `${(b / (1024 * 1024)).toFixed(1)} MB`;
-}
-
-/** Maps raw audio job stage keys/messages onto the canonical 5-stage pipeline labels. */
+/** Which of the five stages of a recording a message of the audio service belongs to. */
 export function mapAudioStageToCanonical(rawStage = '', rawMessage = ''): string {
     const st = String(rawStage || '').toLowerCase();
     const msg = String(rawMessage || '').toLowerCase();

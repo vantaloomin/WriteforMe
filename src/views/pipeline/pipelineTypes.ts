@@ -1,15 +1,18 @@
 /**
  * @module views/pipeline/pipelineTypes
- * Shared TypeScript interfaces for the Production Pipeline & Control Center (`view === 'pipeline'`).
+ * What Live Progress (`view === 'pipeline'`) and its tabs receive.
  */
 
 import type {
+    AudioProgress,
+    AudioRun,
+    AudioScene,
     RecentStoryArtifacts,
     RunningWork,
     RunningWorkText,
     VerboseLogEntry
 } from '@/domain/story';
-import type { StoryProgress } from '@/hooks';
+import type { PipelineTab, StoryProgress, TtsPlayingSceneLocation } from '@/hooks';
 import type { CastMember, Story } from '@/types';
 
 /** The part of the story a running or a coming step works on. */
@@ -17,88 +20,6 @@ export type PipelineWorkTarget = Pick<RunningWork, 'elementType' | 'seqIdx' | 's
 
 export interface PipelinePromptLogEntry extends VerboseLogEntry {
     id: string | number;
-    isAudio?: boolean;
-    prompt?: string;
-    thinkingTokens?: number | null;
-    reasoningTokensUsed?: number | null;
-    responseTokens?: number | null;
-}
-
-export interface AudioSceneMatrixItem {
-    seqIdx: number;
-    sceneIdx: number;
-    label: string;
-    title: string;
-    status: string;
-    durationSec: number;
-}
-
-export interface AudioSequenceGroup {
-    seqIdx: number;
-    number: number;
-    title: string;
-    scenes: AudioSceneMatrixItem[];
-}
-
-export interface AudioCompletedArtifact {
-    seqIdx: number;
-    sceneIdx: number;
-    seqTitle: string;
-    label: string;
-    sceneTitle: string;
-    durationSec: number;
-    sizeBytes: number;
-    cueCount: number;
-}
-
-export interface AudioAutopilotErrorItem {
-    sceneLabel?: string;
-    message?: string;
-    timestamp?: string;
-}
-
-export interface AudioAutopilotProgressState {
-    currentSceneLabel?: string;
-    stageLabel?: string;
-    stagePct?: number;
-    stageMessage?: string;
-    currentSceneOrder?: number;
-    totalEligibleScenes?: number;
-    currentSeqIdx?: number | null;
-    currentSeqTitle?: string;
-    currentSceneTitle?: string;
-    activeSpeaker?: string;
-    chunkCurrent?: number;
-    chunkTotal?: number;
-    generatedScenes?: number;
-    alreadyCachedScenes?: number;
-    failedScenes?: number;
-    lastCompletedScene?: AudioCompletedArtifact | null;
-    recentErrors?: AudioAutopilotErrorItem[];
-    [key: string]: unknown;
-}
-
-export interface PipelineAudioProgress {
-    overallPct: number;
-    totalDrafted: number;
-    readyCount: number;
-    staleCount: number;
-    totalDurationSec: number;
-    backendLabel: string;
-    castCount: number;
-    voicedCastCount: number;
-    narratorReady: boolean;
-    allAudioComplete: boolean;
-    nextAudioScene?: {
-        seqIdx: number;
-        seqTitle: string;
-        label: string;
-        title: string;
-        status: string;
-    } | null;
-    latestSavedAudio?: AudioCompletedArtifact | null;
-    sequences: AudioSequenceGroup[];
-    stages: Record<string, string>;
 }
 
 export interface ExtendedCastArtifact extends CastMember {
@@ -112,6 +33,8 @@ export interface ExtendedCastArtifact extends CastMember {
 export interface PipelineViewProps {
     view: string;
     setView: (viewId: string) => void;
+    tab: PipelineTab;
+    setTab: (tab: PipelineTab) => void;
     story: Story;
     setSelectedSequence: (seqIdx: number | null) => void;
     setSelectedScene: (sceneIdx: number | null) => void;
@@ -119,23 +42,18 @@ export interface PipelineViewProps {
     loading: boolean;
     loadingStep: string;
     currentPipelineStep: number | null;
-    inspectedStepId: number | null;
-    setInspectedStepId: (stepId: number | null) => void;
-    pipelineViewMode: 'detailed' | 'simplified' | string;
-    setPipelineViewMode: (mode: string) => void;
-    pipelineDisplayMode: 'stage' | 'audio' | 'graph' | string;
-    setPipelineDisplayMode: (mode: string) => void;
     activePipelineWork: RunningWork | null;
     promptLog: PipelinePromptLogEntry[];
     continuousAutopilot: boolean;
     handleAutopilot: (opts?: { fromSetup?: boolean }) => void | Promise<void>;
     storyProgress: StoryProgress;
-    audioProgress: PipelineAudioProgress;
+    audioProgress: AudioProgress;
+    audioRun: AudioRun | null;
     isAudioAutopilotRunning: boolean;
     isAudioAutopilotQueued: boolean;
-    audioAutopilotProgress: AudioAutopilotProgressState | null;
     handleToggleAudioAutopilot: () => void;
-    isAnyAudioPlaying: boolean;
+    /** The scene that is heard now, wherever it was started. */
+    playingScene: TtsPlayingSceneLocation | null;
     playSceneAudio: (
         seqIdx: number,
         sceneIdx: number,
@@ -144,60 +62,42 @@ export interface PipelineViewProps {
     stopAllAudioPlayback: () => void;
     enterReaderMode: (seqIdx?: number, sceneIdx?: number) => void;
     openLogDetailModal: (kind: string, entry: PipelinePromptLogEntry) => void;
-    copyVerboseLogToClipboard: (formatted: string, showToast: (msg: string, type?: string) => void) => void;
-    showToast: (message: string, type?: string) => void;
 }
 
-export interface PipelineNovelModeProps {
-    story: Story;
+export interface PipelineStoryTabProps extends Pick<
+    PipelineViewProps,
+    | 'story'
+    | 'activePipelineWork'
+    | 'continuousAutopilot'
+    | 'storyProgress'
+    | 'isAudioAutopilotRunning'
+    | 'handleAutopilot'
+    | 'enterReaderMode'
+    | 'setSelectedSequence'
+    | 'setView'
+> {
     /** What is running, or null while nothing is. */
     runningText: RunningWorkText | null;
     artifacts: RecentStoryArtifacts;
-    isNovelGenerating: boolean;
-    activePipelineWork: RunningWork | null;
-    continuousAutopilot: boolean;
-    storyProgress: StoryProgress;
-    isAudioAutopilotRunning: boolean;
+    isStoryRunning: boolean;
     /** Opens the screen of the part a step works on. */
     openWork: (target: PipelineWorkTarget) => void;
-    handleAutopilot: (opts?: { fromSetup?: boolean }) => void | Promise<void>;
-    enterReaderMode: (seqIdx?: number, sceneIdx?: number) => void;
-    setSelectedSequence: (seqIdx: number | null) => void;
-    setView: (viewId: string) => void;
 }
 
-export interface PipelineAudioModeProps {
-    story: Story;
-    audioProgress: PipelineAudioProgress;
-    isAudioAutopilotRunning: boolean;
-    isAudioAutopilotQueued: boolean;
-    audioAutopilotProgress: AudioAutopilotProgressState | null;
-    continuousAutopilot: boolean;
-    promptLog: PipelinePromptLogEntry[];
-    isAnyAudioPlaying: boolean;
-    handleToggleAudioAutopilot: () => void;
-    enterReaderMode: (seqIdx?: number, sceneIdx?: number) => void;
-    playSceneAudio: (
-        seqIdx: number,
-        sceneIdx: number,
-        opts?: { autoplay?: boolean; follow?: boolean }
-    ) => void | Promise<void>;
-    stopAllAudioPlayback: () => void;
-    setSelectedSequence: (seqIdx: number | null) => void;
-    setSelectedScene: (sceneIdx: number | null) => void;
-    setSettingsTab: (tab: string) => void;
-    setView: (viewId: string) => void;
-}
-
-export interface PipelineGraphModeProps {
-    loading: boolean;
-    currentPipelineStep: number | null;
-    inspectedStepId: number | null;
-    setInspectedStepId: (stepId: number | null) => void;
-    pipelineViewMode: string;
-    promptLog: PipelinePromptLogEntry[];
-    setView: (viewId: string) => void;
-    openLogDetailModal: (kind: string, entry: PipelinePromptLogEntry) => void;
-    copyVerboseLogToClipboard: (formatted: string, showToast: (msg: string, type?: string) => void) => void;
-    showToast: (message: string, type?: string) => void;
+export interface PipelineAudioTabProps extends Pick<
+    PipelineViewProps,
+    | 'audioProgress'
+    | 'audioRun'
+    | 'isAudioAutopilotRunning'
+    | 'isAudioAutopilotQueued'
+    | 'continuousAutopilot'
+    | 'handleToggleAudioAutopilot'
+    | 'playingScene'
+    | 'playSceneAudio'
+    | 'stopAllAudioPlayback'
+    | 'enterReaderMode'
+    | 'setSettingsTab'
+    | 'setView'
+> {
+    openScene: (scene: Pick<AudioScene, 'seqIdx' | 'sceneIdx'>) => void;
 }

@@ -1,311 +1,97 @@
 /**
  * @module views/pipeline/PipelineAudioHero
- * Audio production hero card: overall progress, autopilot state, and studio controls.
+ * How much of the written story is recorded, which scene is next, and the button that starts,
+ * stops or queues Audio Autopilot.
  */
 
-import React from 'react';
-import { BookOpen, Clock, Headphones, Mic, Pause, Radio, Settings, X } from '@/components';
-import { formatAudioDuration, shortSequenceName } from '@/domain/story';
-import type { PipelineAudioModeProps } from './pipelineTypes';
+import { BookOpen, Headphones, Square } from '@/components';
+import { VIEW_LABELS } from '@/config';
+import { describeRecording, formatAudioDuration, type AudioScene } from '@/domain/story';
+import { HERO_BUTTON, HERO_STOP_BUTTON, PipelineHero, type PipelineHeroProps } from './PipelineHero';
+import type { PipelineAudioTabProps } from './pipelineTypes';
 
 type PipelineAudioHeroProps = Pick<
-    PipelineAudioModeProps,
+    PipelineAudioTabProps,
     | 'audioProgress'
+    | 'audioRun'
     | 'isAudioAutopilotRunning'
     | 'isAudioAutopilotQueued'
-    | 'audioAutopilotProgress'
     | 'continuousAutopilot'
     | 'handleToggleAudioAutopilot'
     | 'enterReaderMode'
-    | 'setSettingsTab'
-    | 'setView'
+    | 'openScene'
 >;
 
-export const PipelineAudioHero: React.FC<PipelineAudioHeroProps> = ({
-    audioProgress,
-    isAudioAutopilotRunning,
-    isAudioAutopilotQueued,
-    audioAutopilotProgress,
-    continuousAutopilot,
-    handleToggleAudioAutopilot,
-    enterReaderMode,
-    setSettingsTab,
-    setView,
-}) => {
-    return (
-            <div className="p-5 sm:p-6 rounded-2xl bg-surface border border-edge shadow-sm space-y-5">
-                <div className="flex flex-wrap items-start justify-between gap-4">
-                    <div className="space-y-1.5 min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-2.5">
-                            <div className="relative flex items-center justify-center w-4 h-4 shrink-0">
-                                <span
-                                    className={`animate-ping absolute inline-flex h-full w-full rounded-full ${
-                                        isAudioAutopilotRunning ? 'bg-gold opacity-75' : 'bg-emerald-500 opacity-30'
-                                    }`}
-                                />
-                                <span
-                                    className={`relative inline-flex rounded-full h-2.5 w-2.5 ${
-                                        isAudioAutopilotRunning ? 'bg-gold' : 'bg-emerald-500'
-                                    }`}
-                                />
-                            </div>
-                            <span className="text-xs font-bold text-ink-600">
-                                {isAudioAutopilotRunning
-                                    ? 'Audio Autopilot Active'
-                                    : isAudioAutopilotQueued
-                                      ? 'Audio Autopilot Starts After the Writing'
-                                      : audioProgress.allAudioComplete
-                                        ? 'Full Audio Library Ready'
-                                        : 'Audio Studio Standing By'}
-                            </span>
-                            <span className="text-xs tabular-nums font-bold px-2.5 py-0.5 rounded-full bg-plum-tint border border-plum-edge text-plum-800">
-                                {audioProgress.backendLabel}
-                            </span>
-                        </div>
-                        <h3 className="font-serif font-bold text-xl sm:text-2xl text-ink-900 tracking-tight">
-                            Multi-Voice Audio Drama Production
-                        </h3>
-                    </div>
+const sceneName = ({ number, title }: AudioScene): string => `Scene ${number}${title ? `, ${title}` : ''}`;
 
-                    <div className="flex items-baseline gap-2 bg-inset border border-edge-strong rounded-2xl px-4 py-3 shrink-0">
-                        <span className="text-3xl sm:text-4xl font-serif font-bold text-gold-ink tabular-nums">
-                            {audioProgress.overallPct}%
-                        </span>
-                        <span className="text-xs text-ink-500 font-semibold">
-                            Mastered
-                        </span>
-                    </div>
-                </div>
-
-                {/* Overall Audio Progress Bar & KPI Row */}
-                <div className="space-y-2">
-                    <div className="w-full h-2.5 bg-mist-200 rounded-full overflow-hidden">
-                        <div
-                            className="h-full bg-gold rounded-full transition-all duration-700 ease-out"
-                            style={{
-                                width: `${Math.max(audioProgress.overallPct, audioProgress.overallPct > 0 ? 3 : 0)}%`
-                            }}
-                        />
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-                        <div className="p-3 rounded-xl bg-inset border border-edge">
-                            <div className="text-xs text-ink-500 font-bold">
-                                Scenes ready
-                            </div>
-                            <div className="text-sm font-serif font-bold text-ink-900 mt-0.5 tabular-nums">
-                                {audioProgress.readyCount} / {audioProgress.totalDrafted}
-                            </div>
-                        </div>
-                        <div
-                            className={`p-3 rounded-xl border ${
-                                audioProgress.staleCount > 0
-                                    ? 'border-ember-edge'
-                                    : 'bg-inset border-edge'
-                            }`}
-                        >
-                            <div className="text-xs text-ink-500 font-bold">
-                                Needs refresh
-                            </div>
-                            <div
-                                className={`text-sm font-serif font-bold mt-0.5 tabular-nums ${
-                                    audioProgress.staleCount > 0 ? 'text-ember-800' : 'text-ink-900'
-                                }`}
-                            >
-                                {audioProgress.staleCount} stale
-                            </div>
-                        </div>
-                        <div className="p-3 rounded-xl bg-inset border border-edge">
-                            <div className="text-xs text-ink-500 font-bold">
-                                Total runtime
-                            </div>
-                            <div className="text-sm font-serif font-bold text-ink-900 mt-0.5 tabular-nums">
-                                {formatAudioDuration(audioProgress.totalDurationSec)}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Currently Producing Focus Panel */}
-                {isAudioAutopilotRunning && audioAutopilotProgress ? (
-                    <div className="p-4 rounded-xl border border-gold-edge space-y-3">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                            <div className="flex flex-wrap items-center gap-2">
-                                <span className="inline-flex items-center gap-1.5 text-xs font-bold px-2 py-0.5 rounded-full bg-gold-tint text-gold-ink border border-gold-edge">
-                                    <Radio size={10} className="animate-pulse" />
-                                    Synthesizing now
-                                </span>
-                                {(audioAutopilotProgress.currentSceneOrder || 0) > 0 && (
-                                    <span className="text-xs tabular-nums font-bold text-ink-700">
-                                        Scene {audioAutopilotProgress.currentSceneOrder} of{' '}
-                                        {audioAutopilotProgress.totalEligibleScenes}
-                                    </span>
-                                )}
-                            </div>
-                            <span className="text-xs tabular-nums font-bold text-gold-ink">
-                                {audioAutopilotProgress.stageLabel} · {audioAutopilotProgress.stagePct || 0}%
-                            </span>
-                        </div>
-
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                            <div className="font-serif font-bold text-base text-ink-900">
-                                {audioAutopilotProgress.currentSeqIdx !== null &&
-                                audioAutopilotProgress.currentSeqIdx !== undefined
-                                    ? `${shortSequenceName(audioAutopilotProgress.currentSeqIdx + 1, audioAutopilotProgress.currentSeqTitle)} › ${audioAutopilotProgress.currentSceneLabel}: ${audioAutopilotProgress.currentSceneTitle}`
-                                    : 'Scanning Story Scenes...'}
-                            </div>
-                            <div className="flex flex-wrap items-center gap-2">
-                                {audioAutopilotProgress.activeSpeaker && (
-                                    <span className="inline-flex items-center gap-1 text-xs tabular-nums font-semibold px-2.5 py-0.5 rounded-full bg-surface border border-gold-edge text-ink-800">
-                                        <Mic size={11} className="text-gold-ink" />
-                                        <span>{audioAutopilotProgress.activeSpeaker}</span>
-                                    </span>
-                                )}
-                                {audioAutopilotProgress.chunkCurrent && audioAutopilotProgress.chunkTotal && (
-                                    <span className="text-xs tabular-nums font-semibold px-2.5 py-0.5 rounded-full bg-surface border border-edge-strong text-ink-700">
-                                        Chunk {audioAutopilotProgress.chunkCurrent}/{audioAutopilotProgress.chunkTotal}
-                                    </span>
-                                )}
-                            </div>
-                        </div>
-
-                        <div className="w-full h-1.5 bg-mist-200 rounded-full overflow-hidden">
-                            <div
-                                className="h-full bg-gold rounded-full transition-all duration-500"
-                                style={{ width: `${Math.max(audioAutopilotProgress.stagePct || 0, 5)}%` }}
-                            />
-                        </div>
-
-                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-600">
-                            <span className="truncate">
-                                {audioAutopilotProgress.stageMessage || 'Synthesizing scene audio...'}
-                            </span>
-                            <span className="tabular-nums text-xs text-ink-500 shrink-0">
-                                {audioAutopilotProgress.generatedScenes} newly mastered ·{' '}
-                                {audioAutopilotProgress.alreadyCachedScenes} cached skipped
-                                {(audioAutopilotProgress.failedScenes || 0) > 0
-                                    ? ` · ${audioAutopilotProgress.failedScenes} error(s)`
-                                    : ''}
-                            </span>
-                        </div>
-                    </div>
-                ) : isAudioAutopilotQueued ? (
-                    <div className="p-4 rounded-xl border border-ember-edge flex flex-wrap items-center justify-between gap-3">
-                        <div className="space-y-1">
-                            <div className="text-xs font-bold text-ember-800">
-                                Queued
-                            </div>
-                            <div className="font-serif font-bold text-base text-ink-900">
-                                Audio Autopilot starts when the writing is done
-                            </div>
-                        </div>
-                    </div>
-                ) : (
-                    <div
-                        className={`p-4 rounded-xl border flex flex-wrap items-center justify-between gap-3 ${
-                            audioProgress.allAudioComplete
-                                ? 'border-sage-edge'
-                                : 'bg-inset border-edge-strong'
-                        }`}
-                    >
-                        <div className="space-y-1 min-w-0">
-                            <div className="text-xs font-bold text-ink-500">
-                                {audioProgress.totalDrafted === 0
-                                    ? 'Awaiting Drafted Prose'
-                                    : audioProgress.allAudioComplete
-                                      ? 'Audio Production Complete'
-                                      : 'Next Scene for Audio'}
-                            </div>
-                            <div className="font-serif font-bold text-base text-ink-900 truncate">
-                                {audioProgress.totalDrafted === 0
-                                    ? 'Draft at least one scene before running Audio Autopilot'
-                                    : audioProgress.allAudioComplete
-                                      ? `All ${audioProgress.totalDrafted} drafted scenes ready for offline playback`
-                                      : audioProgress.nextAudioScene
-                                        ? `${audioProgress.nextAudioScene.label}: ${audioProgress.nextAudioScene.title} (${
-                                              audioProgress.nextAudioScene.status === 'stale'
-                                                  ? 'Needs refresh'
-                                                  : 'Pending'
-                                          })`
-                                        : 'All drafted scenes processed'}
-                            </div>
-                            {audioProgress.nextAudioScene && (
-                                <div className="text-xs text-ink-500">
-                                    {shortSequenceName(
-                                        audioProgress.nextAudioScene.seqIdx + 1,
-                                        audioProgress.nextAudioScene.seqTitle
-                                    )}
-                                </div>
-                            )}
-                        </div>
-                    </div>
-                )}
-
-                {/* Audio Controls Bar */}
-                <div className="flex flex-wrap items-center gap-2.5 pt-1 border-t border-edge">
-                    <button
-                        type="button"
-                        onClick={handleToggleAudioAutopilot}
-                        disabled={
-                            !isAudioAutopilotRunning &&
-                            !isAudioAutopilotQueued &&
-                            !continuousAutopilot &&
-                            audioProgress.totalDrafted === 0
-                        }
-                        className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 shadow-2xs active:scale-95 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
-                            isAudioAutopilotRunning
-                                ? 'bg-blush-tint border border-blush-edge text-blush-800'
-                                : 'bg-btn hover:bg-btn-hover text-btn-ink'
-                        }`}
-                    >
-                        {isAudioAutopilotRunning ? (
-                            <>
-                                <Pause size={13} className="text-blush-600" />
-                                <span>Pause Audio Autopilot</span>
-                            </>
-                        ) : isAudioAutopilotQueued ? (
-                            <>
-                                <X size={13} />
-                                <span>Cancel Queued Audio</span>
-                            </>
-                        ) : continuousAutopilot ? (
-                            <>
-                                <Clock size={13} className="text-btn-accent" />
-                                <span>Start Audio After Writing</span>
-                            </>
-                        ) : (
-                            <>
-                                <Headphones size={13} className="text-btn-accent" />
-                                <span>
-                                    {audioProgress.readyCount > 0 && !audioProgress.allAudioComplete
-                                        ? 'Resume Audio Autopilot'
-                                        : 'Start Audio Autopilot'}
-                                </span>
-                            </>
-                        )}
-                    </button>
-
-                    <button
-                        type="button"
-                        onClick={() => enterReaderMode()}
-                        className="px-4 py-2 rounded-xl text-xs font-semibold bg-surface hover:bg-wash border border-edge-strong text-ink-800 transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer"
-                    >
-                        <BookOpen size={13} />
-                        <span>Listen in Reading Room</span>
-                    </button>
-
-                    <button
-                        type="button"
-                        onClick={() => {
-                            setSettingsTab('audio_drama');
-                            setView('settings');
-                        }}
-                        className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-surface hover:bg-wash border border-edge-strong text-ink-700 transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer"
-                    >
-                        <Settings size={13} />
-                        <span>Audio Settings</span>
-                    </button>
-                </div>
-            </div>
-    );
+const WHY_AGAIN: Partial<Record<AudioScene['state'], string>> = {
+    text_changed: 'The text has changed since it was recorded',
+    voice_changed: 'A voice has changed since it was recorded'
 };
+
+export function PipelineAudioHero(props: PipelineAudioHeroProps) {
+    const { audioProgress, audioRun, openScene } = props;
+    const { pct, writtenScenes, readyScenes, seconds, sequences, next } = audioProgress;
+    const isDone = writtenScenes > 0 && readyScenes === writtenScenes;
+
+    const nowOrNext = (): Pick<PipelineHeroProps, 'when' | 'title' | 'detail' | 'onOpen'> => {
+        if (props.isAudioAutopilotRunning) {
+            const scene = sequences
+                .flatMap(({ scenes }) => scenes)
+                .find(({ state }) => state === 'recording');
+            if (!scene) return { when: 'Now', title: 'Looking for scenes to record' };
+            return {
+                when: 'Now',
+                title: sceneName(scene),
+                detail: describeRecording(audioRun),
+                onOpen: () => openScene(scene)
+            };
+        }
+        if (props.isAudioAutopilotQueued) return { title: 'Starts when the writing is done' };
+        if (isDone) return { title: 'Every written scene is recorded' };
+        if (!next) return { title: 'No scene is written yet' };
+        return {
+            when: 'Next',
+            title: sceneName(next),
+            detail: next.problem || WHY_AGAIN[next.state],
+            onOpen: () => openScene(next)
+        };
+    };
+
+    return (
+        <PipelineHero
+            progress={
+                readyScenes > 0 || props.isAudioAutopilotRunning
+                    ? {
+                          pct,
+                          text: `recorded · ${readyScenes} of ${writtenScenes} written ${writtenScenes === 1 ? 'scene' : 'scenes'}`,
+                          amount: formatAudioDuration(seconds)
+                      }
+                    : undefined
+            }
+            {...nowOrNext()}
+        >
+            {props.isAudioAutopilotRunning || props.isAudioAutopilotQueued ? (
+                <button type="button" onClick={props.handleToggleAudioAutopilot} className={HERO_STOP_BUTTON}>
+                    <Square size={11} className="fill-current" />
+                    {props.isAudioAutopilotRunning ? 'Stop Audio Autopilot' : 'Cancel'}
+                </button>
+            ) : isDone && !props.continuousAutopilot ? (
+                <button type="button" onClick={() => props.enterReaderMode()} className={HERO_BUTTON}>
+                    <BookOpen size={14} className="text-btn-accent" />
+                    Open {VIEW_LABELS.reader}
+                </button>
+            ) : (
+                <button
+                    type="button"
+                    onClick={props.handleToggleAudioAutopilot}
+                    disabled={!props.continuousAutopilot && writtenScenes === 0}
+                    className={HERO_BUTTON}
+                >
+                    <Headphones size={14} className="text-btn-accent" />
+                    {props.continuousAutopilot ? 'Record after the writing' : 'Start Audio Autopilot'}
+                </button>
+            )}
+        </PipelineHero>
+    );
+}

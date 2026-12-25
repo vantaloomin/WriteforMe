@@ -4,7 +4,8 @@
  */
 
 import React from 'react';
-import { AlertTriangle, ArrowUpRight, Brain, CheckCircle2, Clock, Copy, Download, FileText, Layers, MessageSquare, RefreshCw, XCircle } from '@/components/icons';
+import { AlertTriangle, ArrowUpRight, Brain, CheckCircle2, Clock, Copy, Download, FileText, MessageSquare, RefreshCw, XCircle } from '@/components/icons';
+import { pipelineStepTitle } from '@/config';
 import { formatVerboseLogEntry } from '@/domain/story';
 import { copyVerboseLogToClipboard, downloadVerboseLogFile } from '@/services/browser';
 import { LogsEntryBody } from './LogsEntryBody';
@@ -35,6 +36,7 @@ export function LogsEntryRow({
                         const isAudio =
                             entry.isAudio || entry.category === 'audio' || entry.stepId === 22;
                         const p = entry.parameters || {};
+                        const stepTitle = pipelineStepTitle(entry.stepId);
 
                         const rawAttempt =
                             entry.pipelineAttempt ||
@@ -75,22 +77,9 @@ export function LogsEntryRow({
                                             {entry.timestamp}
                                         </span>
 
-                                        {(entry.stepTier || entry.stepId) && (
-                                            <span
-                                                className="text-xs tabular-nums font-bold px-2.5 py-0.5 rounded-full border bg-gold-tint text-gold-ink border-gold-edge flex items-center gap-1 shadow-2xs shrink-0"
-                                                title={
-                                                    entry.stepTitle
-                                                        ? `Step ${entry.stepId || ''}: ${entry.stepTitle}`
-                                                        : `Pipeline Step ${entry.stepId || ''}`
-                                                }
-                                            >
-                                                <Layers size={11} className="text-gold-ink shrink-0" />
-                                                <span>{entry.stepTier || `Step ${entry.stepId}`}</span>
-                                                {entry.stepId && (
-                                                    <span className="opacity-70 font-normal">
-                                                        #{entry.stepId}
-                                                    </span>
-                                                )}
+                                        {stepTitle && (
+                                            <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-gold-tint text-gold-ink border-gold-edge shrink-0">
+                                                {stepTitle}
                                             </span>
                                         )}
 
@@ -100,11 +89,7 @@ export function LogsEntryRow({
                                                     ? 'text-blush-950 bg-blush-tint-strong border-blush-edge'
                                                     : 'text-ink-800 bg-mist-200/80 border-edge-300'
                                             }`}
-                                            title={
-                                                entry.stepTitle
-                                                    ? `Step ${entry.stepId || ''}: ${entry.stepTitle}`
-                                                    : entry.function
-                                            }
+                                            title={entry.function}
                                         >
                                             {isError && (
                                                 <AlertTriangle

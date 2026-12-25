@@ -8,12 +8,9 @@
  */
 
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
-import { formatAudioDuration, mapAudioStageToCanonical } from '@/domain/story';
+import { mapAudioStageToCanonical, type AudioRun } from '@/domain/story';
 import type { ExportedSceneAudioResult } from '@/services/audio';
-import type {
-    AudioAutopilotProgressState,
-    AudioPipelineWindowGlobals
-} from './audioProductionTypes';
+import type { AudioPipelineWindowGlobals } from './audioProductionTypes';
 import type { AudioStoryRecord, ToastOptionsLike } from './useVoiceManagement';
 
 type ShowToastFn = (
@@ -22,36 +19,17 @@ type ShowToastFn = (
     options?: ToastOptionsLike | null
 ) => void;
 
-export function buildInitialAutopilotProgress(
-    totalEligibleScenes: number,
-    backendLabel: string
-): AudioAutopilotProgressState {
-    return {
-        status: 'running',
-        startedAt: Date.now(),
-        totalEligibleScenes,
-        alreadyCachedScenes: 0,
-        generatedScenes: 0,
-        failedScenes: 0,
-        currentSceneOrder: 0,
-        currentSeqIdx: null,
-        currentSceneIdx: null,
-        currentSeqTitle: null,
-        currentSceneTitle: null,
-        currentSceneLabel: null,
-        activeStageId: 'parsing',
-        stageLabel: 'Scanning Story Scenes',
-        stageMessage: 'Checking cached offline audio...',
-        stagePct: 0,
-        chunkCurrent: null,
-        chunkTotal: null,
-        activeSpeaker: null,
-        backendLabel,
-        lastCompletedScene: null,
-        recentErrors: [],
-        errorSceneIds: []
-    };
-}
+export const NEW_AUDIO_RUN: AudioRun = {
+    status: 'running',
+    currentSeqIdx: null,
+    currentSceneIdx: null,
+    activeStageId: 'parsing',
+    stagePct: 0,
+    chunkCurrent: null,
+    chunkTotal: null,
+    activeSpeaker: null,
+    problems: {}
+};
 
 export interface PendingFinalizeJobHolder {
     job: PendingFinalizeJob | null;
@@ -61,25 +39,19 @@ export interface PendingFinalizeJob {
     seqIdx: number;
     sceneIdx: number;
     sId: string;
-    sceneLabel: string;
-    shortLabel: string;
-    seqTitle: string;
-    sceneTitle: string;
     promise: Promise<ExportedSceneAudioResult>;
 }
 
 export interface PendingFinalizeFlusherDeps {
     holder: PendingFinalizeJobHolder;
     setAudioAutopilotProgressRef: MutableRefObject<
-        Dispatch<SetStateAction<AudioAutopilotProgressState | null>>
+        Dispatch<SetStateAction<AudioRun | null>>
     >;
     showToastRef: MutableRefObject<ShowToastFn>;
     win: AudioPipelineWindowGlobals;
     getFreshStory: () => AudioStoryRecord | null;
     onSceneProcessed: () => void;
     onSceneFailed: () => void;
-    getProcessedScenes: () => number;
-    getFailedScenes: () => number;
 }
 
 export function createPendingFinalizeFlusher(deps: PendingFinalizeFlusherDeps) {
@@ -90,9 +62,7 @@ export function createPendingFinalizeFlusher(deps: PendingFinalizeFlusherDeps) {
         win,
         getFreshStory,
         onSceneProcessed,
-        onSceneFailed,
-        getProcessedScenes,
-        getFailedScenes
+        onSceneFailed
     } = deps;
 
     const flushPendingFinalize = async (markAsDone = false): Promise<void> => {
@@ -100,43 +70,13 @@ export function createPendingFinalizeFlusher(deps: PendingFinalizeFlusherDeps) {
         const job = holder.job;
         holder.job = null;
         try {
-            const audioRes = await job.promise;
+            await job.promise;
             onSceneProcessed();
-            const completedBlobSize =
-                (audioRes?.mp3Blob || audioRes?.blob)?.size || 0;
-            const completedCueCount =
-                (Array.isArray(audioRes?.cueTimeline) &&
-                    audioRes.cueTimeline.length) ||
-                audioRes?.totalChunks ||
-                0;
-            setAudioAutopilotProgressRef.current((prev) =>
-                prev
-                    ? {
-                          ...prev,
-                          generatedScenes: getProcessedScenes(),
-                          ...(markAsDone
-                              ? {
-                                    activeStageId: 'done',
-                                    stageLabel: 'Scene Audio Mastered',
-                                    stageMessage: `Saved ${job.sceneLabel} (${formatAudioDuration(audioRes?.durationSec || 0)})`,
-                                    stagePct: 100,
-                                    activeSpeaker: null
-                                }
-                              : {}),
-                          lastCompletedScene: {
-                              seqIdx: job.seqIdx,
-                              sceneIdx: job.sceneIdx,
-                              label: job.shortLabel,
-                              seqTitle: job.seqTitle,
-                              sceneTitle: job.sceneTitle,
-                              durationSec: Number(audioRes?.durationSec) || 0,
-                              sizeBytes: completedBlobSize,
-                              cueCount: completedCueCount,
-                              updatedAt: Date.now()
-                          }
-                      }
-                    : prev
-            );
+            if (markAsDone) {
+                setAudioAutopilotProgressRef.current((prev) =>
+                    prev && { ...prev, activeStageId: 'done', stagePct: 100, activeSpeaker: null }
+                );
+            }
         } catch (finErr) {
             const errName =
                 finErr && typeof finErr === 'object'
@@ -149,23 +89,7 @@ export function createPendingFinalizeFlusher(deps: PendingFinalizeFlusherDeps) {
             }
             onSceneFailed();
             setAudioAutopilotProgressRef.current((prev) =>
-                prev
-                    ? {
-                          ...prev,
-                          failedScenes: getFailedScenes(),
-                          errorSceneIds: prev.errorSceneIds.includes(job.sId)
-                              ? prev.errorSceneIds
-                              : [...prev.errorSceneIds, job.sId],
-                          recentErrors: [
-                              {
-                                  sceneLabel: job.sceneLabel,
-                                  message: errMessage,
-                                  timestamp: new Date().toLocaleTimeString()
-                              },
-                              ...(prev.recentErrors || [])
-                          ].slice(0, 6)
-                      }
-                    : prev
+                prev && { ...prev, problems: { ...prev.problems, [job.sId]: errMessage } }
             );
             console.error(
                 `[Audio Autopilot] Error finalizing Scene ${job.seqIdx + 1}.${job.sceneIdx + 1}:`,
@@ -199,7 +123,7 @@ export interface SceneProgressHandlerDeps {
     sIdx: number;
     scIdx: number;
     setAudioAutopilotProgressRef: MutableRefObject<
-        Dispatch<SetStateAction<AudioAutopilotProgressState | null>>
+        Dispatch<SetStateAction<AudioRun | null>>
     >;
     setLoadingStepRef: MutableRefObject<Dispatch<SetStateAction<string>>>;
 }
@@ -224,7 +148,7 @@ export function createSceneProgressHandler(deps: SceneProgressHandlerDeps) {
         chunkTotal
     }: Record<string, unknown>) => {
         if (isCancelled() || abortController.signal.aborted) return;
-        const sceneLabel = `Audio Autopilot [Scene ${sIdx + 1}.${scIdx + 1}]`;
+        const sceneLabel = `Scene ${sIdx + 1}.${scIdx + 1}`;
         const stageStr = String(stage || '');
         const msgStr = message ? String(message) : '';
         const speakerStr = speaker ? String(speaker) : '';
@@ -235,14 +159,6 @@ export function createSceneProgressHandler(deps: SceneProgressHandlerDeps) {
             stageStr,
             msgStr
         );
-        const stageTitles: Record<string, string> = {
-            parsing: 'Script Parsing & Dialogue Cues',
-            casting: 'Voice Casting & Master Anchors',
-            synthesis: 'Multi-Voice Neural Synthesis',
-            mastering: 'Studio Mastering & Broadcast Encoding',
-            archiving: 'Offline Audio Library & Cue Sync',
-            done: 'Scene Audio Mastered'
-        };
         let computedStagePct = 50;
         if (mappedStageId === 'done') computedStagePct = 100;
         else if (mappedStageId === 'archiving')
@@ -289,16 +205,6 @@ export function createSceneProgressHandler(deps: SceneProgressHandlerDeps) {
                 ? {
                       ...prev,
                       activeStageId: mappedStageId,
-                      stageLabel:
-                          stageTitles[mappedStageId] ||
-                          'Audio Production',
-                      stageMessage:
-                          msgStr ||
-                          (stageStr === 'synthesizing'
-                              ? `Synthesizing ${speakerStr || 'voice'} (${curNum}/${totNum})...`
-                              : stageStr === 'encoding'
-                                ? 'Encoding 128kbps broadcast MP3...'
-                                : `${stageStr} (${curNum}/${totNum || 100})`),
                       stagePct: computedStagePct,
                       chunkCurrent:
                           resolvedChunkCur !== null

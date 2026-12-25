@@ -6,7 +6,7 @@
 import type { StoryForm } from '@/types';
 
 /** What the app calls a story's shape wherever it is named. */
-export const STORY_FORM_TITLE = 'Story Form';
+export const STORY_FORM_TITLE = 'Story form';
 
 export const DEFAULT_STORY_FORM_ID = 'eight_sequence';
 

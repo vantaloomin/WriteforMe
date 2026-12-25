@@ -117,7 +117,7 @@ Roles are how the rest of the app finds its way in a form it has never seen, so 
 
 ### Picking a form
 
-New Story has one field, `Story Form: <name>` (`StoryFormField` in `src/views/setup/StoryFormPicker.tsx`), which defaults to `Automatic` (`'auto'`). It opens a dialog: the bank on the left, the acts and beats of the form in hand on the right, and one button that uses it. On a phone the list is a menu above the form. Closing the dialog changes nothing.
+New Story has one field, `Story form: <name>` (`StoryFormField` in `src/views/setup/StoryFormPicker.tsx`), which defaults to `Automatic` (`'auto'`). It opens a dialog: the bank on the left, the acts and beats of the form in hand on the right, and one button that uses it. On a phone the list is a menu above the form. Closing the dialog changes nothing.
 
 The picked id is kept in the setup draft (`inputStoryForm`, `'auto'` by default) and `createStoryEntityFromSetup` copies the chosen form onto the new story with `chosen_by: 'writer'` when the writer picks a specific form (including `Eight Sequences`), or sets `form_choice: 'auto'` when left on `Automatic`.
 

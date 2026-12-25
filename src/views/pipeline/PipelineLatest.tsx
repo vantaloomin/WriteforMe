@@ -24,7 +24,9 @@ export function PipelineLatest({ artifacts, enterReaderMode }: PipelineLatestPro
             <h3 className="font-serif font-bold text-ink-900 break-words">
                 Scene {latestProse.seqNumber}.{latestProse.sceneIdx + 1}, {latestProse.sceneTitle}
             </h3>
-            <p className="font-serif text-ink-900 leading-relaxed line-clamp-6">{latestProse.text.slice(0, 900)}</p>
+            <p className="font-serif text-ink-900 leading-relaxed line-clamp-6">
+                {latestProse.text.slice(0, 900)}
+            </p>
             <button
                 type="button"
                 onClick={() => enterReaderMode(latestProse.seqIdx, latestProse.sceneIdx)}

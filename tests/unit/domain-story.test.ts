@@ -9,7 +9,6 @@ import {
     buildRelationshipFrictionBlock,
     buildSceneCountTargetBlock,
     buildStoryInfoBlock,
-    computeAudioProductionEstimate,
     computeDirectiveStoryStats,
     computeNovelProgressEstimate,
     computePacingRanges,
@@ -21,7 +20,6 @@ import {
     extractRelationship,
     extractStoryProseText,
     formatAudioDuration,
-    formatBytesCompact,
     formatLoreForPrompt,
     formatSceneSummary,
     getActiveClueDirectivesForScene,
@@ -331,19 +329,14 @@ describe('Story Domain: directives and progress', () => {
         expect(formatAudioDuration(0)).toBe('0s');
         expect(formatAudioDuration(125)).toBe('2m 05s');
         expect(formatAudioDuration(3665)).toBe('1h 01m');
-        expect(formatBytesCompact(2048)).toBe('2 KB');
-        expect(formatBytesCompact(2 * 1024 * 1024)).toBe('2.0 MB');
         expect(mapAudioStageToCanonical('synthesizing', 'Chunk 2')).toBe('synthesis');
 
         const estimate = computeNovelProgressEstimate(story);
         expect(estimate.writtenScenes).toBe(1);
         expect(estimate.writtenPct).toBeGreaterThan(0);
 
-        const audioEst = computeAudioProductionEstimate(story, { '0-0': { duration: 42, size: 4096 } });
-        expect(audioEst.readyCount).toBe(1);
-
         const artifacts = getRecentStoryArtifacts(story);
-        expect(artifacts.latestProse?.wordCount).toBe(5);
+        expect(artifacts.latestProse).toMatchObject({ seqIdx: 0, sceneIdx: 0 });
         expect(artifacts.latestCharacter?.name).toBe('Elena');
     });
 });
