@@ -62,7 +62,7 @@ export function describeStorySteps(
     if (wantsCheck || isChecked) {
         steps.push({
             id: 'check',
-            label: 'Last check',
+            label: 'Polish',
             // A scene added after the check makes the story unfinished, and so unchecked, again.
             state: isChecked && progress.writtenPct === 100 ? 'done' : 'open',
             detail: '',

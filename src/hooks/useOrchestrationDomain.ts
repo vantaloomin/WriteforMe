@@ -90,7 +90,6 @@ export function useOrchestrationDomain(params: UseOrchestrationDomainParams) {
         setExpandedDirectiveActions, protectWrittenProse, cascadeSceneChanges,
         editorialScopeSceneId, editorialUseDeepLLM,
         enableEditorialHarnessAutopilot, setIsRunningEditorialHarness,
-        setEditorialHarnessPhase, setEditorialHarnessProgress,
         getModelSettingsSnapshot, getEffectiveModelConfig, embeddingProvider
     } = params.pipelineDomain;
     const {
@@ -242,8 +241,6 @@ export function useOrchestrationDomain(params: UseOrchestrationDomainParams) {
         getEditorialUseDeepLLM: () => editorialUseDeepLLM,
         getEnableEditorialHarnessAutopilot: () => enableEditorialHarnessAutopilot,
         setIsRunningEditorialHarness,
-        setEditorialHarnessPhase,
-        setEditorialHarnessProgress,
         getContinuousAutopilot: () => continuousAutopilot,
         setContinuousAutopilot,
         getContinuousAutopilotRef: () => continuousAutopilotRef,

@@ -251,8 +251,6 @@ export interface PipelineRuntimeContext {
     getEditorialUseDeepLLM?: () => boolean;
     getEnableEditorialHarnessAutopilot?: () => boolean;
     setIsRunningEditorialHarness?: (running: boolean) => void;
-    setEditorialHarnessPhase?: (phase: string) => void;
-    setEditorialHarnessProgress?: (progress: number) => void;
     getContinuousAutopilot?: () => boolean;
     setContinuousAutopilot?: (running: boolean) => void;
     getContinuousAutopilotRef?: () => { current: boolean };

@@ -5,7 +5,7 @@
  * Owns the open story and every wiring hook that reads or writes it:
  * selection/hydration bookkeeping (useActiveStory), autosave, id assignment,
  * scene/beat editors, cover/beat/scene images, the story library, custom
- * narrative modes, .novelignore rules, lore import and browsing, outline
+ * narrative modes, "Never change" rules, lore import and browsing, outline
  * expansion and the GESM epistemic editors. Also publishes the
  * story-window globals and holds the late-bound `callAIRef` / `llmKeysRef`
  * bridges the model catalog fills in after it is constructed.
@@ -88,7 +88,7 @@ export function useStoryDomain(params: UseStoryDomainParams) {
     const modes = useCustomNarrativeModes({ setStory, showToast, requestConfirm });
 
     const ignoreRules = useNovelIgnoreRules({
-        setStory, showToast,
+        setStory,
         saveStory: storyStore?.saveStory ? (id, value) => storyStore.saveStory(id, value) : undefined
     });
 

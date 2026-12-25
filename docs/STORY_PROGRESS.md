@@ -5,7 +5,7 @@ One figure says how far a story is: the share of its scenes that are written. Th
 - **Written** means the scene has text, whoever wrote it. Autopilot goes by the same rule, so it never writes over a scene that has text.
 - **All scenes** are those in the outline, plus an estimate for each sequence that has none yet. While part of it is an estimate the count says so: "3 of about 48 scenes".
 - It is never 0% once a scene is written, and 100% only when nothing is missing.
-- There are no other percentages. The cast, the arc, the outline and the last check are done or not, and say how much there is ("12 characters", "2 of 8 sequences have scenes").
+- There are no other percentages. The cast, the arc, the outline and polishing are done or not, and say how much there is ("12 characters", "2 of 8 sequences have scenes").
 
 ## Live Progress, the Story tab
 
@@ -24,7 +24,7 @@ A long story's sequences are planned a few per call. Those that are ready are ke
 | Path | Holds |
 | --- | --- |
 | `src/domain/story/novelProgressEstimator.ts` | The figure and the count per sequence |
-| `src/domain/story/storySteps.ts` | Cast, arc, outline and last check |
+| `src/domain/story/storySteps.ts` | Cast, arc, outline and polishing |
 | `src/domain/story/partTitles.ts` | `actHeading`, `sequenceTitle`: the number is said once |
 | `src/pipeline/autopilotNextWork.ts` | `describeNextWork` |
 | `src/hooks/useStoryProgress.ts` | All of it for Live Progress |

@@ -53,7 +53,6 @@ export const WriterView: React.FC<WriterViewProps> = ({
     isRegeneratingSceneAudio,
     isDirectingVoices,
     isAnyAudioPlaying,
-    isRunningEditorialHarness,
     isRunningManualSlopClean,
     writerSlopAudit,
     slopAuditDrawerOpen,
@@ -79,7 +78,6 @@ export const WriterView: React.FC<WriterViewProps> = ({
     enterReaderMode,
     playSceneAudio,
     stopAllAudioPlayback,
-    runAutonomousEditorialHarness,
     setEditorialScopeSceneId,
     handleRunManualSlopClean,
     handleRewritePassage,
@@ -175,7 +173,6 @@ export const WriterView: React.FC<WriterViewProps> = ({
                     isRegeneratingSceneAudio={isRegeneratingSceneAudio}
                     isDirectingVoices={isDirectingVoices}
                     isAnyAudioPlaying={isAnyAudioPlaying}
-                    isRunningEditorialHarness={isRunningEditorialHarness}
                     getSceneAudioStatus={getSceneAudioStatus}
                     updateSceneBlueprint={updateSceneBlueprint}
                     handleAutoGenerateScene={handleAutoGenerateScene}
@@ -188,7 +185,6 @@ export const WriterView: React.FC<WriterViewProps> = ({
                     enterReaderMode={enterReaderMode}
                     playSceneAudio={playSceneAudio}
                     stopAllAudioPlayback={stopAllAudioPlayback}
-                    runAutonomousEditorialHarness={runAutonomousEditorialHarness}
                     setEditorialScopeSceneId={setEditorialScopeSceneId}
                     currentScene={currentScene}
                     writerBeatKey={writerBeatKey}

@@ -33,6 +33,8 @@ export interface RunningWork {
     sceneIdx?: number;
     /** True when the scene had text before this step. */
     isRewrite?: boolean;
+    /** True when the step only reads and lists what it finds. */
+    isReview?: boolean;
     characterName?: string;
     itemIndex?: number;
     itemTotal?: number;
@@ -68,7 +70,7 @@ function titleOf(work: RunningWork): string {
         case 'scene':
             return `${work.isRewrite ? 'Rewriting' : 'Writing'} scene ${work.sceneLabel || ''}`.trim();
         case 'editorial':
-            return 'Running the last check';
+            return work.isReview ? 'Reviewing the story' : 'Polishing the story';
         case 'plan':
             return 'Planning the change';
         case 'change':

@@ -276,13 +276,7 @@ export interface DashboardViewProps {
     loadingStep: string;
     initializingStoryId: string | null;
     continuousAutopilot: boolean;
-    isRunningEditorialHarness: boolean;
     setEditorialScopeSceneId: (sceneId: string) => void;
-    runAutonomousEditorialHarness: (opts: {
-        mode: string;
-        scopeSceneId: string;
-        useLLM?: boolean;
-    }) => void | Promise<void>;
     handleExportEpub: (appendix?: boolean) => void | Promise<void>;
     handleDownloadStoryAudio: () => void | Promise<void>;
     handleExportAudioDramaTxt: () => void | Promise<void>;

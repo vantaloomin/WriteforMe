@@ -390,7 +390,7 @@ describe('runContinuousAutopilotStep: failures and stops', () => {
         const h = makeCtx(finishedStory());
         vi.mocked(runAutonomousEditorialHarness).mockRejectedValue(new Error('harness crashed'));
         expect(await step(h.ctx)).toBe(false);
-        expect(h.toasts).toEqual(['Your story is finished: 24 scenes, 24 words. The last check did not complete']);
+        expect(h.toasts).toEqual(['Your story is finished: 24 scenes, 24 words. Polishing did not finish']);
         expect(h.running.current).toBe(false);
     });
 });

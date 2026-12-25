@@ -59,9 +59,9 @@ describe('describeAutopilotRun', () => {
         it('gives the forecast, and what is not in it', () => {
             expect(told({})).toBe('Expect $8 to $25 and 2 to 5 hours.');
             expect(told({}, { pauseAt: 'scene' })).toBe('Expect $8 to $25 and 2 to 5 hours in all.');
-            expect(told({ hasPaidCheck: true })).toBe('Expect $8 to $25 and 2 to 5 hours, plus the last check.');
+            expect(told({ hasPaidCheck: true })).toBe('Expect $8 to $25 and 2 to 5 hours, plus polishing.');
             expect(told({ forecast: nothing, hasPaidCheck: true })).toBe(
-                'What the last check takes is not known in advance.'
+                'What polishing takes is not known in advance.'
             );
             expect(told({ forecast: nothing })).toBeUndefined();
         });

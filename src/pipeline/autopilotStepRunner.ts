@@ -188,7 +188,7 @@ export const wantsLastCheck = (ctx: PipelineRuntimeContext): boolean =>
 
 /** Every scene has text: one editorial pass over the whole story, then the run is over. */
 async function checkFinishedStory(ctx: PipelineRuntimeContext): Promise<boolean> {
-    ctx.setLoadingStep('Running the last check');
+    ctx.setLoadingStep('Polishing the story');
     try {
         await runAutonomousEditorialHarness(ctx, {
             mode: 'full_pipeline',
@@ -207,7 +207,7 @@ async function checkFinishedStory(ctx: PipelineRuntimeContext): Promise<boolean>
     return endFinishedRun(ctx);
 }
 
-/** Says how long the finished story is, and that its last check is missing if it did not end. */
+/** Says how long the finished story is, and that polishing is missing if it did not end. */
 export function endFinishedRun(ctx: PipelineRuntimeContext): false {
     ctx.getPrefetchCacheRef?.()?.current?.clear();
     const story = ctx.getStory();
@@ -215,7 +215,7 @@ export function endFinishedRun(ctx: PipelineRuntimeContext): false {
     const title = asString(story.title);
     const finished = `${title ? `“${title}”` : 'Your story'} is finished: ${scenesWritten} ${scenesWritten === 1 ? 'scene' : 'scenes'}, ${wordsWritten.toLocaleString()} words`;
     return wantsLastCheck(ctx) && !isStoryChecked(story)
-        ? endAutopilotRun(ctx, `${finished}. The last check did not complete`, {
+        ? endAutopilotRun(ctx, `${finished}. Polishing did not finish`, {
               type: 'warning',
               goTo: 'editorial'
           })

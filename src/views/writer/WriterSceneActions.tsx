@@ -19,7 +19,6 @@ type WriterSceneActionsProps = Pick<
     | 'isRegeneratingSceneAudio'
     | 'isDirectingVoices'
     | 'isAnyAudioPlaying'
-    | 'isRunningEditorialHarness'
     | 'getSceneAudioStatus'
     | 'updateSceneBlueprint'
     | 'handleAutoGenerateScene'
@@ -32,7 +31,6 @@ type WriterSceneActionsProps = Pick<
     | 'enterReaderMode'
     | 'playSceneAudio'
     | 'stopAllAudioPlayback'
-    | 'runAutonomousEditorialHarness'
     | 'setEditorialScopeSceneId'
 > & {
     currentScene: WriterSceneRecord;
@@ -54,7 +52,6 @@ export function WriterSceneActions({
     isRegeneratingSceneAudio,
     isDirectingVoices,
     isAnyAudioPlaying,
-    isRunningEditorialHarness,
     getSceneAudioStatus,
     updateSceneBlueprint,
     handleAutoGenerateScene,
@@ -67,7 +64,6 @@ export function WriterSceneActions({
     enterReaderMode,
     playSceneAudio,
     stopAllAudioPlayback,
-    runAutonomousEditorialHarness,
     setEditorialScopeSceneId,
     currentScene,
     writerBeatKey,
@@ -183,21 +179,12 @@ export function WriterSceneActions({
                                         const targetId = `sc_${selectedSequence}_${selectedScene}`;
                                         setEditorialScopeSceneId(targetId);
                                         setView('editorial');
-                                        runAutonomousEditorialHarness({
-                                            mode: 'full_pipeline',
-                                            scopeSceneId: targetId
-                                        });
                                     }}
-                                    disabled={!hasSceneProse || loading || isRunningEditorialHarness}
+                                    disabled={!hasSceneProse}
                                     className="w-full px-3 py-2 rounded-xl text-left text-xs font-bold text-ink-900 hover:bg-wash flex items-center gap-2.5 disabled:opacity-40 cursor-pointer"
-                                    title={
-                                        hasSceneProse
-                                            ? 'Run 5-Phase Editorial Review & 3-Wave Surgical Revision'
-                                            : 'Write scene prose first to run editor'
-                                    }
                                 >
                                     <Scale size={14} className="w-3.5 h-3.5 text-gold-ink shrink-0" />
-                                    <span>Run 5-Phase Editor</span>
+                                    <span>Polish Scene</span>
                                 </button>
                                 {handleRearchiveSceneMemory && hasSceneProse && (() => {
                                     const pEntry = story?.prose?.[writerBeatKey];

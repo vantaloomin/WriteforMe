@@ -62,8 +62,6 @@ export interface PipelineStoreState {
     directiveExecutionLogs: Array<Record<string, unknown>>;
     directiveProgress: number;
     isRunningEditorialHarness: boolean;
-    editorialHarnessPhase: string;
-    editorialHarnessProgress: number;
 }
 
 export interface PipelineStoreActions {
@@ -104,8 +102,6 @@ export interface PipelineStoreActions {
     ) => void;
     setDirectiveProgress: (progress: number) => void;
     setIsRunningEditorialHarness: (running: boolean) => void;
-    setEditorialHarnessPhase: (phase: string) => void;
-    setEditorialHarnessProgress: (progress: number) => void;
     logPipelineDelay: (stageName: string, durationMs: number, reason?: string) => void;
     logPipelineValidation: (
         stageName: string,
@@ -176,8 +172,6 @@ export const usePipelineStore = create<PipelineStore>((set, get) => ({
     directiveExecutionLogs: [],
     directiveProgress: 0,
     isRunningEditorialHarness: false,
-    editorialHarnessPhase: '',
-    editorialHarnessProgress: 0,
 
     setLoading: (nextOrUpdater) =>
         set((state) => ({
@@ -271,8 +265,6 @@ export const usePipelineStore = create<PipelineStore>((set, get) => ({
 
     setDirectiveProgress: (progress) => set({ directiveProgress: progress }),
     setIsRunningEditorialHarness: (running) => set({ isRunningEditorialHarness: running }),
-    setEditorialHarnessPhase: (phase) => set({ editorialHarnessPhase: phase }),
-    setEditorialHarnessProgress: (progress) => set({ editorialHarnessProgress: progress }),
 
     logPipelineDelay: (stageName, durationMs, reason = 'Cooldown delay') => {
         const logId = Date.now() + Math.random();

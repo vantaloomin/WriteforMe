@@ -92,37 +92,24 @@ export const SettingsPipelineTab: React.FC<SettingsPipelineTabProps> = ({
                 setEnableReview={setEnableReview}
             />
 
-            {/* Style & Sensory Polish Toggle */}
             <div className="flex items-center justify-between p-4 bg-inset border border-edge-strong rounded-xl">
                 <div className="space-y-0.5 pr-4">
-                    <span className="text-xs font-bold text-ink-900">
-                        Style &amp; sensory polish pass
-                    </span>
-                    <p className="text-xs text-ink-500">
-                        When toggled on, runs an additional Phase 4B writing pass to elevate sentence melody and weave
-                        sensory anchors. Increases cost/time per scene.
-                    </p>
+                    <span className="text-xs font-bold text-ink-900">Second pass on each scene</span>
+                    <p className="text-xs text-ink-500">Smooths rhythm and adds sensory detail. Every scene takes longer and costs more.</p>
                 </div>
-                <Switch checked={enableStylePolish} onChange={setEnableStylePolish} name="Style & Sensory Polish Pass" />
+                <Switch checked={enableStylePolish} onChange={setEnableStylePolish} name="Second pass on each scene" />
             </div>
 
             <SettingsFeatureOptions />
 
             <SettingsAutopilotLimits />
 
-            {/* Autonomous Editorial Harness (Post-Drafting CI/CD) Toggle */}
             <div className="flex items-center justify-between p-4 bg-inset border border-edge-strong rounded-xl">
                 <div className="space-y-0.5 pr-4">
-                    <span className="text-xs font-bold text-ink-900">
-                        Autonomous editorial harness (post-drafting CI/CD)
-                    </span>
-                    <p className="text-xs text-ink-500">
-                        When toggled on, Continuous Autopilot automatically runs the 5-Phase Autonomous Novel Review
-                        &amp; 3-Wave Surgical Revision Harness (Voice DNA, Layer 0 Blind Reader, 11-Tool Investigator,
-                        Adversarial Tribunal, &amp; 4-Gate Literary CI/CD) once all sequences and scenes are drafted.
-                    </p>
+                    <span className="text-xs font-bold text-ink-900">Polish the finished story on Autopilot</span>
+                    <p className="text-xs text-ink-500">Edits the text. Paid when Polish uses the AI model.</p>
                 </div>
-                <Switch checked={enableEditorialHarnessAutopilot} onChange={setEnableEditorialHarnessAutopilot} name="Autonomous Editorial Harness on Autopilot" />
+                <Switch checked={enableEditorialHarnessAutopilot} onChange={setEnableEditorialHarnessAutopilot} name="Polish the finished story on Autopilot" />
             </div>
 
             {/* Custom Narrative Modes Section */}

@@ -4,8 +4,9 @@
  * back for each edit, and what the check afterwards found. A change that went well adds nothing.
  */
 
+import { Redline } from '@/components';
 import { locateNeedle } from '@/domain/editing';
-import { ChangeRow, Redline } from './ChangeRows';
+import { ChangeRow } from './ChangeRows';
 import type { DirectiveActionItem, DirectiveAppliedEditItem, DirectiveConsistencyIssue, DirectiveStory } from './directiveTypes';
 
 const quiet =

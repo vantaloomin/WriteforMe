@@ -12,18 +12,21 @@ import {
     conveneAdversarialTribunal,
     evaluateSceneLayer0AndDivergence,
     extractAuthorVoiceDNA,
+    keepEarlierEdits,
     runAutonomousInvestigationStage,
     runFullManuscriptNlpTelemetry,
     type AestheticConstitution,
     type AuthorVoiceDNA,
     type CompiledThreeWaveEditPlan,
     type DraftedStorySceneItem,
+    type EarlierPass,
     type EditorialStoryInput,
     type FullManuscriptTelemetryReport,
     type InvestigationDossier,
     type Layer0EvaluationReport,
     type NarrativeStateGraph
 } from '@/domain/editorial';
+import { VIEW_LABELS } from '@/config';
 import { normalizeIntentionalOverrides } from '@/domain/story';
 import {
     asOptionalRecord,
@@ -97,20 +100,17 @@ export async function runEditorialAnalysisPhases({
     let editPlan = (workingHarness.editPlan || null) as CompiledThreeWaveEditPlan | null;
 
     if (mode !== 'execute_plan' || !editPlan) {
-        ctx.setEditorialHarnessPhase?.(
-            'Phase 1: Compiling Aesthetic Constitution, Voice DNA & Narrative State Graph...'
-        );
         ctx.setActivePipelineWork?.({
             mode: 'novel',
             phase: 5,
             elementType: 'editorial',
-            title: 'Autonomous Editorial Harness',
+            isReview: mode === 'review_only',
+            title: VIEW_LABELS.editorial,
             itemIndex: 1,
             itemTotal: 5,
             startedAt: Date.now()
         });
         ctx.setLoadingStep('Learning how the story sounds');
-        ctx.setEditorialHarnessProgress?.(15);
         appendHarnessLog(
             'Phase 1',
             `Normalizing ${allDrafted.length} drafted scene(s) into canonical XML with <p> and <s> coordinates...`,
@@ -144,11 +144,7 @@ export async function runEditorialAnalysisPhases({
         );
 
         // Phase 2A & 2B: Layer 0 Blind Reader Simulation
-        ctx.setEditorialHarnessPhase?.(
-            'Phase 2A–2B: Running Deterministic NLP Telemetry & Layer 0 Blind Reader Simulation...'
-        );
         ctx.setLoadingStep('Reading it as a first-time reader');
-        ctx.setEditorialHarnessProgress?.(35);
 
         const targetScenes =
             scopeSceneId && scopeSceneId !== 'ALL'
@@ -167,6 +163,7 @@ export async function runEditorialAnalysisPhases({
                 mode: 'novel',
                 phase: 5,
                 elementType: 'editorial',
+                isReview: mode === 'review_only',
                 startedAt: Date.now(),
                 title: sc.title || sc.displayCoord || 'Editorial Review',
                 sceneLabel: sc.displayCoord,
@@ -231,28 +228,24 @@ export async function runEditorialAnalysisPhases({
         );
 
         // Phase 2C: 11-Tool Autonomous Investigation
-        ctx.setEditorialHarnessPhase?.(
-            'Phase 2C: Running 11-Tool Autonomous Investigation...'
-        );
         ctx.setActivePipelineWork?.({
             mode: 'novel',
             phase: 5,
             elementType: 'editorial',
-            title: 'Autonomous Editorial Harness',
+            isReview: mode === 'review_only',
+            title: VIEW_LABELS.editorial,
             itemIndex: 3,
             itemTotal: 5,
             startedAt: Date.now()
         });
         ctx.setLoadingStep('Looking into the weak spots');
-        ctx.setEditorialHarnessProgress?.(50);
 
         const invRes = await runAutonomousInvestigationStage(
             workingStory as unknown as EditorialStoryInput,
             nsg,
             fullTelemetry,
             layer0Map,
-            callAIIfEnabled,
-            useLLM
+            customOverrides
         );
         const allDossiers = invRes?.dossiers || [];
         dossiers =
@@ -269,20 +262,17 @@ export async function runEditorialAnalysisPhases({
         );
 
         // Phase 2D: Adversarial Editorial Tribunal
-        ctx.setEditorialHarnessPhase?.(
-            'Phase 2D: Convening Adversarial Editorial Tribunal (Prosecutor vs. Defense -> Judge)...'
-        );
         ctx.setActivePipelineWork?.({
             mode: 'novel',
             phase: 5,
             elementType: 'editorial',
-            title: 'Autonomous Editorial Harness',
+            isReview: mode === 'review_only',
+            title: VIEW_LABELS.editorial,
             itemIndex: 4,
             itemTotal: 5,
             startedAt: Date.now()
         });
         ctx.setLoadingStep('Weighing the criticism');
-        ctx.setEditorialHarnessProgress?.(65);
 
         const convened = await conveneAdversarialTribunal(
             dossiers,
@@ -296,10 +286,6 @@ export async function runEditorialAnalysisPhases({
             0,
             (convened.tribunalCases?.length || 0) - (convened.verifiedTickets?.length || 0)
         );
-        tribunalResult = {
-            ...convened,
-            dismissedCount
-        };
         appendHarnessLog(
             'Phase 2D',
             `Tribunal adjudicated ${convened.tribunalCases?.length || 0} dossier(s): ${convened.verifiedTickets?.length || 0} verified ticket(s) queued (Priority >= 35), ${dismissedCount} dismissed/vetoed.`,
@@ -307,27 +293,33 @@ export async function runEditorialAnalysisPhases({
         );
 
         // Phase 3: 3-Wave Edit Plan Compiler
-        ctx.setEditorialHarnessPhase?.(
-            'Phase 3: Compiling Dependency-Ordered 3-Wave Edit Plan...'
-        );
         ctx.setActivePipelineWork?.({
             mode: 'novel',
             phase: 5,
             elementType: 'editorial',
-            title: 'Autonomous Editorial Harness',
+            isReview: mode === 'review_only',
+            title: VIEW_LABELS.editorial,
             itemIndex: 5,
             itemTotal: 5,
             startedAt: Date.now()
         });
         ctx.setLoadingStep('Listing the edits');
-        ctx.setEditorialHarnessProgress?.(75);
 
-        editPlan = compileThreeWaveEditPlan(convened.verifiedTickets || [], nsg, fullTelemetry);
+        const newPlan = compileThreeWaveEditPlan(convened.verifiedTickets || [], nsg, fullTelemetry);
         appendHarnessLog(
             'Phase 3',
-            `Compiled <CompiledEditPlan> (${editPlan.allTransactions?.length || 0} atomic transaction(s): Wave 1 Macro=${editPlan.waves[0]?.transactions?.length || 0}, Wave 2 Meso=${editPlan.waves[1]?.transactions?.length || 0}, Wave 3 Micro=${editPlan.waves[2]?.transactions?.length || 0}).`,
+            `Compiled <CompiledEditPlan> (${newPlan.allTransactions?.length || 0} atomic transaction(s): Wave 1 Macro=${newPlan.waves[0]?.transactions?.length || 0}, Wave 2 Meso=${newPlan.waves[1]?.transactions?.length || 0}, Wave 3 Micro=${newPlan.waves[2]?.transactions?.length || 0}).`,
             'success'
         );
+        const kept = keepEarlierEdits(
+            newPlan,
+            convened.tribunalCases || [],
+            workingHarness as EarlierPass,
+            new Set(targetScenes.map((scene) => scene.sceneId)),
+            (sceneId) => allDrafted.find((scene) => scene.sceneId === sceneId)?.proseText ?? null
+        );
+        editPlan = kept.plan;
+        tribunalResult = { ...convened, dismissedCount, tribunalCases: kept.cases };
     }
 
     return { constitution, fullTelemetry, voiceDna, nsg, layer0Map, dossiers, tribunalResult, editPlan };

@@ -15,7 +15,6 @@ import {
     Image,
     Loader2,
     RefreshCw,
-    Scale,
     StoryResetDropdown,
     StylizedBlankCover,
     Trash2,
@@ -29,6 +28,7 @@ import {
     getCoverStyleIndex,
     type NovelProgressEstimate
 } from '@/domain/story';
+import { VIEW_LABELS } from '@/config';
 import { useUiStore } from '@/stores';
 import { storyStore } from '@/services/storage';
 import { ExportMenu } from './ExportMenu';
@@ -40,7 +40,6 @@ export interface DashboardFolioSidebarProps {
     story: DashboardStory;
     setStory: (updaterOrValue: DashboardStory | ((prev: DashboardStory) => DashboardStory)) => void;
     theme: string;
-    isInspectorMode: boolean;
     loadedImages: {
         cover?: string | null;
         [key: string]: unknown;
@@ -58,14 +57,8 @@ export interface DashboardFolioSidebarProps {
     };
     enterReaderMode: () => void;
     loading: boolean;
-    isRunningEditorialHarness: boolean;
     setView: (viewId: string) => void;
     setEditorialScopeSceneId: (sceneId: string) => void;
-    runAutonomousEditorialHarness: (opts: {
-        mode: string;
-        scopeSceneId: string;
-        useLLM?: boolean;
-    }) => void | Promise<void>;
     handleExportEpub: (appendix?: boolean) => void | Promise<void>;
     handleDownloadStoryAudio: () => void | Promise<void>;
     handleExportAudioDramaTxt: () => void | Promise<void>;
@@ -89,7 +82,6 @@ export function DashboardFolioSidebar({
     story,
     setStory,
     theme,
-    isInspectorMode,
     loadedImages,
     loadingCover,
     coverUploadInputRef,
@@ -101,10 +93,8 @@ export function DashboardFolioSidebar({
     readingProgress,
     enterReaderMode,
     loading,
-    isRunningEditorialHarness,
     setView,
     setEditorialScopeSceneId,
-    runAutonomousEditorialHarness,
     handleExportEpub,
     handleDownloadStoryAudio,
     handleExportAudioDramaTxt,
@@ -333,63 +323,17 @@ export function DashboardFolioSidebar({
                     </div>
                 )}
 
-                {progress.writtenScenes > 0 && (
-                    <div className="pt-2 border-t border-edge-soft space-y-2">
-                        <button
-                            onClick={() => {
-                                setEditorialScopeSceneId('ALL');
-                                setView('editorial');
-                                runAutonomousEditorialHarness({
-                                    mode: 'full_pipeline',
-                                    scopeSceneId: 'ALL'
-                                });
-                            }}
-                            disabled={isRunningEditorialHarness || loading}
-                            className="w-full py-2.5 px-3 rounded-xl bg-gold-tint hover:bg-gold/20 border border-gold-edge text-gold-ink font-bold text-xs shadow-2xs flex items-center justify-center gap-2 transition-all active:scale-95 cursor-pointer disabled:opacity-50"
-                            title="Run Developmental Novel Review & Automated Manuscript Polish"
-                        >
-                            {isRunningEditorialHarness ? (
-                                <>
-                                    <Loader2 size={14} className="animate-spin text-gold-ink" />
-                                    <span>Running Novel Review…</span>
-                                </>
-                            ) : (
-                                <>
-                                    <Scale size={14} className="text-gold-ink" />
-                                    <span>
-                                        {isInspectorMode
-                                            ? 'Review & Revise Novel (CI/CD)'
-                                            : 'Review & Polish Manuscript'}
-                                    </span>
-                                </>
-                            )}
-                        </button>
-                        {story.editorial_harness?.summary && (
-                            <div
-                                onClick={() => setView('editorial')}
-                                className="p-2.5 rounded-xl bg-inset border border-edge-soft flex items-center justify-between text-xs tabular-nums text-ink-600 cursor-pointer hover:border-gold transition-colors"
-                            >
-                                <span>
-                                    {isInspectorMode ? 'D_total:' : 'Divergence:'}{' '}
-                                    <strong className="text-ink-900">
-                                        {story.editorial_harness.summary.meanDivergence}
-                                    </strong>
-                                </span>
-                                <span>
-                                    {isInspectorMode ? 'Tickets:' : 'Notes:'}{' '}
-                                    <strong className="text-gold-ink">
-                                        {story.editorial_harness.summary.verifiedTicketsCount}
-                                    </strong>
-                                </span>
-                                <span>
-                                    {isInspectorMode ? 'Patched:' : 'Refined:'}{' '}
-                                    <strong className="text-sage-800">
-                                        {story.editorial_harness.summary.committedTransactions}
-                                    </strong>
-                                </span>
-                            </div>
-                        )}
-                    </div>
+                {progress.writtenPct === 100 && (
+                    <button
+                        type="button"
+                        onClick={() => {
+                            setEditorialScopeSceneId('ALL');
+                            setView('editorial');
+                        }}
+                        className="w-full min-h-[2.75rem] py-2.5 px-4 rounded-xl bg-surface hover:bg-lift border border-edge-strong text-ink-800 font-bold text-xs shadow-2xs flex items-center justify-center transition-all active:scale-95 cursor-pointer"
+                    >
+                        {VIEW_LABELS.editorial}
+                    </button>
                 )}
 
                 {/* Manuscript & Audio Export Actions */}

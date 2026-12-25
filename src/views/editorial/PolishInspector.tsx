@@ -1,13 +1,14 @@
 /**
- * @module views/editorial/EditorialTabTools
- * Phase 5 tab: the 11-tool read-only XML manuscript inspector with structured telemetry output.
+ * @module views/editorial/PolishInspector
+ * Inspector mode only: the log of the last pass, and the read-only tools the investigator uses,
+ * run by hand with their raw output.
  */
 
-import { Microscope } from '@/components';
-import type { EditorialSceneEntry, EditorialViewProps } from './editorialTypes';
+import { FoldedSection } from '@/components';
+import type { EditorialHarnessLogEntry, EditorialViewProps, PolishScene } from './editorialTypes';
 import { TOOL_METADATA_LIST } from './EditorialToolCatalog';
 
-type EditorialTabToolsProps = Pick<
+export type PolishInspectorProps = Pick<
     EditorialViewProps,
     | 'editorialToolName'
     | 'setEditorialToolName'
@@ -16,35 +17,35 @@ type EditorialTabToolsProps = Pick<
     | 'editorialToolOutput'
     | 'handleRunHarnessInspectorTool'
 > & {
-    draftedList: EditorialSceneEntry[];
+    scenes: PolishScene[];
+    logs: EditorialHarnessLogEntry[];
 };
 
-export function EditorialTabTools({
+export function PolishInspector({
     editorialToolName,
     setEditorialToolName,
     editorialToolArgs,
     setEditorialToolArgs,
     editorialToolOutput,
     handleRunHarnessInspectorTool,
-    draftedList,
-}: EditorialTabToolsProps) {
+    scenes,
+    logs
+}: PolishInspectorProps) {
     return (
-                <div className="bg-surface p-6 rounded-2xl border border-edge shadow-sm space-y-4">
-                    <div className="border-b border-edge-soft pb-3">
-                        <h3 className="text-base font-bold font-serif text-ink-900 flex items-center gap-2">
-                            <Microscope size={18} className="text-gold-ink" /> 11-Tool Read-Only
-                            XML Manuscript Inspection Suite
-                        </h3>
-                        <p className="text-xs text-ink-500">
-                            Directly invoke any of the 11 deterministic manuscript inspection tools
-                            used by the Autonomous Editorial Investigator Agent.
-                        </p>
-                    </div>
-
+                <FoldedSection title="Inspector" summary={`${logs.length} log lines, ${TOOL_METADATA_LIST.length} tools`}>
+                    {logs.length > 0 && (
+                        <ol className="font-mono text-xs text-ink-800 bg-inset p-4 rounded-xl border border-edge-strong max-h-64 overflow-y-auto space-y-1.5 break-words">
+                            {logs.map((entry) => (
+                                <li key={entry.id}>
+                                    {entry.timestamp} [{entry.phase}] {entry.message}
+                                </li>
+                            ))}
+                        </ol>
+                    )}
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                         <div>
                             <label className="block text-xs font-bold text-ink-500 mb-1">
-                                Select Inspection Tool
+                                Tool
                             </label>
                             <select
                                 value={editorialToolName}
@@ -61,7 +62,7 @@ export function EditorialTabTools({
 
                         <div>
                             <label className="block text-xs font-bold text-ink-500 mb-1">
-                                Scene Coordinate (scene_id)
+                                Scene
                             </label>
                             <select
                                 value={editorialToolArgs.scene_id}
@@ -73,18 +74,18 @@ export function EditorialTabTools({
                                 }
                                 className="w-full bg-inset border border-edge-strong rounded-xl px-3 py-2 text-xs font-mono text-ink-900 outline-none focus:border-gold"
                             >
-                                {draftedList.map((sc) => (
+                                {scenes.map((sc) => (
                                     <option key={sc.sceneId} value={sc.sceneId}>
                                         {sc.sceneId} ({sc.title})
                                     </option>
                                 ))}
-                                {draftedList.length === 0 && <option value="sc_0_0">sc_0_0</option>}
+                                {scenes.length === 0 && <option value="sc_0_0">sc_0_0</option>}
                             </select>
                         </div>
 
                         <div>
                             <label className="block text-xs font-bold text-ink-500 mb-1">
-                                Query / Pattern / Character / Topic
+                                Query
                             </label>
                             <div className="flex gap-2">
                                 <input
@@ -103,14 +104,14 @@ export function EditorialTabTools({
                                             thread_id: val
                                         }));
                                     }}
-                                    placeholder="Optional search query, regex, or character..."
+                                    placeholder="Text, pattern, character or topic"
                                     className="flex-1 bg-inset border border-edge-strong rounded-xl px-3 py-2 text-xs font-mono text-ink-900 outline-none focus:border-gold"
                                 />
                                 <button
                                     onClick={handleRunHarnessInspectorTool}
                                     className="px-4 py-2 rounded-xl bg-btn hover:bg-btn-hover text-btn-ink font-bold text-xs cursor-pointer shrink-0"
                                 >
-                                    Run Tool
+                                    Run tool
                                 </button>
                             </div>
                         </div>
@@ -123,8 +124,8 @@ export function EditorialTabTools({
                     <div className="bg-inset p-4 rounded-xl border border-edge-strong font-mono text-xs text-ink-800 max-h-96 overflow-y-auto whitespace-pre-wrap">
                         {editorialToolOutput
                             ? JSON.stringify(editorialToolOutput, null, 2)
-                            : 'Click "Run Tool" to inspect structured XML manuscript telemetry, GESM epistemic state, or blast radius.'}
+                            : 'No output yet'}
                     </div>
-                </div>
+                </FoldedSection>
     );
 }

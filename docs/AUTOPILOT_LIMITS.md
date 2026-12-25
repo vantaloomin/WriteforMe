@@ -42,7 +42,7 @@ to 5 hours." It comes from one of two sources (`src/domain/autopilot/forecast.ts
 
 The low end is rounded down and the high end up. Models on this computer and calls paid by plan
 cost nothing here; the time is left out for a model on this computer until it has written two
-scenes. A last check that calls models was never measured, so the question only says that it
+scenes. Polishing that calls models was never measured, so the question only says that it
 comes on top.
 
 ## Balance readout

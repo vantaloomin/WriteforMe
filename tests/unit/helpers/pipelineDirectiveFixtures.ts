@@ -143,8 +143,6 @@ function makeDirectiveTestContext(
         getEditorialUseDeepLLM: () => false,
         getEnableEditorialHarnessAutopilot: () => options.editorialHarnessAutopilot ?? false,
         setIsRunningEditorialHarness: vi.fn(),
-        setEditorialHarnessPhase: vi.fn(),
-        setEditorialHarnessProgress: vi.fn(),
         getContinuousAutopilot: () => continuousAutopilot,
         setContinuousAutopilot: (r) => {
             continuousAutopilot = r;

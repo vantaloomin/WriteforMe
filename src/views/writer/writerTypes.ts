@@ -225,7 +225,6 @@ export interface WriterViewProps {
     isRegeneratingSceneAudio: boolean;
     isDirectingVoices: boolean;
     isAnyAudioPlaying: boolean;
-    isRunningEditorialHarness: boolean;
     isRunningManualSlopClean: boolean;
     writerSlopAudit: SlopAuditReport | null;
     slopAuditDrawerOpen: boolean;
@@ -265,11 +264,6 @@ export interface WriterViewProps {
         opts?: { autoplay?: boolean; follow?: boolean }
     ) => void | Promise<void>;
     stopAllAudioPlayback: () => void;
-    runAutonomousEditorialHarness: (opts: {
-        mode: string;
-        scopeSceneId: string;
-        useLLM?: boolean;
-    }) => void | Promise<void>;
     setEditorialScopeSceneId: (sceneId: string) => void;
     handleRunManualSlopClean: (seqIdx: number, sceneIdx: number, group?: SlopHitGroup) => void | Promise<void>;
     /** Rewrites only the selected passage of the editor's draft; absent where no model is wired. */

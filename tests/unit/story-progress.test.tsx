@@ -127,14 +127,14 @@ describe('what the story is made of', () => {
     const steps = (value: Story, options = { isChecked: false, wantsCheck: false }) =>
         describeStorySteps(value, computeNovelProgressEstimate(value), options);
 
-    it('says what is there and leaves the last check out when nobody asked for it', () => {
+    it('says what is there and leaves polishing out when nobody asked for it', () => {
         expect(steps(story()).map((step) => [step.label, step.state, step.detail])).toEqual([
             ['Cast and world', 'done', '1 character'],
             ['Story arc', 'done', ''],
             ['Outline', 'started', '1 of 8 sequences have scenes']
         ]);
         expect(steps(story(), { isChecked: false, wantsCheck: true }).at(-1)).toMatchObject({
-            label: 'Last check',
+            label: 'Polish',
             state: 'open'
         });
     });

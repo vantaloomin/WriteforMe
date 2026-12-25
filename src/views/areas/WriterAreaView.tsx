@@ -25,7 +25,7 @@ export function WriterAreaView(props: WriterAreaViewProps) {
         handleDismissStaleProse, handleRemoveStoryAllowlistItem, loadedImages, loadingImages, setStory,
         story, storyRef, updateCharacterStateForScene, updateSceneBlueprint
     } = props.storyDomain;
-    const { isRunningEditorialHarness, setEditorialScopeSceneId } = props.pipelineDomain;
+    const { setEditorialScopeSceneId } = props.pipelineDomain;
     const {
         activeSceneDropdown, blueprintActiveTab, openBeats, enableNarrativeLenses, expandedBeatAnalysis,
         isEditingSceneBlueprint, isInspectorMode,
@@ -44,7 +44,7 @@ export function WriterAreaView(props: WriterAreaViewProps) {
     } = props.audioDomain;
     const {
         handleAutoGenerateScene, handleCascadeSceneToProse, handleDirectSceneVoices, handleRearchiveSceneMemory, handleRewritePassage,
-        handleRunManualSlopClean, runAutonomousEditorialHarness
+        handleRunManualSlopClean
     } = props.orchestrationDomain;
     const { isDirectingVoices, loading } = props.generation;
 
@@ -86,7 +86,6 @@ export function WriterAreaView(props: WriterAreaViewProps) {
             isRegeneratingSceneAudio={isRegeneratingSceneAudio}
             isDirectingVoices={isDirectingVoices}
             isAnyAudioPlaying={isAnyAudioPlaying}
-            isRunningEditorialHarness={isRunningEditorialHarness}
             isRunningManualSlopClean={isRunningManualSlopClean}
             writerSlopAudit={writerSlopAudit}
             slopAuditDrawerOpen={slopAuditDrawerOpen}
@@ -112,7 +111,6 @@ export function WriterAreaView(props: WriterAreaViewProps) {
             enterReaderMode={enterReaderMode}
             playSceneAudio={playSceneAudio}
             stopAllAudioPlayback={stopAllAudioPlayback}
-            runAutonomousEditorialHarness={handOff(runAutonomousEditorialHarness)}
             setEditorialScopeSceneId={setEditorialScopeSceneId}
             handleRunManualSlopClean={handleRunManualSlopClean}
             handleRewritePassage={handleRewritePassage}

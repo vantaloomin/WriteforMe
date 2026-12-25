@@ -16,7 +16,7 @@ export interface AutopilotSpending {
     capCounts: 'all' | 'some' | 'none';
     /** A paid model whose price is not known, or ''. */
     unpricedModel: string;
-    /** True when the last check of the story calls models too; nothing says what that takes. */
+    /** True when polishing calls models too; nothing says what that takes. */
     hasPaidCheck: boolean;
 }
 
@@ -24,7 +24,7 @@ export interface AutopilotRunFacts {
     title: string;
     /** Whether anything of the story exists yet beyond its idea. */
     isStarted: boolean;
-    /** Scenes without text, planned or not. 0 means only the last check is left. */
+    /** Scenes without text, planned or not. 0 means only polishing is left. */
     scenesLeft: number;
     /** How many of those are in the outline already. */
     plannedScenesLeft: number;
@@ -69,8 +69,8 @@ function describeSpending(facts: AutopilotRunFacts): string {
     const expected = describeForecast(spending.forecast);
     const check = spending.hasPaidCheck
         ? expected
-            ? ', plus the last check'
-            : 'What the last check takes is not known in advance.'
+            ? ', plus polishing'
+            : 'What polishing takes is not known in advance.'
         : '';
     return [
         // A run that pauses on the way takes only a part of it.
