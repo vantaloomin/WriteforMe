@@ -4,16 +4,15 @@
  * text, one for what the story has made of them and one for their voice.
  */
 
-import React, { useEffect, useRef, useState } from 'react';
-import { CORNER_ROLE_OPTIONS, cornerRoleLabel } from '@/config';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { CHARACTER_LABELS } from '@/config/storyFieldLabels';
 import { castTextAsMarkdown } from '@/domain/cast/castText';
 import { parseMarkdown } from '@/utils';
 import { EditButton } from '../common/EditButton';
-import { InlineChoiceField } from '../common/InlineChoiceField';
 import { ReaderDialog } from '../common/ReaderDialog';
 import { ReaderTitleField } from '../common/ReaderTitleField';
 import type { CharacterCardCharacter } from './CharacterCard';
+import { CharacterFacts, type CharacterFactsProps } from './CharacterFacts';
 import { CharacterInStoryPanel, type CharacterInStoryPanelProps } from './CharacterInStoryPanel';
 import { PortraitActions, type PortraitActionsProps } from './CharacterPortraitActions';
 import { ReaderPortrait, ReaderPortraitZoom } from './CharacterReaderPortrait';
@@ -24,8 +23,12 @@ import {
     type ReaderPart,
     type ReaderSectionId
 } from './characterReaderSections';
+import { READER_HEADING, READER_PROSE } from './readerText';
 
-export interface CharacterReaderProps extends Pick<CharacterInStoryPanelProps, 'onNavigateView' | 'onMark'> {
+export interface CharacterReaderProps
+    extends
+        Pick<CharacterInStoryPanelProps, 'onNavigateView' | 'wantsNow'>,
+        Pick<CharacterFactsProps, 'onMark' | 'onEditInline'> {
     character: CharacterCardCharacter;
     /** Without it there is no tab on what the story has made of them. */
     story?: Record<string, unknown>;
@@ -43,12 +46,7 @@ export interface CharacterReaderProps extends Pick<CharacterInStoryPanelProps, '
     hasNext?: boolean;
     /** Opens the editor on a longer text. Without it the reader is read-only. */
     onEdit?: (fieldPath: string, label: string, currentValue: string) => void;
-    /** Saves a short field edited in place. */
-    onEditInline?: (fieldPath: string, value: string) => void;
 }
-
-/** A text of the character, at reading size. */
-const READER_TEXT = 'prose max-w-none font-serif break-words [&_p]:leading-[1.7] [&_li]:leading-[1.7]';
 
 const TABS: ReaderSectionId[] = ['profile', 'story', 'history', 'sheet', 'interview', 'voice'];
 
@@ -66,6 +64,8 @@ export function CharacterReader(props: CharacterReaderProps) {
     const parts = sections.find((one) => one.id === active)?.parts || [];
     const single = parts.length === 1 && active !== 'profile' ? parts[0] : null;
     const bodyRef = useRef<HTMLDivElement | null>(null);
+    const panelId = useId();
+    const tabId = (id: ReaderSectionId) => `${panelId}-${id}`;
     const [zoomed, setZoomed] = useState(false);
     const zoomOpener = useRef<HTMLElement | null>(null);
     const zoom = () => {
@@ -75,6 +75,17 @@ export function CharacterReader(props: CharacterReaderProps) {
     const pick = (id: ReaderSectionId) => {
         setAsked(id);
         onSectionChange?.(id);
+    };
+
+    /** The arrows go through the tabs from a tab, and through the cast from anywhere else. */
+    const onTabKey = (event: React.KeyboardEvent) => {
+        const at = active ? tabs.indexOf(active) : 0;
+        const to = { ArrowLeft: at - 1, ArrowRight: at + 1, Home: 0, End: tabs.length - 1 }[event.key];
+        if (to === undefined) return;
+        event.preventDefault();
+        const next = tabs[(to + tabs.length) % tabs.length];
+        pick(next);
+        document.getElementById(tabId(next))?.focus();
     };
 
     useEffect(() => {
@@ -106,13 +117,13 @@ export function CharacterReader(props: CharacterReaderProps) {
         <section key={part.field}>
             {!single && (
                 <div className="flex items-center justify-between gap-2 min-h-8 mb-1">
-                    <h3 className="text-sm font-semibold text-ink-500">{part.label}</h3>
+                    <h3 className={READER_HEADING}>{part.label}</h3>
                     {pencil(part, 'w-10 h-10 -mr-2 -my-1 shrink-0')}
                 </div>
             )}
             {part.text ? (
                 <div
-                    className={READER_TEXT}
+                    className={READER_PROSE}
                     dangerouslySetInnerHTML={{
                         __html: parseMarkdown(
                             active === 'history' ? castTextAsMarkdown(part.text) : part.text
@@ -145,7 +156,7 @@ export function CharacterReader(props: CharacterReaderProps) {
             }
             // In line with the name, which is a field and has room around it.
             subtitle={character.role && <span className={onEditInline ? 'pl-2' : ''}>{character.role}</span>}
-            // Beside the text on a wide screen; below that a thumbnail here, large on Profile.
+            // Beside the text on a wide screen; below that a thumbnail here. Both open the whole picture.
             lead={
                 portraitSrc && (
                     <ReaderPortrait
@@ -177,6 +188,8 @@ export function CharacterReader(props: CharacterReaderProps) {
                     <div className="flex items-center border-b border-edge shrink-0">
                         <div
                             role="tablist"
+                            aria-label={name}
+                            onKeyDown={onTabKey}
                             data-overflow-ok="the tabs scroll on a phone"
                             className="flex-1 min-w-0 flex gap-1 px-3 md:px-5 overflow-x-auto min-h-11"
                         >
@@ -185,7 +198,10 @@ export function CharacterReader(props: CharacterReaderProps) {
                                     key={id}
                                     type="button"
                                     role="tab"
+                                    id={tabId(id)}
                                     aria-selected={id === active}
+                                    aria-controls={panelId}
+                                    tabIndex={id === active ? 0 : -1}
                                     onClick={() => pick(id)}
                                     className={`px-3 py-3 text-sm font-semibold whitespace-nowrap border-b-2 transition-colors ${
                                         id === active
@@ -215,27 +231,27 @@ export function CharacterReader(props: CharacterReaderProps) {
             )}
             <div
                 ref={bodyRef}
+                id={panelId}
                 role="tabpanel"
                 aria-label={active && READER_SECTION_TITLES[active]}
-                className="flex-1 min-w-0 overflow-y-auto custom-scrollbar"
+                // In reach of the keyboard, which scrolls it.
+                tabIndex={0}
+                className="flex-1 min-w-0 overflow-y-auto custom-scrollbar outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-gold"
             >
                 <div className="max-w-[40rem] mx-auto px-5 md:px-8 py-6 md:py-8 space-y-6">
-                    {active === 'profile' && portraitSrc && (
-                        <ReaderPortrait
-                            src={portraitSrc}
-                            name={name}
-                            className="lg:hidden w-56 mx-auto aspect-[3/4] rounded-2xl shadow-sm"
-                            onZoom={zoom}
-                        />
-                    )}
                     {parts.filter(isWhoTheyAre).map(textOf)}
                     {active === 'profile' && (
-                        <ProfileFacts character={character} onEditInline={onEditInline} />
+                        <CharacterFacts
+                            character={character}
+                            story={props.story}
+                            onEditInline={onEditInline}
+                            onMark={props.onMark}
+                        />
                     )}
                     {parts.filter((part) => !isWhoTheyAre(part)).map(textOf)}
                     {active === 'profile' && actions && (
                         <section className={portraitSrc ? 'lg:hidden' : ''}>
-                            <h3 className="text-sm font-semibold text-ink-500 mb-2">Portrait</h3>
+                            <h3 className={`${READER_HEADING} mb-2`}>Portrait</h3>
                             {actions}
                         </section>
                     )}
@@ -245,52 +261,12 @@ export function CharacterReader(props: CharacterReaderProps) {
                             story={props.story}
                             onEdit={onEdit}
                             onNavigateView={props.onNavigateView}
-                            onMark={props.onMark}
+                            wantsNow={props.wantsNow}
                         />
                     )}
                     {active === 'voice' && props.voice}
                 </div>
             </div>
         </ReaderDialog>
-    );
-}
-
-/** The short facts, each edited where it is read. */
-function ProfileFacts({ character, onEditInline }: Pick<CharacterReaderProps, 'character' | 'onEditInline'>) {
-    const aliases = (character.aliases || []).join(', ');
-    const facts = [
-        {
-            field: 'corner_role',
-            value: character.corner_role || '',
-            shown: cornerRoleLabel(character.corner_role),
-            options: CORNER_ROLE_OPTIONS
-        },
-        { field: 'aliases', value: aliases, shown: aliases, options: undefined }
-    ] as const;
-    const shown = facts.filter((fact) => fact.shown || onEditInline);
-    if (shown.length === 0) return null;
-    return (
-        <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 items-center text-sm">
-            {shown.map(({ field, value, shown: text, options }) => (
-                <div key={field} className="contents">
-                    <dt className="font-semibold text-ink-500">{CHARACTER_LABELS[field]}</dt>
-                    <dd className="min-w-0 flex items-center min-h-11 lg:min-h-8 text-ink-900">
-                        {onEditInline ? (
-                            <InlineChoiceField
-                                label={CHARACTER_LABELS[field]}
-                                value={value}
-                                placeholder={field === 'aliases' ? 'No one else' : 'None'}
-                                options={options}
-                                allowCustom={!options}
-                                allowEmpty
-                                onCommit={(next) => onEditInline(field, next)}
-                            />
-                        ) : (
-                            text
-                        )}
-                    </dd>
-                </div>
-            ))}
-        </dl>
     );
 }

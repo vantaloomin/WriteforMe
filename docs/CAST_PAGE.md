@@ -10,17 +10,23 @@ stores stand-ins such as "Unspecified flaw", and `knownCastFact` (`src/domain/ca
 reads those as nothing. Someone the story holds dead is marked **Dead**
 (`docs/DEAD_CHARACTER_CHECK.md`).
 
-Do not add to the card. A new fact about a character goes on a tab of the reader.
+The whole card opens the reader. Nothing is edited on it, and nothing should be added to it: a new
+fact about a character goes on a tab of the reader.
+
+**Wants** is what they came into the story with (`desiresOf`, `src/domain/cast/desires.ts`), or what
+the author wrote. Each scene stores what they are after by its end in the same field; that is on In
+the story, as "What they want now".
 
 ## The reader
 
 **Open** shows `CharacterReader`, a large dialog that is full screen on a phone. It opens on Profile.
-The arrows, or the left and right keys, move to the next character and keep the tab.
+The arrows, or the left and right keys, move to the next character and keep the tab. On a tab the
+keys go through the tabs.
 
 | Tab | Holds |
 | --- | --- |
-| Profile | Who they are, what they want, their flaw, their part in the dilemma with what that part asks for, other names, appearance, portrait |
-| In the story | What happened to them, how they are after their last scene, their arc, how they see the others, alive or dead |
+| Profile | Who they are, what they want, their flaw, role, part in the dilemma with what that part asks for, other names, alive or dead, appearance, portrait |
+| In the story | What happened to them, how they are and what they want after their last scene, their arc, how they see the others |
 | Backstory | Their life before the story |
 | Character sheet, Interview | Only for a character who has one |
 | Voice | Hear them, and change how they sound. Not there when the voice of the device reads everyone |
@@ -30,9 +36,9 @@ it is asked of everyone, or of that part in the dilemma (`CORNER_ROLE_FIELDS` in
 `src/config/castPresets.ts`), so it can be filled in. The names of all fields are in
 `CHARACTER_LABELS` (`src/config/storyFieldLabels.ts`).
 
-A portrait sits in a column beside the text on a wide screen. On a narrower one it is a thumbnail in
-the header and large at the top of Profile. A press on any of them shows the whole picture; Escape
-closes that before it closes the reader.
+A portrait sits in a column beside the text on a wide screen, and is a thumbnail in the header on a
+narrower one. A press on either shows the whole picture; Escape closes that before it closes the
+reader.
 
 What another page edits is only shown here, with a link to that page: the arc (Overview) and how
 they see the others (Dynamics).

@@ -56,21 +56,6 @@ const CORNERS: ReadonlyArray<{ role: string; name: string; fields: ReadonlyArray
     { role: 'THE_WARNING', name: 'the warning', fields: ['how_they_ended_up', 'the_wake_up_call'] }
 ];
 
-const REMINDERS: Record<string, [string, string]> = {
-    THE_CHALLENGER: [
-        '{} should be tempting, and still have a real flaw.',
-        'Make sure their way of living costs them something too.'
-    ],
-    THE_COMFORTER: [
-        '{} agrees with the main character; that should feel safe, not sinister.',
-        'Keep the trap in what they share, not in a hidden bad intent.'
-    ],
-    THE_WARNING: [
-        '{} should be someone the reader feels for, not a cautionary cartoon.',
-        'Show how they got there one reasonable step at a time.'
-    ]
-};
-
 const text = (value: unknown): string => (typeof value === 'string' ? value.trim() : '');
 const nameOf = (member: CheckedCastMember, index: number): string => text(member.name) || `Character ${index + 1}`;
 
@@ -130,16 +115,6 @@ function webChecks(cast: CheckedCastMember[]): CastCheck[] {
                     fix: 'Open their card and fill it in.'
                 });
             }
-        }
-        const reminder = REMINDERS[corner.role];
-        if (reminder) {
-            found.push({
-                code: 'corner-reminder',
-                severity: 'info',
-                about: holders.map((h) => h.name),
-                message: reminder[0].replace('{}', namesOf(holders.map((h) => h.name))),
-                fix: reminder[1]
-            });
         }
     }
 

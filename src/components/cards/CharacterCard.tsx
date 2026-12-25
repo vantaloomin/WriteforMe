@@ -4,11 +4,9 @@
  * and their flaw. Everything else about them is in the reader, which the card opens.
  */
 
-import { STORY_ROLE_PRESETS } from '@/config';
 import { CHARACTER_LABELS } from '@/config/storyFieldLabels';
 import type { VoiceCastMember } from '@/domain/audio';
 import { knownCastFact } from '@/domain/cast/castText';
-import { InlineChoiceField } from '../common/InlineChoiceField';
 
 export interface CharacterCardCharacter extends VoiceCastMember {
     role?: string;
@@ -42,43 +40,34 @@ export interface CharacterCardProps {
     portraitSrc?: string | null;
     isDead?: boolean;
     onOpen: () => void;
-    onEditRole: (role: string) => void;
 }
 
-export function CharacterCard({ character, portraitSrc, isDead, onOpen, onEditRole }: CharacterCardProps) {
+export function CharacterCard({ character, portraitSrc, isDead, onOpen }: CharacterCardProps) {
     const name = character.name || 'Unnamed';
     const facts = (['core_desire', 'core_flaw'] as const)
         .map((field) => ({ label: CHARACTER_LABELS[field], text: knownCastFact(character[field]) }))
         .filter((fact) => fact.text);
     return (
-        <article className="character-card h-full bg-surface rounded-2xl border border-edge shadow-sm p-5 space-y-4">
+        <article className="character-card relative h-full bg-surface hover:border-edge-strong rounded-2xl border border-edge shadow-sm p-5 space-y-4 transition-colors">
             <div className="flex items-start gap-4">
-                <button
-                    type="button"
-                    tabIndex={-1}
+                <div
                     aria-hidden="true"
-                    onClick={onOpen}
-                    className="shrink-0 w-16 h-20 rounded-xl overflow-hidden bg-gold-tint border border-gold-edge flex items-center justify-center text-gold-ink font-bold font-serif text-2xl cursor-pointer"
+                    className="shrink-0 w-16 h-20 rounded-xl overflow-hidden bg-gold-tint border border-gold-edge flex items-center justify-center text-gold-ink font-bold font-serif text-2xl"
                 >
                     {portraitSrc ? (
                         <img src={portraitSrc} alt="" className="w-full h-full object-cover object-top" />
                     ) : (
                         name.charAt(0).toUpperCase()
                     )}
-                </button>
+                </div>
                 <div className="flex-1 min-w-0">
                     <h3 className="text-lg font-bold font-serif text-ink-900 leading-snug break-words">
                         {name}
                     </h3>
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                        <InlineChoiceField
-                            label={CHARACTER_LABELS.role}
-                            value={character.role || ''}
-                            placeholder={CHARACTER_LABELS.role}
-                            options={STORY_ROLE_PRESETS}
-                            onCommit={onEditRole}
-                            className="text-sm text-ink-600 max-md:min-h-11 md:py-0.5"
-                        />
+                        {character.role && (
+                            <span className="text-sm text-ink-600 min-w-0 break-words">{character.role}</span>
+                        )}
                         {isDead && (
                             <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full border border-edge-strong text-ink-600">
                                 Dead
@@ -90,7 +79,8 @@ export function CharacterCard({ character, portraitSrc, isDead, onOpen, onEditRo
                     type="button"
                     onClick={onOpen}
                     aria-label={`Open ${name}`}
-                    className="shrink-0 min-h-11 md:min-h-[2.25rem] px-4 rounded-xl text-xs font-bold text-ink-800 bg-surface hover:bg-lift border border-edge-strong cursor-pointer transition-colors"
+                    // Covers the card, so a press anywhere on it opens them.
+                    className="after:absolute after:inset-0 after:rounded-2xl shrink-0 min-h-11 md:min-h-[2.25rem] px-4 rounded-xl text-xs font-bold text-ink-800 bg-surface hover:bg-lift border border-edge-strong cursor-pointer transition-colors"
                 >
                     Open
                 </button>

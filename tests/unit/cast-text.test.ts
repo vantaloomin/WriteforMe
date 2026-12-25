@@ -4,9 +4,11 @@ import {
     castTextToRead,
     castTextToStore,
     characterInStory,
+    desiresOf,
     editCastField,
     isCastFieldLocked,
     knownCastFact,
+    lockCastField,
     newCastMember
 } from '@/domain/cast';
 import type { CastMember, Story } from '@/types';
@@ -62,6 +64,28 @@ describe('a short fact', () => {
         for (const said of ['Unknown to himself, he wants to be caught.', 'None of them trusts her.']) {
             expect(knownCastFact(said)).toBe(said);
         }
+    });
+});
+
+describe('desiresOf', () => {
+    const ned = {
+        id: 'c1',
+        name: 'Ned',
+        core_desire: 'Hand over the notebook.',
+        initial_core_desire: 'To be left alone.'
+    };
+
+    it('keeps the wish they came with apart from what the scenes made of it', () => {
+        expect(desiresOf({}, ned)).toEqual({ lasting: 'To be left alone.', now: 'Hand over the notebook.' });
+        expect(desiresOf({}, { ...ned, core_desire: 'To be left alone.' }).now).toBe('');
+    });
+
+    it('goes by what the author wrote, and by the only one that is known', () => {
+        const wrote = { user_edited: lockCastField(undefined, ned, 'core_desire') };
+        expect(desiresOf(wrote, ned)).toEqual({ lasting: 'Hand over the notebook.', now: '' });
+        const spawned = { ...ned, initial_core_desire: 'Not revealed in this scene' };
+        expect(desiresOf({}, spawned)).toEqual({ lasting: 'Hand over the notebook.', now: '' });
+        expect(desiresOf({}, { name: 'Ada' })).toEqual({ lasting: '', now: '' });
     });
 });
 

@@ -6,6 +6,7 @@
 import { useState } from 'react';
 import { CharacterCard, CharacterReader, type ReaderSectionId } from '@/components';
 import { tierOf } from '@/config';
+import { desiresOf } from '@/domain/cast';
 import { deadCharacters, withDeadMark, type DeadMark } from '@/domain/continuity/deadCharacters';
 import type { CastCharacterRecord, CastViewProps } from './CastView';
 import { CharacterVoice } from './CharacterVoice';
@@ -33,9 +34,10 @@ export function CastCards(props: CastCardsProps) {
     // The next character opens on the tab last read, so going through the cast stays on, say, Interview.
     const [section, setSection] = useState<ReaderSectionId | undefined>();
     const cast = story.cast || [];
-    const dead = new Set(deadCharacters(story).map(({ name }) => name));
+    const dead = new Set(deadCharacters(story).map(({ name }) => name.toLowerCase()));
     const portraitOf = (member: CastCharacterRecord) => loadedImages.portraits?.[member.id || ''] ?? null;
     const open = reading === null ? null : cast[reading];
+    const wants = open && desiresOf(story, open, reading ?? undefined);
     const mark = (index: number, as: DeadMark) =>
         setStory((prev) => ({
             ...prev,
@@ -48,21 +50,25 @@ export function CastCards(props: CastCardsProps) {
                 {cast.map((member, index) => (
                     <li key={member.id || index} className="min-w-0">
                         <CharacterCard
-                            character={member}
+                            character={{ ...member, core_desire: desiresOf(story, member, index).lasting }}
                             portraitSrc={portraitOf(member)}
-                            isDead={dead.has(String(member.name || '').trim())}
+                            isDead={dead.has(
+                                String(member.name || '')
+                                    .trim()
+                                    .toLowerCase()
+                            )}
                             onOpen={() => {
                                 setSection(undefined);
                                 setReading(index);
                             }}
-                            onEditRole={(role) => saveField(member, index, 'role', role)}
                         />
                     </li>
                 ))}
             </ul>
-            {open && reading !== null && (
+            {open && wants && reading !== null && (
                 <CharacterReader
-                    character={open}
+                    character={{ ...open, core_desire: wants.lasting }}
+                    wantsNow={wants.now}
                     story={story}
                     section={section}
                     onSectionChange={setSection}

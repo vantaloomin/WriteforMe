@@ -7,6 +7,8 @@
 export interface ChoiceOption {
     value: string;
     label: string;
+    /** What picking it means, for a list whose words do not say enough on their own. */
+    hint?: string;
 }
 
 /** Suggested story roles. A role is free text: these keep a cast consistent, they do not limit it. */
@@ -25,21 +27,12 @@ export const STORY_ROLE_PRESETS: ChoiceOption[] = [
 
 /** The parts in the dilemma. The pipeline reads these exact values, so this list is closed. */
 export const CORNER_ROLE_OPTIONS: ChoiceOption[] = [
-    { value: 'MAIN_CHARACTER', label: 'Main character' },
-    { value: 'THE_CHALLENGER', label: 'The challenger' },
-    { value: 'THE_COMFORTER', label: 'The comforter' },
-    { value: 'THE_WARNING', label: 'The warning' },
-    { value: 'SUPPORTING', label: 'Supporting' }
+    { value: 'MAIN_CHARACTER', label: 'Main character', hint: 'the dilemma is theirs' },
+    { value: 'THE_CHALLENGER', label: 'The challenger', hint: 'lives another way, and it looks good' },
+    { value: 'THE_COMFORTER', label: 'The comforter', hint: 'says there is no need to change' },
+    { value: 'THE_WARNING', label: 'The warning', hint: 'what the main character could become' },
+    { value: 'SUPPORTING', label: 'Supporting', hint: 'takes no part in it' }
 ];
-
-/** What each part does to the main character, for picking one. */
-export const CORNER_ROLE_HINTS: Record<string, string> = {
-    MAIN_CHARACTER: 'the dilemma is theirs',
-    THE_CHALLENGER: 'lives another way, and it looks good',
-    THE_COMFORTER: 'says there is no need to change',
-    THE_WARNING: 'what the main character could become',
-    SUPPORTING: 'takes no part in it'
-};
 
 /** What there is to say about each part, in the order it is read. */
 export const CORNER_ROLE_FIELDS = {

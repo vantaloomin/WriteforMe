@@ -20,11 +20,8 @@ four are read in code, and anything that looks unfinished is listed with a reaso
 | Crowd | More than 12 characters |
 | Missing character | A relationship names someone who is not in the cast |
 
-Three notes always show when the part is filled, as reminders of what makes it work: the
-challenger should be tempting and still flawed, the comforter safe and not sinister, the warning
-someone the reader feels for.
-
-The count beside the title is the number of checks, not counting notes. Without any there is no count.
+The number of warnings stands beside the page's title. Pressing it opens the board and goes there.
+Without any there is no number.
 
 ## Cast board
 

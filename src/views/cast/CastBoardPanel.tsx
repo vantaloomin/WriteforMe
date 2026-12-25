@@ -32,13 +32,15 @@ export interface CastBoardStory {
 export interface CastBoardPanelProps<TStory extends CastBoardStory> {
     story: TStory;
     setStory: (updater: (prev: TStory) => TStory) => unknown;
+    /** The fold itself, for the page to open and scroll to. */
+    panelRef?: React.Ref<HTMLDetailsElement>;
 }
 
 const OWN_SIDES = 'own';
 const field =
     'w-full px-2.5 py-1.5 rounded-lg border border-edge-strong bg-surface text-xs text-ink-900 outline-none focus:ring-1 focus:ring-gold-edge';
 
-export function CastBoardPanel<TStory extends CastBoardStory>({ story, setStory }: CastBoardPanelProps<TStory>) {
+export function CastBoardPanel<TStory extends CastBoardStory>({ story, setStory, panelRef }: CastBoardPanelProps<TStory>) {
     const board = useMemo(() => normalizeCastBoard(story.cast_board), [story.cast_board]);
     const checks = useMemo(() => castChecks(story), [story]);
     const cast = (story.cast || []).filter(Boolean);
@@ -48,7 +50,6 @@ export function CastBoardPanel<TStory extends CastBoardStory>({ story, setStory 
     const [picked, setPicked] = useState<string | null>(null);
     const previewId = picked ?? guess?.id ?? CAST_GENRE_TEMPLATES[0].id;
     const preview = board ? null : castGenreTemplate(previewId);
-    const warnings = checks.filter((check) => check.severity === 'warn').length;
 
     const save = (next: CastBoard | null): void => {
         setStory((prev) => {
@@ -89,20 +90,13 @@ export function CastBoardPanel<TStory extends CastBoardStory>({ story, setStory 
 
     return (
         <details
-            className="group bg-surface rounded-2xl border border-edge shadow-sm"
+            ref={panelRef}
+            className="group scroll-mt-20 bg-surface rounded-2xl border border-edge shadow-sm"
             data-testid="cast-board"
             open={Boolean(board)}
         >
             <summary className="list-none [&::-webkit-details-marker]:hidden px-5 py-3 min-h-[4rem] cursor-pointer select-none flex items-center gap-3 rounded-2xl">
                 <span className="flex-1 min-w-0 text-[0.9375rem] font-semibold text-ink-900">Cast board</span>
-                {warnings > 0 && (
-                    <span
-                        className="shrink-0 whitespace-nowrap text-xs px-2.5 py-0.5 rounded-full border bg-gold-tint border-gold-edge text-gold-ink"
-                        data-testid="cast-check-count"
-                    >
-                        {warnings} {warnings === 1 ? 'warning' : 'warnings'}
-                    </span>
-                )}
                 <ChevronDown
                     size={16}
                     aria-hidden="true"

@@ -337,7 +337,6 @@ describe('components & hooks Phase 4A', () => {
                 <CharacterCard
                     character={{ id: 'c1', name: 'Mara', role: 'Protagonist', corner_role: 'MAIN_CHARACTER' }}
                     onOpen={() => {}}
-                    onEditRole={() => {}}
                 />
                 <LoreCard lore={{ topic: 'Breakwater', detail: 'An old seawall built from basalt blocks.' }} />
                 <LoreFileCard file={{ id: 'f1', name: 'notes.md', text: 'Harbor map notes' }} />

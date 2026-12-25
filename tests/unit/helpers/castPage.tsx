@@ -78,12 +78,17 @@ export function mountCastPage(initial: CastStory, props: Partial<CastViewProps> 
                 if (!button) throw new Error(`There is no button “${name}”`);
                 button.click();
             }),
-        pick: (name: string, value: string) =>
+        /** Picks from the list of a short field. */
+        choose: (field: string, label: string) => {
+            act(() => document.querySelector<HTMLElement>(`button[aria-label^="Edit ${field}:"]`)!.click());
+            const option = [...document.querySelectorAll(`[role="listbox"][aria-label="${field}"] li`)].find(
+                (one) => one.querySelector('span')?.firstChild?.textContent === label
+            );
+            if (!option) throw new Error(`“${field}” has no “${label}”`);
             act(() => {
-                const select = document.querySelector<HTMLSelectElement>(`select[aria-label="${name}"]`)!;
-                select.value = value;
-                select.dispatchEvent(new Event('change', { bubbles: true }));
-            }),
+                option.dispatchEvent(new Event('pointerdown', { bubbles: true, cancelable: true }));
+            });
+        },
         unmount: () => {
             act(() => root.unmount());
             host.remove();

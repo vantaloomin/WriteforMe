@@ -4,7 +4,7 @@
  * Under them the cast board, which checks that the cast covers the story.
  */
 
-import type React from 'react';
+import React, { useMemo, useRef } from 'react';
 import {
     EditorialSubNav,
     Plus,
@@ -14,10 +14,10 @@ import {
     type EditorialSubNavProps,
     type StudioFormField
 } from '@/components';
-import { CORNER_ROLE_HINTS, CORNER_ROLE_OPTIONS, VIEW_LABELS } from '@/config';
+import { CORNER_ROLE_OPTIONS, VIEW_LABELS } from '@/config';
 import { CHARACTER_LABELS } from '@/config/storyFieldLabels';
 import type { AudioStoryLike } from '@/domain/audio';
-import { newCastMember } from '@/domain/cast';
+import { castChecks, newCastMember } from '@/domain/cast';
 import { CAST_FILE_ACCEPT, useCastFieldEditor, useCastImport } from '@/hooks';
 import { CastBoardPanel } from './CastBoardPanel';
 import { CastCards } from './CastCards';
@@ -85,10 +85,7 @@ const NEW_CHARACTER_FIELDS: StudioFormField[] = [
         label: CHARACTER_LABELS.corner_role,
         type: 'select',
         defaultValue: 'SUPPORTING',
-        options: CORNER_ROLE_OPTIONS.map(({ value, label }) => ({
-            value,
-            label: `${label}: ${CORNER_ROLE_HINTS[value]}`
-        }))
+        options: CORNER_ROLE_OPTIONS.map(({ value, label, hint }) => ({ value, label: `${label}: ${hint}` }))
     }
 ];
 
@@ -106,6 +103,17 @@ export function CastView(props: CastViewProps) {
         showToast,
         uploadCharacterPortrait: props.uploadCharacterPortrait
     });
+    const warnings = useMemo(
+        () => castChecks(story).filter((check) => check.severity === 'warn').length,
+        [story]
+    );
+    const board = useRef<HTMLDetailsElement | null>(null);
+    const showChecks = () => {
+        if (!board.current) return;
+        board.current.open = true;
+        board.current.scrollIntoView({ block: 'start' });
+        board.current.querySelector('summary')?.focus({ preventScroll: true });
+    };
     const addCharacter = () =>
         openFormModal({
             title: 'New character',
@@ -130,9 +138,21 @@ export function CastView(props: CastViewProps) {
                 selectedScene={props.selectedScene}
             />
             <div className="bg-surface p-6 sm:p-7 rounded-2xl border border-edge shadow-sm flex flex-col sm:flex-row sm:flex-wrap justify-between items-start sm:items-center gap-4">
-                <h2 className="text-2xl font-bold font-serif text-ink-900 flex items-center gap-2.5 tracking-tight">
-                    <Users className="text-gold-ink" size={22} /> {VIEW_LABELS.cast}
-                </h2>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                    <h2 className="text-2xl font-bold font-serif text-ink-900 flex items-center gap-2.5 tracking-tight">
+                        <Users className="text-gold-ink" size={22} /> {VIEW_LABELS.cast}
+                    </h2>
+                    {warnings > 0 && (
+                        <button
+                            type="button"
+                            data-testid="cast-check-count"
+                            onClick={showChecks}
+                            className="min-h-11 md:min-h-0 text-sm font-semibold text-gold-ink hover:underline cursor-pointer"
+                        >
+                            {warnings} {warnings === 1 ? 'warning' : 'warnings'}
+                        </button>
+                    )}
+                </div>
                 <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
                     <input
                         type="file"
@@ -177,7 +197,7 @@ export function CastView(props: CastViewProps) {
                 uploadCharacterPortrait={props.uploadCharacterPortrait}
                 removeCharacterPortrait={props.removeCharacterPortrait}
             />
-            <CastBoardPanel story={story} setStory={(updater) => setStory(updater)} />
+            <CastBoardPanel panelRef={board} story={story} setStory={(updater) => setStory(updater)} />
         </div>
     );
 }

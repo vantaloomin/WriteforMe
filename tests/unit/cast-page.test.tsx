@@ -11,7 +11,8 @@ const NED = {
     corner_role: 'MAIN_CHARACTER',
     aliases: ['Garrity'],
     summary: 'A lamplighter of thirty-four.',
-    core_desire: 'Keep Frank out of trouble.',
+    core_desire: 'Get the notebook to the chairman.',
+    initial_core_desire: 'Keep Frank out of trouble.',
     core_flaw: 'Hides everything.',
     vocal_cadence: 'A male voice, 34, low and spare.',
     details: {
@@ -44,6 +45,8 @@ describe('the Cast page', () => {
         expect(ned).toContain('A lamplighter of thirty-four.');
         expect(ned).toContain('Keep Frank out of trouble.');
         expect(ned).toContain('Hides everything.');
+        // What the last scene made of the wish is not who they are.
+        expect(ned).not.toContain('Get the notebook');
         // The voice, the backstory and the interview wait in the reader.
         expect(ned).not.toMatch(/voice|Raised his brother|ladder/);
         expect(violet).not.toContain('Flaw');
@@ -72,6 +75,7 @@ describe('the Cast page', () => {
         expect(panel()).not.toContain('Identified in');
         expect(panel()).toContain('After scene 1.2');
         expect(panel()).toContain('The quay');
+        expect(panel()).toContain('What they want nowGet the notebook to the chairman.');
         expect(panel()).toContain('Learns to be seen.');
         expect(panel()).toContain('Violet Morgan · trust 5 of 10');
         page.click('Overview', page.reader()!);
@@ -133,6 +137,49 @@ describe('the Cast page', () => {
         open({ audio: castAudio({ backend: 'system' }) });
         page.click('Open Ned Garrity');
         expect(tabs()).not.toContain('Voice');
+    });
+
+    it('changes the short facts where they are read', () => {
+        open();
+        page.click('Open Ned Garrity');
+        page.choose('Role', 'Antagonist');
+        page.choose('Part in the dilemma', 'The warning');
+        expect(page.story().cast![0]).toMatchObject({ role: 'Antagonist', corner_role: 'THE_WARNING' });
+        // What this part asks for can be filled in now.
+        expect(panel()).toContain('What they show the main character');
+    });
+
+    it('goes through the tabs with the arrow keys, and through the cast from outside them', () => {
+        open();
+        page.click('Open Ned Garrity');
+        const press = (key: string) =>
+            page.act(() =>
+                document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
+            );
+        const selected = () =>
+            page.reader()!.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')!;
+        page.act(() => selected().focus());
+        press('ArrowRight');
+        expect(selected().textContent).toBe('In the story');
+        expect(document.activeElement).toBe(selected());
+        press('End');
+        press('ArrowRight');
+        expect(selected().textContent).toBe('Profile');
+        // One stop for the tabs, one for the text, which the keyboard scrolls.
+        expect(page.reader()!.querySelectorAll('[role="tab"][tabindex="0"]')).toHaveLength(1);
+        page.act(() => page.reader()!.querySelector<HTMLElement>('[role="tabpanel"]')!.focus());
+        press('ArrowRight');
+        expect(page.reader()!.getAttribute('aria-label')).toBe('Violet Morgan');
+    });
+
+    it('counts the warnings beside the title, and leads to them', () => {
+        open();
+        const board = page.host.querySelector<HTMLDetailsElement>('[data-testid="cast-board"]')!;
+        board.scrollIntoView = vi.fn();
+        expect(board.open).toBe(false);
+        page.click(page.host.querySelector('[data-testid="cast-check-count"]')!.textContent!);
+        expect(board.open).toBe(true);
+        expect(document.activeElement).toBe(board.querySelector('summary'));
     });
 
     it('adds a character from a name alone', () => {

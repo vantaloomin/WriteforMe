@@ -193,34 +193,35 @@ describe('the record on the Cast page', () => {
         [...page.host.querySelectorAll('.character-card')]
             .filter((card) => [...card.querySelectorAll('span')].some((tag) => tag.textContent === 'Dead'))
             .map((card) => card.querySelector('h3')?.textContent);
-    const openStory = (name: string) => {
-        page.click(`Open ${name}`);
-        page.click('In the story', page.reader()!);
-    };
-    const mark = () => document.querySelector<HTMLSelectElement>('select[aria-label="Alive or dead"]')!;
+    /** The fact as it reads in the open reader, e.g. "Alive". */
+    const fact = () =>
+        page
+            .reader()!
+            .querySelector('button[aria-label^="Edit Alive or dead"]')!
+            .getAttribute('aria-label')!
+            .replace('Edit Alive or dead: ', '');
+    const markAs = (label: string) => page.choose('Alive or dead', label);
 
     it('marks the dead on their card, and lets the author overrule it in the reader', () => {
         expect(markedDead()).toEqual(['Dov Hale', 'Pell', 'Dov Marsh']);
 
-        openStory('Dov Hale');
-        expect(mark().value).toBe('story');
-        expect(mark().selectedOptions[0].textContent).toBe('As the story tells it: dead');
-        page.pick('Alive or dead', 'alive');
+        page.click('Open Dov Hale');
+        expect(fact()).toBe('Dead in the story');
+        markAs('Alive');
         expect(page.story().cast![1]).toMatchObject({ deceased: false });
         expect(markedDead()).toEqual(['Pell', 'Dov Marsh']);
-        // What the story itself says stays there to go back to.
-        expect(mark().options[0].textContent).toBe('As the story tells it: dead');
+        expect(fact()).toBe('Alive');
         page.click('Close', page.reader()!);
 
-        openStory('Pell');
-        expect(mark().value).toBe('dead');
-        page.pick('Alive or dead', 'story');
+        page.click('Open Pell');
+        expect(fact()).toBe('Dead');
+        markAs('Alive in the story');
         expect(page.story().cast![2]).not.toHaveProperty('deceased');
         expect(markedDead()).toEqual(['Dov Marsh']);
         page.click('Close', page.reader()!);
 
-        openStory('Mara Vance');
-        page.pick('Alive or dead', 'dead');
+        page.click('Open Mara Vance');
+        markAs('Dead');
         expect(deadCharacters(page.story()).map((d) => d.name)).toContain('Mara Vance');
     });
 });

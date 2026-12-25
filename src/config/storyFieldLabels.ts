@@ -59,7 +59,7 @@ export const CHARACTER_LABELS = {
     core_desire: 'Wants',
     core_flaw: 'Flaw',
     why_it_makes_sense: 'Why the flaw makes sense',
-    what_it_costs_them: 'What it costs them',
+    what_it_costs_them: 'What the flaw costs them',
     way_of_living: 'How they live',
     why_it_is_appealing: 'Why it appeals to the main character',
     shared_outlook: 'What they and the main character agree on',

@@ -7,6 +7,7 @@ export * from './board';
 export * from './castAliasDiscovery';
 export * from './castFieldLocks';
 export * from './castText';
+export * from './desires';
 export * from './castTimeline';
 export * from './castConsolidation';
 export * from './eventsDigest';

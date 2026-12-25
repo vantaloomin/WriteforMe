@@ -59,10 +59,6 @@ const web = (): TestMember[] => [
     }
 ];
 
-const codes = (story: Parameters<typeof castChecks>[0], severity = 'warn'): string[] =>
-    castChecks(story)
-        .filter((c) => c.severity === severity)
-        .map((c) => c.code);
 
 describe('templates', () => {
     it('has seventeen genres of four named sides each', () => {
@@ -122,9 +118,8 @@ describe('templates', () => {
 });
 
 describe('web checks', () => {
-    it('has no warnings for a complete web, only the three reminders', () => {
-        expect(codes({ cast: web() })).toEqual([]);
-        expect(codes({ cast: web() }, 'info')).toEqual(['corner-reminder', 'corner-reminder', 'corner-reminder']);
+    it('says nothing about a complete web', () => {
+        expect(castChecks({ cast: web() })).toEqual([]);
         expect(castChecks({ cast: [] })).toEqual([]);
         expect(castChecks(null)).toEqual([]);
     });
@@ -244,7 +239,6 @@ describe('the board panel', () => {
                 )
             );
         render();
-        expect(host.querySelector('[data-testid="cast-check-count"]')?.textContent).toBe('1 warning');
         expect(host.textContent).toContain('No one is the warning yet.');
         expect(host.querySelector('[data-testid="cast-side-0"]')).toBeNull();
 
