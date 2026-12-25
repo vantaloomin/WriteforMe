@@ -27,6 +27,7 @@ import { PROVIDER_NAMES, type ProviderId } from '@/types';
 import type { SettingsPipelineTabProps } from './settingsTypes';
 
 const PAUSE = 'Pause';
+const STOP_AT = 'Stop a run at';
 const POLISH = 'Polish the finished story';
 
 const calls = (n: number): string => `${n.toLocaleString()} ${n === 1 ? 'call' : 'calls'}`;
@@ -102,11 +103,12 @@ export const SettingsAutopilotLimits: React.FC<SettingsAutopilotLimitsProps> = (
                     ))}
                 </select>
             </SettingRow>
-            <SettingRow
-                title="Stop a run at"
-                help="Looked at between two steps, so a run can go a little over."
-            >
-                <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-ink-700">
+            <SettingRow title={STOP_AT} help="Looked at between two steps, so a run can go a little over.">
+                <div
+                    role="group"
+                    aria-label={STOP_AT}
+                    className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-ink-700"
+                >
                     <label className="flex items-center gap-2">
                         <input
                             type="number"

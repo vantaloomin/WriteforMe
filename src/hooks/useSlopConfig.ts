@@ -16,6 +16,7 @@ import {
     removeSlopCategoryItem,
     setSlopCategorySeverity,
     validateImportedSlopJson,
+    withDefaultSlopLists,
     withImportedSlopPack
 } from '@/domain/slop';
 import type { SlopConfig, SlopPack } from '@/types';
@@ -94,6 +95,7 @@ export function useSlopConfig({ showToast }: UseSlopConfigParams): UseSlopConfig
             setBannedPhrases((prev) => (prev.some(isValue) ? prev : [...prev, val]));
         }
         setSlopConfig((prev) => addSlopCategoryItem(prev, categoryId, val));
+        showToast(`“${val}” added`, 'success');
     };
 
     const handleRemoveSlopCategoryItem = (categoryId: string, itemText: string): void => {
@@ -103,11 +105,11 @@ export function useSlopConfig({ showToast }: UseSlopConfigParams): UseSlopConfig
             setBannedPhrases((prev) => prev.filter((p) => p.toLowerCase() !== targetLow));
         }
         setSlopConfig((prev) => removeSlopCategoryItem(prev, categoryId, itemText));
+        showToast(`“${itemText}” removed`, 'info');
     };
 
     const handleResetSlopConfig = (): void => {
-        setSlopConfig(normalizeSlopConfig(null, defaultBannedPhrases()));
-        setBannedPhrases(defaultBannedPhrases());
+        setSlopConfig(withDefaultSlopLists);
         showToast('Back to the lists the app comes with', 'info');
     };
 
@@ -121,10 +123,7 @@ export function useSlopConfig({ showToast }: UseSlopConfigParams): UseSlopConfig
                 return;
             }
             setSlopConfig((prev) => withImportedSlopPack(prev, parsed, file.name));
-            showToast(
-                `Imported “${parsed.name || file.name}”`,
-                'success'
-            );
+            showToast(`“${parsed.name || file.name}” replaces the lists of the app`, 'success');
         } catch (err) {
             showToast(`The file could not be read: ${problemInWords(err)}`, 'error');
         }

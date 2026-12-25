@@ -7,9 +7,9 @@
 import { useState } from 'react';
 import { ChevronDown, Edit3, Icon, Plus, SettingGroup, SettingRow, Switch } from '@/components';
 import { AVAILABLE_ICONS, lensLabel } from '@/config';
-import type { SettingsPipelineTabProps } from './settingsTypes';
+import type { SettingsCustomMode, SettingsPipelineTabProps } from './settingsTypes';
 
-const LENSES = 'Lenses';
+const LENSES = 'Write each scene through a lens';
 const FIELD =
     'w-full bg-surface border border-edge-strong rounded-xl px-3 py-2 min-h-11 md:min-h-0 text-sm text-ink-900 focus:border-gold outline-none transition-colors';
 const BUTTON =
@@ -34,10 +34,12 @@ type SettingsLensesProps = Pick<
     | 'handleDeleteCustomMode'
     | 'handleSaveCustomMode'
     | 'handleCancelEditCustomMode'
+    | 'requestConfirm'
 >;
 
 function LensForm(props: SettingsLensesProps & { onClose: () => void }) {
     const { editingModeId, newModeIcon, onClose } = props;
+    const iconName = AVAILABLE_ICONS.find((icon) => icon.value === newModeIcon)?.label || newModeIcon;
     const cancel = () => {
         props.handleCancelEditCustomMode();
         onClose();
@@ -78,16 +80,21 @@ function LensForm(props: SettingsLensesProps & { onClose: () => void }) {
                     placeholder="Stay close to machines, oily rain and implants. Short sentences with hard sounds."
                 />
             </label>
-            <button
-                type="button"
-                onClick={() => props.setIsIconPickerOpen(true)}
-                aria-label="Icon"
-                className={`${PLAIN} font-semibold`}
-            >
-                <Icon name={newModeIcon} className="w-4 h-4 text-gold-ink" />
-                {AVAILABLE_ICONS.find((icon) => icon.value === newModeIcon)?.label || newModeIcon}
-                <ChevronDown size={14} aria-hidden="true" className="text-ink-500" />
-            </button>
+            <div className="space-y-1">
+                <span aria-hidden="true" className="block text-xs font-bold text-ink-700">
+                    Icon
+                </span>
+                <button
+                    type="button"
+                    onClick={() => props.setIsIconPickerOpen(true)}
+                    aria-label={`Icon: ${iconName}`}
+                    className={`${PLAIN} font-semibold`}
+                >
+                    <Icon name={newModeIcon} className="w-4 h-4 text-gold-ink" />
+                    {iconName}
+                    <ChevronDown size={14} aria-hidden="true" className="text-ink-500" />
+                </button>
+            </div>
             <div className="flex flex-wrap items-center gap-2">
                 {editingModeId && (
                     <button
@@ -115,12 +122,34 @@ function LensForm(props: SettingsLensesProps & { onClose: () => void }) {
 
 export function SettingsLenses(props: SettingsLensesProps) {
     const { enableNarrativeLenses, setEnableNarrativeLenses, customModes, editingModeId } = props;
-    const [isAdding, setIsAdding] = useState(false);
+    const isTyped = Boolean(props.newModeId || props.newModeContext || props.newModePrompt);
+    // A new lens that was half typed when the tab was left is still there.
+    const [isAdding, setIsAdding] = useState(isTyped && !editingModeId);
+    const edited = editingModeId ? customModes[editingModeId] : undefined;
+    const hasChanges = edited
+        ? props.newModeId !== lensLabel(edited.id) ||
+          props.newModeContext !== (edited.context || '') ||
+          props.newModePrompt !== (edited.prompt || '')
+        : isTyped;
+    const edit = (mode: SettingsCustomMode) => {
+        const open = () => {
+            setIsAdding(false);
+            props.handleStartEditCustomMode(mode);
+        };
+        if (!hasChanges) return open();
+        props.requestConfirm({
+            title: 'Discard what you typed?',
+            message: `The open lens is not saved. “${lensLabel(mode.id)}” takes its place.`,
+            confirmLabel: 'Discard',
+            danger: true,
+            onConfirm: open
+        });
+    };
     const form = <LensForm {...props} onClose={() => setIsAdding(false)} />;
     return (
-        <SettingGroup title={LENSES}>
+        <SettingGroup title="Lenses">
             <SettingRow
-                title="Write each scene through a lens"
+                title={LENSES}
                 help={
                     enableNarrativeLenses
                         ? 'The plan of a scene picks one, such as romance or suspense, and it can be changed there.'
@@ -136,10 +165,7 @@ export function SettingsLenses(props: SettingsLensesProps) {
                     <button
                         key={mode.id}
                         type="button"
-                        onClick={() => {
-                            setIsAdding(false);
-                            props.handleStartEditCustomMode(mode);
-                        }}
+                        onClick={() => edit(mode)}
                         title={`Edit ${lensLabel(mode.id)}`}
                         className="group w-full py-4 text-left flex items-start gap-3 cursor-pointer"
                     >
@@ -158,18 +184,10 @@ export function SettingsLenses(props: SettingsLensesProps) {
                     </button>
                 )
             )}
-            {isAdding && !editingModeId ? (
-                form
-            ) : (
+            {isAdding && !editingModeId && form}
+            {!isAdding && !editingModeId && (
                 <div className="py-3">
-                    <button
-                        type="button"
-                        onClick={() => {
-                            props.handleCancelEditCustomMode();
-                            setIsAdding(true);
-                        }}
-                        className={PLAIN}
-                    >
+                    <button type="button" onClick={() => setIsAdding(true)} className={PLAIN}>
                         <Plus size={14} aria-hidden="true" /> New lens
                     </button>
                 </div>

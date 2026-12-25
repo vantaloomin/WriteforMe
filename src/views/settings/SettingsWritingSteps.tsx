@@ -5,29 +5,24 @@
 
 import { ChoiceBar, SettingGroup, SettingRow, Switch } from '@/components';
 import { CHARACTER_LINES_CHOICES } from '@/domain/cast';
-import { DEFAULT_SLOP_CONFIG } from '@/domain/slop';
 import { useFeatureOptionsStore } from '@/stores';
 import type { SettingsPipelineTabProps } from './settingsTypes';
 
 const SECOND_PASS = 'Second pass on each scene';
 const OWN_LINES = 'Characters write their own lines';
-const REAL_NAMES = 'Names of the time and place';
 const BOOKENDS = 'Bookends outline';
 
-type SettingsWritingStepsProps = Pick<
-    SettingsPipelineTabProps,
-    'enableStylePolish' | 'setEnableStylePolish' | 'slopConfig' | 'setSlopConfig'
->;
+type SettingsWritingStepsProps = Pick<SettingsPipelineTabProps, 'enableStylePolish' | 'setEnableStylePolish'>;
 
 export function SettingsWritingSteps(props: SettingsWritingStepsProps) {
-    const { enableStylePolish, setEnableStylePolish, slopConfig, setSlopConfig } = props;
+    const { enableStylePolish, setEnableStylePolish } = props;
     const options = useFeatureOptionsStore((state) => state.options);
     const setOption = useFeatureOptionsStore((state) => state.setOption);
     return (
         <SettingGroup>
             <SettingRow
                 title={SECOND_PASS}
-                help="Smooths the rhythm and adds sensory detail. Every scene takes longer and costs more."
+                help="Smooths the rhythm and adds sensory detail where the draft lacks them. A scene that needs it takes longer and costs more."
             >
                 <Switch checked={enableStylePolish} onChange={setEnableStylePolish} name={SECOND_PASS} />
             </SettingRow>
@@ -41,18 +36,6 @@ export function SettingsWritingSteps(props: SettingsWritingStepsProps) {
                     value={options.characterLines}
                     options={CHARACTER_LINES_CHOICES}
                     onChange={(mode) => setOption('characterLines', mode)}
-                />
-            </SettingRow>
-            <SettingRow
-                title={REAL_NAMES}
-                help="The planner is offered real names that fit the story, and made-up ones are flagged."
-            >
-                <Switch
-                    checked={slopConfig?.enableNameBank !== false}
-                    onChange={(isOn) =>
-                        setSlopConfig((prev) => ({ ...(prev || DEFAULT_SLOP_CONFIG), enableNameBank: isOn }))
-                    }
-                    name={REAL_NAMES}
                 />
             </SettingRow>
             <SettingRow

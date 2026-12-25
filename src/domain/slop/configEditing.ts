@@ -7,6 +7,7 @@
 
 import type { SlopConfig, SlopPack, SlopSeverity } from '@/types';
 import { AI_SLOP_REGISTRY, DEFAULT_SLOP_CONFIG } from './slopDefaultConfig';
+import { CUSTOM_SLOP_LIST } from './slopListGroups';
 
 const SEVERITIES: readonly SlopSeverity[] = ['hard', 'flag', 'off'];
 
@@ -79,6 +80,27 @@ export function removeSlopCategoryItem(
             [categoryId]:
                 isBuiltIn && !includesInsensitive(removedList, itemLower) ? [...removedList, item] : removedList
         }
+    };
+}
+
+/**
+ * The built-in lists as the app ships them. What is not theirs stays: the author's own words, em
+ * dashes, and the settings that have a row of their own.
+ */
+export function withDefaultSlopLists(config: SlopConfig): SlopConfig {
+    const own = listOf(config.customItemsByCategory, CUSTOM_SLOP_LIST);
+    const { em_dash, [CUSTOM_SLOP_LIST]: ownSeverity } = config.categorySeverities;
+    return {
+        ...config,
+        categorySeverities: {
+            ...DEFAULT_SLOP_CONFIG.categorySeverities,
+            ...(em_dash && { em_dash }),
+            ...(ownSeverity && { [CUSTOM_SLOP_LIST]: ownSeverity })
+        },
+        customItemsByCategory: { [CUSTOM_SLOP_LIST]: own },
+        removedDefaultItems: {},
+        importedPack: null,
+        importedPackMeta: null
     };
 }
 

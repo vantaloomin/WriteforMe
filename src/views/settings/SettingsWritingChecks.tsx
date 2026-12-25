@@ -1,10 +1,11 @@
 /**
  * @module views/settings/SettingsWritingChecks
  * The checks that read what was written, all on the Off / Flag / Auto-fix scale (see
- * `docs/CHECK_MODES.md`). A line under each says what the chosen state does; Off needs none.
+ * `docs/CHECK_MODES.md`), and the real names the planner is offered. A line under each says what
+ * the chosen state does; Off needs none.
  */
 
-import { ChoiceBar, SettingGroup, SettingRow } from '@/components';
+import { ChoiceBar, SettingGroup, SettingRow, Switch } from '@/components';
 import { VIEW_LABELS } from '@/config';
 import {
     CHECK_MODE_CHOICES,
@@ -16,6 +17,7 @@ import {
 } from '@/domain/checks/checkMode';
 import { DEFAULT_SLOP_CONFIG } from '@/domain/slop';
 import { useFeatureOptionsStore, type FeatureOptions } from '@/stores';
+import type { SlopConfig } from '@/types';
 import type { SettingsPipelineTabProps } from './settingsTypes';
 
 type HelpByMode = Record<Exclude<CheckMode, 'off'>, string>;
@@ -24,6 +26,7 @@ type CheckOption = {
 }[keyof FeatureOptions];
 
 const LOG = VIEW_LABELS.logs;
+const REAL_NAMES = 'Real names for the time and place';
 
 const REVIEW_HELP: HelpByMode = {
     flag: `Reads every step. What it finds goes to the ${LOG}, and the draft stays as written.`,
@@ -40,8 +43,8 @@ const SCENE_CHECKS: ReadonlyArray<{ key: CheckOption; title: string; help: HelpB
         key: 'secretLeakCheck',
         title: 'Secrets told too early',
         help: {
-            flag: `Noted in the ${LOG} and on the scene. Adds a call per scene, and one more to make sure of a find.`,
-            fix: 'Rewritten out of the scene. Adds a call per scene, and more when one is found.'
+            flag: `Noted in the ${LOG} and on the scene. Adds a call per scene while a secret is still hidden, and one more to make sure of a find.`,
+            fix: 'Rewritten out of the scene. Adds a call per scene while a secret is still hidden, and more when one is told.'
         }
     },
     {
@@ -86,6 +89,9 @@ export function SettingsWritingChecks(props: SettingsWritingChecksProps) {
     const { enableReview, setEnableReview, slopConfig, setSlopConfig } = props;
     const options = useFeatureOptionsStore((state) => state.options);
     const setOption = useFeatureOptionsStore((state) => state.setOption);
+    const namesMode = nameAuditMode(slopConfig);
+    const changeNames = (part: Partial<SlopConfig>) =>
+        setSlopConfig((prev) => ({ ...(prev || DEFAULT_SLOP_CONFIG), ...part }));
     return (
         <SettingGroup>
             <CheckRow
@@ -110,14 +116,19 @@ export function SettingsWritingChecks(props: SettingsWritingChecksProps) {
             <CheckRow
                 title="Stock names and places"
                 help={NAMES_HELP}
-                mode={nameAuditMode(slopConfig)}
-                onChange={(mode) =>
-                    setSlopConfig((prev) => ({
-                        ...(prev || DEFAULT_SLOP_CONFIG),
-                        ...nameAuditSwitches(mode)
-                    }))
-                }
+                mode={namesMode}
+                onChange={(mode) => changeNames(nameAuditSwitches(mode))}
             />
+            <SettingRow
+                title={REAL_NAMES}
+                help={`The planner is offered some that fit the story.${namesMode === 'off' ? '' : ' Made-up names count as stock names.'}`}
+            >
+                <Switch
+                    checked={slopConfig?.enableNameBank !== false}
+                    onChange={(isOn) => changeNames({ enableNameBank: isOn })}
+                    name={REAL_NAMES}
+                />
+            </SettingRow>
         </SettingGroup>
     );
 }

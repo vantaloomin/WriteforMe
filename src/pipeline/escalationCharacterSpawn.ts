@@ -3,6 +3,7 @@
  * Dynamic character spawning from reviewer/generator briefs, with upstream name audit and cascade.
  */
 
+import { nameAuditMode } from '@/domain/checks/checkMode';
 import {
     cleanCharacterNameFromVoiceProfile,
     isValidVoiceDesignProfile,
@@ -50,7 +51,7 @@ export async function spawnNewCharacters(
     const slopConfig = ctx.getSlopConfig();
 
     let spawnRenameMap: Record<string, string> = {};
-    if (slopConfig?.enableSlopAudit !== false && slopConfig?.enableUpstreamNameAudit !== false) {
+    if (nameAuditMode(slopConfig) !== 'off') {
         try {
             const spawnAudit = auditFn({
                 characters: briefs.map(

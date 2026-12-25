@@ -5,7 +5,7 @@
 
 import { useState } from 'react';
 import { ChevronDown, ChoiceBar, X } from '@/components';
-import { SLOP_SEVERITY_CHOICES } from '@/domain/checks/checkMode';
+import { SLOP_MARK_CHOICES, SLOP_SEVERITY_CHOICES } from '@/domain/checks/checkMode';
 import type { SlopListEntry } from '@/domain/slop';
 import type { SettingsPipelineTabProps } from './settingsTypes';
 
@@ -14,24 +14,27 @@ export type SlopListEdits = Pick<
     'handleSetSlopCategorySeverity' | 'handleAddSlopCategoryItem' | 'handleRemoveSlopCategoryItem'
 >;
 
+export const SLOP_FIELD =
+    'min-w-0 min-h-11 md:min-h-[2.25rem] bg-surface border border-edge-strong rounded-lg px-3 text-xs text-ink-900 focus:border-gold focus:ring-1 focus:ring-gold-edge outline-none';
+
 /** The words of a list, each taken off with its cross, and a field for one more. */
 export function SlopWords({ list, edits }: { list: SlopListEntry; edits: SlopListEdits }) {
     const [draft, setDraft] = useState('');
     return (
         <div className="space-y-3">
             {(list.items?.length ?? 0) > 0 && (
-                <ul className="flex flex-wrap gap-1.5 max-h-52 overflow-y-auto">
+                <ul className="flex flex-wrap gap-1.5 max-h-80 md:max-h-52 overflow-y-auto">
                     {list.items?.map((word) => (
                         <li
                             key={word}
                             className="inline-flex items-center max-w-full bg-inset text-ink-800 border border-edge rounded-full text-xs"
                         >
-                            <span className="pl-2.5 min-w-0 truncate">{word}</span>
+                            <span className="pl-3 md:pl-2.5 min-w-0 truncate">{word}</span>
                             <button
                                 type="button"
                                 onClick={() => edits.handleRemoveSlopCategoryItem(list.id, word)}
                                 aria-label={`Remove “${word}”`}
-                                className="p-1.5 md:p-1 pr-2 text-ink-500 hover:text-blush-700 transition-colors cursor-pointer"
+                                className="h-11 w-11 md:h-6 md:w-7 shrink-0 flex items-center justify-center text-ink-500 hover:text-blush-700 transition-colors cursor-pointer"
                             >
                                 <X size={12} aria-hidden="true" />
                             </button>
@@ -53,7 +56,7 @@ export function SlopWords({ list, edits }: { list: SlopListEntry; edits: SlopLis
                     onChange={(e) => setDraft(e.target.value)}
                     placeholder="Word or phrase"
                     aria-label={`Add to ${list.title}`}
-                    className="flex-1 min-w-0 min-h-11 md:min-h-[2.25rem] bg-surface border border-edge-strong rounded-lg px-3 text-xs text-ink-900 focus:border-gold outline-none"
+                    className={`${SLOP_FIELD} flex-1`}
                 />
                 <button
                     type="submit"
@@ -73,13 +76,13 @@ export function SlopSeverityBar({ list, edits }: { list: SlopListEntry; edits: S
             size="sm"
             name={list.title}
             value={list.severity}
-            options={SLOP_SEVERITY_CHOICES}
+            options={list.canFix ? SLOP_SEVERITY_CHOICES : SLOP_MARK_CHOICES}
             onChange={(severity) => edits.handleSetSlopCategorySeverity(list.id, severity)}
         />
     );
 }
 
-/** A list in its group. `isFound` opens it: the search matched words in it. */
+/** A list in its group. `isFound` starts it open: the search matched words in it. */
 export function SlopListRow({
     list,
     edits,
@@ -89,8 +92,7 @@ export function SlopListRow({
     edits: SlopListEdits;
     isFound: boolean;
 }) {
-    const [isOpened, setIsOpened] = useState(false);
-    const isOpen = Boolean(list.items) && (isOpened || isFound);
+    const [isOpen, setIsOpen] = useState(isFound);
     return (
         <div className="py-3 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
@@ -98,7 +100,7 @@ export function SlopListRow({
                     {list.items ? (
                         <button
                             type="button"
-                            onClick={() => setIsOpened(!isOpen)}
+                            onClick={() => setIsOpen(!isOpen)}
                             aria-expanded={isOpen}
                             className="min-h-11 md:min-h-0 text-left font-semibold text-ink-800 hover:text-gold-ink cursor-pointer"
                         >
@@ -118,7 +120,7 @@ export function SlopListRow({
                 </div>
                 <SlopSeverityBar list={list} edits={edits} />
             </div>
-            {isOpen && <SlopWords list={list} edits={edits} />}
+            {isOpen && list.items && <SlopWords list={list} edits={edits} />}
         </div>
     );
 }

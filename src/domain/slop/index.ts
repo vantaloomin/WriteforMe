@@ -30,7 +30,8 @@ export {
     withImportedSlopPack,
     addStoryAllowlistTerm,
     removeStoryAllowlistTerm,
-    type SlopAllowlistStory
+    type SlopAllowlistStory,
+    withDefaultSlopLists
 } from './configEditing';
 export {
     detectDialoguePingPong,

@@ -4,6 +4,7 @@
  * MODIFY_CHARACTER, DELETE_CHARACTER, and MODIFY_RELATIONSHIP.
  */
 
+import { nameAuditMode } from '@/domain/checks/checkMode';
 import {
     cleanCharacterNameFromVoiceProfile,
     extractPersonalizedReferenceTextFromInterview,
@@ -91,8 +92,7 @@ export async function runScale0StoryAction(
         let charNameToAdd = asString(details.name) || 'Unnamed Character';
         const auditedDetails: Record<string, unknown> = { ...details };
         if (
-            slopConfig?.enableSlopAudit !== false &&
-            slopConfig?.enableUpstreamNameAudit !== false &&
+            nameAuditMode(slopConfig) !== 'off' &&
             typeof ctx.auditEntityNamesAndPlaces === 'function' &&
             charNameToAdd !== 'Unnamed Character'
         ) {

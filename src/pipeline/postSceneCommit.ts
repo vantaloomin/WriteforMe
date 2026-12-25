@@ -9,6 +9,7 @@
  *  5. Call 1 commit (cast, states, relationships, GESM with resolved entities, series/serial, story_memory)
  */
 
+import { nameAuditMode } from '@/domain/checks/checkMode';
 import { MEMORY_LIMITS, WORLD_SINGLETON_ID } from '@/config/entityRegistry';
 import { removeCastTimelineEntriesAtCoord } from '@/domain/cast';
 import {
@@ -191,8 +192,7 @@ export async function runPostSceneMemoryUpdate(
         const newChars = asArray<CastMember & Record<string, unknown>>(narrative?.new_characters);
         if (
             newChars.length > 0 &&
-            slopConfig?.enableSlopAudit !== false &&
-            slopConfig?.enableUpstreamNameAudit !== false
+            nameAuditMode(slopConfig) !== 'off'
         ) {
             try {
                 const auditFn = getAuditFn(ctx);

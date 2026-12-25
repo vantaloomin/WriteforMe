@@ -29,6 +29,9 @@ export function checkModeFromStored(value: unknown, fallback: CheckMode): CheckM
 export const SLOP_SEVERITY_CHOICES: ReadonlyArray<{ value: 'off' | 'flag' | 'hard'; label: string }> =
     CHECK_MODE_CHOICES.map((choice) => ({ value: choice.value === 'fix' ? 'hard' : choice.value, label: choice.label }));
 
+/** For a rule that can only point at what it finds. */
+export const SLOP_MARK_CHOICES = SLOP_SEVERITY_CHOICES.filter(({ value }) => value !== 'hard');
+
 /** The two stored switches behind the stock name audit, which is older than the scale. */
 export interface NameAuditSwitches {
     enableUpstreamNameAudit?: boolean;

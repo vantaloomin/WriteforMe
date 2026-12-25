@@ -4,6 +4,7 @@
  * deep psychological transcripts, and personalized TTS reference texts.
  */
 
+import { nameAuditMode } from '@/domain/checks/checkMode';
 import {
     cleanCharacterNameFromVoiceProfile,
     extractPersonalizedReferenceTextFromInterview,
@@ -206,8 +207,7 @@ BEGIN DEVELOPING CHARACTER PROFILES`;
 
         if (
             interviewText &&
-            slopConfig?.enableSlopAudit !== false &&
-            slopConfig?.enableUpstreamNameAudit !== false
+            nameAuditMode(slopConfig) !== 'off'
         ) {
             try {
                 const intCandidates = extractPlacesFn(interviewText, startingCast);

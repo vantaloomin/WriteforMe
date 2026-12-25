@@ -5,6 +5,7 @@
  */
 
 import React, { useId } from 'react';
+import { useSettingHelp } from './SettingRow';
 
 export interface ChoiceBarOption<T extends string> {
     value: T;
@@ -25,11 +26,13 @@ export interface ChoiceBarProps<T extends string> {
 
 export function ChoiceBar<T extends string>({ name, value, options, onChange, size = 'md', fill = false }: ChoiceBarProps<T>) {
     const group = useId();
+    const help = useSettingHelp();
     const segment = size === 'sm' ? 'min-h-11 md:min-h-[2.25rem] px-3 text-xs' : 'min-h-[2.75rem] px-4 text-xs';
     return (
         <div
             role="radiogroup"
             aria-label={name}
+            aria-describedby={help}
             className={`${fill ? 'flex w-full' : 'inline-flex shrink-0'} gap-0.5 p-0.5 bg-surface rounded-lg border border-edge-strong`}
         >
             {options.map((option) => (

@@ -4,6 +4,7 @@
  * upstream entity/place name audit with cascading renames.
  */
 
+import { nameAuditMode } from '@/domain/checks/checkMode';
 import {
     applyCascadingNameReplacements as domainApplyCascadingNameReplacements,
     auditEntityNamesAndPlaces as domainAuditEntityNamesAndPlaces,
@@ -191,7 +192,7 @@ export async function auditTier01Entities(args: {
     let auditedStatusQuo = statusQuo || '';
     let nextCast = startingCast;
     let nextRelsOut = relationships;
-    if (slopConfig?.enableSlopAudit !== false && slopConfig?.enableUpstreamNameAudit !== false) {
+    if (nameAuditMode(slopConfig) !== 'off') {
         try {
             const tier01CtxStory: PipelineStory = {
                 concept: conceptToUse || '',

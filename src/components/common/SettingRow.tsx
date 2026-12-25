@@ -4,7 +4,12 @@
  * costs or changes, where that is not plain from the name. `SettingGroup` is the card around them.
  */
 
-import React from 'react';
+import React, { createContext, useContext, useId } from 'react';
+
+const HelpId = createContext<string | undefined>(undefined);
+
+/** The id of the help line of the row a control is in, for its `aria-describedby`. */
+export const useSettingHelp = (): string | undefined => useContext(HelpId);
 
 export interface SettingRowProps {
     title: string;
@@ -16,6 +21,7 @@ export interface SettingRowProps {
 }
 
 export function SettingRow({ title, help, children, below }: SettingRowProps) {
+    const helpId = useId();
     return (
         <div className="py-4 space-y-3">
             <div className="space-y-1">
@@ -23,10 +29,12 @@ export function SettingRow({ title, help, children, below }: SettingRowProps) {
                     <span className="flex-1 basis-40 min-w-0 text-sm font-semibold text-ink-900">
                         {title}
                     </span>
-                    {children}
+                    <HelpId.Provider value={help ? helpId : undefined}>{children}</HelpId.Provider>
                 </div>
                 {help && (
-                    <p className="text-[0.8125rem] leading-relaxed text-ink-500 max-w-[36rem]">{help}</p>
+                    <p id={helpId} className="text-[0.8125rem] leading-relaxed text-ink-500 max-w-[36rem]">
+                        {help}
+                    </p>
                 )}
             </div>
             {below}

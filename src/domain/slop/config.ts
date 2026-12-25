@@ -109,12 +109,12 @@ export function normalizeSlopConfig(
 export function validateImportedSlopJson(parsed: unknown): { valid: boolean; error?: string } {
     const obj = parsed as Partial<SlopPack> | null;
     if (!obj || typeof obj !== 'object' || !Array.isArray(obj.categories)) {
-        return { valid: false, error: 'Invalid ai-slop.json: expected a JSON object with a "categories" array.' };
+        return { valid: false, error: 'That file is not a phrase list' };
     }
     for (let i = 0; i < obj.categories.length; i++) {
         const cat = obj.categories[i];
         if (!cat || typeof cat !== 'object' || !cat.id || !Array.isArray(cat.items)) {
-            return { valid: false, error: `Invalid category at index ${i}: expected "id" and "items" array.` };
+            return { valid: false, error: `List ${i + 1} in that file has no id or no words` };
         }
     }
     return { valid: true };

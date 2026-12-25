@@ -9,15 +9,17 @@ import { SettingsLenses } from '@/views/settings/SettingsLenses';
 const toasts: string[] = [];
 const confirm = vi.fn();
 
-function Harness() {
+function Harness({ isShown = true }: { isShown?: boolean }) {
     const modes = useCustomNarrativeModes({
         setStory: (update) => update({}),
         showToast: (message) => toasts.push(message),
         requestConfirm: confirm
     });
+    if (!isShown) return null;
     return (
         <SettingsLenses
             {...modes}
+            requestConfirm={confirm}
             handleStartEditCustomMode={modes.handleStartEditCustomMode as never}
             customModes={modes.customModes as never}
             enableNarrativeLenses
@@ -79,5 +81,27 @@ describe('the lenses of the author', () => {
         act(() => (confirm.mock.calls[0][0] as { onConfirm: () => void }).onConfirm());
         expect(host.textContent).not.toContain('Dark cyberpunk');
         expect(host.querySelector('textarea')).toBeNull();
+    });
+
+    it('are not lost half typed: not by leaving the tab, not by opening another', () => {
+        act(() => button('New lens').click());
+        ['Dark cyberpunk', 'Scenes in the lower city', 'Stay close to machines.'].forEach((text, i) => fill(i, text));
+        act(() => button('Add lens').click());
+
+        act(() => button('New lens').click());
+        fill(0, 'Folk tale');
+        act(() => root.render(<Harness isShown={false} />));
+        act(() => root.render(<Harness />));
+        expect(host.querySelector<HTMLInputElement>('input[type="text"]')!.value).toBe('Folk tale');
+
+        const open = () =>
+            act(() => host.querySelector<HTMLButtonElement>('button[title="Edit Dark cyberpunk"]')!.click());
+        open();
+        expect(confirm.mock.calls[0][0]).toMatchObject({ title: 'Discard what you typed?' });
+        expect(host.querySelector<HTMLInputElement>('input[type="text"]')!.value).toBe('Folk tale');
+        act(() => (confirm.mock.calls[0][0] as { onConfirm: () => void }).onConfirm());
+        expect(host.querySelector<HTMLInputElement>('input[type="text"]')!.value).toBe('Dark cyberpunk');
+        // One form at a time: no second one can be opened under it.
+        expect(button('New lens')).toBeUndefined();
     });
 });

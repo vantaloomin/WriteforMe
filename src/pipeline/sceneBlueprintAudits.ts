@@ -4,6 +4,7 @@
  * cascading rename repair.
  */
 
+import { nameAuditMode } from '@/domain/checks/checkMode';
 import {
     applyCascadingNameReplacements as domainApplyCascadingNameReplacements,
     auditEntityNamesAndPlaces as domainAuditEntityNamesAndPlaces,
@@ -37,8 +38,7 @@ export async function auditSceneUpstreamPlaceNames(
     const slopConfig = ctx.getSlopConfig();
     if (
         newScenes.length > 0 &&
-        slopConfig?.enableSlopAudit !== false &&
-        slopConfig?.enableUpstreamNameAudit !== false
+        nameAuditMode(slopConfig) !== 'off'
     ) {
         try {
             const liveAuditStory = ctx.getStory() || storyToUse;
