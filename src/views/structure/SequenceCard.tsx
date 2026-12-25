@@ -140,6 +140,7 @@ export function SequenceCard(props: SequenceCardProps) {
                             props.setSelectedSequence(seqIdx);
                             props.setView('sequence_dashboard');
                         }}
+                        aria-label={`Open ${sequence.title || `Sequence ${number}`}`}
                         className={QUIET_BUTTON}
                     >
                         Open

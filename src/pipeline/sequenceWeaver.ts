@@ -32,7 +32,7 @@ export async function generateSequences(
 ): Promise<PipelineStory | undefined> {
     const storyToUse = currentStory || ctx.getStory();
     if (asArray(storyToUse.acts).length === 0) {
-        ctx.showToast('Structure the acts before weaving sequences', 'warning', {
+        ctx.showToast('Weave acts and sequences first', 'warning', {
             goTo: 'structure'
         });
         return undefined;

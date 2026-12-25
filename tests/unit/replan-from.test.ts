@@ -74,7 +74,7 @@ describe('planning the acts or the sequences a second time', () => {
         // The planner is not shown the people of the version it replaces either.
         expect(seen.join('\n')).not.toMatch(/Odile Farrow|Old act|Old plan/);
         expect(add.mock.calls.map(([id, story, kind, label]) => [id, story, kind, label])).toEqual([
-            ['story_again', before, 'before', 'Before planning the acts again']
+            ['story_again', before, 'before', 'Before re-weaving the acts and sequences']
         ]);
     });
 
@@ -88,7 +88,7 @@ describe('planning the acts or the sequences a second time', () => {
         expect(JSON.stringify(after.sequences)).not.toContain('Old plan');
         expect([after.scenes, after.prose, after.story_so_far]).toEqual([{}, {}, '']);
         expect(names(after)).toEqual(['Hannah Mercer']);
-        expect(add.mock.calls.map((call) => call[3])).toEqual(['Before planning the sequences again']);
+        expect(add.mock.calls.map((call) => call[3])).toEqual(['Before re-weaving the sequences']);
     });
 
     it('keeps someone the new plan brings in', async () => {

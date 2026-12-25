@@ -70,7 +70,7 @@ export async function generateScenes(
     const storyToUse = ctx.getStory() || currentStory || {};
     const sequences = asArray<Record<string, unknown>>(storyToUse.sequences);
     if (!isPrefetch && asArray(asRecord(storyToUse.scenes)[`${seqIdx}`]).length > 0) {
-        await markRestorePoint(ctx, `Before re-planning the scenes of Sequence ${seqIdx + 1}`, storyToUse);
+        await markRestorePoint(ctx, `Before re-weaving the scenes of Sequence ${seqIdx + 1}`, storyToUse);
     }
 
     if (sequences.length === 0) {

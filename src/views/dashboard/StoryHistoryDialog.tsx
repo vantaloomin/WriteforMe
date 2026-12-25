@@ -10,7 +10,7 @@ import { History, Trash2 } from '@/components';
 import { ReaderDialog } from '@/components/common/ReaderDialog';
 import { ReaderTitleField } from '@/components/common/ReaderTitleField';
 import { StudioConfirmModal } from '@/components/modals/StudioConfirmModal';
-import { restorePointAge, type RestorePointMeta } from '@/domain/story';
+import { UNNAMED_VERSION, restorePointAge, type RestorePointMeta } from '@/domain/story';
 import { restorePointStore, storyStore } from '@/services/storage';
 import { problemInWords } from '@/utils';
 import type { DashboardStory } from './dashboardTypes';
@@ -71,7 +71,7 @@ export function StoryHistoryDialog({
         if (!storyId || busy) return;
         setBusy(true);
         try {
-            const made = await restorePointStore.add(storyId, asRecord(story), 'manual', 'Saved by you');
+            const made = await restorePointStore.add(storyId, asRecord(story), 'manual', UNNAMED_VERSION);
             if (!made) showToast('This story is still empty', 'info');
             setNewId(made?.id ?? null);
             await refresh();
@@ -81,7 +81,7 @@ export function StoryHistoryDialog({
     };
 
     const rename = async (point: RestorePointMeta, label: string): Promise<void> => {
-        await restorePointStore.rename(point.id, label);
+        if (!(await restorePointStore.rename(point.id, label))) showToast('The name was not saved', 'error');
         await refresh();
     };
 
@@ -162,9 +162,9 @@ export function StoryHistoryDialog({
                                     {point.kind === 'manual' ? (
                                         <div className="-mx-2">
                                             <ReaderTitleField
-                                                label="Version name"
+                                                label={`Version name, ${restorePointAge(point.timestamp, now)}`}
                                                 value={point.label}
-                                                isNew={point.id === newId}
+                                                isSelected={point.id === newId}
                                                 plain
                                                 onCommit={(name) => void rename(point, name)}
                                             />
@@ -202,7 +202,7 @@ export function StoryHistoryDialog({
                                         <button
                                             type="button"
                                             onClick={() => setDeleting(point)}
-                                            aria-label={`Delete ${point.label}`}
+                                            aria-label={`Delete ${point.label}, ${restorePointAge(point.timestamp, now)}`}
                                             className={`${rowButton} text-ink-500 hover:text-blush-600`}
                                         >
                                             <Trash2 size={14} />
@@ -211,7 +211,7 @@ export function StoryHistoryDialog({
                                             type="button"
                                             onClick={() => setConfirmId(point.id)}
                                             disabled={busy || loading}
-                                            aria-label={`Restore ${point.label}`}
+                                            aria-label={`Restore ${point.label}, ${restorePointAge(point.timestamp, now)}`}
                                             className={`${rowButton} border border-edge-strong text-ink-800 hover:bg-wash`}
                                         >
                                             Restore

@@ -97,8 +97,7 @@ describe('the pages and contents of an exported EPUB', () => {
             'The Washing Pole',
             'Low Lamp',
             'Act 2',
-            'Chapter 3: Two Boats Out',
-            'Out Past the Bar'
+            'Chapter 3: Two Boats Out'
         ]);
     });
 

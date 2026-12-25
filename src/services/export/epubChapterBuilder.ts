@@ -228,7 +228,8 @@ ${chapterBody}
             ctx.spineItems.push(`<itemref idref="${chapFileId}"/>`);
             ctx.navItems.push({ file: chapFilename, heading: chapHeading, level: 2 });
             actNavPoint += `\n${openNavPoint(ctx, chapHeading, chapFilename)}`;
-            validScenes.forEach((item) => {
+            // One scene is the chapter itself.
+            (validScenes.length > 1 ? validScenes : []).forEach((item) => {
                 const file = `${chapFilename}#${sceneAnchor(item)}`;
                 const heading = sceneName(item);
                 ctx.navItems.push({ file, heading, level: 3 });

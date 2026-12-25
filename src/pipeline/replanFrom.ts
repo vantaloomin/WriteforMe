@@ -12,8 +12,8 @@ import { asArray, asRecord, asString, type PipelineRuntimeContext, type Pipeline
 import { markRestorePoint } from './restorePoint';
 
 const LABELS = {
-    acts: 'Before planning the acts again',
-    sequences: 'Before planning the sequences again'
+    acts: 'Before re-weaving the acts and sequences',
+    sequences: 'Before re-weaving the sequences'
 } as const;
 
 export interface Replan {

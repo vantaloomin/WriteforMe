@@ -9,6 +9,7 @@ import { IDB_DATABASES } from '@/config';
 import {
     computeStoryProgressMetrics,
     dailyBackupDue,
+    inOrderOfWorth,
     restorePointsToDrop,
     type RestorePointKind,
     type RestorePointMeta
@@ -93,8 +94,8 @@ export class RestorePointStore extends ResilientIdbStore {
         });
     }
 
-    /** Gives a restore point another name. Its copy of the story is not touched. */
-    async rename(id: string, label: string): Promise<void> {
+    /** Gives a restore point another name. False when it could not be saved. */
+    async rename(id: string, label: string): Promise<boolean> {
         try {
             await this.runTransaction<void>(META_STORE, 'readwrite', (tx, _db, resolve) => {
                 const metas = tx.objectStore(META_STORE);
@@ -104,8 +105,10 @@ export class RestorePointStore extends ResilientIdbStore {
                 };
                 tx.oncomplete = () => resolve();
             });
+            return true;
         } catch (err) {
             console.warn('[RestorePoints] Could not rename a restore point:', err);
+            return false;
         }
     }
 
@@ -173,7 +176,9 @@ export class RestorePointStore extends ResilientIdbStore {
             } catch (err) {
                 if (!isQuotaExceededIdbError(err)) throw err;
                 // No room: give up the oldest half of this story's points and try once more.
-                const oldest = existing.slice(Math.ceil(existing.length / 2)).map((p) => p.id);
+                const oldest = inOrderOfWorth(existing)
+                    .slice(Math.ceil(existing.length / 2))
+                    .map((p) => p.id);
                 if (oldest.length === 0) return null;
                 await this.remove(oldest);
                 await this._write(meta, data);
