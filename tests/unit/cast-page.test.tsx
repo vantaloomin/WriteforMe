@@ -133,6 +133,25 @@ describe('the Cast page', () => {
         expect(audio.handleEditCharacterVoiceProfile).toHaveBeenCalledTimes(1);
     });
 
+    it('offers the voice their profile gives while the stored one says something else', () => {
+        const audio = castAudio();
+        open({ audio });
+        page.click('Open Ned Garrity');
+        page.click('Voice', page.reader()!);
+        page.click('Write from the profile', page.reader()!);
+        const [who, voice] = vi.mocked(audio.handleEditCharacterVoiceProfile).mock.calls[0];
+        expect(who).toMatchObject({ id: 'c1' });
+        expect(voice).toMatch(/^A young adult male voice, mid-thirties, /);
+        page.unmount();
+
+        const cast = [{ ...STORY.cast![0], vocal_cadence: voice }];
+        page = mountCastPage({ ...STORY, cast } as CastStory, { audio });
+        page.click('Open Ned Garrity');
+        page.click('Voice', page.reader()!);
+        expect(panel()).toContain(voice);
+        expect(panel()).not.toContain('Write from the profile');
+    });
+
     it('has no voice to show where the voice of the device reads everyone', () => {
         open({ audio: castAudio({ backend: 'system' }) });
         page.click('Open Ned Garrity');

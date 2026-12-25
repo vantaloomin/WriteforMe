@@ -188,6 +188,7 @@ export function parseConceptFoundation(args: {
                                       id,
                                       name: decodedName,
                                       role: decodedRole,
+                                      summary: decodeXmlEntities(extractTag(b, 'summary') || ''),
                                       corner_role: cornerRole,
                                       core_flaw: decodedFlaw,
                                       core_desire: decodedDesire

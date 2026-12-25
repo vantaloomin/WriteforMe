@@ -30,6 +30,8 @@ export interface UseSpeakerVoiceResult {
     /** What `VoiceDetails` calls to change it. */
     changes: {
         onEditDescription: () => void;
+        /** Shows the voice the profile gives, to save or leave. Null when it is the one they have. */
+        onWriteFromProfile: (() => void) | null;
         onEditSample: () => void;
         onResetSample: () => void;
         onEditSeed: () => void;
@@ -41,6 +43,7 @@ export interface UseSpeakerVoiceResult {
 export function useSpeakerVoice(voice: CastVoice, actions: VoiceActions): UseSpeakerVoiceResult {
     const speaker = voice.speaker;
     const member = speaker === NARRATOR ? null : (speaker as VoiceCastMember);
+    const suggestion = voice.descriptionFromProfile;
     const isPlaying = actions.auditioningTarget === voice.name;
     const play = () => void actions.testAuditionCharacterVoice(speaker);
     const { tryAnother, goBack } = useVoiceTrials({
@@ -56,6 +59,10 @@ export function useSpeakerVoice(voice: CastVoice, actions: VoiceActions): UseSpe
                 member
                     ? actions.handleEditCharacterVoiceProfile(member)
                     : actions.handleEditNarratorVoiceProfile(),
+            onWriteFromProfile:
+                member && suggestion
+                    ? () => actions.handleEditCharacterVoiceProfile(member, suggestion)
+                    : null,
             onEditSample: () =>
                 member
                     ? actions.handleEditCharacterReferenceText(member)

@@ -8,6 +8,7 @@ import { isCastFieldLocked } from '@/domain/cast';
 import { KOKORO_VOICES } from '@/config';
 import { getVoiceDescriptionForCharacter } from './voiceDescription';
 import { getDeterministicVoiceSeed, mapCharacterToKokoroVoice } from './voiceIdentity';
+import { synthesizeVoiceDesignProfile, voiceFitsProfile } from './voiceProfileSynthesis';
 import { getVoiceReferenceTextForCharacter } from './voiceReferenceText';
 import { RAIN_SENTENCE, type AudioStoryLike, type VoiceCastMember } from './voiceProfileTypes';
 
@@ -18,6 +19,8 @@ export interface CastVoice {
     speaker: VoiceCastMember | typeof NARRATOR;
     name: string;
     description: string;
+    /** What their profile gives, when the description says something else. Null for the narrator. */
+    descriptionFromProfile: string | null;
     /** The same description, sample and seed always make the same voice. */
     seed: number;
     /** What the voice reads for its sample. Its recording is what the lines are spoken after. */
@@ -43,6 +46,19 @@ const saysTheSame = (a: string, b: string): boolean => {
     return Boolean(a.trim()) && plain(a) === plain(b);
 };
 
+/** An earlier version of the app, or an earlier profile, can have written another voice. */
+function descriptionFromProfile(
+    member: VoiceCastMember,
+    name: string,
+    story: AudioStoryLike | null | undefined,
+    description: string
+): string | null {
+    const profile = { ...member, vocal_cadence: '' };
+    return voiceFitsProfile(description, profile, name)
+        ? null
+        : synthesizeVoiceDesignProfile(profile, name, story);
+}
+
 export function castVoiceOf(
     speaker: VoiceCastMember | typeof NARRATOR,
     story: AudioStoryLike | null | undefined,
@@ -56,6 +72,7 @@ export function castVoiceOf(
         speaker,
         name,
         description,
+        descriptionFromProfile: isNarrator ? null : descriptionFromProfile(speaker, name, story, description),
         seed: getDeterministicVoiceSeed(speaker, story),
         sample,
         canResetSample:

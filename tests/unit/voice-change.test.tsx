@@ -11,6 +11,7 @@ import {
 import { DEFAULT_AUDIO_DRAMA_SETTINGS } from '@/config';
 import type { AudioStoryRecord } from '@/hooks';
 import { useVoiceCacheInvalidation } from '@/hooks/voiceCacheInvalidation';
+import { useVoiceProfileEditors } from '@/hooks/voiceProfileEditors';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -181,5 +182,37 @@ describe('changing a voice', () => {
         expect(recordings.deleteSequenceAudio).not.toHaveBeenCalled();
         expect(showToast).not.toHaveBeenCalled();
         expect(setQueue).not.toHaveBeenCalled();
+    });
+});
+
+describe('the voice their profile gives', () => {
+    it('stands in the box to edit, and is stored only when it is saved', () => {
+        const openEditModal = vi.fn();
+        const commitVoiceEditUpdate = vi.fn((_who: unknown, change: (story: AudioStoryRecord) => unknown) =>
+            change(STORY)
+        );
+        let editors!: ReturnType<typeof useVoiceProfileEditors>;
+        const Host = () => {
+            editors = useVoiceProfileEditors({
+                story: STORY,
+                storyRef: { current: STORY },
+                openEditModal,
+                showToastRef: { current: vi.fn() },
+                commitVoiceEditUpdate: commitVoiceEditUpdate as never
+            });
+            return null;
+        };
+        const root = createRoot(document.createElement('div'));
+        act(() => root.render(<Host />));
+        const written = 'A middle-aged female voice, early forties, clear, in a medium pitch.';
+        editors.handleEditCharacterVoiceProfile('Maren Vance', written);
+        const [title, value, save] = openEditModal.mock.calls[0];
+        expect([title, value]).toEqual(['How Maren Vance sounds', written]);
+        expect(commitVoiceEditUpdate).not.toHaveBeenCalled();
+        save(value);
+        expect(commitVoiceEditUpdate.mock.results[0].value).toMatchObject({
+            cast: [{ name: 'Maren Vance', vocal_cadence: written }, { name: 'Tomas Kell' }]
+        });
+        act(() => root.unmount());
     });
 });

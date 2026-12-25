@@ -160,7 +160,8 @@ export interface UseVoiceManagementResult {
     handleSetVoiceSeed: (speaker: VoiceCastMember | string, seed: number) => void;
     handleEditNarratorVoiceProfile: () => void;
     handleEditNarratorSeed: () => void;
-    handleEditCharacterVoiceProfile: (char: VoiceCastMember | string) => void;
+    /** Opens the description to edit. A suggestion stands in the box instead of what is stored. */
+    handleEditCharacterVoiceProfile: (char: VoiceCastMember | string, suggestion?: string) => void;
     handleEditCharacterSeed: (char: VoiceCastMember | string) => void;
     handleEditNarratorReferenceText: () => void;
     handleResetNarratorReferenceText: () => void;
