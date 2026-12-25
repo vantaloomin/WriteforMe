@@ -190,6 +190,8 @@ interface Harness {
     story: () => EditorStory;
     selection: () => { seq: number | null; scene: number | null };
     toasts: Array<[string, string | undefined]>;
+    /** The labels of the restore points that were taken. */
+    points: string[];
     /** What the button on the last toast does. */
     undo: () => void;
     confirms: Array<{ title: string; onConfirm: () => void | Promise<void> }>;
@@ -214,6 +216,7 @@ function mount(initial: EditorStory, selected: { seq: number | null; scene: numb
     let undo: (() => void) | undefined;
     const confirms: Harness['confirms'] = [];
     const saves: Harness['saves'] = [];
+    const points: string[] = [];
     let api: UseStoryEditorsResult<EditorStory> | null = null;
 
     function Probe(): null {
@@ -236,6 +239,7 @@ function mount(initial: EditorStory, selected: { seq: number | null; scene: numb
                 undo = options?.onAction;
             },
             requestConfirm: (options) => confirms.push(options),
+            restorePointStoreInstance: { add: async (_id, _story, _kind, label) => points.push(label) as never },
             storyStoreInstance: {
                 saveStory: vi.fn(async (id: string, data: EditorStory) => {
                     saves.push([id, data]);
@@ -256,6 +260,7 @@ function mount(initial: EditorStory, selected: { seq: number | null; scene: numb
         undo: () => undo?.(),
         confirms,
         saves,
+        points,
         rerender
     };
 }
@@ -318,14 +323,18 @@ describe('useStoryEditors', () => {
         expect(h.saves).toHaveLength(2);
     });
 
-    it('deleting a scene waits for confirmation', () => {
+    it('deleting a scene waits for confirmation and can be undone', async () => {
         const h = mount(makeStory(), { seq: 0, scene: 0 });
         h.api().handleDeleteScene(0, 1);
         expect(h.confirms[0].title).toBe('Delete “Bargain”?');
         expect(titles(h.story())).toHaveLength(3);
-        h.confirms[0].onConfirm();
+        await h.confirms[0].onConfirm();
         expect(titles(h.story())).toEqual(['Arrival', 'Storm']);
-        expect(h.toasts).toEqual([['“Bargain” deleted', undefined]]);
+        expect(h.points).toEqual(['Before deleting “Bargain”']);
+        expect(h.toasts).toEqual([['“Bargain” deleted', 'info']]);
+        h.undo();
+        expect(titles(h.story())).toEqual(['Arrival', 'Bargain', 'Storm']);
+        expect(h.story().prose).toEqual(makeStory().prose);
 
         h.api().handleDeleteScene(0, 9);
         expect(h.confirms).toHaveLength(1);

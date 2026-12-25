@@ -6,6 +6,7 @@
  */
 
 import { recordingsInCurrentVoices, type AudioStoryLike } from '@/domain/audio';
+import { scenePictureKey } from '@/domain/story';
 import { ensureJSZip } from '@/services/documents';
 import {
     audioStore as defaultAudioStore,
@@ -85,7 +86,10 @@ export async function buildStoryEpubBlob(
             });
         });
         sceneKeysSet.forEach((sId) => {
-            const sceneImgKey = `scene_${story.id}_${sId}`;
+            const [sequence, scene] = sId.split('-').map(Number);
+            const own = scenePictureKey(story, sequence, scene);
+            if (!own) return;
+            const sceneImgKey = `scene_${story.id}_${own}`;
             imagePromises.push(
                 targetImageStore.getImage(sceneImgKey).then((dataUrl) => {
                     if (dataUrl) imagesMap[sceneImgKey] = dataUrl;

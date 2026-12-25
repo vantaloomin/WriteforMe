@@ -66,11 +66,43 @@ const LAYOUT_CHANGES: Record<string, SceneLayoutMutation['type'] | undefined> = 
 /** A position as the planner gives it: a number, a number as text, or nothing for the first. */
 const wholeNumber = (value: unknown): number => (value === undefined || value === null ? 0 : parseInt(String(value), 10));
 
-/** Puts the story back as it was before the plan was applied. The plan stays, to change and apply again. */
+/** What changes in a story without anyone working on it. */
+const NOT_WORK = new Set(['timestamp', 'has_scene_pictures', 'form_choice', 'sequence_draft', 'generated_world']);
+/** The story as the last plan left it, or only its id when it was worked on before that plan was done. */
+let storyAfterPlan: PipelineStory | null = null;
+
+const wasWorkedOnSince = (story: PipelineStory): boolean => {
+    const then = storyAfterPlan;
+    if (!then || then.id !== story.id) return false;
+    return Object.keys({ ...then, ...story }).some(
+        (key) =>
+            !NOT_WORK.has(key) && then[key] !== story[key] && JSON.stringify(then[key]) !== JSON.stringify(story[key])
+    );
+};
+
+/**
+ * Puts the story back as it was before the plan was applied, and asks first when that takes later
+ * work with it. The plan stays, to change and apply again.
+ */
 export async function revertDirectivePlan(ctx: PipelineRuntimeContext, before: PipelineStory | null): Promise<void> {
     if (!before || ctx.getIsPlanningDirective?.() || ctx.getIsExecutingDirective?.()) return;
     if (before.id !== ctx.getStory().id) return;
-    await markRestorePoint(ctx, 'Before reverting a requested change');
+    const isAsked = wasWorkedOnSince(ctx.getStory());
+    if (isAsked) {
+        const answer = await ctx.requestConfirm?.({
+            title: 'Revert the later work too?',
+            message:
+                'What you changed after this request goes back too. History keeps the story as it is now.',
+            confirmLabel: 'Revert',
+            danger: true
+        });
+        if (answer !== true) return;
+    }
+    const isKept = await markRestorePoint(ctx, 'Before reverting a requested change');
+    if (isAsked && !isKept) {
+        ctx.showToast('Nothing was reverted: History has no room to keep the story as it is now', 'error');
+        return;
+    }
     ctx.setStory(() => before);
     ctx.setDirectiveUndoSnapshot?.(null);
     ctx.setDirectivePlan?.((prev) => (prev ? clearDirectivePlanResults(prev) : prev));
@@ -92,6 +124,8 @@ export async function executeDirectivePlan(
     const earlier = planActions.map((action) => action.result as DirectiveActionExecutionResult | undefined);
     // A change stopped halfway has touched the story too.
     const isResuming = earlier.some((result) => result?.status === 'applied' || result?.pendingCascade);
+    // Revert goes back to before the first run, so it takes along what was done between two runs.
+    const isWorkedOn = isResuming && wasWorkedOnSince(initialStory);
     await markRestorePoint(ctx, 'Before a requested change', snapshot);
 
     const toMake = planActions
@@ -401,6 +435,8 @@ export async function executeDirectivePlan(
     } catch (err) {
         reportStepFailure(ctx, 'Changes not finished', err);
     } finally {
+        const after = ctx.getStory();
+        storyAfterPlan = isWorkedOn ? ({ id: after.id } as PipelineStory) : after;
         ctx.setActivePipelineWork?.(null);
         ctx.setLoading(false);
         ctx.setIsExecutingDirective?.(false);

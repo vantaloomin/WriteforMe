@@ -107,8 +107,10 @@ describe('the restore point store', () => {
 
     it('skips an empty story and a repeat of the same undo point', async () => {
         expect(await store.add('s1', { id: 's1' }, 'before', 'x', NOON)).toBeNull();
-        expect(await store.add('s1', storyWith('One.'), 'before', 'Before the editorial pass', NOON)).not.toBeNull();
-        expect(await store.add('s1', storyWith('Two.'), 'before', 'Before the editorial pass', NOON + 1000)).toBeNull();
+        const first = await store.add('s1', storyWith('One.'), 'before', 'Before the editorial pass', NOON);
+        expect(first).not.toBeNull();
+        const again = await store.add('s1', storyWith('One.'), 'before', 'Before the editorial pass', NOON + 1000);
+        expect(again).toEqual(first);
         expect(await store.add('s1', storyWith('Two.'), 'before', 'Before the editorial pass', NOON + 120000)).not.toBeNull();
         expect((await store.list('s1')).length).toBe(2);
     });

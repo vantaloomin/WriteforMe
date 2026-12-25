@@ -31,11 +31,13 @@ export function removeSceneAt<T extends SceneEditableStory>(story: T, sequenceIn
     const nextScenes = [...(scenes[sequenceKey] || [])];
     const nextBeats = { ...(story.beats || {}) };
     const nextProse = { ...(story.prose || {}) };
+    const nextSheets = { ...(story.performance_sheets as Record<string, unknown> | undefined) };
     const numScenes = nextScenes.length;
 
     const deletedKey = `${sequenceIndex}-${sceneIdx}`;
     delete nextBeats[deletedKey];
     delete nextProse[deletedKey];
+    delete nextSheets[deletedKey];
 
     for (let idx = sceneIdx + 1; idx < numScenes; idx++) {
         const oldKey = `${sequenceIndex}-${idx}`;
@@ -47,6 +49,10 @@ export function removeSceneAt<T extends SceneEditableStory>(story: T, sequenceIn
         if (nextProse[oldKey]) {
             nextProse[newKey] = nextProse[oldKey];
             delete nextProse[oldKey];
+        }
+        if (nextSheets[oldKey]) {
+            nextSheets[newKey] = nextSheets[oldKey];
+            delete nextSheets[oldKey];
         }
     }
 
@@ -63,7 +69,8 @@ export function removeSceneAt<T extends SceneEditableStory>(story: T, sequenceIn
         ...story,
         scenes: { ...scenes, [sequenceKey]: renumbered },
         beats: nextBeats,
-        prose: nextProse
+        prose: nextProse,
+        ...(story.performance_sheets !== undefined && { performance_sheets: nextSheets })
     };
 }
 
@@ -95,6 +102,7 @@ export function insertSceneAt<T extends SceneEditableStory>(
 
     const nextBeats = { ...(story.beats || {}) };
     const nextProse = { ...(story.prose || {}) };
+    const nextSheets = { ...(story.performance_sheets as Record<string, unknown> | undefined) };
     const shiftUp = (map: Record<string, unknown>, oldKey: string, newKey: string): void => {
         if (map[oldKey] !== undefined) {
             map[newKey] = map[oldKey];
@@ -104,6 +112,7 @@ export function insertSceneAt<T extends SceneEditableStory>(
     for (let idx = prevSeqScenes.length - 1; idx >= insertIdx; idx--) {
         shiftUp(nextBeats, `${sequenceIndex}-${idx}`, `${sequenceIndex}-${idx + 1}`);
         shiftUp(nextProse, `${sequenceIndex}-${idx}`, `${sequenceIndex}-${idx + 1}`);
+        shiftUp(nextSheets, `${sequenceIndex}-${idx}`, `${sequenceIndex}-${idx + 1}`);
         shiftUp(nextBeats, `${sequenceIndex}-0-${idx}`, `${sequenceIndex}-0-${idx + 1}`);
         shiftUp(nextProse, `${sequenceIndex}-0-${idx}`, `${sequenceIndex}-0-${idx + 1}`);
     }
@@ -155,7 +164,8 @@ export function insertSceneAt<T extends SceneEditableStory>(
             ...story,
             scenes: { ...(story.scenes || {}), [sequenceKey]: reindexed },
             beats: nextBeats,
-            prose: nextProse
+            prose: nextProse,
+            ...(story.performance_sheets !== undefined && { performance_sheets: nextSheets })
         },
         insertIdx,
         title
@@ -170,7 +180,7 @@ export interface MoveSceneResult<T> {
     toIdx: number;
 }
 
-/** Swaps a scene with its neighbour (`direction` -1 up, +1 down), carrying its beats and prose along. */
+/** Swaps a scene with its neighbour (`direction` -1 up, +1 down), carrying its beats, prose and speakers along. */
 export function moveSceneBy<T extends SceneEditableStory>(
     story: T,
     sequenceIndex: number,
@@ -225,7 +235,10 @@ export function moveSceneBy<T extends SceneEditableStory>(
             ...story,
             scenes: { ...(story.scenes || {}), [sequenceKey]: reindexed },
             beats: swapMapKeys(story.beats),
-            prose: swapMapKeys(story.prose)
+            prose: swapMapKeys(story.prose),
+            ...(story.performance_sheets !== undefined && {
+                performance_sheets: swapMapKeys(story.performance_sheets as Record<string, unknown>)
+            })
         },
         moved: true,
         title,

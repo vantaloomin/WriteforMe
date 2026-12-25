@@ -18,6 +18,8 @@ export interface RestorePointMeta {
     timestamp: number;
     words: number;
     scenes: number;
+    /** A hash of the copy, to tell two of the same story from two versions. */
+    print?: string;
 }
 
 export const RESTORE_POINT_LIMITS = {

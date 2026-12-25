@@ -4,21 +4,29 @@
  * deletes it. Beats planned by an older version may have one each, which can only be deleted.
  */
 
-import { useCallback } from 'react';
+import { useCallback, useRef } from 'react';
 import { DEFAULT_IMAGE_STYLES, appendImageStylePrompt } from '@/config';
 import {
     formatSceneSummary,
     getSceneActiveCast,
+    placeOfScene,
     proseEntryText,
-    type ActiveCastMember
+    sceneAsItIs,
+    scenePictureKey,
+    withScenePicture,
+    type ActiveCastMember,
+    type KnownScene,
+    type SceneEditableStory
 } from '@/domain/story';
 import { cleanImagePrompt, sceneReferenceCast } from '@/services/images';
+import { storyStore } from '@/services/storage';
 import type { SceneBlueprint } from '@/types';
 import { problemInWords } from '@/utils';
 import type { UseSceneImagesParams } from './useStoryImagesTypes';
 
 export function useSceneImages({
     story,
+    setStory,
     storyId,
     callAI,
     callImageAPI,
@@ -29,9 +37,12 @@ export function useSceneImages({
     setLoadedImages,
     setLoadingImages
 }: UseSceneImagesParams) {
+    const openStory = useRef(story);
+    openStory.current = story;
+
     /** Asks first. `stored` is its key in IndexedDB, `shown` the one among the loaded images. */
     const deleteImage = useCallback(
-        (stored: string, shown: string) =>
+        (stored: string, shown: string, onDeleted?: () => void) =>
             requestConfirm({
                 title: 'Delete the illustration?',
                 message: 'This cannot be undone. The exported book loses it too.',
@@ -40,6 +51,7 @@ export function useSceneImages({
                 onConfirm: async () => {
                     try {
                         await imageStore.deleteImage(stored);
+                        onDeleted?.();
                         setLoadedImages((prev) => {
                             const copy = { ...prev };
                             delete copy[shown];
@@ -60,8 +72,31 @@ export function useSceneImages({
     };
     const deleteSceneImage = (seqIdx: number, sceneIdx: number): void => {
         const key = `${seqIdx}-${sceneIdx}`;
-        deleteImage(`scene_${storyId}_${key}`, `scene_${key}`);
+        deleteImage(`scene_${storyId}_${scenePictureKey(story, seqIdx, sceneIdx)}`, `scene_${key}`, () =>
+            setStory?.((prev) => withScenePicture(prev, seqIdx, sceneIdx, ''))
+        );
     };
+
+    /**
+     * Says on the scene that the picture is its own, wherever the scene is by now, and in the story
+     * it was drawn for when another one was opened meanwhile. Answers the place in the open story.
+     */
+    const keepOnScene = useCallback(
+        async (drawnFor: string, known: KnownScene, key: string): Promise<string | null> => {
+            const isOpen = openStory.current?.id === drawnFor;
+            const target = isOpen ? openStory.current : await storyStore.loadStory(drawnFor);
+            const place = target && placeOfScene(target as SceneEditableStory, known);
+            if (!place) throw new Error('its scene is gone');
+            const [sequence, scene] = place.split('-').map(Number);
+            if (!isOpen) {
+                await storyStore.saveStory(drawnFor, withScenePicture(target, sequence, scene, key));
+                return null;
+            }
+            setStory?.((prev) => (prev.id === drawnFor ? withScenePicture(prev, sequence, scene, key) : prev));
+            return place;
+        },
+        [setStory]
+    );
 
     const generateSceneImage = useCallback(
         async (seq: number, s: number) => {
@@ -156,8 +191,14 @@ BEGIN GENERATING IMAGE PROMPT`;
                 const finalPrompt = appendImageStylePrompt(cleanImagePrompt(promptBase), styleDescription);
 
                 const dataUrl = await callImageAPI(finalPrompt, '16:9', sceneReferenceCast(sceneCast));
-                await imageStore.saveImage(`scene_${storyId}_${sId}`, dataUrl);
-                setLoadedImages((prev) => ({ ...prev, [sceneKey]: dataUrl }));
+                const own = scenePictureKey(story, seq, s) || `${sId}-${Date.now().toString(36)}`;
+                await imageStore.saveImage(`scene_${storyId}_${own}`, dataUrl);
+                const drawn = sceneAsItIs(story as SceneEditableStory, sId);
+                const stillOpen = await keepOnScene(storyId, drawn, own).catch(async (err) => {
+                    await imageStore.deleteImage(`scene_${storyId}_${own}`);
+                    throw err;
+                });
+                if (stillOpen) setLoadedImages((prev) => ({ ...prev, [`scene_${stillOpen}`]: dataUrl }));
                 showToast(`Illustration ready: ${sceneTitle}`);
             } catch (err) {
                 console.error(err);
@@ -171,6 +212,7 @@ BEGIN GENERATING IMAGE PROMPT`;
             callImageAPI,
             customImageStyles,
             imageStore,
+            keepOnScene,
             showToast,
             story?.cast,
             story?.imageStyle,

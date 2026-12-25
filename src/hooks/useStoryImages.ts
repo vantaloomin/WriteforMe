@@ -7,6 +7,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ImageStore } from '@/services/storage';
+import { scenePictureKey, withPicturesOnScenes } from '@/domain/story';
 import { problemInWords } from '@/utils';
 import type {
     LoadedImagesMap,
@@ -26,6 +27,7 @@ export type {
 /** Manages story cover, portrait, scene, and beat artwork generation, storage, and settings. */
 export function useStoryImages({
     story,
+    setStory,
     selectedSequence,
     selectedScene,
     apiKey = '',
@@ -148,7 +150,24 @@ export function useStoryImages({
         };
     }, [storyId, portraitCastIds, portraitReload, imageStore]);
 
+    // Older stories keep a picture by the place of its scene: hand it to the scene, once.
+    const isByPlace = Boolean(storyId && story?.prose && !story.has_scene_pictures);
+    const setStoryRef = useRef(setStory);
+    setStoryRef.current = setStory;
+    useEffect(() => {
+        if (!storyId || !isByPlace || !setStoryRef.current) return;
+        const prefix = `scene_${storyId}_`;
+        imageStore
+            .getImagesByPrefix(prefix)
+            .then((found) => {
+                const keys = found.map(({ id }) => id.slice(prefix.length));
+                setStoryRef.current?.((prev) => (prev.id === storyId ? withPicturesOnScenes(prev, keys) : prev));
+            })
+            .catch((err: unknown) => console.warn('The pictures were not handed to their scenes:', err));
+    }, [storyId, isByPlace, imageStore]);
+
     // Load Beat Images and Scene Illustration for active scene
+    const activePicture = scenePictureKey(story, selectedSequence ?? 0, selectedScene ?? 0);
     const beatsMap = (story?.beats || {}) as Record<string, unknown[] | undefined>;
     const activeBeatsKey = `${selectedSequence !== null && selectedSequence !== undefined ? selectedSequence : 0}-${selectedScene !== null && selectedScene !== undefined ? selectedScene : 0}`;
     const activeBeatsLength = Array.isArray(beatsMap[activeBeatsKey])
@@ -173,9 +192,9 @@ export function useStoryImages({
                     .then((dataUrl) => ({ type: 'beat', idx: bi, dataUrl }));
             });
 
-            const sceneImgPromise = imageStore
-                .getImage(`scene_${storyId}_${sId}`)
-                .then((dataUrl) => ({ type: 'scene' as const, sId, dataUrl }));
+            const sceneImgPromise = (
+                activePicture ? imageStore.getImage(`scene_${storyId}_${activePicture}`) : Promise.resolve(null)
+            ).then((dataUrl) => ({ type: 'scene' as const, sId, dataUrl }));
             promises.push(sceneImgPromise);
 
             Promise.all(promises)
@@ -194,11 +213,6 @@ export function useStoryImages({
                             cover: prev.cover,
                             portraits: prev.portraits
                         };
-                        Object.keys(prev).forEach((k) => {
-                            if (k.startsWith('scene_') && k !== `scene_${sId}`) {
-                                cleared[k] = prev[k];
-                            }
-                        });
                         Object.keys(newLoaded).forEach((key) => {
                             cleared[key] = newLoaded[key];
                         });
@@ -207,7 +221,7 @@ export function useStoryImages({
                 })
                 .catch((err) => console.error('Error loading scene/beat images:', err));
         }
-    }, [storyId, selectedSequence, selectedScene, activeBeatsLength, imageStore]);
+    }, [storyId, selectedSequence, selectedScene, activeBeatsLength, activePicture, imageStore]);
 
     const { callImageAPI } = useImageApiClient({
         imageStore,
@@ -246,6 +260,7 @@ export function useStoryImages({
 
     const { deleteBeatImage, generateSceneImage, deleteSceneImage } = useSceneImages({
             story,
+            setStory,
             storyId,
             callAI,
             callImageAPI,

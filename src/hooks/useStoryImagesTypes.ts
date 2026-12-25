@@ -19,6 +19,8 @@ export type LoadedImagesMap = {
 
 export interface UseStoryImagesParams {
     story: Record<string, unknown> | null | undefined;
+    /** Writes on the scene which picture is its own. */
+    setStory?: (updater: (prev: Record<string, unknown>) => Record<string, unknown>) => unknown;
     selectedSequence: number | null;
     selectedScene: number | null;
     apiKey?: string;
@@ -166,7 +168,7 @@ export interface UseCoverAndPortraitImagesParams {
     portraitStoryId: MutableRefObject<string | undefined>;
 }
 
-export interface UseSceneImagesParams {
+export interface UseSceneImagesParams extends Pick<UseStoryImagesParams, 'setStory'> {
     story: Record<string, unknown> | null | undefined;
     storyId: string | undefined;
     callAI: (

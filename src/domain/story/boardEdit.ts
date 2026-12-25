@@ -90,6 +90,7 @@ export function moveBoardScene<T extends SceneEditableStory>(
     const key = `${from.seqIdx}-${from.sceneIdx}`;
     const beats = story.beats?.[key];
     const prose = story.prose?.[key];
+    const sheet = (story.performance_sheets as Record<string, unknown> | undefined)?.[key];
     const inserted = insertSceneAt(removeSceneAt(story, from.seqIdx, from.sceneIdx), to.seqIdx);
     const at = { seqIdx: to.seqIdx, sceneIdx: inserted.insertIdx };
     const blank = sceneAt(inserted.story, at);
@@ -102,6 +103,7 @@ export function moveBoardScene<T extends SceneEditableStory>(
     const newKey = `${at.seqIdx}-${at.sceneIdx}`;
     if (beats) next = { ...next, beats: { ...(next.beats || {}), [newKey]: beats } };
     if (prose !== undefined) next = { ...next, prose: { ...(next.prose || {}), [newKey]: prose } };
+    if (sheet) next = { ...next, performance_sheets: { ...(next.performance_sheets as object), [newKey]: sheet } };
     return { story: markProseMoved(next, key, newKey), changed: true, at, title };
 }
 
