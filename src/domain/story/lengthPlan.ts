@@ -34,17 +34,10 @@ export function lengthPlanSentence(story: StoryWithPlans): string {
 
     const { sequence, scene } = next;
     const perScene = `about ${computeSceneWordTarget(story, sequence, scene ?? 0).targetWords.toLocaleString()} words`;
+    if (scene !== null) return `${planned} The next scene gets ${perScene}.`;
+
     const stored = (story.length_control as { sequences?: SequenceLengthPlan[] } | undefined)?.sequences?.[sequence];
-    const plan = stored || computeSequenceLengthPlan(story, sequence);
-    const what =
-        scene === null
-            ? `Sequence ${sequence + 1} is next: ${sceneCountRange(plan.rangeMin, plan.rangeMax).replace('–', ' to ')} of ${perScene}.`
-            : `The next scene gets ${perScene}.`;
-    const drift =
-        plan.multiplier < 0.95
-            ? ' The book is running long, so the rest is planned shorter.'
-            : plan.multiplier > 1.05
-              ? ' The book is running short, so the rest is planned longer.'
-              : '';
-    return `${planned} ${what}${drift}`;
+    const { rangeMin, rangeMax } = stored || computeSequenceLengthPlan(story, sequence);
+    const scenes = sceneCountRange(rangeMin, rangeMax).replace('–', ' to ');
+    return `${planned} Sequence ${sequence + 1} is next: ${scenes} of ${perScene}.`;
 }

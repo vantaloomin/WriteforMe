@@ -152,6 +152,7 @@ export function DashboardView({
                         loading={loading}
                         initializingStoryId={initializingStoryId}
                         generateStoryArc={generateStoryArc}
+                        requestConfirm={requestConfirm}
                         openEditModal={openEditModal}
                     />
 

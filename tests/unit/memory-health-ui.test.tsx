@@ -59,7 +59,7 @@ describe('memory health and embedding warning UI', () => {
 
         rerender();
         expect(container.textContent).toContain('Hallway at Cedar Manor is not listed inside Cedar Manor.');
-        expect(container.textContent).toContain('Gold Coin is marked as carried, but it is at Hallway at Cedar Manor.');
+        expect(container.textContent).toContain('Gold Coin is marked as carried, but its place is Hallway at Cedar Manor.');
         act(() => findBtn('Put it inside')?.click());
         expect(mem.entities[room.id].parent_place_id).toBe(house.id);
 
@@ -74,6 +74,25 @@ describe('memory health and embedding warning UI', () => {
         rerender();
         expect(findBtn('Mark as stored')).toBeUndefined();
         expect(container.textContent).toContain('Stored at Hallway at Cedar Manor');
+    });
+
+    it('tells only what differs and still holds, and lists the rest on request', () => {
+        const mem = createEmptyUnifiedMemory();
+        mem.world_clock = { story_day: 6, last_coord: '2.1' };
+        const mill = mustCreate(mem, { canonical_name: 'The mill', primitive: 'place' }, '1.1');
+        const door = mustCreate(mem, { canonical_name: 'Cellar door', primitive: 'connector' }, '1.1');
+        const cup = mustCreate(mem, { canonical_name: 'The cup', primitive: 'object' }, '1.1');
+        commitSlotUpdate(mem, { entity_id: mill.id, slot_key: 'ambient_condition', value: 'dark' }, '1.1', 1);
+        commitSlotUpdate(mem, { entity_id: door.id, slot_key: 'passability', value: 'destroyed' }, '1.1', 1);
+        commitSlotUpdate(mem, { entity_id: cup.id, slot_key: 'condition', value: 'intact' }, '1.1', 1);
+        act(() => root.render(<StoryNow memory={mem} isInspectorMode={false} changeMemory={vi.fn()} />));
+        expect(container.textContent).toContain('Cellar doorDestroyed');
+        expect(container.textContent).not.toMatch(/Dark|The mill|The cup/);
+
+        act(() => container.querySelector('button')?.click());
+        expect(container.textContent).toContain('The mill');
+        expect(container.textContent).toContain('The cup');
+        expect(container.textContent).not.toMatch(/Dark|Intact/);
     });
 
     it('shows missing embedding key warning badge and alert inside SettingsModelsRoleRouting', () => {

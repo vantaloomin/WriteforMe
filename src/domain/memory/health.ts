@@ -85,7 +85,7 @@ export function analyzeMemoryHealth(memory: UnifiedStoryMemory): MemoryHealthRep
                 severity: 'warning',
                 entityId: slot.entity_id,
                 slotId: slot.id,
-                message: `${ent?.canonical_name || slot.entity_id} is marked as carried, but it is at ${holder.canonical_name}.`
+                message: `${ent?.canonical_name || slot.entity_id} is marked as carried, but its place is ${holder.canonical_name}.`
             });
         }
     }

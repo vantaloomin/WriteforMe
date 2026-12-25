@@ -8,6 +8,7 @@ import { cornerRoleLabel } from '@/config/castPresets';
 import {
     CHARACTER_ARC_LABELS,
     GENRE_LABELS,
+    MOOD_LABEL,
     PROSE_STYLE_LABELS,
     STORY_ARC_LABELS,
     THREAD_COST_LABEL,
@@ -39,32 +40,46 @@ export function StoryArcSection({
     openEditModal,
     loading,
     initializingStoryId,
-    generateStoryArc
-}: SectionProps & Pick<DashboardViewProps, 'loading' | 'initializingStoryId' | 'generateStoryArc'>) {
+    generateStoryArc,
+    requestConfirm
+}: SectionProps & Pick<DashboardViewProps, 'loading' | 'initializingStoryId' | 'generateStoryArc' | 'requestConfirm'>) {
     const isPlanned = Boolean(
         story.core_thematic_argument || story.starting_value_state || story.character_arcs?.length
     );
     const isStarting = initializingStoryId === story.id;
+    const plan = () => {
+        if (!isPlanned) return void generateStoryArc();
+        requestConfirm({
+            title: 'Plan the arc again?',
+            message:
+                'This replaces the story arc, threads, character arcs and secrets. History keeps the ones you have now.',
+            confirmLabel: 'Plan again',
+            onConfirm: () => void generateStoryArc()
+        });
+    };
     return (
         <FoldedSection title="Story arc" summary={story.core_thematic_argument || story.heart_of_the_dilemma || 'Not planned yet'}>
-            <div className={PLAN_GRID}>
-                {entries(STORY_ARC_LABELS).map(([key, label]) => (
-                    <PlanField
-                        key={key}
-                        label={label}
-                        text={story[key]}
-                        isWide={!PAIRED.has(key)}
-                        openEditModal={openEditModal}
-                        onSave={(text) => setStory((prev) => ({ ...prev, [key]: text }))}
-                    />
-                ))}
-            </div>
+            {(isPlanned || story.heart_of_the_dilemma) && (
+                <div className={PLAN_GRID}>
+                    {entries(STORY_ARC_LABELS).map(([key, label]) => (
+                        <PlanField
+                            key={key}
+                            label={label}
+                            text={story[key]}
+                            isWide={!PAIRED.has(key)}
+                            isKept={isPlanned && story[key] === ''}
+                            openEditModal={openEditModal}
+                            onSave={(text) => setStory((prev) => ({ ...prev, [key]: text }))}
+                        />
+                    ))}
+                </div>
+            )}
             {isStarting && !isPlanned ? (
-                <p className="text-sm text-ink-500">Planned once the cast is ready</p>
+                <p className="text-sm text-ink-500">Waiting for the cast</p>
             ) : (
                 <button
                     type="button"
-                    onClick={() => generateStoryArc()}
+                    onClick={plan}
                     disabled={loading}
                     className={`min-h-11 md:min-h-0 px-4 py-2 rounded-xl text-xs font-bold transition-colors disabled:opacity-50 ${
                         isPlanned
@@ -90,13 +105,18 @@ export function StyleSections({ story, setStory, isInspectorMode, openEditModal 
     const length = lengthPlanSentence(story as unknown as Partial<Story> & Record<string, unknown>);
     const tier = isInspectorMode ? ' (Tier 0.1)' : '';
 
-    /** `mirrors` are older fields that hold the same text. */
-    const field = (label: string, text: string, key: string, mirrors: string[] = []) => (
+    const genreText = genre.primaryEngine || style?.genre || '';
+    const toneText = tone.authorialTriangulation || style?.mood || '';
+    const tonePart = style?.authorial_triangulation ? 'authorial_triangulation' : 'mood';
+
+    /** `mirrors` are older fields that hold the same text; a section's `isFirst` part is always there. */
+    const field = (label: string, text: string, key: string, mirrors: string[] = [], isFirst = false) => (
         <PlanField
             key={key}
             label={label}
             text={text}
             isWide
+            isKept={isFirst || style?.[key] === ''}
             openEditModal={openEditModal}
             onSave={(next) =>
                 setStory((prev) => ({
@@ -109,22 +129,23 @@ export function StyleSections({ story, setStory, isInspectorMode, openEditModal 
 
     return (
         <>
-            <FoldedSection title={`Genre${tier}`} summary={genre.primaryEngine || style?.genre || undefined}>
+            <FoldedSection title={`Genre${tier}`} summary={genreText || 'Not planned yet'}>
                 <div className={PLAN_GRID}>
-                    {field(GENRE_LABELS.primary_engine, genre.primaryEngine || style?.genre || 'Fiction', 'primary_engine', ['genre'])}
+                    {field(GENRE_LABELS.primary_engine, genreText, 'primary_engine', ['genre'], true)}
                     {field(GENRE_LABELS.tropes_played_straight, genre.playedStraight, 'tropes_played_straight')}
                     {field(GENRE_LABELS.tropes_subverted, genre.ruthlesslySubverted, 'tropes_subverted')}
                     {field(GENRE_LABELS.boundaries, genre.boundaries, 'boundaries')}
                 </div>
             </FoldedSection>
 
-            <FoldedSection title={`Tone${tier}`} summary={tone.authorialTriangulation || style?.mood || undefined}>
+            <FoldedSection title={`Tone${tier}`} summary={toneText || 'Not planned yet'}>
                 <div className={PLAN_GRID}>
                     {field(
-                        TONE_LABELS.authorial_triangulation,
-                        tone.authorialTriangulation || style?.mood || 'Dramatic',
-                        'authorial_triangulation',
-                        ['mood']
+                        tonePart === 'mood' ? MOOD_LABEL : TONE_LABELS.authorial_triangulation,
+                        toneText,
+                        tonePart,
+                        ['mood'],
+                        true
                     )}
                     {field(TONE_LABELS.sensory_directive, tone.sensoryDirective, 'sensory_directive')}
                 </div>
@@ -173,9 +194,9 @@ export function ThreadSections({
 
     return (
         <>
-            <FoldedSection title="Threads" summary={threads.map((thread) => thread.name).join(', ') || 'None yet'}>
+            <FoldedSection title="Threads" summary={threads.map((thread) => thread.name).join(', ') || 'Not planned yet'}>
                 {threads.length === 0 ? (
-                    <p className="text-sm text-ink-500">Planned with the story arc</p>
+                    <p className="text-sm text-ink-500">Comes with the story arc</p>
                 ) : (
                     <ul className="divide-y divide-edge">
                         {threads.map((thread, index) => (
@@ -184,7 +205,7 @@ export function ThreadSections({
                                     label={thread.name}
                                     note={isInspectorMode ? thread.id : ''}
                                     text={thread.description}
-                                    isHeading
+                                    headingOf="Thread"
                                     openEditModal={openEditModal}
                                     onSave={(description) => saveThread(index, { description })}
                                 />
@@ -192,6 +213,7 @@ export function ThreadSections({
                                     label={THREAD_COST_LABEL}
                                     about={thread.name}
                                     text={thread.collision_tradeoff}
+                                    isKept={thread.collision_tradeoff === ''}
                                     openEditModal={openEditModal}
                                     onSave={(collision_tradeoff) => saveThread(index, { collision_tradeoff })}
                                 />
@@ -206,20 +228,19 @@ export function ThreadSections({
                 summary={arcs.map((arc, index) => personOf(arc, index)?.name || arc.char_id).filter(Boolean).join(', ') || 'Not planned yet'}
             >
                 {arcs.length === 0 ? (
-                    <p className="text-sm text-ink-500">Planned with the story arc</p>
+                    <p className="text-sm text-ink-500">Comes with the story arc</p>
                 ) : (
                     <ul className="divide-y divide-edge">
                         {arcs.map((arc, index) => {
                             const person = personOf(arc, index);
                             const name = person?.name || arc.char_id || `Character ${index + 1}`;
-                            const part = [person?.role, cornerRoleLabel(arc.corner_role || person?.corner_role)];
                             return (
                                 <li key={`${arc.char_id}-${index}`} className="py-5 first:pt-0 last:pb-0 space-y-4">
                                     <PlanField
                                         label={name}
-                                        note={[...new Set(part.filter(Boolean))].join(' · ')}
+                                        note={person?.role || cornerRoleLabel(arc.corner_role || person?.corner_role)}
                                         text={arc.description}
-                                        isHeading
+                                        headingOf="Arc"
                                         openEditModal={openEditModal}
                                         onSave={(description) => saveArc(index, { description })}
                                     />
@@ -230,6 +251,7 @@ export function ThreadSections({
                                                 label={label}
                                                 about={name}
                                                 text={arc[key]}
+                                                isKept={arc[key] === ''}
                                                 openEditModal={openEditModal}
                                                 onSave={(text) => saveArc(index, { [key]: text })}
                                             />

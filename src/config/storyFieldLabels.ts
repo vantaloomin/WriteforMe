@@ -20,7 +20,7 @@ export const GENRE_LABELS = {
     primary_engine: 'Kind of story',
     tropes_played_straight: 'Convention it keeps',
     tropes_subverted: 'Convention it breaks',
-    boundaries: 'Rules of this world'
+    boundaries: 'Rules it never breaks'
 } as const;
 
 export const TONE_LABELS = {
@@ -28,8 +28,11 @@ export const TONE_LABELS = {
     sensory_directive: 'Physical detail'
 } as const;
 
+/** What an older story, or one written by hand, has in place of the authors it reads like. */
+export const MOOD_LABEL = 'Mood';
+
 export const PROSE_STYLE_LABELS = {
-    focalizer_bias: 'What the narrator notices',
+    focalizer_bias: 'What the main character notices',
     thematic_lexicon: 'Vocabulary',
     syntactic_rhythm: 'Sentence rhythm',
     anti_patterns: 'Habit to avoid'

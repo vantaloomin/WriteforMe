@@ -23,6 +23,7 @@ let story: DashboardStory;
 /** What the edit dialog was opened with, and the text to save in it. */
 let opened: string[];
 let typed: string;
+let asked: Array<{ message: string; onConfirm?: () => void }>;
 
 const setStory = vi.fn((next: unknown) => {
     story = typeof next === 'function' ? next(story) : (next as DashboardStory);
@@ -45,6 +46,7 @@ beforeEach(() => {
     root = createRoot(host);
     opened = [];
     typed = 'Changed';
+    asked = [];
     story = { id: 's1' };
 });
 afterEach(() => {
@@ -60,6 +62,7 @@ const arcSection = (loading = false, initializingStoryId: string | null = null, 
         loading={loading}
         initializingStoryId={initializingStoryId}
         generateStoryArc={generateStoryArc}
+        requestConfirm={(question) => asked.push(question)}
     />
 );
 
@@ -72,7 +75,7 @@ describe('story arc', () => {
 
         show(arcSection(true, 's1'));
         expect(host.querySelectorAll('button')).toHaveLength(0);
-        expect(host.textContent).toContain('Planned once the cast is ready');
+        expect(host.textContent).toContain('Waiting for the cast');
     });
 
     it('edits every part under its own name', () => {
@@ -84,6 +87,27 @@ describe('story arc', () => {
             expect(story[key]).toBe('Changed');
         }
     });
+});
+
+it('asks before the arc is planned again, saying what goes', () => {
+    const generate = vi.fn();
+    story.core_thematic_argument = 'Silence costs';
+    show(arcSection(false, null, generate));
+    press('Plan the arc again');
+    expect(generate).not.toHaveBeenCalled();
+    expect(asked[0].message).toContain('threads, character arcs and secrets');
+    asked[0].onConfirm?.();
+    expect(generate).toHaveBeenCalledOnce();
+});
+
+it('keeps a part that was emptied, so it can be written again', () => {
+    story = { id: 's1', core_thematic_argument: 'Silence costs', inciting_incident: 'A key turns' };
+    show(arcSection());
+    typed = '';
+    press(`Edit ${STORY_ARC_LABELS.inciting_incident}`);
+    show(arcSection());
+    expect(host.textContent).toContain(`${STORY_ARC_LABELS.inciting_incident}Nothing yet`);
+    expect(host.textContent).not.toContain(STORY_ARC_LABELS.major_surprises_and_twists);
 });
 
 describe('genre, tone and prose style', () => {
@@ -114,6 +138,19 @@ describe('genre, tone and prose style', () => {
     });
 });
 
+it('invents nothing for a story without a genre or a tone, and calls a bare mood a mood', () => {
+    const section = () => (
+        <StyleSections story={story} setStory={setStory} isInspectorMode={false} openEditModal={openEditModal} />
+    );
+    show(section());
+    expect(host.textContent).not.toMatch(/Fiction|Dramatic/);
+    press('Edit Mood');
+    expect(opened).toEqual(['Mood|']);
+    show(section());
+    expect(host.textContent).toContain('MoodChanged');
+    expect(host.textContent).not.toContain(TONE_LABELS.authorial_triangulation);
+});
+
 describe('threads and character arcs', () => {
     it('names the character, never the stored id, and edits the right one', () => {
         story = {
@@ -135,12 +172,13 @@ describe('threads and character arcs', () => {
             <ThreadSections story={story} setStory={setStory} isInspectorMode={false} openEditModal={openEditModal} />
         );
         show(section());
-        expect(host.textContent).toContain('JoFoil · The Challenger');
-        expect(host.textContent).not.toMatch(/char_|T1/);
+        expect(host.textContent).toContain('JoFoil');
+        expect(host.textContent).not.toMatch(/char_|T1|Challenger/);
 
         press(`Edit ${CHARACTER_ARC_LABELS.truth_needed}: Ida`);
         press(`Edit ${THREAD_COST_LABEL}: The key`);
-        press('Edit The house');
+        press('Edit thread: The house');
+        expect(opened.at(-1)).toBe('Thread: The house|Keep it');
         expect(story.character_arcs?.map((arc) => arc.truth_needed)).toEqual([undefined, 'Changed']);
         expect(story.threads).toEqual([
             { id: 'T1', name: 'The key', description: 'Find it', collision_tradeoff: 'Changed' },
@@ -218,16 +256,10 @@ describe('the length of the book', () => {
     it('speaks of the next scene once there are some, and of nothing more once all is written', () => {
         const scenes = { '0': [{ title: 'A' }, { title: 'B' }] };
         const half = { target_word_count: 60000, scenes, prose: written(1, 1500) } as never;
-        expect(lengthPlanSentence(half)).toContain('The next scene gets about');
+        expect(lengthPlanSentence(half)).toMatch(/^60,000 words planned\. The next scene gets about [\d,]+ words\.$/);
 
         const all = Object.fromEntries(Array.from({ length: 8 }, (_, i) => [String(i), [{ title: 'A' }]]));
         const prose = Object.fromEntries(Array.from({ length: 8 }, (_, i) => [`${i}-0`, { final: 'word' }]));
         expect(lengthPlanSentence({ target_word_count: 60000, scenes: all, prose } as never)).toBe('60,000 words planned.');
-    });
-
-    it('says when the book runs long', () => {
-        const scenes = { '0': [{ title: 'A' }, { title: 'B' }, { title: 'C' }] };
-        const long = { target_word_count: 30000, scenes, prose: written(3, 9000) } as never;
-        expect(lengthPlanSentence(long)).toContain('The book is running long, so the rest is planned shorter.');
     });
 });

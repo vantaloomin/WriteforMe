@@ -68,6 +68,7 @@ function withHolder(words: string, thing: TrackedEntity | undefined, memory: Uni
 
 export interface NowItem {
     id: string;
+    /** '' for the world, whose group says it. */
     name: string;
     /** "Building"; '' for a person, whose group says it. */
     kind: string;
@@ -99,7 +100,7 @@ const GROUPS: ReadonlyArray<readonly [EntityPrimitive, string]> = [
     ['world', 'World'],
     ['character_ref', 'People'],
     ['place', 'Places'],
-    ['connector', 'Ways between'],
+    ['connector', 'Doors and roads'],
     ['object', 'Things'],
     ['group', 'Groups']
 ];
@@ -137,15 +138,18 @@ function fixFor(issue: MemoryHealthIssue): NowFix | null {
 }
 
 export function buildStoryNow(memory: UnifiedStoryMemory): StoryNow {
+    const today = memory.world_clock?.story_day ?? 0;
     const states = new Map<string, string[]>();
     for (const slot of memory.state_slots) {
         if (slot.valid_until_coord !== null || slot.hidden_from_context) continue;
+        // Darkness ends with the day: a state that has run out no longer reaches the scenes either.
+        if (typeof slot.expires_at_day === 'number' && slot.expires_at_day <= today) continue;
         const words = withHolder(stateInWords(slot), memory.entities[slot.entity_id], memory);
         if (words) states.set(slot.entity_id, [...(states.get(slot.entity_id) || []), words]);
     }
     const toItem = (entity: TrackedEntity): NowItem => ({
         id: entity.id,
-        name: entity.canonical_name,
+        name: entity.primitive === 'world' ? '' : entity.canonical_name,
         kind: ['character_ref', 'world'].includes(entity.primitive) ? '' : capital(inWords(entity.subtype || '')),
         alsoCalled: entity.aliases || [],
         states: states.get(entity.id) || []
@@ -162,7 +166,6 @@ export function buildStoryNow(memory: UnifiedStoryMemory): StoryNow {
             .map((entity) => [entity, toItem(entity)] as const)
             .filter(([entity, item]) => isTold(entity, item))
             .map(([, item]) => item)
-            .sort((a, b) => Number(b.states.length > 0) - Number(a.states.length > 0))
     })).filter((group) => group.items.length > 0);
 
     const fixes: NowFix[] = [];
