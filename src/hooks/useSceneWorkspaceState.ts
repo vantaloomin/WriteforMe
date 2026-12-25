@@ -1,9 +1,8 @@
 /**
  * @module hooks/useSceneWorkspaceState
- * UI state of the Writer scene workspace: focus mode, inline prose editing, the blueprint panel
- * (tab, collapse, edit draft), the blueprint / manuscript tab and split view, the scene action
- * dropdown, and the slop audit drawer. Open editors, the dropdown and the drawer are closed
- * whenever the user moves to another scene or view. Extracted from the legacy shell in Phase 7.
+ * UI state of the scene page: focus mode, whether the plan or the text shows, or both side by side,
+ * the menu of scene actions, and the slop audit drawer. The menu and the drawer close whenever the
+ * writer moves to another scene or view.
  */
 
 import { useEffect, useState } from 'react';
@@ -26,19 +25,10 @@ export interface UseSceneWorkspaceStateParams {
 export interface UseSceneWorkspaceStateResult {
     isWriterFocusMode: boolean;
     setIsWriterFocusMode: Setter<boolean>;
-    /** 'narrative' | 'sandbox' | 'atmosphere' | 'continuity' */
-    blueprintActiveTab: string;
-    setBlueprintActiveTab: Setter<string>;
-    isBlueprintCollapsed: boolean;
-    setIsBlueprintCollapsed: Setter<boolean>;
-    isEditingSceneBlueprint: boolean;
-    setIsEditingSceneBlueprint: Setter<boolean>;
-    sceneBlueprintDraft: Record<string, unknown> | null;
-    setSceneBlueprintDraft: Setter<Record<string, unknown> | null>;
-    /** 'blueprint' | 'manuscript' */
+    /** The plan is 'blueprint', the text 'manuscript'. */
     sceneWorkspaceTab: string;
     setSceneWorkspaceTab: Setter<string>;
-    /** Desktop side-by-side view of blueprint and manuscript. */
+    /** The plan and the text side by side, where the window is wide. */
     isSceneSplitView: boolean;
     setIsSceneSplitView: Setter<boolean>;
     activeSceneDropdown: SceneActionDropdown;
@@ -59,18 +49,12 @@ export function useSceneWorkspaceState({
 
     const [isWriterFocusMode, setIsWriterFocusMode] = useState(false);
 
-    const [blueprintActiveTab, setBlueprintActiveTab] = useState('narrative');
-    const [isBlueprintCollapsed, setIsBlueprintCollapsed] = useState(false);
-    const [isEditingSceneBlueprint, setIsEditingSceneBlueprint] = useState(false);
-    const [sceneBlueprintDraft, setSceneBlueprintDraft] = useState<Record<string, unknown> | null>(null);
     const [sceneWorkspaceTab, setSceneWorkspaceTab] = useState('blueprint');
     const [isSceneSplitView, setIsSceneSplitView] = useState(false);
     const [activeSceneDropdown, setActiveSceneDropdown] = useState<SceneActionDropdown>(null);
 
-    // Leaving a scene or view abandons unsaved inline edits and closes transient panels.
+    // Leaving a scene or view closes its transient panels.
     useEffect(() => {
-        setIsEditingSceneBlueprint(false);
-        setSceneBlueprintDraft(null);
         setActiveSceneDropdown(null);
         setSlopAuditDrawerOpen(false);
     }, [selectedSequence, selectedScene, view]);
@@ -98,14 +82,6 @@ export function useSceneWorkspaceState({
     return {
         isWriterFocusMode,
         setIsWriterFocusMode,
-        blueprintActiveTab,
-        setBlueprintActiveTab,
-        isBlueprintCollapsed,
-        setIsBlueprintCollapsed,
-        isEditingSceneBlueprint,
-        setIsEditingSceneBlueprint,
-        sceneBlueprintDraft,
-        setSceneBlueprintDraft,
         sceneWorkspaceTab,
         setSceneWorkspaceTab,
         isSceneSplitView,

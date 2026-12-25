@@ -135,7 +135,6 @@ describe('useSceneToShow', () => {
             view: 'writer',
             selectedSequence: 0,
             selectedScene: 0,
-            isEditingSceneBlueprint: false,
             ...calls,
             ...props
         });
@@ -178,14 +177,9 @@ describe('useSceneToShow', () => {
         show({ story, selectedScene: 1 });
         expect(calls.setSceneWorkspaceTab).toHaveBeenLastCalledWith('blueprint');
     });
-    it('turns to the text when the scene starts being written, unless its plan is being edited', () => {
+    it('turns to the text when the scene starts being written', () => {
         show({});
         calls.setSceneWorkspaceTab.mockClear();
-        show({ isEditingSceneBlueprint: true });
-        act(() => useSceneWritingStore.getState().setSceneKey('0-0'));
-        expect(calls.setSceneWorkspaceTab).not.toHaveBeenCalled();
-        act(() => useSceneWritingStore.getState().setSceneKey(null));
-        show({});
         act(() => useSceneWritingStore.getState().setSceneKey('0-0'));
         expect(calls.setSceneWorkspaceTab).toHaveBeenCalledWith('manuscript');
     });
@@ -214,7 +208,7 @@ describe('SceneWithoutText', () => {
         // A step that stopped before saving leaves its draft to be kept.
         expect(host.textContent).toContain('Draft, not saved');
         expect(host.textContent).toContain('The pier was wet.');
-        const keep = [...host.querySelectorAll('button')].find((b) => b.textContent === 'Keep Draft')!;
+        const keep = [...host.querySelectorAll('button')].find((b) => b.textContent === 'Keep draft')!;
         act(() => keep.click());
         expect(onKeepDraft).toHaveBeenCalledWith('The pier was wet.');
         act(() => useSceneWritingStore.getState().clearLeftDraft());

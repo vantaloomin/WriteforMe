@@ -301,6 +301,28 @@ describe('components & hooks Phase 4A', () => {
         expect(consoleErrorSpy).not.toHaveBeenCalled();
     });
 
+    it('suggests what a text field can hold by its label, saves its value, and takes other words too', () => {
+        const onSubmit = vi.fn();
+        const options = [{ value: 'sec_1', label: 'Who cut the page' }];
+        const fields = [{ key: 'about', label: 'About', type: 'text', options, defaultValue: 'sec_1' }];
+        renderIntoRoot(<StudioFormModal isOpen title="Edit discovery" fields={fields} onSubmit={onSubmit} />);
+        const input = container.querySelector('input')!;
+        const save = (words?: string) => {
+            if (words !== undefined)
+                act(() => {
+                    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, words);
+                    input.dispatchEvent(new Event('input', { bubbles: true }));
+                });
+            act(() => container.querySelector('form')!.requestSubmit());
+            return onSubmit.mock.lastCall![0].about;
+        };
+        expect(input.value).toBe('Who cut the page');
+        expect(document.getElementById(input.getAttribute('list')!)?.querySelectorAll('option')).toHaveLength(1);
+        expect(save()).toBe('sec_1');
+        expect(save('The bell was cracked')).toBe('The bell was cracked');
+        expect(save('Who cut the page')).toBe('sec_1');
+    });
+
     it('the confirm dialog takes the focus, keeps it and gives it back; Enter on Cancel cancels', () => {
         const [onConfirm, onCancel] = [vi.fn(), vi.fn()];
         const dialog = (isOpen: boolean) => (

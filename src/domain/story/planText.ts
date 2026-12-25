@@ -37,7 +37,7 @@ export function threadRefs(stored: unknown, threads: NamedThread[]): string[] {
     return known.length || !text ? known : [text];
 }
 
-/** The text with every thread's code replaced by its name. A text of codes alone also names the deleted ones. */
+/** What a stored reference names: threads by name, also the deleted ones, and any text around them. */
 export function namedThreads(text: string, threads: NamedThread[], joiner = ', '): string {
     if (!text) return '';
     if (ONLY_CODES.test(text)) {
@@ -45,6 +45,11 @@ export function namedThreads(text: string, threads: NamedThread[], joiner = ', '
         const names = threadRefs(text, threads).map(nameOf).join(joiner);
         return names.charAt(0).toUpperCase() + names.slice(1);
     }
+    return withThreadNames(text, threads);
+}
+
+/** Written text with every thread's code replaced by its name. */
+export function withThreadNames(text: string, threads: NamedThread[]): string {
     return threads.reduce((line, { id, name }) => {
         const code = `(?<![\\w-])\\[?${escaped(id)}\\]?(?![\\w-])`;
         const told = `\\s*\\(?\\s*["“']?${escaped(name)}["”']?\\s*\\)?`;
@@ -70,5 +75,5 @@ const ACT_HEADINGS: ReadonlyArray<readonly [RegExp, string]> = [
 export function readablePlan(text: unknown, threads: NamedThread[]): string {
     const words = typeof text === 'string' ? text : '';
     const headed = ACT_HEADINGS.reduce((all, [heading, plain]) => all.replace(heading, plain), words);
-    return namedThreads(headed, threads);
+    return withThreadNames(headed, threads);
 }

@@ -11,6 +11,7 @@ import type {
     SlopAuditReport,
     Story
 } from '@/types';
+import type { AskFirst, OpenPlanForm } from '@/components';
 import type { PassageRewriteRequest, PassageRewriteResult } from '@/pipeline/passageRewritePipeline';
 import type { PassageDiffPart } from '@/domain/editing';
 import type { SlopHitGroup } from '@/domain/slop';
@@ -138,39 +139,6 @@ export interface WriterStory extends Story {
     slop_allowlist?: string[];
 }
 
-export interface SceneBlueprintDraft {
-    title: string;
-    scene_type: string;
-    pov_character: string;
-    setting: string;
-    transition_jump: string;
-    dominant_narrative_mode: string;
-    characters_present: string[];
-    objective: string;
-    scene_events: string;
-    value_shift_start: string;
-    value_shift_end: string;
-    exit_hook: string;
-    surface_activity: string;
-    the_hinge_moment: string;
-    main_character_heart: string;
-    other_character_heart: string;
-    atmospheric_overview: string;
-    modality_hand: string[];
-    entrance_conditions: string;
-    exit_conditions: string;
-    micro_conflict_and_tactic: string;
-    sensory_palette: string;
-    scene_pacing_tempo: string;
-    character_voice_directives: string;
-    epistemic_friction_level: string;
-    target_epistemic_deltas: WriterTargetEpistemicDelta[];
-    active_thread_ids_text: string;
-    thread_weaving_notes: string;
-    plot_commitments: WriterPlotCommitment[];
-    relationship_changes: WriterRelationshipChange[];
-}
-
 export interface WriterAudioStatus {
     status: 'none' | 'ready' | 'stale' | 'error' | string;
     [key: string]: unknown;
@@ -204,16 +172,8 @@ export interface WriterViewProps {
     setSceneWorkspaceTab: (tab: string) => void;
     isSceneSplitView: boolean;
     setIsSceneSplitView: React.Dispatch<React.SetStateAction<boolean>>;
-    setIsBlueprintCollapsed: (collapsed: boolean) => void;
-    blueprintActiveTab: string;
-    setBlueprintActiveTab: (tab: string) => void;
-    isEditingSceneBlueprint: boolean;
-    setIsEditingSceneBlueprint: (editing: boolean) => void;
-    sceneBlueprintDraft: SceneBlueprintDraft | null;
-    setSceneBlueprintDraft: React.Dispatch<React.SetStateAction<SceneBlueprintDraft | null>>;
     allNarrativeModes: Record<string, unknown>;
     enableNarrativeLenses: boolean;
-    setEnableNarrativeLenses: (enabled: boolean) => void;
     openBeats: Record<string, boolean>;
     toggleBeats: (beatKey: string) => void;
     expandedBeatAnalysis: Record<string, boolean>;
@@ -271,32 +231,10 @@ export interface WriterViewProps {
     handleAddStoryAllowlistItem: (term: string) => void;
     handleRemoveStoryAllowlistItem: (term: string) => void;
     openEditModal: WriterOpenEditModalFn;
+    openFormModal: OpenPlanForm;
+    requestConfirm: AskFirst;
     openCritiqueModal: (title: string, critique: string) => void;
     showToast: WriterShowToastFn;
-}
-
-export interface WriterBlueprintPaneProps {
-    isVisible: boolean;
-    selectedSequence: number;
-    selectedScene: number;
-    currentScene: WriterSceneRecord;
-    activeStates: WriterActiveCharacterState[];
-    allModalityNames: string[];
-    parsedVS: { start_state: string; end_state: string };
-    blueprintActiveTab: string;
-    setBlueprintActiveTab: (tab: string) => void;
-    isEditingSceneBlueprint: boolean;
-    setIsEditingSceneBlueprint: (editing: boolean) => void;
-    sceneBlueprintDraft: SceneBlueprintDraft | null;
-    setSceneBlueprintDraft: React.Dispatch<React.SetStateAction<SceneBlueprintDraft | null>>;
-    enterBlueprintEditMode: (
-        targetTab?: string | null,
-        mutateDraft?: ((base: SceneBlueprintDraft) => SceneBlueprintDraft) | null
-    ) => void;
-    handleSaveBlueprintDraft: () => void;
-    updateSceneBlueprint: (seqIdx: number, sceneIdx: number, updates: Record<string, unknown>) => void;
-    updateCharacterStateForScene: (charName: string, updates: Record<string, unknown>) => void;
-    openEditModal: WriterOpenEditModalFn;
 }
 
 export interface WriterManuscriptPaneProps {

@@ -17,7 +17,7 @@ import {
 } from './beatEditing';
 
 /** Why a scene's text wants a look after its plan was edited. */
-export const BLUEPRINT_EDITED_REASON = 'Scene blueprint was manually edited.';
+export const BLUEPRINT_EDITED_REASON = 'The plan changed after this was written';
 
 // ───────────────────────────── Scenes ─────────────────────────────
 

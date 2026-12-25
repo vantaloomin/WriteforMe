@@ -17,7 +17,6 @@ export interface SceneToShowParams {
     view: string;
     selectedSequence: number | null;
     selectedScene: number | null;
-    isEditingSceneBlueprint: boolean;
     setSelectedSequence: (sequence: number | null) => void;
     setSelectedScene: (scene: number | null) => void;
     setSceneWorkspaceTab: (tab: string) => void;
@@ -30,7 +29,6 @@ export function useSceneToShow({
     view,
     selectedSequence,
     selectedScene,
-    isEditingSceneBlueprint,
     setSelectedSequence,
     setSelectedScene,
     setSceneWorkspaceTab,
@@ -71,7 +69,7 @@ export function useSceneToShow({
         if (!sceneKey) return;
         const isOpened = lastKey.current !== sceneKey;
         lastKey.current = sceneKey;
-        if (isEditingSceneBlueprint || (!isOpened && !isWriting)) return;
+        if (!isOpened && !isWriting) return;
         const isWritten = isSceneWritten(story, {
             sequence: selectedSequence ?? 0,
             scene: selectedScene ?? 0

@@ -44,6 +44,9 @@ export const STALE_TRACKED_SCENE_FIELDS = [
     'characters_present',
     'epistemic_friction_level',
     'target_epistemic_deltas',
+    'active_thread_ids',
+    'thread_storylines',
+    'thread_weaving_notes',
     'plot_commitments',
     'relationship_changes'
 ] as const;

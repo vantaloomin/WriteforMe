@@ -7,7 +7,8 @@
 import { useRef, useState } from 'react';
 import { Icon } from '@/components/icons';
 import { narrativeModeIcon, resolveNarrativeModeId } from '@/config';
-import { SCENE_LABELS } from '@/config/storyFieldLabels';
+import { BRIDGE_SCENE_LABEL, SCENE_LABELS } from '@/config/storyFieldLabels';
+import type { PlannedScene } from '@/domain/story';
 import { EditButton } from '../common/EditButton';
 import { InlineChoiceField } from '../common/InlineChoiceField';
 import { lensLabel } from './SceneLensSelect';
@@ -15,27 +16,22 @@ import { SceneReader } from './SceneReader';
 import { sceneCastNames } from './sceneReaderParts';
 import { SceneRowActions } from './SceneRowActions';
 
-export interface SceneRowData {
+export interface SceneRowData extends PlannedScene {
     number?: string | number;
-    title?: string;
     scene_type?: string;
     pov_character?: string;
     setting?: string;
     value_shift?: unknown;
-    objective?: string;
-    goal?: string;
-    scene_events?: string;
     transition_jump?: string;
     dominant_narrative_mode?: string;
     user_edited?: boolean;
+    is_bridge_scene?: boolean;
     characters_present?: unknown;
     causality?: {
         interaction_type?: string;
         justification?: string;
         rationale?: string;
     };
-    surface_activity?: string;
-    the_hinge_moment?: string;
 }
 
 export interface SceneRowProps {
@@ -45,6 +41,8 @@ export interface SceneRowProps {
     /** Every scene of the sequence, in order, so the reader can step to the ones beside this. */
     siblings?: SceneRowData[];
     sequence: { number?: number };
+    /** The cast of the story, to pick from. */
+    people?: string[];
     proseStale?: { reason?: string } | null;
     allNarrativeModes?: Record<string, unknown>;
     openEditModal?: (title: string, initialValue: string, onSave: (val: string) => void) => void;
@@ -198,6 +196,11 @@ export function SceneRow(props: SceneRowProps) {
                                 Edited by you
                             </span>
                         )}
+                        {scene.is_bridge_scene && (
+                            <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full border text-plum-800 border-plum-edge">
+                                {BRIDGE_SCENE_LABEL}
+                            </span>
+                        )}
                     </div>
                     {(who || scene.setting || hasLens) && (
                         <div className="flex max-md:flex-col md:flex-wrap md:items-center gap-x-2 gap-y-0.5 text-xs text-ink-600">
@@ -231,6 +234,7 @@ export function SceneRow(props: SceneRowProps) {
                 <SceneReader
                     scene={scenes[readIdx]}
                     number={numberOf(readIdx)}
+                    people={props.people}
                     allNarrativeModes={props.allNarrativeModes}
                     enableNarrativeLenses={props.enableNarrativeLenses}
                     // Opened by a click on the card body, focus has nowhere to return to: the

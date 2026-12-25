@@ -38,7 +38,7 @@ export function SceneLensSelect({
                 title={activeModeMeta?.context || undefined}
                 aria-label="Lens"
                 onChange={(e) => onChange(e.target.value)}
-                className="max-w-full min-w-0 outline-none cursor-pointer bg-transparent text-ink-900 text-sm rounded-md hover:bg-wash focus-visible:ring-1 focus-visible:ring-gold -ml-1"
+                className="max-w-full min-w-0 [field-sizing:content] outline-none cursor-pointer bg-transparent text-ink-900 text-sm rounded-md hover:bg-wash focus-visible:ring-1 focus-visible:ring-gold -ml-1"
             >
                 {hasMissingCurrent && (
                     <option value={resolvedLens}>{lensLabel(resolvedLens)}</option>

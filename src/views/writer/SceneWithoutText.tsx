@@ -50,10 +50,10 @@ export function SceneWithoutText({ sceneKey, isBusy, onWrite, onKeepDraft }: Sce
                             disabled={isBusy}
                             className={`${BUTTON} bg-surface hover:bg-wash border border-edge-strong text-ink-800`}
                         >
-                            Write Again
+                            Write again
                         </button>
                         <button type="button" onClick={() => onKeepDraft(left)} className={MAIN_BUTTON}>
-                            Keep Draft
+                            Keep draft
                         </button>
                     </div>
                 </div>
@@ -68,7 +68,7 @@ export function SceneWithoutText({ sceneKey, isBusy, onWrite, onKeepDraft }: Sce
                 <div className="flex-1 flex flex-col justify-center items-center gap-4">
                     <h3 className="text-lg font-bold font-serif text-ink-900">Not written yet</h3>
                     <button type="button" onClick={write} disabled={isBusy} className={MAIN_BUTTON}>
-                        <Feather size={14} aria-hidden="true" className="text-btn-accent" /> Write Scene
+                        <Feather size={14} aria-hidden="true" className="text-btn-accent" /> Write scene
                     </button>
                 </div>
             )}

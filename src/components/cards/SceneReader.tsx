@@ -5,28 +5,20 @@
  */
 
 import { useEffect, useRef } from 'react';
-import { SCENE_LABELS } from '@/config/storyFieldLabels';
-import { parseValueShiftInput } from '@/domain/story';
 import { parseMarkdown } from '@/utils';
 import { EditButton } from '../common/EditButton';
-import { InlineChoiceField } from '../common/InlineChoiceField';
 import { ReaderDialog, leaveField } from '../common/ReaderDialog';
 import { ReaderTitleField } from '../common/ReaderTitleField';
-import { SceneLensSelect, lensLabel } from './SceneLensSelect';
-import {
-    SCENE_FIELD_UNSET,
-    SCENE_TYPE_OPTIONS,
-    isProactiveScene,
-    sceneCastNames,
-    sceneReaderParts,
-    valueShiftLabel
-} from './sceneReaderParts';
+import { SceneFacts } from './SceneFacts';
+import { sceneReaderParts } from './sceneReaderParts';
 import type { SceneRowData } from './SceneRow';
 
 export interface SceneReaderProps {
     scene: SceneRowData;
     /** The scene's number as its card shows it, e.g. "1.1". */
     number: string | number;
+    /** The cast of the story, to pick from. */
+    people?: string[];
     allNarrativeModes?: Record<string, unknown>;
     enableNarrativeLenses?: boolean;
     onClose: () => void;
@@ -43,15 +35,12 @@ export interface SceneReaderProps {
     isNew?: boolean;
 }
 
-const FACT_LABEL = 'text-xs font-semibold text-ink-500 self-start pt-3.5 lg:pt-2';
-// A row is a full touch target on a phone or tablet; on a wide screen the list sits closer.
-const FACT_VALUE = 'text-sm text-ink-900 min-w-0 flex flex-wrap items-center min-h-11 lg:min-h-8';
-
 export function SceneReader({
     scene,
     number,
-    allNarrativeModes = {},
-    enableNarrativeLenses = false,
+    people,
+    allNarrativeModes,
+    enableNarrativeLenses,
     onClose,
     onStep,
     hasPrevious,
@@ -63,11 +52,7 @@ export function SceneReader({
 }: SceneReaderProps) {
     const canEdit = Boolean(openEditModal);
     const parts = sceneReaderParts(scene, canEdit);
-    const cast = sceneCastNames(scene);
     const title = scene.title || `Scene ${number}`;
-    const hasLenses = Object.keys(allNarrativeModes).length > 0;
-    const type = isProactiveScene(scene) ? 'PROACTIVE' : 'REACTIVE';
-    const shift = valueShiftLabel(scene.value_shift);
 
     // Each scene is read from its top. Below `lg` the whole body scrolls; from `lg` the text does.
     const bodyRef = useRef<HTMLDivElement | null>(null);
@@ -76,101 +61,6 @@ export function SceneReader({
         if (bodyRef.current) bodyRef.current.scrollTop = 0;
         if (textRef.current) textRef.current.scrollTop = 0;
     }, [number]);
-
-    const short = (
-        label: string,
-        value: string,
-        save: (val: string) => Record<string, unknown>,
-        options?: string[]
-    ) => (
-        <>
-            <dt className={FACT_LABEL}>{label}</dt>
-            <dd className={FACT_VALUE}>
-                {canEdit ? (
-                    <InlineChoiceField
-                        label={label}
-                        value={value}
-                        placeholder={SCENE_FIELD_UNSET}
-                        allowEmpty
-                        options={options?.map((option) => ({ value: option, label: option }))}
-                        onCommit={(val) => onPatch(save(val))}
-                    />
-                ) : (
-                    value || SCENE_FIELD_UNSET
-                )}
-            </dd>
-        </>
-    );
-
-    const facts = (className: string) => (
-        <dl
-            className={`grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 items-center ${className}`}
-        >
-            <dt className={FACT_LABEL}>{SCENE_LABELS.scene_type}</dt>
-            <dd className={FACT_VALUE}>
-                {canEdit ? (
-                    <div
-                        role="radiogroup"
-                        aria-label={SCENE_LABELS.scene_type}
-                        className="inline-flex flex-wrap gap-1 p-1 rounded-xl bg-inset border border-edge"
-                    >
-                        {SCENE_TYPE_OPTIONS.map((option) => (
-                            <button
-                                key={option.value}
-                                type="button"
-                                role="radio"
-                                aria-checked={option.value === type}
-                                onClick={() => option.value !== type && onPatch({ scene_type: option.value })}
-                                className={`px-3 h-9 rounded-lg text-xs font-bold whitespace-nowrap cursor-pointer transition-colors ${
-                                    option.value === type
-                                        ? 'bg-btn text-btn-ink'
-                                        : 'text-ink-600 hover:text-ink-900'
-                                }`}
-                            >
-                                {option.label}
-                            </button>
-                        ))}
-                    </div>
-                ) : (
-                    SCENE_TYPE_OPTIONS.find((option) => option.value === type)?.label
-                )}
-            </dd>
-            {short(
-                SCENE_LABELS.pov_character,
-                scene.pov_character || '',
-                (val) => ({ pov_character: val }),
-                cast
-            )}
-            {short(SCENE_LABELS.setting, scene.setting || '', (val) => ({ setting: val }))}
-            {(shift || canEdit) &&
-                short(SCENE_LABELS.value_shift, shift, (val) => ({
-                    value_shift: parseValueShiftInput(val)
-                }))}
-            {hasLenses && (
-                <>
-                    <dt className={FACT_LABEL}>{SCENE_LABELS.dominant_narrative_mode}</dt>
-                    <dd className={`${FACT_VALUE} gap-1.5`}>
-                        {canEdit ? (
-                            <SceneLensSelect
-                                value={scene.dominant_narrative_mode}
-                                modes={allNarrativeModes}
-                                enabled={enableNarrativeLenses}
-                                onChange={(mode) => onPatch({ dominant_narrative_mode: mode })}
-                            />
-                        ) : (
-                            lensLabel(scene.dominant_narrative_mode || 'BASELINE_NEUTRAL')
-                        )}
-                    </dd>
-                </>
-            )}
-            {cast.length > 0 && (
-                <>
-                    <dt className={FACT_LABEL}>{SCENE_LABELS.characters_present}</dt>
-                    <dd className={`${FACT_VALUE} py-3 lg:py-1.5 break-words`}>{cast.join(', ')}</dd>
-                </>
-            )}
-        </dl>
-    );
 
     return (
         <ReaderDialog
@@ -223,7 +113,14 @@ export function SceneReader({
                 className="flex-1 min-w-0 flex flex-col lg:flex-row overflow-y-auto lg:overflow-hidden custom-scrollbar"
             >
                 <aside className="shrink-0 w-full max-w-[40rem] mx-auto px-5 md:px-8 pt-6 md:pt-8 lg:w-80 lg:max-w-none lg:mx-0 lg:shrink-0 lg:px-6 lg:py-8 lg:overflow-y-auto lg:border-r lg:border-edge custom-scrollbar">
-                    {facts('max-lg:pb-5 max-lg:border-b max-lg:border-edge')}
+                    <SceneFacts
+                        scene={scene}
+                        people={people}
+                        allNarrativeModes={allNarrativeModes}
+                        enableNarrativeLenses={enableNarrativeLenses}
+                        onPatch={canEdit ? onPatch : undefined}
+                        className="max-lg:pb-5 max-lg:border-b max-lg:border-edge"
+                    />
                 </aside>
                 <div
                     ref={textRef}
@@ -231,7 +128,7 @@ export function SceneReader({
                 >
                     <div className="max-w-[40rem] mx-auto px-5 md:px-8 py-6 md:py-8 flex flex-col gap-6">
                         {parts.map((part) => (
-                            <section key={part.id}>
+                            <section key={part.label}>
                                 <div className="flex items-center justify-between gap-2 min-h-8">
                                     <h3 className="text-sm font-semibold text-ink-500">
                                         {part.label}

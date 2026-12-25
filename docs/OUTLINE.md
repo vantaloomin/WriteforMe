@@ -17,14 +17,15 @@ Stored plans name threads and secrets by code (`T1`, `sec_1`) and head every act
 
 ## Details
 
-`src/domain/story/outlinePlan.ts` lists what an act (`ACT_PLAN`) and a sequence (`SEQUENCE_PLAN`) can hold. Each entry says how the part reads and how it is changed:
+`src/domain/story/outlinePlan.ts` lists what an act (`ACT_PLAN`) and a sequence (`SEQUENCE_PLAN`) can hold, `scenePlan.ts` what a scene can ([SCENE_PLAN.md](SCENE_PLAN.md)). Each entry says how the part reads and how it is changed:
 
 | Kind | Edited in |
 | --- | --- |
 | `text` | The text editor. `draft` gives the editor other words than the page, such as places one to a line. |
-| `list` | A small form for one entry, with Delete, which asks first. The plus adds one. |
+| `choice` | A small form with one menu. |
+| `list` | A small form for one entry, with Delete, which asks first. The button under the entries adds one. |
 
-To show a new planned field, add an entry there; `OutlinePlan` (`src/components/plan`) draws it. A part the plan never had is not drawn. One that was emptied stays, so it can be filled again.
+To show a new planned field, add an entry there; `PlanParts` (`src/components/plan`) draws it. A part with nothing in it is not drawn; a button under the others adds it.
 
 A form changes only what was changed in it. A thread or secret that was deleted keeps its place in the plan: it reads “A deleted thread”, and the menu offers it beside the ones that exist.
 
