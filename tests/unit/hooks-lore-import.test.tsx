@@ -201,7 +201,7 @@ describe('useLoreImport', () => {
         expect(mocks.saveStory).toHaveBeenCalledWith('s1', h.box.story);
         expect(h.loading).toEqual([true, false]);
         expect(h.toasts[0]).toEqual(["Reading and parsing 'World Bible.docx'...", 'info']);
-        expect(h.toasts[1][0]).toMatch(/^Successfully ingested 1 document \(\d+ segments\) into World & Archives!$/);
+        expect(h.toasts[1][0]).toMatch(/^Successfully ingested 1 document \(\d+ segments\) into World!$/);
     });
 
     it('preserves existing canon entries and appends new user_canon entries functionally', async () => {

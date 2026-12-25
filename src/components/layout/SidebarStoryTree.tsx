@@ -142,7 +142,7 @@ export function SidebarStoryTree({
                                                                     )}
                                                                     {seqReadyCount > 0 && (
                                                                         <span
-                                                                            className="text-[0.59375rem] font-mono px-1 rounded bg-sage-tint text-sage-800 border border-sage-edge"
+                                                                            className="text-xs tabular-nums px-1 rounded bg-sage-tint text-sage-800 border border-sage-edge"
                                                                             title={`${seqReadyCount} of ${
                                                                                 seqDraftedCount || sceneList.length
                                                                             } scenes have saved offline audio`}
@@ -151,7 +151,7 @@ export function SidebarStoryTree({
                                                                             {seqDraftedCount || sceneList.length}
                                                                         </span>
                                                                     )}
-                                                                    <span className="text-xs font-mono text-ink-400 font-medium">
+                                                                    <span className="text-xs tabular-nums text-ink-400 font-medium">
                                                                         {sceneList.length || ''}
                                                                     </span>
                                                                 </div>

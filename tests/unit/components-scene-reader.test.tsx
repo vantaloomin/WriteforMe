@@ -160,10 +160,10 @@ describe('SceneRow reader', () => {
     it('stays open while its own controls are used, and edits the scene it shows', () => {
         click(host.querySelector('h4 button'));
         openEditModal.mockClear();
-        click(inReader('[title="Edit Hinge Moment"]'));
+        click(inReader('[title="Edit Hinge moment"]'));
         expect(reader()).not.toBeNull();
         const [title, value, save] = openEditModal.mock.calls[0];
-        expect([title, value]).toEqual(['Scene 1.1 Hinge Moment', 'She lets go of the rail.']);
+        expect([title, value]).toEqual(['Scene 1.1 Hinge moment', 'She lets go of the rail.']);
         save('She jumps.');
         expect(onUpdateField).toHaveBeenCalledWith(2, 0, { the_hinge_moment: 'She jumps.' });
 

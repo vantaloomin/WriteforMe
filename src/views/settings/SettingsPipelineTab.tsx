@@ -5,6 +5,7 @@
  */
 
 import React from 'react';
+import { Switch } from '@/components';
 import { DEFAULT_SLOP_CONFIG } from '@/domain/slop';
 import { SettingsAutopilotLimits } from './SettingsAutopilotLimits';
 import { SettingsFeatureOptions } from './SettingsFeatureOptions';
@@ -94,28 +95,15 @@ export const SettingsPipelineTab: React.FC<SettingsPipelineTabProps> = ({
             {/* Style & Sensory Polish Toggle */}
             <div className="flex items-center justify-between p-4 bg-inset border border-edge-strong rounded-xl">
                 <div className="space-y-0.5 pr-4">
-                    <span className="text-xs font-bold text-ink-900 uppercase tracking-wider font-mono">
-                        Style &amp; Sensory Polish Pass
+                    <span className="text-xs font-bold text-ink-900">
+                        Style &amp; sensory polish pass
                     </span>
                     <p className="text-xs text-ink-500">
                         When toggled on, runs an additional Phase 4B writing pass to elevate sentence melody and weave
                         sensory anchors. Increases cost/time per scene.
                     </p>
                 </div>
-                <button
-                    type="button"
-                    onClick={() => setEnableStylePolish(!enableStylePolish)}
-                    className={`relative inline-flex h-6 w-11 flex-shrink-0 items-center rounded-full transition-colors ${
-                        enableStylePolish ? 'bg-btn' : 'bg-mist-300'
-                    }`}
-                    aria-label="Toggle Style & Sensory Polish Pass"
-                >
-                    <span
-                        className={`inline-block h-4 w-4 transform rounded-full bg-surface transition-transform shadow-sm ${
-                            enableStylePolish ? 'translate-x-6' : 'translate-x-1'
-                        }`}
-                    />
-                </button>
+                <Switch checked={enableStylePolish} onChange={setEnableStylePolish} name="Style & Sensory Polish Pass" />
             </div>
 
             <SettingsFeatureOptions />
@@ -125,8 +113,8 @@ export const SettingsPipelineTab: React.FC<SettingsPipelineTabProps> = ({
             {/* Autonomous Editorial Harness (Post-Drafting CI/CD) Toggle */}
             <div className="flex items-center justify-between p-4 bg-inset border border-edge-strong rounded-xl">
                 <div className="space-y-0.5 pr-4">
-                    <span className="text-xs font-bold text-ink-900 uppercase tracking-wider font-mono">
-                        Autonomous Editorial Harness (Post-Drafting CI/CD)
+                    <span className="text-xs font-bold text-ink-900">
+                        Autonomous editorial harness (post-drafting CI/CD)
                     </span>
                     <p className="text-xs text-ink-500">
                         When toggled on, Continuous Autopilot automatically runs the 5-Phase Autonomous Novel Review
@@ -134,20 +122,7 @@ export const SettingsPipelineTab: React.FC<SettingsPipelineTabProps> = ({
                         Adversarial Tribunal, &amp; 4-Gate Literary CI/CD) once all sequences and scenes are drafted.
                     </p>
                 </div>
-                <button
-                    type="button"
-                    onClick={() => setEnableEditorialHarnessAutopilot(!enableEditorialHarnessAutopilot)}
-                    className={`relative inline-flex h-6 w-11 flex-shrink-0 items-center rounded-full transition-colors ${
-                        enableEditorialHarnessAutopilot ? 'bg-btn' : 'bg-mist-300'
-                    }`}
-                    aria-label="Toggle Autonomous Editorial Harness on Autopilot"
-                >
-                    <span
-                        className={`inline-block h-4 w-4 transform rounded-full bg-surface transition-transform shadow-sm ${
-                            enableEditorialHarnessAutopilot ? 'translate-x-6' : 'translate-x-1'
-                        }`}
-                    />
-                </button>
+                <Switch checked={enableEditorialHarnessAutopilot} onChange={setEnableEditorialHarnessAutopilot} name="Autonomous Editorial Harness on Autopilot" />
             </div>
 
             {/* Custom Narrative Modes Section */}

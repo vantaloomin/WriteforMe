@@ -11,7 +11,7 @@ import { CharacterPortrait } from './CharacterPortrait';
 import type { CharacterCardProps } from './CharacterCard';
 
 const TAG_CLASS =
-    'text-[0.625rem] uppercase font-mono font-bold border px-2 py-0.5 rounded-full break-words min-w-0';
+    'text-xs font-bold border px-2 py-0.5 rounded-full break-words min-w-0';
 
 type CharacterCardHeaderProps = Pick<
     CharacterCardProps,
@@ -110,8 +110,8 @@ if (!c) return null;
                         )}
                     </div>
                     {Array.isArray(c.aliases) && c.aliases.length > 0 && (
-                        <div className="flex flex-wrap items-center gap-1.5 text-[0.6875rem] text-ink-600">
-                            <span className="font-mono text-[0.625rem] uppercase text-ink-500 font-semibold">
+                        <div className="flex flex-wrap items-center gap-1.5 text-xs text-ink-600">
+                            <span className="text-xs text-ink-500 font-semibold">
                                 Known as:
                             </span>
                             {c.aliases.map((alias) => (

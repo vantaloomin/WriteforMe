@@ -104,8 +104,8 @@ export function SettingsAudioDramaCastRoster({
             <div className="p-4 sm:p-5 rounded-xl border border-edge-strong bg-surface space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-edge pb-3">
                     <div>
-                        <h4 className="text-xs font-bold text-ink-900 uppercase font-mono tracking-wider">
-                            Cast Voice Roster &amp; Auditions
+                        <h4 className="text-xs font-bold text-ink-900">
+                            Cast voice roster &amp; auditions
                         </h4>
                         <p className="text-xs text-ink-500 mt-0.5">
                             Voices are automatically generated from character traits and mapped directly to the selected
@@ -120,11 +120,11 @@ export function SettingsAudioDramaCastRoster({
                         <div className="flex flex-wrap items-center justify-between gap-2">
                             <div className="flex items-center gap-2 flex-wrap min-w-0">
                                 <span className="text-xs font-bold text-ink-900 font-serif">Narrator</span>
-                                <span className="text-[0.5625rem] uppercase font-mono px-1.5 py-0.5 rounded bg-gold-tint text-gold-ink font-semibold">
-                                    Dramatic Storyteller
+                                <span className="text-xs px-1.5 py-0.5 rounded bg-gold-tint text-gold-ink font-semibold">
+                                    Dramatic storyteller
                                 </span>
                                 {narratorBadge && (
-                                    <span className="text-[0.5625rem] uppercase font-mono px-1.5 py-0.5 rounded bg-mist-200 text-ink-600 font-semibold">
+                                    <span className="text-xs px-1.5 py-0.5 rounded bg-mist-200 text-ink-600 font-semibold">
                                         {narratorBadge}
                                     </span>
                                 )}
@@ -132,9 +132,9 @@ export function SettingsAudioDramaCastRoster({
                                     <button
                                         type="button"
                                         onClick={handleEditNarratorSeed}
-                                        className={`text-[0.5625rem] font-mono px-1.5 py-0.5 rounded border font-semibold cursor-pointer ${
+                                        className={`text-xs tabular-nums px-1.5 py-0.5 rounded border font-semibold cursor-pointer ${
                                             isDeterministic
-                                                ? 'bg-gold-tint border-gold-edge text-gold-ink hover:bg-gold-tint/80'
+                                                ? 'bg-gold-tint border-gold-edge text-gold-ink hover:border-gold'
                                                 : 'bg-mist-200 border-edge text-ink-400 line-through'
                                         }`}
                                         title={
@@ -148,7 +148,7 @@ export function SettingsAudioDramaCastRoster({
                                 )}
                                 {isLocalStudioBackend && narratorSigHash && (
                                     <span
-                                        className="text-[0.5625rem] font-mono px-1.5 py-0.5 rounded bg-surface border border-edge text-ink-600 font-semibold"
+                                        className="text-xs tabular-nums px-1.5 py-0.5 rounded bg-surface border border-edge text-ink-600 font-semibold"
                                         title={`Active Voice Signature Hash: ${narratorSigHash} (updates whenever profile, seed, or reference transcript changes)`}
                                     >
                                         Sig: {narratorSigHash}
@@ -184,7 +184,7 @@ export function SettingsAudioDramaCastRoster({
                                             ? stopAllAudioPlayback()
                                             : testAuditionCharacterVoice('Narrator')
                                     }
-                                    className="px-3 py-1.5 rounded-xl border border-gold-edge bg-gold-tint hover:bg-gold-tint/80 text-gold-ink text-xs font-bold transition-all shadow-2xs active:scale-95 cursor-pointer flex items-center justify-center gap-1.5"
+                                    className="px-3 py-1.5 rounded-xl border border-gold-edge bg-gold-tint hover:border-gold text-gold-ink text-xs font-bold transition-all shadow-2xs active:scale-95 cursor-pointer flex items-center justify-center gap-1.5"
                                     title={isAnyAudioPlaying ? 'Stop playing audio' : 'Audition Narrator Master Voice'}
                                 >
                                     {isAnyAudioPlaying ? (
@@ -205,18 +205,18 @@ export function SettingsAudioDramaCastRoster({
                                 />
                             </div>
                         </div>
-                        <p className="text-[0.6875rem] text-ink-600 italic font-serif leading-relaxed">
+                        <p className="text-xs text-ink-600 italic font-serif leading-relaxed">
                             &quot;{narratorDesc}&quot;
                         </p>
                         {isLocalStudioBackend && (
                             <div className="pt-2 border-t border-edge-soft flex items-start justify-between gap-2">
-                                <div className="text-[0.625rem] text-ink-500 leading-snug flex-1 min-w-0">
-                                    <span className="font-mono font-bold uppercase text-ink-400 mr-1.5">
+                                <div className="text-xs text-ink-500 leading-snug flex-1 min-w-0">
+                                    <span className="font-bold text-ink-400 mr-1.5">
                                         Ref (~{narratorRefSec}s • {isNarratorRefCustom ? 'Custom' : 'Default'}):
                                     </span>
                                     {isNarratorRefMatchingProfile && (
                                         <span
-                                            className="inline-block mr-1.5 text-[0.5625rem] font-mono px-1.5 py-0.5 rounded bg-ember-tint border border-ember-edge text-ember-800 font-semibold"
+                                            className="inline-block mr-1.5 text-xs px-1.5 py-0.5 rounded bg-ember-tint border border-ember-edge text-ember-800 font-semibold"
                                             title="Warning: Reference transcript matches the Voice Profile description, so Breeze 2 speaks the description text aloud as the cloning anchor. Click Reset to restore the ~17s default passage."
                                         >
                                             Matches voice profile
@@ -280,12 +280,12 @@ export function SettingsAudioDramaCastRoster({
                                                 {charName}
                                             </span>
                                             {char.role && (
-                                                <span className="text-[0.5625rem] uppercase font-mono px-1.5 py-0.5 rounded bg-mist-200 text-ink-600 font-semibold">
+                                                <span className="inline-block first-letter:uppercase text-xs px-1.5 py-0.5 rounded bg-mist-200 text-ink-600 font-semibold">
                                                     {char.role}
                                                 </span>
                                             )}
                                             {mappedVoiceBadge && (
-                                                <span className="text-[0.5625rem] uppercase font-mono px-1.5 py-0.5 rounded bg-gold-tint text-gold-ink font-semibold">
+                                                <span className="text-xs px-1.5 py-0.5 rounded bg-gold-tint text-gold-ink font-semibold">
                                                     {mappedVoiceBadge}
                                                 </span>
                                             )}
@@ -293,9 +293,9 @@ export function SettingsAudioDramaCastRoster({
                                                 <button
                                                     type="button"
                                                     onClick={() => handleEditCharacterSeed(char)}
-                                                    className={`text-[0.5625rem] font-mono px-1.5 py-0.5 rounded border font-semibold cursor-pointer ${
+                                                    className={`text-xs tabular-nums px-1.5 py-0.5 rounded border font-semibold cursor-pointer ${
                                                         isDeterministic
-                                                            ? 'bg-gold-tint border-gold-edge text-gold-ink hover:bg-gold-tint/80'
+                                                            ? 'bg-gold-tint border-gold-edge text-gold-ink hover:border-gold'
                                                             : 'bg-mist-200 border-edge text-ink-400 line-through'
                                                     }`}
                                                     title={
@@ -309,7 +309,7 @@ export function SettingsAudioDramaCastRoster({
                                             )}
                                             {isLocalStudioBackend && charSigHash && (
                                                 <span
-                                                    className="text-[0.5625rem] font-mono px-1.5 py-0.5 rounded bg-surface border border-edge text-ink-600 font-semibold"
+                                                    className="text-xs tabular-nums px-1.5 py-0.5 rounded bg-surface border border-edge text-ink-600 font-semibold"
                                                     title={`Active Voice Signature Hash: ${charSigHash} (updates whenever profile, seed, or reference transcript changes)`}
                                                 >
                                                     Sig: {charSigHash}
@@ -373,13 +373,13 @@ export function SettingsAudioDramaCastRoster({
                                             />
                                         </div>
                                     </div>
-                                    <p className="text-[0.6875rem] text-ink-600 italic font-serif leading-relaxed">
+                                    <p className="text-xs text-ink-600 italic font-serif leading-relaxed">
                                         &quot;{voiceDesc}&quot;
                                     </p>
                                     {isLocalStudioBackend && (
                                         <div className="pt-2 border-t border-edge-soft flex items-start justify-between gap-2">
-                                            <div className="text-[0.625rem] text-ink-500 leading-snug flex-1 min-w-0">
-                                                <span className="font-mono font-bold uppercase text-ink-400 mr-1.5">
+                                            <div className="text-xs text-ink-500 leading-snug flex-1 min-w-0">
+                                                <span className="font-bold text-ink-400 mr-1.5">
                                                     Ref (~{charRefSec}s
                                                     {isCharRefCustom
                                                         ? ' • Custom'
@@ -390,7 +390,7 @@ export function SettingsAudioDramaCastRoster({
                                                 </span>
                                                 {isCharRefMatchingProfile && (
                                                     <span
-                                                        className="inline-block mr-1.5 text-[0.5625rem] font-mono px-1.5 py-0.5 rounded bg-ember-tint border border-ember-edge text-ember-800 font-semibold"
+                                                        className="inline-block mr-1.5 text-xs px-1.5 py-0.5 rounded bg-ember-tint border border-ember-edge text-ember-800 font-semibold"
                                                         title="Reference transcript is identical to the Voice Profile description, so Breeze 2 speaks the description aloud as the cloning anchor."
                                                     >
                                                         Matches voice profile

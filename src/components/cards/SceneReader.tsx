@@ -169,12 +169,12 @@ export function SceneReader({
                                 onChange={(mode) =>
                                     onPatch(
                                         { dominant_narrative_mode: mode },
-                                        `Scene lens set to ${lensLabel(mode, true)}`
+                                        `Scene lens set to ${lensLabel(mode)}`
                                     )
                                 }
                             />
                         ) : (
-                            lensLabel(scene.dominant_narrative_mode || 'BASELINE_NEUTRAL', true)
+                            lensLabel(scene.dominant_narrative_mode || 'BASELINE_NEUTRAL')
                         )}
                     </dd>
                 </>
@@ -200,7 +200,7 @@ export function SceneReader({
             label={title}
             noun="scene"
             lead={
-                <span className="h-8 min-w-8 px-2 rounded-full bg-mist-100 border border-edge-strong flex items-center justify-center text-xs font-bold font-mono text-ink-700 shrink-0">
+                <span className="h-8 min-w-8 px-2 rounded-full bg-mist-100 border border-edge-strong flex items-center justify-center text-xs font-bold tabular-nums text-ink-700 shrink-0">
                     {number}
                 </span>
             }

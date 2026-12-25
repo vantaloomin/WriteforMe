@@ -62,20 +62,20 @@ const THREAD_TARGET = line('thread_id', 'Thread', { kind: 'thread', isTarget: tr
 const CHARACTER_FIELDS: DirectiveField[] = [
     line('name', 'Name', { keepsWhenEmpty: true }),
     line('role', 'Role', { keepsWhenEmpty: true }),
-    text('core_desire', 'Core Yearning & Motivation'),
-    text('core_flaw', 'Safety Habit / Core Flaw'),
-    line('corner_role', 'Four-Corner Role', { keepsWhenEmpty: true }),
-    line('aliases', 'Known As / Aliases'),
-    text('vocal_cadence', 'Vocal Cadence & Speech', { keepsWhenEmpty: true }),
-    text('why_it_makes_sense', 'Why It Makes Sense'),
-    text('what_it_costs_them', 'What It Costs Them'),
-    text('way_of_living', 'Way of Living'),
-    text('why_it_is_appealing', 'Why It Pulls Protagonist'),
-    text('shared_outlook', 'Shared Outlook'),
-    text('the_hidden_trap', 'The Hidden Trap'),
-    text('how_they_ended_up', 'How They Ended Up'),
-    text('human_sympathy', 'Human Sympathy'),
-    text('the_wake_up_call', 'The Wake-Up Call'),
+    text('core_desire', 'Core yearning & motivation'),
+    text('core_flaw', 'Safety habit / core flaw'),
+    line('corner_role', 'Four-corner role', { keepsWhenEmpty: true }),
+    line('aliases', 'Known as / aliases'),
+    text('vocal_cadence', 'Vocal cadence & speech', { keepsWhenEmpty: true }),
+    text('why_it_makes_sense', 'Why it makes sense'),
+    text('what_it_costs_them', 'What it costs them'),
+    text('way_of_living', 'Way of living'),
+    text('why_it_is_appealing', 'Why it pulls protagonist'),
+    text('shared_outlook', 'Shared outlook'),
+    text('the_hidden_trap', 'The hidden trap'),
+    text('how_they_ended_up', 'How they ended up'),
+    text('human_sympathy', 'Human sympathy'),
+    text('the_wake_up_call', 'The wake-up call'),
     text('deep_profile', 'Interview')
 ];
 
@@ -84,9 +84,9 @@ const THREAD_FIELDS: DirectiveField[] = [line('name', 'Name'), text('description
 const SECRET_FIELDS: DirectiveField[] = [
     line('title', 'Title', { keepsWhenEmpty: true }),
     text('truth', 'Truth'),
-    text('public_cover_story', 'What People Believe'),
-    line('known_by', 'Known By', { kind: 'names' }),
-    line('concealed_from', 'Hidden From', { kind: 'names' }),
+    text('public_cover_story', 'What people believe'),
+    line('known_by', 'Known by', { kind: 'names' }),
+    line('concealed_from', 'Hidden from', { kind: 'names' }),
     line('category', 'Kind', {
         kind: 'choice',
         options: [
@@ -96,53 +96,53 @@ const SECRET_FIELDS: DirectiveField[] = [
             ['red_herring', 'Red herring']
         ]
     }),
-    line('reveal_target_act', 'Revealed in Act', { keepsWhenEmpty: true }),
-    line('reveal_target_sequence', 'Revealed in Sequence', { keepsWhenEmpty: true })
+    line('reveal_target_act', 'Revealed in act', { keepsWhenEmpty: true }),
+    line('reveal_target_sequence', 'Revealed in sequence', { keepsWhenEmpty: true })
 ];
 
 const SEQUENCE_FIELDS: DirectiveField[] = [
     line('title', 'Title', { keepsWhenEmpty: true }),
     text('description', 'Description'),
     line('sequence_function', 'Function'),
-    text('dramatic_question', 'Tactical Question'),
+    text('dramatic_question', 'Tactical question'),
     text('sequence_objective', 'Objective'),
-    text('starting_state', 'Opening State'),
-    text('four_corner_movement', 'Four-Corner Dialectic'),
-    text('next_sequence_boundary_guard', 'Left for the Next Sequence')
+    text('starting_state', 'Opening state'),
+    text('four_corner_movement', 'Four-corner dialectic'),
+    text('next_sequence_boundary_guard', 'Left for the next sequence')
 ];
 
 const SCENE_FIELDS: DirectiveField[] = [
     line('title', 'Title', { keepsWhenEmpty: true }),
-    text('scene_events', 'Scene Events'),
-    line('pov_character', 'POV Character', { kind: 'name' }),
+    text('scene_events', 'Scene events'),
+    line('pov_character', 'POV character', { kind: 'name' }),
     line('setting', 'Setting'),
     line('characters_present', 'Characters', { kind: 'names' }),
     text('objective', 'Objective'),
-    line('scene_type', 'Scene Type', {
+    line('scene_type', 'Scene type', {
         kind: 'choice',
         keepsWhenEmpty: true,
         options: [
-            ['PROACTIVE', 'Proactive Scene'],
-            ['REACTIVE', 'Reactive Sequel']
+            ['PROACTIVE', 'Proactive scene'],
+            ['REACTIVE', 'Reactive sequel']
         ]
     }),
     line('dominant_narrative_mode', 'Lens', { kind: 'lens', keepsWhenEmpty: true }),
     text('surface_activity', 'Activity'),
-    text('the_hinge_moment', 'Hinge Moment'),
-    line('value_shift', 'Value Shift'),
-    text('exit_hook', 'Exit Hook'),
-    text('main_character_heart', 'POV Inner Tension'),
-    text('other_character_heart', 'Counterpart Inner Tension'),
+    text('the_hinge_moment', 'Hinge moment'),
+    line('value_shift', 'Value shift'),
+    text('exit_hook', 'Exit hook'),
+    text('main_character_heart', 'POV inner tension'),
+    text('other_character_heart', 'Counterpart inner tension'),
     text('atmospheric_overview', 'Atmosphere'),
-    line('modality_hand', 'Scene Dynamics'),
+    line('modality_hand', 'Scene dynamics'),
     text('transition_jump', 'Jump'),
-    text('entrance_conditions', 'Opening State'),
-    text('exit_conditions', 'Closing State'),
-    text('micro_conflict_and_tactic', 'Immediate Friction'),
-    text('sensory_palette', 'Sensory Palette'),
+    text('entrance_conditions', 'Opening state'),
+    text('exit_conditions', 'Closing state'),
+    text('micro_conflict_and_tactic', 'Immediate friction'),
+    text('sensory_palette', 'Sensory palette'),
     text('scene_pacing_tempo', 'Pacing'),
-    text('character_voice_directives', 'Character Voices'),
-    line('epistemic_friction_level', 'Secret Tension', {
+    text('character_voice_directives', 'Character voices'),
+    line('epistemic_friction_level', 'Secret tension', {
         kind: 'choice',
         options: [
             ['LOW', 'Low'],
@@ -150,7 +150,7 @@ const SCENE_FIELDS: DirectiveField[] = [
             ['HIGH', 'High']
         ]
     }),
-    text('plot_commitments', 'Plot Commitments')
+    text('plot_commitments', 'Plot commitments')
 ];
 
 const TEXT_EDIT_FIELDS: DirectiveField[] = [
@@ -162,21 +162,21 @@ export const DIRECTIVE_FIELDS: Record<string, DirectiveField[]> = {
     MODIFY_STORY_METADATA: [
         line('title', 'Title'),
         text('concept', 'Concept'),
-        text('author_note', "Author's Note"),
+        text('author_note', "Author's note"),
         line('genre', 'Genre'),
         line('mood', 'Mood'),
         line('themes', 'Themes'),
-        text('heart_of_the_dilemma', 'Central Human Dilemma'),
-        text('status_quo', 'Status Quo'),
-        text('inciting_incident', 'Inciting Incident'),
-        text('core_thematic_argument', 'Core Thematic Argument'),
-        text('starting_value_state', 'Starting Value State'),
-        text('ending_value_state', 'Ending Value State'),
-        text('major_surprises_and_twists', 'Surprises & Twists'),
-        text('writing_guide', 'Writing Guide'),
-        text('synthesized_authorial_persona', 'Authorial Persona'),
-        text('genre_pacing_and_dialogue_rules', 'Pacing & Dialogue Rules'),
-        text('strict_anti_patterns', 'What to Avoid')
+        text('heart_of_the_dilemma', 'Central human dilemma'),
+        text('status_quo', 'Status quo'),
+        text('inciting_incident', 'Inciting incident'),
+        text('core_thematic_argument', 'Core thematic argument'),
+        text('starting_value_state', 'Starting value state'),
+        text('ending_value_state', 'Ending value state'),
+        text('major_surprises_and_twists', 'Surprises & twists'),
+        text('writing_guide', 'Writing guide'),
+        text('synthesized_authorial_persona', 'Authorial persona'),
+        text('genre_pacing_and_dialogue_rules', 'Pacing & dialogue rules'),
+        text('strict_anti_patterns', 'What to avoid')
     ],
     ADD_CHARACTER: CHARACTER_FIELDS,
     MODIFY_CHARACTER: [CAST_TARGET, ...CHARACTER_FIELDS],
@@ -184,28 +184,28 @@ export const DIRECTIVE_FIELDS: Record<string, DirectiveField[]> = {
     MODIFY_RELATIONSHIP: [
         line('from_name', 'Who', { kind: 'name', isTarget: true }),
         line('to_name', 'About', { kind: 'name', isTarget: true }),
-        text('current', 'Feeling Now'),
-        text('hidden_tension', 'Hidden Tension'),
+        text('current', 'Feeling now'),
+        text('hidden_tension', 'Hidden tension'),
         line('trust_level', 'Trust (1 to 10)', { keepsWhenEmpty: true })
     ],
     MODIFY_CHARACTER_ARC: [
         line('char_id', 'Character', { kind: 'name', isTarget: true }),
         text('description', 'Arc'),
-        text('lie_believed', 'Safety Habit / Lie'),
-        text('truth_needed', 'Realization / Truth'),
+        text('lie_believed', 'Safety habit / lie'),
+        text('truth_needed', 'Realization / truth'),
         text('arc_catalyst', 'Catalyst'),
-        text('web_pressure', 'Pressure From Others'),
-        line('corner_role', 'Four-Corner Role')
+        text('web_pressure', 'Pressure from others'),
+        line('corner_role', 'Four-corner role')
     ],
     ADD_THREAD: THREAD_FIELDS,
     MODIFY_THREAD: [THREAD_TARGET, ...THREAD_FIELDS],
     DELETE_THREAD: [THREAD_TARGET],
     ADD_SECRET: SECRET_FIELDS,
     MODIFY_SECRET: [line('secret_id', 'Secret', { kind: 'secret', isTarget: true }), ...SECRET_FIELDS],
-    ADD_LORE: [line('topic', 'Topic', { isTarget: true }), text('detail', 'What Is True')],
+    ADD_LORE: [line('topic', 'Topic', { isTarget: true }), text('detail', 'What is true')],
     MODIFY_LORE: [
         line('topic', 'Topic', { kind: 'topic', isTarget: true }),
-        text('detail', 'What Is True')
+        text('detail', 'What is true')
     ],
     ADD_CONTINUITY_FACT: [
         line('key', 'What', { isTarget: true }),
@@ -214,7 +214,7 @@ export const DIRECTIVE_FIELDS: Record<string, DirectiveField[]> = {
     ],
     ADD_PROPOSITION: [
         text('claim_text', 'Claim'),
-        line('objective_truth', 'In the Story It Is', {
+        line('objective_truth', 'In the story it is', {
             kind: 'choice',
             options: [
                 ['TRUE', 'True'],
@@ -225,8 +225,8 @@ export const DIRECTIVE_FIELDS: Record<string, DirectiveField[]> = {
         line('subject_id', 'About'),
         line('predicate', 'Relation'),
         line('object_id', 'To'),
-        line('world_valid_from', 'From Scene'),
-        line('world_valid_to', 'Until Scene')
+        line('world_valid_from', 'From scene'),
+        line('world_valid_to', 'Until scene')
     ],
     MODIFY_EPISTEMIC_BELIEF: [
         line('holder_id', 'Who', { kind: 'name', isTarget: true }),
@@ -241,23 +241,23 @@ export const DIRECTIVE_FIELDS: Record<string, DirectiveField[]> = {
                 ['UNAWARE', 'Does not know of it']
             ]
         }),
-        line('confidence', 'How Sure (0 to 1)'),
-        line('target_scene', 'From Scene'),
-        line('told_by', 'Told By', { kind: 'name' })
+        line('confidence', 'How sure (0 to 1)'),
+        line('target_scene', 'From scene'),
+        line('told_by', 'Told by', { kind: 'name' })
     ],
     MODIFY_ACT: [
         line('title', 'Title', { keepsWhenEmpty: true }),
         text('act_mandate', 'Description'),
-        text('core_tension', 'Core Tension'),
-        text('thematic_reversal', 'Thematic Reversal'),
-        text('world_building_developments', 'World Developments'),
-        text('opposition_and_counterpressure', 'Opposition & Counter-Pressure'),
-        text('point_of_no_return', 'Point of No Return')
+        text('core_tension', 'Core tension'),
+        text('thematic_reversal', 'Thematic reversal'),
+        text('world_building_developments', 'World developments'),
+        text('opposition_and_counterpressure', 'Opposition & counter-pressure'),
+        text('point_of_no_return', 'Point of no return')
     ],
     PERSIST_FUTURE_MANDATE: [
         text('mandate_text', 'Note'),
         line('mandate_label', 'Heading'),
-        line('target_scope', 'Kept With', {
+        line('target_scope', 'Kept with', {
             kind: 'choice',
             isTarget: true,
             options: [
@@ -270,9 +270,9 @@ export const DIRECTIVE_FIELDS: Record<string, DirectiveField[]> = {
     MODIFY_SEQUENCE: [
         ...SEQUENCE_FIELDS,
         text('sequence_climax', 'Climax'),
-        text('ending_hook', 'Ending Hook'),
+        text('ending_hook', 'Ending hook'),
         line('threads_advanced', 'Threads'),
-        line('characters_in_focus', 'Characters in Focus', { kind: 'names' })
+        line('characters_in_focus', 'Characters in focus', { kind: 'names' })
     ],
     ADD_SEQUENCE: [line('insert_at_idx', 'Place', { kind: 'place' }), ...SEQUENCE_FIELDS],
     DELETE_SEQUENCE: [],

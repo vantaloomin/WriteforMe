@@ -1,6 +1,7 @@
 import 'fake-indexeddb/auto';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { VIEW_LABELS } from '@/config';
 import React, { act, createRef } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import {
@@ -141,8 +142,8 @@ describe('Phase 5D: Extracted core Studio views', () => {
             />
         );
 
-        expect(container.textContent).toContain('Memory Search (RAG Inspector)');
-        expect(container.textContent).toContain('Active World Primer');
+        expect(container.textContent).toContain(VIEW_LABELS.inspector);
+        expect(container.textContent).toContain('Active world primer');
         expect(container.textContent).toContain('Score: 91.2%');
         expect(container.textContent).toContain('Topic: Harbor Wards');
 

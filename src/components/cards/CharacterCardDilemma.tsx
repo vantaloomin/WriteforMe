@@ -30,10 +30,10 @@ if (!c) return null;
                     c.how_they_ended_up ||
                     c.human_sympathy ||
                     c.the_wake_up_call) && (
-                    <div className="bg-gold-tint/30 p-4 rounded-xl border border-gold-edge/60 space-y-2">
-                        <div className="flex justify-between items-center text-[0.625rem] font-mono font-bold uppercase tracking-wider text-gold-ink">
+                    <div className="p-4 rounded-xl border border-gold-edge space-y-2">
+                        <div className="flex justify-between items-center text-xs font-bold text-gold-ink">
                             <span>
-                                ⚖️ Four-Corner Dilemma Dynamic (
+                                Four-corner dilemma (
                                 {cornerRoleLabel(c.corner_role) || 'Web Reflection'})
                             </span>
                         </div>
@@ -41,8 +41,8 @@ if (!c) return null;
                             {(c.why_it_makes_sense || c.corner_role === 'MAIN_CHARACTER') && (
                                 <div className="p-2.5 bg-surface/80 rounded-lg border border-edge">
                                     <div className="flex justify-between items-center mb-0.5">
-                                        <strong className="text-[0.625rem] font-mono uppercase text-ink-500">
-                                            Why It Makes Sense (Safety Habit):
+                                        <strong className="font-sans text-xs text-ink-500">
+                                            Why it makes sense (safety habit):
                                         </strong>
                                         {onEdit && (
                                             <EditButton
@@ -71,8 +71,8 @@ if (!c) return null;
                             {(c.what_it_costs_them || c.corner_role === 'MAIN_CHARACTER') && (
                                 <div className="p-2.5 bg-surface/80 rounded-lg border border-edge">
                                     <div className="flex justify-between items-center mb-0.5">
-                                        <strong className="text-[0.625rem] font-mono uppercase text-ink-500">
-                                            What It Costs Them:
+                                        <strong className="font-sans text-xs text-ink-500">
+                                            What it costs them:
                                         </strong>
                                         {onEdit && (
                                             <EditButton
@@ -101,8 +101,8 @@ if (!c) return null;
                             {(c.way_of_living || c.corner_role === 'THE_CHALLENGER') && (
                                 <div className="p-2.5 bg-surface/80 rounded-lg border border-edge">
                                     <div className="flex justify-between items-center mb-0.5">
-                                        <strong className="text-[0.625rem] font-mono uppercase text-ink-500">
-                                            Way of Living (Foil Perspective):
+                                        <strong className="font-sans text-xs text-ink-500">
+                                            Way of living (foil perspective):
                                         </strong>
                                         {onEdit && (
                                             <EditButton
@@ -131,8 +131,8 @@ if (!c) return null;
                             {(c.why_it_is_appealing || c.corner_role === 'THE_CHALLENGER') && (
                                 <div className="p-2.5 bg-surface/80 rounded-lg border border-edge">
                                     <div className="flex justify-between items-center mb-0.5">
-                                        <strong className="text-[0.625rem] font-mono uppercase text-ink-500">
-                                            Why It Pulls Protagonist:
+                                        <strong className="font-sans text-xs text-ink-500">
+                                            Why it pulls protagonist:
                                         </strong>
                                         {onEdit && (
                                             <EditButton
@@ -161,8 +161,8 @@ if (!c) return null;
                             {(c.shared_outlook || c.corner_role === 'THE_COMFORTER') && (
                                 <div className="p-2.5 bg-surface/80 rounded-lg border border-edge">
                                     <div className="flex justify-between items-center mb-0.5">
-                                        <strong className="text-[0.625rem] font-mono uppercase text-ink-500">
-                                            Shared Outlook:
+                                        <strong className="font-sans text-xs text-ink-500">
+                                            Shared outlook:
                                         </strong>
                                         {onEdit && (
                                             <EditButton
@@ -191,8 +191,8 @@ if (!c) return null;
                             {(c.why_they_are_tempting || c.corner_role === 'THE_COMFORTER') && (
                                 <div className="p-2.5 bg-surface/80 rounded-lg border border-edge">
                                     <div className="flex justify-between items-center mb-0.5">
-                                        <strong className="text-[0.625rem] font-mono uppercase text-ink-500">
-                                            Why They Are Tempting:
+                                        <strong className="font-sans text-xs text-ink-500">
+                                            Why they are tempting:
                                         </strong>
                                         {onEdit && (
                                             <EditButton
@@ -221,8 +221,8 @@ if (!c) return null;
                             {(c.the_hidden_trap || c.corner_role === 'THE_COMFORTER') && (
                                 <div className="p-2.5 bg-surface/80 rounded-lg border border-edge">
                                     <div className="flex justify-between items-center mb-0.5">
-                                        <strong className="text-[0.625rem] font-mono uppercase text-ink-500">
-                                            The Hidden Trap (Stagnation):
+                                        <strong className="font-sans text-xs text-ink-500">
+                                            The hidden trap (stagnation):
                                         </strong>
                                         {onEdit && (
                                             <EditButton
@@ -251,8 +251,8 @@ if (!c) return null;
                             {(c.how_they_ended_up || c.corner_role === 'THE_WARNING') && (
                                 <div className="p-2.5 bg-surface/80 rounded-lg border border-edge">
                                     <div className="flex justify-between items-center mb-0.5">
-                                        <strong className="text-[0.625rem] font-mono uppercase text-ink-500">
-                                            How They Ended Up:
+                                        <strong className="font-sans text-xs text-ink-500">
+                                            How they ended up:
                                         </strong>
                                         {onEdit && (
                                             <EditButton
@@ -281,8 +281,8 @@ if (!c) return null;
                             {(c.the_wake_up_call || c.corner_role === 'THE_WARNING') && (
                                 <div className="p-2.5 bg-surface/80 rounded-lg border border-edge">
                                     <div className="flex justify-between items-center mb-0.5">
-                                        <strong className="text-[0.625rem] font-mono uppercase text-ink-500">
-                                            The Wake-Up Call:
+                                        <strong className="font-sans text-xs text-ink-500">
+                                            The wake-up call:
                                         </strong>
                                         {onEdit && (
                                             <EditButton
@@ -311,8 +311,8 @@ if (!c) return null;
                             {c.human_sympathy && (
                                 <div className="p-2.5 bg-surface/80 rounded-lg border border-edge md:col-span-2">
                                     <div className="flex justify-between items-center mb-0.5">
-                                        <strong className="text-[0.625rem] font-mono uppercase text-ink-500">
-                                            Human Sympathy:
+                                        <strong className="font-sans text-xs text-ink-500">
+                                            Human sympathy:
                                         </strong>
                                         {onEdit && (
                                             <EditButton

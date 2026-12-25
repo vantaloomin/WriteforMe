@@ -406,20 +406,21 @@ export function writingModeLabel(mode: string | null | undefined): string {
     return WRITING_MODE_LABELS[writingModeId(mode)];
 }
 
+/** What each place is called, on its tab, its page and every link to it. Short, so it fits a phone's tab. */
 export const VIEW_LABELS: Record<string, string> = {
     library: 'Bookshelf',
     setup: 'New Story',
     dashboard: 'Overview',
-    cast: 'Cast & Characters',
-    relationships: 'Character Dynamics',
-    lore: 'World & Archives',
-    structure: 'Story Outline',
-    board: 'Story Board',
-    sequence_dashboard: 'Scene Studio',
-    writer: 'Scene Studio',
-    directive: 'Request Change',
-    editorial: 'Developmental Polish',
-    inspector: 'Memory Search',
+    cast: 'Cast',
+    relationships: 'Dynamics',
+    lore: 'World',
+    structure: 'Outline',
+    board: 'Board',
+    sequence_dashboard: 'Scenes',
+    writer: 'Scenes',
+    directive: 'Change',
+    editorial: 'Polish',
+    inspector: 'Memory',
     pipeline: 'Live Progress',
     logs: "Author's Log",
     settings: 'Settings',

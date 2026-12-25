@@ -24,7 +24,7 @@ export function SegmentedChoice<T extends string>({ label, value, options, onCha
     const name = useId();
     return (
         <fieldset className="min-w-0">
-            <legend className="mb-2 text-[0.625rem] font-bold text-ink-400 uppercase tracking-wider font-mono">
+            <legend className="mb-2 text-xs font-bold text-ink-400">
                 {label}
             </legend>
             <div className="grid grid-cols-1 gap-1 p-1 bg-mist-100 rounded-xl border border-edge-strong">

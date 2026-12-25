@@ -40,11 +40,11 @@ export function DashboardEpistemicLogTab({ story }: DashboardEpistemicLogTabProp
                             {/* Provenance Cascades Section */}
                             <div className="space-y-2">
                                 <div className="flex items-center justify-between">
-                                    <span className="text-[0.625rem] font-mono uppercase tracking-wider text-gold-ink font-bold flex items-center gap-1">
-                                        <AlertTriangle size={11} className="text-amber-600" />{' '}
-                                        Provenance Invalidation Cascades ({provLogs.length})
+                                    <span className="text-xs text-gold-ink font-bold flex items-center gap-1">
+                                        <AlertTriangle size={11} className="text-ember-700" />{' '}
+                                        Provenance invalidation cascades ({provLogs.length})
                                     </span>
-                                    <span className="text-[0.625rem] font-mono text-ink-400">
+                                    <span className="text-xs text-ink-400">
                                         Triggered upon liar exposure
                                     </span>
                                 </div>
@@ -76,8 +76,8 @@ export function DashboardEpistemicLogTab({ story }: DashboardEpistemicLogTabProp
                                                     key={idx}
                                                     className="p-3 bg-inset rounded-lg border border-edge text-xs space-y-1"
                                                 >
-                                                    <div className="flex items-center justify-between text-[0.625rem] font-mono">
-                                                        <span className="font-bold text-rose-700">
+                                                    <div className="flex items-center justify-between text-xs tabular-nums">
+                                                        <span className="font-bold text-blush-700">
                                                             Liar Unmasked: {liarId}
                                                         </span>
                                                         <span className="text-ink-400">
@@ -100,11 +100,11 @@ export function DashboardEpistemicLogTab({ story }: DashboardEpistemicLogTabProp
                             {/* Sleep Cycle Consolidation Section */}
                             <div className="space-y-2 pt-2 border-t border-edge">
                                 <div className="flex items-center justify-between">
-                                    <span className="text-[0.625rem] font-mono uppercase tracking-wider text-gold-ink font-bold flex items-center gap-1">
-                                        <Brain size={11} className="text-gold-ink" /> Neuro-Symbolic
+                                    <span className="text-xs text-gold-ink font-bold flex items-center gap-1">
+                                        <Brain size={11} className="text-gold-ink" /> Neuro-symbolic
                                         Sleep Cycle Deductions ({sleepLogs.length})
                                     </span>
-                                    <span className="text-[0.625rem] font-mono text-ink-400">
+                                    <span className="text-xs text-ink-400">
                                         Consolidated on 2-hop belief intersections
                                     </span>
                                 </div>
@@ -142,7 +142,7 @@ export function DashboardEpistemicLogTab({ story }: DashboardEpistemicLogTabProp
                                                     key={idx}
                                                     className="p-3 bg-inset rounded-lg border border-edge text-xs space-y-1"
                                                 >
-                                                    <div className="flex items-center justify-between text-[0.625rem] font-mono">
+                                                    <div className="flex items-center justify-between text-xs tabular-nums">
                                                         <span className="font-bold text-gold-ink">
                                                             Character: {charId}
                                                         </span>
@@ -153,7 +153,7 @@ export function DashboardEpistemicLogTab({ story }: DashboardEpistemicLogTabProp
                                                     <p className="text-ink-900 font-serif italic">
                                                         &quot;{claimText}&quot;
                                                     </p>
-                                                    <div className="flex items-center gap-2 text-[0.625rem] font-mono text-ink-500">
+                                                    <div className="flex items-center gap-2 text-xs tabular-nums text-ink-500">
                                                         <span>
                                                             Stance: <strong>{stanceLabel}</strong>
                                                         </span>

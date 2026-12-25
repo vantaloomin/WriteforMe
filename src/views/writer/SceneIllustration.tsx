@@ -51,7 +51,7 @@ export function SceneIllustration({ src, isDrawing, isBusy, onDraw, onDelete }: 
     }
     if (!isDrawing) return null;
     return (
-        <div className="mb-8 rounded-2xl border border-dashed border-gold-edge/60 bg-gold-tint/20 p-8 max-w-3xl mx-auto flex items-center justify-center gap-3 text-sm text-ink-700">
+        <div className="mb-8 rounded-2xl border border-dashed border-gold-edge p-8 max-w-3xl mx-auto flex items-center justify-center gap-3 text-sm text-ink-700">
             <Loader2 size={18} className="animate-spin text-gold-ink" aria-hidden="true" />
             Drawing the illustration
         </div>

@@ -42,7 +42,7 @@ export function DashboardNarrativeThreads({
                                         <div className="flex items-center gap-2">
                                             <span className="w-2 h-2 rounded-full bg-gold" />
                                             <span>{t.name}</span>
-                                            <span className="text-xs font-mono text-ink-400 font-bold px-1.5 py-0.5 rounded bg-mist-100">
+                                            <span className="font-sans text-xs tabular-nums text-ink-400 font-bold px-1.5 py-0.5 rounded bg-mist-100">
                                                 {t.id}
                                             </span>
                                         </div>
@@ -79,8 +79,8 @@ export function DashboardNarrativeThreads({
                                         }}
                                     />
                                     {typeof t.collision_tradeoff === 'string' && t.collision_tradeoff.trim() && (
-                                        <p className="text-xs text-ink-600 font-serif pt-2 border-t border-edge-strong/60 leading-relaxed">
-                                            <span className="font-mono font-semibold uppercase text-[0.6875rem] text-gold-ink mr-1.5">
+                                        <p className="text-xs text-ink-600 font-serif pt-2 border-t border-edge-strong leading-relaxed">
+                                            <span className="font-sans font-semibold text-xs text-gold-ink mr-1.5">
                                                 Collision trade-off:
                                             </span>
                                             {t.collision_tradeoff}
@@ -101,7 +101,7 @@ export function DashboardNarrativeThreads({
                             }
                             summary={story.heart_of_the_dilemma}
                         >
-                            <div className="flex justify-end items-center pb-2 border-b border-gold-edge/60">
+                            <div className="flex justify-end items-center pb-2 border-b border-gold-edge">
                                 <EditButton
                                     title="Central Human Dilemma"
                                     value={story.heart_of_the_dilemma}
@@ -168,12 +168,12 @@ export function DashboardNarrativeThreads({
                                                         {charDisplayName}
                                                     </span>
                                                     {Boolean(charObj?.role) && (
-                                                        <span className="text-xs font-mono font-bold px-2 py-0.5 rounded-full bg-mist-200/70 text-ink-700">
+                                                        <span className="text-xs tabular-nums font-bold px-2 py-0.5 rounded-full bg-mist-200/70 text-ink-700">
                                                             {String(charObj.role)}
                                                         </span>
                                                     )}
                                                     {cornerBadge && (
-                                                        <span className="text-xs font-mono font-bold px-2 py-0.5 rounded-full bg-gold-tint border border-gold-edge text-gold-ink">
+                                                        <span className="text-xs tabular-nums font-bold px-2 py-0.5 rounded-full bg-gold-tint border border-gold-edge text-gold-ink">
                                                             {cornerBadge.replace(/_/g, ' ')}
                                                         </span>
                                                     )}
@@ -208,10 +208,10 @@ export function DashboardNarrativeThreads({
 
                                             <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 pt-1 text-xs">
                                                 {ca.lie_believed && (
-                                                    <div className="p-2.5 bg-blush-tint/40 border border-blush-edge/60 rounded-lg">
+                                                    <div className="p-2.5 border border-blush-edge rounded-lg">
                                                         <div className="flex justify-between items-center mb-1">
-                                                            <span className="font-bold text-blush-800 font-mono text-xs uppercase">
-                                                                🔴 Safety Habit / Outlook:
+                                                            <span className="font-bold text-blush-800 text-xs">
+                                                                Safety habit / outlook:
                                                             </span>
                                                             <EditButton
                                                                 title={`Safety Habit: ${charDisplayName}`}
@@ -250,10 +250,10 @@ export function DashboardNarrativeThreads({
                                                     </div>
                                                 )}
                                                 {ca.truth_needed && (
-                                                    <div className="p-2.5 bg-sage-tint/40 border border-sage-edge/60 rounded-lg">
+                                                    <div className="p-2.5 border border-sage-edge rounded-lg">
                                                         <div className="flex justify-between items-center mb-1">
-                                                            <span className="font-bold text-sage-800 font-mono text-xs uppercase">
-                                                                🟢 Realization / Truth:
+                                                            <span className="font-bold text-sage-800 text-xs">
+                                                                Realization / truth:
                                                             </span>
                                                             <EditButton
                                                                 title={`Realization / Truth: ${charDisplayName}`}
@@ -292,10 +292,10 @@ export function DashboardNarrativeThreads({
                                                     </div>
                                                 )}
                                                 {ca.arc_catalyst && (
-                                                    <div className="p-2.5 bg-amber-tint/40 border border-amber-edge/60 rounded-lg">
+                                                    <div className="p-2.5 border border-ember-edge rounded-lg">
                                                         <div className="flex justify-between items-center mb-1">
-                                                            <span className="font-bold text-amber-800 font-mono text-xs uppercase">
-                                                                ⚡ Catalyst:
+                                                            <span className="font-bold text-ember-800 text-xs">
+                                                                Catalyst:
                                                             </span>
                                                             <EditButton
                                                                 title={`Catalyst: ${charDisplayName}`}
@@ -334,10 +334,10 @@ export function DashboardNarrativeThreads({
                                                     </div>
                                                 )}
                                                 {ca.web_pressure && (
-                                                    <div className="p-2.5 bg-gold-tint/40 border border-gold-edge/60 rounded-lg md:col-span-3">
+                                                    <div className="p-2.5 border border-gold-edge rounded-lg md:col-span-3">
                                                         <div className="flex justify-between items-center mb-1">
-                                                            <span className="font-bold text-gold-ink font-mono text-xs uppercase">
-                                                                ⚖️ Four-Corner Web Reflection:
+                                                            <span className="font-bold text-gold-ink text-xs">
+                                                                Four-corner web reflection:
                                                             </span>
                                                             <EditButton
                                                                 title={`Four-Corner Dynamic: ${charDisplayName}`}

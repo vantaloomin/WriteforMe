@@ -132,7 +132,7 @@ export function usePipelineDomain(params: UsePipelineDomainParams) {
         );
     }, [apiKey, openRouterKey, nanoGptKey, koboldUrl, basaltUrl, codexUrl, embeddingProvider, localEmbeddingModel]);
 
-    // Memory Search (RAG Inspector) Handler backed by pre-fusion hybrid canon search
+    // Memory search backed by pre-fusion hybrid canon search
     const handleRagTest = async () => {
         if (!ragTestQuery.trim()) return;
         setRagTestLoading(true);
@@ -169,7 +169,7 @@ export function usePipelineDomain(params: UsePipelineDomainParams) {
                 }))
             );
         } catch (e) {
-            alert("Memory Search Failed: " + (e as Error).message);
+            showToast(`The search did not work: ${(e as Error).message}`, 'error');
         } finally {
             setRagTestLoading(false);
         }

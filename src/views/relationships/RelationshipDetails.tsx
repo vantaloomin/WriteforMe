@@ -84,8 +84,8 @@ export function RelationshipDetails({
     return (
                     <div className="bg-surface border border-edge rounded-2xl shadow-sm flex flex-col overflow-hidden">
                         <div className="p-5 border-b border-edge bg-inset">
-                            <h3 className="font-bold text-ink-800 flex items-center gap-2 text-xs uppercase tracking-wider font-mono">
-                                <Activity size={15} className="text-gold-ink" /> Dynamics Inspector
+                            <h3 className="font-bold text-ink-800 flex items-center gap-2 text-xs">
+                                <Activity size={15} className="text-gold-ink" /> Dynamics inspector
                             </h3>
                         </div>
 
@@ -101,8 +101,8 @@ export function RelationshipDetails({
                             <div className="p-6 space-y-6 flex-1 overflow-y-auto">
                                 <div className="bg-inset p-4 rounded-xl border border-edge-strong space-y-3">
                                     <div className="flex items-center justify-between">
-                                        <span className="text-xs font-bold text-gold-ink uppercase font-mono">
-                                            Current Feeling
+                                        <span className="text-xs font-bold text-gold-ink">
+                                            Current feeling
                                         </span>
                                         <button
                                             onClick={handleEditActiveRelationship}
@@ -115,7 +115,7 @@ export function RelationshipDetails({
                                         <span className="text-xs font-bold font-serif text-ink-900">
                                             {selectedRel.from}
                                         </span>
-                                        <span className="text-xs text-gold-ink font-mono">➔</span>
+                                        <span className="text-xs text-gold-ink tabular-nums">➔</span>
                                         <span className="text-xs font-bold font-serif text-ink-900">
                                             {selectedRel.to}
                                         </span>
@@ -125,8 +125,8 @@ export function RelationshipDetails({
                                     </div>
                                     {selectedRel.hidden_tension && (
                                         <div className="text-xs text-ink-600 mt-2">
-                                            <span className="font-bold text-ink-400 uppercase font-mono text-xs block mb-0.5">
-                                                Hidden Tension
+                                            <span className="font-bold text-ink-400 text-xs block mb-0.5">
+                                                Hidden tension
                                             </span>
                                             <span className="italic leading-normal">
                                                 {selectedRel.hidden_tension}
@@ -134,10 +134,10 @@ export function RelationshipDetails({
                                         </div>
                                     )}
                                     <div className="flex items-center gap-2 mt-2 pt-2 border-t border-edge-strong">
-                                        <span className="font-bold text-ink-400 uppercase font-mono text-xs">
-                                            Trust Level:
+                                        <span className="font-bold text-ink-400 text-xs">
+                                            Trust level:
                                         </span>
-                                        <span className="text-xs font-mono font-bold text-blush-600">
+                                        <span className="text-xs tabular-nums font-bold text-blush-600">
                                             {'★'.repeat(
                                                 Math.min(10, Math.max(1, selectedRel.trust_level))
                                             )}{' '}
@@ -148,9 +148,9 @@ export function RelationshipDetails({
 
                                 <div className="space-y-4">
                                     <div className="flex items-center justify-between border-b border-edge-strong pb-2">
-                                        <h4 className="text-xs font-bold text-ink-500 uppercase tracking-wider flex items-center gap-1.5 font-mono">
+                                        <h4 className="text-xs font-bold text-ink-500 flex items-center gap-1.5">
                                             <History size={13} className="text-gold-ink" />{' '}
-                                            Evolutionary History
+                                            Evolutionary history
                                         </h4>
                                         <button
                                             onClick={() => {
@@ -186,9 +186,9 @@ export function RelationshipDetails({
                                                     }
                                                 });
                                             }}
-                                            className="text-xs text-ink-400 hover:text-blush-600 font-bold uppercase transition-colors"
+                                            className="text-xs text-ink-400 hover:text-blush-600 font-bold transition-colors"
                                         >
-                                            Reset Logs
+                                            Reset logs
                                         </button>
                                     </div>
 
@@ -202,7 +202,7 @@ export function RelationshipDetails({
                                                 <div key={hIdx} className="relative">
                                                     <span className="absolute -left-[1.34375rem] top-1.5 w-2 h-2 rounded-full bg-surface border-2 border-gold" />
                                                     <div className="space-y-1">
-                                                        <div className="text-xs font-mono font-bold text-ink-400 uppercase">
+                                                        <div className="text-xs font-bold text-ink-400">
                                                             {hist.chapter}
                                                         </div>
                                                         <div className="text-xs text-ink-700 leading-relaxed font-serif">

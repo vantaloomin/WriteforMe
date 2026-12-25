@@ -45,7 +45,7 @@ export function SlopAuditButton({ audit, allowlist, isOpen, onToggle }: SlopAudi
             data-testid="writer-slop-badge"
             aria-expanded={isOpen}
             onClick={onToggle}
-            className={`px-2.5 py-1 min-h-11 md:min-h-0 rounded-lg text-[0.6875rem] font-bold border transition-all cursor-pointer active:scale-95 whitespace-nowrap ${
+            className={`px-2.5 py-1 min-h-11 md:min-h-0 rounded-lg text-xs font-bold border transition-all cursor-pointer active:scale-95 whitespace-nowrap ${
                 main.length > 0
                     ? 'bg-blush-tint border-blush-edge text-blush-700 hover:bg-blush-tint-strong'
                     : 'bg-surface hover:bg-lift border-edge-strong hover:border-gold/50 text-ink-800'

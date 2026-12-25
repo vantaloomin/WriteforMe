@@ -246,7 +246,7 @@ export function StoryResetDropdown({
                             <RefreshCw size={15} className="text-gold-ink mt-0.5 shrink-0" />
                             <span className="flex-1 min-w-0">
                                 <span className="block text-xs font-bold text-ink-900">{label}</span>
-                                <span className="block text-[0.6875rem] text-ink-500 leading-snug mt-0.5">
+                                <span className="block text-xs text-ink-500 leading-snug mt-0.5">
                                     {description}
                                 </span>
                             </span>
@@ -263,14 +263,14 @@ export function StoryResetDropdown({
                                 onClick={() => handleSelect(opt.stage)}
                                 className={`w-full text-left px-3 py-2.5 rounded-xl min-h-[2.75rem] flex items-start gap-2.5 transition-colors cursor-pointer ${
                                     opt.isFullReset
-                                        ? 'hover:bg-blush-tint/80 border-t border-edge-soft/60 mt-1 pt-2.5'
+                                        ? 'hover:bg-blush-tint border-t border-edge-soft mt-1 pt-2.5'
                                         : 'hover:bg-wash'
                                 }`}
                             >
                                 <IconComp
                                     size={15}
                                     className={`${
-                                        opt.isFullReset ? 'text-rose-600' : 'text-gold-ink'
+                                        opt.isFullReset ? 'text-blush-600' : 'text-gold-ink'
                                     } mt-0.5 shrink-0`}
                                 />
                                 <div className="flex-1 min-w-0">
@@ -278,17 +278,17 @@ export function StoryResetDropdown({
                                         <span
                                             className={`text-xs font-bold ${
                                                 opt.isFullReset
-                                                    ? 'text-blush-900 dark:text-rose-300'
+                                                    ? 'text-blush-900'
                                                     : 'text-ink-900'
                                             }`}
                                         >
                                             {opt.label}
                                         </span>
-                                        <span className="text-[0.625rem] font-mono px-1.5 py-0.5 rounded-full bg-inset border border-edge-soft text-ink-500 shrink-0">
+                                        <span className="text-xs tabular-nums px-1.5 py-0.5 rounded-full bg-inset border border-edge-soft text-ink-500 shrink-0">
                                             {opt.badge}
                                         </span>
                                     </div>
-                                    <p className="text-[0.6875rem] text-ink-500 leading-snug mt-0.5">
+                                    <p className="text-xs text-ink-500 leading-snug mt-0.5">
                                         {opt.description}
                                     </p>
                                 </div>

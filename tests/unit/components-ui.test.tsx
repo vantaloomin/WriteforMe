@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { VIEW_LABELS } from '@/config';
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import {
@@ -179,7 +180,7 @@ describe('components & hooks Phase 4A', () => {
         );
         const [open, dismiss] = Array.from(container.querySelectorAll('button'));
         expect(open.textContent).toContain('3 new lore items are waiting.');
-        expect(open.textContent).toContain('World & Archives');
+        expect(open.textContent).toContain(VIEW_LABELS.lore);
         act(() => {
             dismiss.dispatchEvent(new MouseEvent('click', { bubbles: true }));
         });

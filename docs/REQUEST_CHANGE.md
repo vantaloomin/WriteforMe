@@ -1,4 +1,4 @@
-# Request Change
+# Change
 
 Ask for a change in your own words. The app reads the story, plans the smallest set of changes that does it, and shows every one in full before anything is touched: what stands there now and what will stand there.
 

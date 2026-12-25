@@ -74,8 +74,8 @@ export function ManuscriptBeatsSection({
                                         size={15}
                                         className="text-gold-ink group-hover:scale-110 transition-transform"
                                     />
-                                    <span className="text-xs font-bold uppercase tracking-wider font-mono text-ink-800">
-                                        Dramatic Beats ({beatsList.length})
+                                    <span className="text-xs font-bold text-ink-800">
+                                        Dramatic beats ({beatsList.length})
                                     </span>
                                 </div>
                                 <span className="text-xs text-gold-ink bg-gold-tint border border-gold-edge px-2.5 py-0.5 rounded-full font-semibold flex items-center gap-1">
@@ -87,8 +87,8 @@ export function ManuscriptBeatsSection({
                                 <div className="flex items-center justify-between pb-2 border-b border-edge-strong">
                                     <div className="flex items-center gap-2">
                                         <Layers size={14} className="text-gold-ink" />
-                                        <span className="text-xs font-bold uppercase tracking-wider text-ink-700 font-mono">
-                                            Dramatic Beats ({beatsList.length})
+                                        <span className="text-xs font-bold text-ink-700">
+                                            Dramatic beats ({beatsList.length})
                                         </span>
                                     </div>
                                     <button
@@ -121,16 +121,16 @@ export function ManuscriptBeatsSection({
                                                 <div className="p-4 rounded-2xl border bg-surface border-edge transition-all shadow-sm space-y-2.5">
                                                     <div className="flex justify-between items-center mb-1">
                                                         <div className="flex items-center gap-2 flex-wrap">
-                                                            <span className="text-xs font-bold font-mono text-gold-ink">
+                                                            <span className="text-xs font-bold tabular-nums text-gold-ink">
                                                                 BEAT {bi + 1}
                                                             </span>
                                                             {beat.beat_type && (
-                                                                <span className="text-xs font-bold uppercase px-2.5 py-0.5 rounded-full bg-mist-100 border border-edge-strong text-ink-700 font-mono">
+                                                                <span className="inline-block first-letter:uppercase text-xs font-bold px-2.5 py-0.5 rounded-full bg-mist-100 border border-edge-strong text-ink-700">
                                                                     {beat.beat_type}
                                                                 </span>
                                                             )}
                                                             {beat.tactic && (
-                                                                <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-iris-tint border border-iris-edge text-iris-700 font-mono">
+                                                                <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-iris-tint border border-iris-edge text-iris-700 tabular-nums">
                                                                     <span className="font-bold">Tactic:</span>{' '}
                                                                     {beat.tactic}
                                                                 </span>
@@ -180,28 +180,28 @@ export function ManuscriptBeatsSection({
                                                     {(beat.initiator || beat.reactor || beat.participants) && (
                                                         <div className="flex items-center gap-1.5 flex-wrap text-xs">
                                                             {beat.initiator && (
-                                                                <span className="bg-sage-tint border border-sage-edge text-sage-800 px-2 py-0.5 rounded-full font-medium font-mono flex items-center gap-1">
-                                                                    <span className="text-ink-500 font-bold uppercase text-xs">
+                                                                <span className="bg-sage-tint border border-sage-edge text-sage-800 px-2 py-0.5 rounded-full font-medium tabular-nums flex items-center gap-1">
+                                                                    <span className="text-ink-500 font-bold text-xs">
                                                                         Init:
                                                                     </span>{' '}
                                                                     {beat.initiator}
                                                                 </span>
                                                             )}
                                                             {beat.reactor && beat.reactor !== '—' && (
-                                                                <span className="bg-ember-tint border border-ember-edge text-ember-800 px-2 py-0.5 rounded-full font-medium font-mono flex items-center gap-1">
-                                                                    <span className="text-ink-500 font-bold uppercase text-xs">
+                                                                <span className="bg-ember-tint border border-ember-edge text-ember-800 px-2 py-0.5 rounded-full font-medium tabular-nums flex items-center gap-1">
+                                                                    <span className="text-ink-500 font-bold text-xs">
                                                                         React:
                                                                     </span>{' '}
                                                                     {beat.reactor}
                                                                 </span>
                                                             )}
                                                             {beat.reactor === '—' && (
-                                                                <span className="bg-mist-100 border border-edge-strong text-ink-600 px-2 py-0.5 rounded-full font-medium font-mono italic">
+                                                                <span className="bg-mist-100 border border-edge-strong text-ink-600 px-2 py-0.5 rounded-full font-medium italic">
                                                                     Solo Beat
                                                                 </span>
                                                             )}
                                                             {beat.participants && beat.participants !== 'None' && (
-                                                                <span className="bg-wash border border-edge text-ink-700 px-2 py-0.5 rounded-full font-medium font-mono flex items-center gap-1">
+                                                                <span className="bg-wash border border-edge text-ink-700 px-2 py-0.5 rounded-full font-medium tabular-nums flex items-center gap-1">
                                                                     <span className="text-ink-500 font-bold text-xs">
                                                                         +
                                                                     </span>{' '}
@@ -211,8 +211,8 @@ export function ManuscriptBeatsSection({
                                                         </div>
                                                     )}
                                                     <div>
-                                                        <span className="text-xs font-bold text-sage-800 uppercase block mb-1.5 font-mono">
-                                                            Stimulus Action (Motivation):
+                                                        <span className="text-xs font-bold text-sage-800 block mb-1.5">
+                                                            Stimulus action (motivation):
                                                         </span>
                                                         <textarea
                                                             className="w-full bg-inset text-ink-800 text-sm font-medium p-3 rounded-xl border border-edge-strong hover:border-edge-300 focus:border-gold focus:ring-1 focus:ring-gold/30 outline-none resize-y transition-colors min-h-[3.75rem] leading-relaxed shadow-2xs"
@@ -242,7 +242,7 @@ export function ManuscriptBeatsSection({
                                                     {beat.reactor !== '—' ||
                                                     (typeof beat.reaction === 'string' && beat.reaction !== '—') ? (
                                                         <div>
-                                                            <span className="text-xs font-bold text-ember-800 uppercase block mb-1.5 font-mono">
+                                                            <span className="text-xs font-bold text-ember-800 block mb-1.5">
                                                                 {isInspectorMode
                                                                     ? 'Reaction (Swain MRU):'
                                                                     : 'Emotional Reaction:'}
@@ -283,7 +283,7 @@ export function ManuscriptBeatsSection({
                                                                         ''
                                                                     )
                                                                 }
-                                                                className="text-xs text-ink-500 hover:text-ember-700 font-mono flex items-center gap-1 transition-colors cursor-pointer"
+                                                                className="text-xs text-ink-500 hover:text-ember-700 tabular-nums flex items-center gap-1 transition-colors cursor-pointer"
                                                             >
                                                                 {isInspectorMode
                                                                     ? '+ Add Reaction (MRU)'
@@ -292,8 +292,8 @@ export function ManuscriptBeatsSection({
                                                         </div>
                                                     )}
                                                     {beat.anchor && beat.anchor !== '—' && (
-                                                        <div className="bg-gold-tint/60 p-3 rounded-xl border border-gold-edge text-xs space-y-1">
-                                                            <span className="text-xs font-bold text-gold-ink uppercase font-mono flex items-center gap-1">
+                                                        <div className="p-3 rounded-xl border border-gold-edge text-xs space-y-1">
+                                                            <span className="text-xs font-bold text-gold-ink flex items-center gap-1">
                                                                 <Anchor size={12} className="text-gold-ink" /> Plot
                                                                 Anchor:
                                                             </span>
@@ -306,8 +306,8 @@ export function ManuscriptBeatsSection({
                                                         <div className="bg-ember-tint p-3 rounded-xl border border-ember-edge text-xs text-ink-800 space-y-2">
                                                             {pivotText && (
                                                                 <div>
-                                                                    <span className="text-xs font-bold text-ember-900 uppercase font-mono block mb-1">
-                                                                        Dramatic Pivot:
+                                                                    <span className="text-xs font-bold text-ember-900 block mb-1">
+                                                                        Dramatic pivot:
                                                                     </span>
                                                                     <p className="text-sm text-ember-950 font-medium leading-relaxed">
                                                                         {pivotText}
@@ -315,9 +315,9 @@ export function ManuscriptBeatsSection({
                                                                 </div>
                                                             )}
                                                             {beat.power_shift && (
-                                                                <div className="pt-1.5 border-t border-ember-edge flex items-center gap-2 text-xs text-ember-800 font-mono">
-                                                                    <span className="font-bold uppercase">
-                                                                        Power Shift:
+                                                                <div className="pt-1.5 border-t border-ember-edge flex items-center gap-2 text-xs text-ember-800">
+                                                                    <span className="font-bold">
+                                                                        Power shift:
                                                                     </span>
                                                                     <span className="font-sans font-medium text-ink-800">
                                                                         {beat.power_shift}
@@ -340,7 +340,7 @@ export function ManuscriptBeatsSection({
                                                         />
                                                     )}
                                                     {beat.emotional_shift && (
-                                                        <div className="text-xs text-ink-600 uppercase font-mono font-bold italic flex items-center gap-2 pt-1">
+                                                        <div className="text-xs text-ink-600 font-bold italic flex items-center gap-2 pt-1">
                                                             <span>{beat.emotional_shift}</span>
                                                             <EditButton
                                                                 title={`Beat ${bi + 1} Subtext`}

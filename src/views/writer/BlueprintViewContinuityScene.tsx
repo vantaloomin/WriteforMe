@@ -38,8 +38,8 @@ export function BlueprintViewContinuityScene({
         <>
             <div className="bg-inset p-4 rounded-xl border border-edge-strong">
                 <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-mono font-bold uppercase text-ink-500">
-                        Secret Tension
+                    <span className="text-xs font-bold text-ink-500">
+                        Secret tension
                     </span>
                     <select
                         value={currentScene.epistemic_friction_level || ''}
@@ -48,7 +48,7 @@ export function BlueprintViewContinuityScene({
                                 epistemic_friction_level: e.target.value
                             })
                         }
-                        className="bg-surface border border-edge-strong text-ink-900 rounded-lg px-2.5 py-1 text-xs font-mono font-bold outline-none cursor-pointer"
+                        className="bg-surface border border-edge-strong text-ink-900 rounded-lg px-2.5 py-1 text-xs tabular-nums font-bold outline-none cursor-pointer"
                     >
                         <option value="">Unspecified</option>
                         <option value="HIGH">HIGH</option>
@@ -57,8 +57,8 @@ export function BlueprintViewContinuityScene({
                     </select>
                 </div>
                 <p className="text-xs text-ink-600">
-                    Active Level:{' '}
-                    <span className="font-mono font-bold text-ink-900">
+                    Active level:{' '}
+                    <span className="tabular-nums font-bold text-ink-900">
                         {currentScene.epistemic_friction_level || 'Unset'}
                     </span>
                 </p>
@@ -67,8 +67,8 @@ export function BlueprintViewContinuityScene({
             {/* Knowledge Shifts */}
             <div className="bg-inset p-4 rounded-xl border border-edge-strong space-y-2.5">
                 <div className="flex items-center justify-between">
-                    <span className="text-xs font-mono font-bold uppercase text-ink-500">
-                        Knowledge Shifts ({targetDeltas.length})
+                    <span className="text-xs font-bold text-ink-500">
+                        Knowledge shifts ({targetDeltas.length})
                     </span>
                     <button
                         type="button"
@@ -101,7 +101,7 @@ export function BlueprintViewContinuityScene({
                                 className="bg-surface p-3 rounded-xl border border-edge flex items-start justify-between gap-3 text-xs"
                             >
                                 <div className="space-y-1">
-                                    <div className="font-mono font-bold text-ink-900">
+                                    <div className="tabular-nums font-bold text-ink-900">
                                         {delta.holder || 'Character'} ·{' '}
                                         {formatPlainShiftLabel(delta.operation, delta.to_stance)}{' '}
                                         <span className="font-normal text-ink-600">about</span>{' '}

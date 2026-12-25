@@ -401,6 +401,8 @@ export function plainPlanText(value: unknown): string {
     return str(value).replace(/`?\b([A-Za-z]+(?:_[A-Za-z]+)+)\b`?/g, (whole, code: string) => {
         const action = DIRECTIVE_ACTION_META[code];
         if (action) return action.label.toLowerCase();
-        return FIELD_NAMES[code.toLowerCase()] || (whole.startsWith('`') ? code.replace(/_/g, ' ').toLowerCase() : whole);
+        const field = FIELD_NAMES[code.toLowerCase()];
+        if (field) return field.replace(/^[A-Z](?=[a-z ])/, (first) => first.toLowerCase());
+        return whole.startsWith('`') ? code.replace(/_/g, ' ').toLowerCase() : whole;
     });
 }

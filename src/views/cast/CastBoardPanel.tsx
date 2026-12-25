@@ -95,7 +95,7 @@ export function CastBoardPanel<TStory extends CastBoardStory>({ story, setStory 
             <summary className="p-5 cursor-pointer select-none flex items-center justify-between gap-3">
                 <span className="text-sm font-bold text-ink-900 font-serif">Cast Board &amp; Checks</span>
                 <span
-                    className={`shrink-0 whitespace-nowrap text-xs font-mono px-2.5 py-0.5 rounded-full border ${
+                    className={`shrink-0 whitespace-nowrap text-xs px-2.5 py-0.5 rounded-full border ${
                         warnings > 0 ? 'bg-gold-tint border-gold-edge text-gold-ink' : 'bg-inset border-edge-strong text-ink-500'
                     }`}
                     data-testid="cast-check-count"
@@ -257,7 +257,7 @@ export function CastBoardPanel<TStory extends CastBoardStory>({ story, setStory 
                 )}
 
                 <div className="space-y-2" aria-label="Cast checks">
-                    <span className="text-xs font-bold text-ink-900 uppercase tracking-wider font-mono">Checks</span>
+                    <span className="text-xs font-bold text-ink-900">Checks</span>
                     {checks.length === 0 && (
                         <p className="text-xs text-ink-500 italic">
                             {cast.length === 0 ? 'There is no cast to check yet.' : 'Nothing to flag.'}
@@ -267,7 +267,7 @@ export function CastBoardPanel<TStory extends CastBoardStory>({ story, setStory 
                         {checks.map((check, index) => (
                             <li key={`${check.code}-${index}`} className="text-xs text-ink-700 flex gap-2">
                                 <span
-                                    className={`shrink-0 font-mono uppercase text-[0.625rem] px-1.5 py-0.5 rounded border h-fit ${
+                                    className={`shrink-0 text-xs px-1.5 py-0.5 rounded border h-fit ${
                                         check.severity === 'warn'
                                             ? 'bg-gold-tint border-gold-edge text-gold-ink'
                                             : 'bg-inset border-edge-strong text-ink-500'

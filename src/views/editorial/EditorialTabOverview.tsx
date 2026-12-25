@@ -70,7 +70,7 @@ export function EditorialTabOverview({
                                     all surgical editors.
                                 </p>
                             </div>
-                            <span className="text-xs font-mono px-2.5 py-0.5 rounded-full bg-gold-tint border border-gold-edge text-gold-ink font-bold">
+                            <span className="text-xs px-2.5 py-0.5 rounded-full bg-gold-tint border border-gold-edge text-gold-ink font-bold">
                                 Phase 1B
                             </span>
                         </div>
@@ -85,53 +85,53 @@ export function EditorialTabOverview({
                             <div className="space-y-4">
                                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
                                     <div className="bg-inset p-3 rounded-xl border border-edge-soft">
-                                        <span className="text-[0.625rem] font-mono uppercase text-ink-500 block">
-                                            Sentence Mean / SD
+                                        <span className="text-xs text-ink-500 block">
+                                            Sentence mean / SD
                                         </span>
-                                        <span className="font-bold font-mono text-ink-900">
+                                        <span className="font-bold tabular-nums text-ink-900">
                                             {voiceDna.syntacticCadence?.meanWords}w ±{' '}
                                             {voiceDna.syntacticCadence?.stdDevWords}w
                                         </span>
                                     </div>
                                     <div className="bg-inset p-3 rounded-xl border border-edge-soft">
-                                        <span className="text-[0.625rem] font-mono uppercase text-ink-500 block">
-                                            Rhythm CV Baseline
+                                        <span className="text-xs text-ink-500 block">
+                                            Rhythm CV baseline
                                         </span>
-                                        <span className="font-bold font-mono text-ink-900">
+                                        <span className="font-bold tabular-nums text-ink-900">
                                             {voiceDna.syntacticCadence?.coeffOfVariation} (Min
                                             0.22)
                                         </span>
                                     </div>
                                     <div className="bg-inset p-3 rounded-xl border border-edge-soft">
-                                        <span className="text-[0.625rem] font-mono uppercase text-ink-500 block">
-                                            Psychic Distance
+                                        <span className="text-xs text-ink-500 block">
+                                            Psychic distance
                                         </span>
-                                        <span className="font-bold font-mono text-ink-900">
+                                        <span className="font-bold tabular-nums text-ink-900">
                                             {voiceDna.perceptualProfile?.baselinePsychicDistance} /
                                             5.0
                                         </span>
                                     </div>
                                     <div className="bg-inset p-3 rounded-xl border border-edge-soft">
-                                        <span className="text-[0.625rem] font-mono uppercase text-ink-500 block">
-                                            Hypotaxis Ratio
+                                        <span className="text-xs text-ink-500 block">
+                                            Hypotaxis ratio
                                         </span>
-                                        <span className="font-bold font-mono text-ink-900">
+                                        <span className="font-bold tabular-nums text-ink-900">
                                             {voiceDna.syntacticCadence?.hypotaxisRatio}
                                         </span>
                                     </div>
                                     <div className="bg-inset p-3 rounded-xl border border-edge-soft">
-                                        <span className="text-[0.625rem] font-mono uppercase text-ink-500 block">
-                                            Filter Words / 1k
+                                        <span className="text-xs text-ink-500 block">
+                                            Filter words / 1k
                                         </span>
-                                        <span className="font-bold font-mono text-ink-900">
+                                        <span className="font-bold tabular-nums text-ink-900">
                                             {voiceDna.perceptualProfile?.filterVerbRate}
                                         </span>
                                     </div>
                                     <div className="bg-inset p-3 rounded-xl border border-edge-soft">
-                                        <span className="text-[0.625rem] font-mono uppercase text-ink-500 block">
-                                            Dialogue Ratio
+                                        <span className="text-xs text-ink-500 block">
+                                            Dialogue ratio
                                         </span>
-                                        <span className="font-bold font-mono text-ink-900">
+                                        <span className="font-bold tabular-nums text-ink-900">
                                             {Math.round(
                                                 (voiceDna.perceptualProfile?.dialogueRatio || 0) *
                                                     100
@@ -144,14 +144,14 @@ export function EditorialTabOverview({
                                 {Array.isArray(voiceDna.signatureLexicon) &&
                                     voiceDna.signatureLexicon.length > 0 && (
                                         <div>
-                                            <div className="text-xs font-bold uppercase font-mono text-ink-500 mb-1.5">
-                                                Protected Signature Lexicon
+                                            <div className="text-xs font-bold text-ink-500 mb-1.5">
+                                                Protected signature lexicon
                                             </div>
                                             <div className="flex flex-wrap gap-1.5">
                                                 {voiceDna.signatureLexicon.map((tok, i) => (
                                                     <span
                                                         key={i}
-                                                        className="px-2.5 py-0.5 rounded-full bg-gold-tint border border-gold-edge text-gold-ink text-xs font-mono font-semibold"
+                                                        className="px-2.5 py-0.5 rounded-full bg-gold-tint border border-gold-edge text-gold-ink text-xs tabular-nums font-semibold"
                                                     >
                                                         {typeof tok === 'object'
                                                             ? `${tok.lemma} (${tok.count})`
@@ -165,15 +165,15 @@ export function EditorialTabOverview({
                                 {Array.isArray(voiceDna.exemplars) &&
                                     voiceDna.exemplars.length > 0 && (
                                         <div className="space-y-2">
-                                            <div className="text-xs font-bold uppercase font-mono text-ink-500">
-                                                Top-Decile Gold-Standard Exemplars
+                                            <div className="text-xs font-bold text-ink-500">
+                                                Top-decile gold-standard exemplars
                                             </div>
                                             {voiceDna.exemplars.map((ex, i) => (
                                                 <div
                                                     key={i}
                                                     className="p-3 rounded-xl bg-inset border border-edge-strong space-y-1"
                                                 >
-                                                    <div className="flex items-center justify-between text-[0.6875rem] font-mono text-gold-ink">
+                                                    <div className="flex items-center justify-between text-xs tabular-nums text-gold-ink">
                                                         <span>
                                                             {ex.source_anchor} ({ex.mode})
                                                         </span>
@@ -203,15 +203,15 @@ export function EditorialTabOverview({
                                     exemptions that veto false-positive edits.
                                 </p>
                             </div>
-                            <span className="text-xs font-mono px-2.5 py-0.5 rounded-full bg-gold-tint border border-gold-edge text-gold-ink font-bold">
+                            <span className="text-xs px-2.5 py-0.5 rounded-full bg-gold-tint border border-gold-edge text-gold-ink font-bold">
                                 Phase 1A
                             </span>
                         </div>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                             <div className="min-w-0 bg-inset p-3 rounded-xl border border-edge-soft">
-                                <span className="text-[0.625rem] font-mono uppercase text-ink-500 block">
-                                    Genre Contract
+                                <span className="text-xs text-ink-500 block">
+                                    Genre contract
                                 </span>
                                 <span className="block font-bold text-ink-900 break-words">
                                     {constitution.genreAndSubgenre?.primary ||
@@ -221,8 +221,8 @@ export function EditorialTabOverview({
                                 </span>
                             </div>
                             <div className="bg-inset p-3 rounded-xl border border-edge-soft">
-                                <span className="text-[0.625rem] font-mono uppercase text-ink-500 block">
-                                    POV &amp; Psychic Distance
+                                <span className="text-xs text-ink-500 block">
+                                    POV &amp; psychic distance
                                 </span>
                                 <span className="block font-bold text-ink-900 break-words">
                                     {constitution.narrativePOVContract?.globalType} (PD{' '}
@@ -235,8 +235,8 @@ export function EditorialTabOverview({
                                 </span>
                             </div>
                             <div className="bg-inset p-3 rounded-xl border border-edge-soft sm:col-span-2">
-                                <span className="text-[0.625rem] font-mono uppercase text-ink-500 block">
-                                    Authorial Persona &amp; Anti-Patterns
+                                <span className="text-xs text-ink-500 block">
+                                    Authorial persona &amp; anti-patterns
                                 </span>
                                 <span className="font-serif italic text-ink-800">
                                     {constitution.authorialDirectives?.persona} —{' '}
@@ -247,8 +247,8 @@ export function EditorialTabOverview({
 
                         {/* .novelignore Rule Builder */}
                         <div className="pt-3 border-t border-edge-soft space-y-3">
-                            <div className="text-xs font-bold uppercase font-mono text-ink-700">
-                                .novelignore Intentional Style Exemptions ({activeOverrides.length})
+                            <div className="text-xs font-bold text-ink-700">
+                                .novelignore intentional style exemptions ({activeOverrides.length})
                             </div>
                             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                                 <select
@@ -259,7 +259,7 @@ export function EditorialTabOverview({
                                             rule_type: e.target.value
                                         }))
                                     }
-                                    className="bg-inset border border-edge-strong rounded-xl px-2.5 py-1.5 text-xs font-mono text-ink-800 outline-none focus:border-gold"
+                                    className="bg-inset border border-edge-strong rounded-xl px-2.5 py-1.5 text-xs tabular-nums text-ink-800 outline-none focus:border-gold"
                                 >
                                     <option value="ALLOW_PHRASE">ALLOW_PHRASE</option>
                                     <option value="EXEMPT_SCENE">EXEMPT_SCENE</option>
@@ -295,7 +295,7 @@ export function EditorialTabOverview({
                                     activeOverrides.map((r, idx) => (
                                         <div
                                             key={idx}
-                                            className="flex items-center justify-between px-3 py-2 rounded-xl bg-inset border border-edge-strong text-xs font-mono"
+                                            className="flex items-center justify-between px-3 py-2 rounded-xl bg-inset border border-edge-strong text-xs"
                                         >
                                             <div className="truncate">
                                                 <span className="font-bold text-gold-ink">

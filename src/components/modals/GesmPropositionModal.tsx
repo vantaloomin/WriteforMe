@@ -50,17 +50,17 @@ export const GesmPropositionModal: React.FC<GesmPropositionModalProps> = ({
                 </div>
                 <div className="p-5 space-y-4 max-h-[70vh] overflow-y-auto custom-scrollbar">
                     <div className="space-y-1">
-                        <label className="text-xs font-mono uppercase text-ink-600 font-bold">Proposition ID</label>
+                        <label className="text-xs text-ink-600 font-bold">Proposition ID</label>
                         <input
                             type="text"
                             value={editingPropModal.id}
                             onChange={(e) => setEditingPropModal((prev) => ({ ...prev, id: e.target.value }))}
                             placeholder="prop_vance_forged_letter"
-                            className="w-full text-xs font-mono bg-inset border border-edge rounded-lg px-3 py-2 text-ink-900 focus:outline-none focus:border-gold-ink"
+                            className="w-full text-xs bg-inset border border-edge rounded-lg px-3 py-2 text-ink-900 focus:outline-none focus:border-gold-ink"
                         />
                     </div>
                     <div className="space-y-1">
-                        <label className="text-xs font-mono uppercase text-ink-600 font-bold">Claim Text</label>
+                        <label className="text-xs text-ink-600 font-bold">Claim text</label>
                         <textarea
                             rows={3}
                             value={editingPropModal.claim_text}
@@ -71,7 +71,7 @@ export const GesmPropositionModal: React.FC<GesmPropositionModalProps> = ({
                     </div>
                     <div className="grid grid-cols-3 gap-2">
                         <div className="space-y-1">
-                            <label className="text-[0.625rem] font-mono uppercase text-ink-500 font-bold">Subject</label>
+                            <label className="text-xs text-ink-500 font-bold">Subject</label>
                             <input
                                 type="text"
                                 value={editingPropModal.subject_id}
@@ -79,11 +79,11 @@ export const GesmPropositionModal: React.FC<GesmPropositionModalProps> = ({
                                     setEditingPropModal((prev) => ({ ...prev, subject_id: e.target.value }))
                                 }
                                 placeholder="char_vance"
-                                className="w-full text-xs font-mono bg-inset border border-edge rounded-lg px-2.5 py-1.5 text-ink-900 focus:outline-none focus:border-gold-ink"
+                                className="w-full text-xs bg-inset border border-edge rounded-lg px-2.5 py-1.5 text-ink-900 focus:outline-none focus:border-gold-ink"
                             />
                         </div>
                         <div className="space-y-1">
-                            <label className="text-[0.625rem] font-mono uppercase text-ink-500 font-bold">Predicate</label>
+                            <label className="text-xs text-ink-500 font-bold">Predicate</label>
                             <input
                                 type="text"
                                 value={editingPropModal.predicate}
@@ -91,11 +91,11 @@ export const GesmPropositionModal: React.FC<GesmPropositionModalProps> = ({
                                     setEditingPropModal((prev) => ({ ...prev, predicate: e.target.value }))
                                 }
                                 placeholder="FORGED"
-                                className="w-full text-xs font-mono bg-inset border border-edge rounded-lg px-2.5 py-1.5 text-ink-900 focus:outline-none focus:border-gold-ink"
+                                className="w-full text-xs bg-inset border border-edge rounded-lg px-2.5 py-1.5 text-ink-900 focus:outline-none focus:border-gold-ink"
                             />
                         </div>
                         <div className="space-y-1">
-                            <label className="text-[0.625rem] font-mono uppercase text-ink-500 font-bold">Object</label>
+                            <label className="text-xs text-ink-500 font-bold">Object</label>
                             <input
                                 type="text"
                                 value={editingPropModal.object_id}
@@ -103,21 +103,21 @@ export const GesmPropositionModal: React.FC<GesmPropositionModalProps> = ({
                                     setEditingPropModal((prev) => ({ ...prev, object_id: e.target.value }))
                                 }
                                 placeholder="royal_decree"
-                                className="w-full text-xs font-mono bg-inset border border-edge rounded-lg px-2.5 py-1.5 text-ink-900 focus:outline-none focus:border-gold-ink"
+                                className="w-full text-xs bg-inset border border-edge rounded-lg px-2.5 py-1.5 text-ink-900 focus:outline-none focus:border-gold-ink"
                             />
                         </div>
                     </div>
                     <div className="grid grid-cols-3 gap-2">
                         <div className="space-y-1">
-                            <label className="text-[0.625rem] font-mono uppercase text-ink-500 font-bold">
-                                Objective Truth
+                            <label className="text-xs text-ink-500 font-bold">
+                                Objective truth
                             </label>
                             <select
                                 value={editingPropModal.objective_truth}
                                 onChange={(e) =>
                                     setEditingPropModal((prev) => ({ ...prev, objective_truth: e.target.value }))
                                 }
-                                className="w-full text-xs font-mono bg-inset border border-edge rounded-lg px-2.5 py-1.5 text-ink-900 focus:outline-none focus:border-gold-ink"
+                                className="w-full text-xs bg-inset border border-edge rounded-lg px-2.5 py-1.5 text-ink-900 focus:outline-none focus:border-gold-ink"
                             >
                                 <option value="TRUE">TRUE</option>
                                 <option value="FALSE">FALSE</option>
@@ -125,7 +125,7 @@ export const GesmPropositionModal: React.FC<GesmPropositionModalProps> = ({
                             </select>
                         </div>
                         <div className="space-y-1">
-                            <label className="text-[0.625rem] font-mono uppercase text-ink-500 font-bold">Valid From</label>
+                            <label className="text-xs text-ink-500 font-bold">Valid from</label>
                             <input
                                 type="text"
                                 value={editingPropModal.world_valid_from_scene}
@@ -136,12 +136,12 @@ export const GesmPropositionModal: React.FC<GesmPropositionModalProps> = ({
                                     }))
                                 }
                                 placeholder="0.0"
-                                className="w-full text-xs font-mono bg-inset border border-edge rounded-lg px-2.5 py-1.5 text-ink-900 focus:outline-none focus:border-gold-ink"
+                                className="w-full text-xs bg-inset border border-edge rounded-lg px-2.5 py-1.5 text-ink-900 focus:outline-none focus:border-gold-ink"
                             />
                         </div>
                         <div className="space-y-1">
-                            <label className="text-[0.625rem] font-mono uppercase text-ink-500 font-bold">
-                                Valid To (Optional)
+                            <label className="text-xs text-ink-500 font-bold">
+                                Valid to (optional)
                             </label>
                             <input
                                 type="text"
@@ -150,7 +150,7 @@ export const GesmPropositionModal: React.FC<GesmPropositionModalProps> = ({
                                     setEditingPropModal((prev) => ({ ...prev, world_valid_to_scene: e.target.value }))
                                 }
                                 placeholder="leave blank"
-                                className="w-full text-xs font-mono bg-inset border border-edge rounded-lg px-2.5 py-1.5 text-ink-900 focus:outline-none focus:border-gold-ink"
+                                className="w-full text-xs bg-inset border border-edge rounded-lg px-2.5 py-1.5 text-ink-900 focus:outline-none focus:border-gold-ink"
                             />
                         </div>
                     </div>

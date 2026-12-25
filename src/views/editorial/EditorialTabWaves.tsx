@@ -37,10 +37,10 @@ export function EditorialTabWaves({
                                 <div className="p-5 bg-inset border-b border-edge flex flex-wrap items-center justify-between gap-2">
                                     <div>
                                         <div className="flex items-center gap-2">
-                                            <span className="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-gold-tint border border-gold-edge text-gold-ink">
+                                            <span className="text-xs tabular-nums font-bold px-2.5 py-0.5 rounded-full bg-gold-tint border border-gold-edge text-gold-ink">
                                                 {wave.waveId}
                                             </span>
-                                            <h3 className="text-sm font-bold font-mono uppercase text-ink-900">
+                                            <h3 className="text-sm font-bold text-ink-900">
                                                 {wave.name}
                                             </h3>
                                         </div>
@@ -48,7 +48,7 @@ export function EditorialTabWaves({
                                             Specialist Agent: {wave.specialistAgent}
                                         </p>
                                     </div>
-                                    <span className="text-xs font-mono font-bold text-ink-600">
+                                    <span className="text-xs tabular-nums font-bold text-ink-600">
                                         {wave.transactions?.length || 0} Transaction(s)
                                     </span>
                                 </div>
@@ -68,20 +68,20 @@ export function EditorialTabWaves({
                                                 >
                                                     <div className="flex flex-wrap items-center justify-between gap-2">
                                                         <div className="flex flex-wrap items-center gap-2">
-                                                            <span className="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-mist-100 border border-edge-strong text-ink-800">
+                                                            <span className="text-xs tabular-nums font-bold px-2.5 py-0.5 rounded-full bg-mist-100 border border-edge-strong text-ink-800">
                                                                 {tx.transactionId}
                                                             </span>
-                                                            <span className="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-gold-tint border border-gold-edge text-gold-ink">
+                                                            <span className="text-xs tabular-nums font-bold px-2.5 py-0.5 rounded-full bg-gold-tint border border-gold-edge text-gold-ink">
                                                                 {tx.sceneId} ({tx.startAnchor}–
                                                                 {tx.endAnchor})
                                                             </span>
-                                                            <span className="text-xs font-mono text-ink-600 font-semibold">
+                                                            <span className="text-xs tabular-nums text-ink-600 font-semibold">
                                                                 Priority: {tx.priorityScore}
                                                             </span>
                                                         </div>
                                                         <div className="flex items-center gap-2">
                                                             <span
-                                                                className={`text-xs font-mono font-bold px-3 py-0.5 rounded-full border ${
+                                                                className={`text-xs tabular-nums font-bold px-3 py-0.5 rounded-full border ${
                                                                     tx.status === 'COMMITTED'
                                                                         ? attemptsUsed > 1
                                                                             ? 'bg-teal-50 border-teal-300 text-teal-800'
@@ -141,8 +141,8 @@ export function EditorialTabWaves({
                                                     )}
 
                                                     <div className="text-xs text-ink-700 bg-inset p-3 rounded-xl border border-edge-soft font-serif">
-                                                        <strong className="font-mono uppercase text-ink-500">
-                                                            Surgical Directive:{' '}
+                                                        <strong className="font-sans text-ink-500">
+                                                            Surgical directive:{' '}
                                                         </strong>
                                                         {tx.combinedDirective}
                                                     </div>
@@ -154,9 +154,9 @@ export function EditorialTabWaves({
                                                                 {tx.gateResults.map((g) => (
                                                                     <div
                                                                         key={g.gate}
-                                                                        className={`p-3 rounded-xl border text-xs ${g.passed ? 'bg-sage-tint/30 border-sage-edge' : 'bg-blush-tint/30 border-blush-edge'}`}
+                                                                        className={`p-3 rounded-xl border text-xs ${g.passed ? 'border-sage-edge' : 'border-blush-edge'}`}
                                                                     >
-                                                                        <div className="flex items-center justify-between font-mono font-bold mb-1">
+                                                                        <div className="flex items-center justify-between tabular-nums font-bold mb-1">
                                                                             <span className="text-ink-900 truncate">
                                                                                 {g.gate}
                                                                             </span>
@@ -172,7 +172,7 @@ export function EditorialTabWaves({
                                                                                     : 'FAIL'}
                                                                             </span>
                                                                         </div>
-                                                                        <p className="text-[0.6875rem] text-ink-600 leading-snug">
+                                                                        <p className="text-xs text-ink-600 leading-snug">
                                                                             {g.details}
                                                                         </p>
                                                                     </div>
@@ -184,7 +184,7 @@ export function EditorialTabWaves({
                                                     {Array.isArray(tx.attemptHistory) &&
                                                         tx.attemptHistory.length > 0 && (
                                                             <details className="text-xs bg-inset rounded-xl border border-edge-strong p-3 group">
-                                                                <summary className="font-mono font-bold text-ink-700 cursor-pointer flex items-center justify-between">
+                                                                <summary className="tabular-nums font-bold text-ink-700 cursor-pointer flex items-center justify-between">
                                                                     <span className="flex items-center gap-1.5 text-gold-ink">
                                                                         <RefreshCw size={12} />
                                                                         Feedback Loop Diagnostics (
@@ -196,7 +196,7 @@ export function EditorialTabWaves({
                                                                             : ''}
                                                                         )
                                                                     </span>
-                                                                    <span className="text-[0.625rem] text-ink-400 group-open:rotate-180 transition-transform">
+                                                                    <span className="text-xs text-ink-400 group-open:rotate-180 transition-transform">
                                                                         ▼
                                                                     </span>
                                                                 </summary>
@@ -204,9 +204,9 @@ export function EditorialTabWaves({
                                                                     {tx.attemptHistory.map((h) => (
                                                                         <div
                                                                             key={h.attempt}
-                                                                            className="p-2.5 rounded-lg bg-surface border border-edge text-[0.6875rem] space-y-1"
+                                                                            className="p-2.5 rounded-lg bg-surface border border-edge text-xs space-y-1"
                                                                         >
-                                                                            <div className="flex items-center justify-between font-mono font-bold">
+                                                                            <div className="flex items-center justify-between tabular-nums font-bold">
                                                                                 <span className="text-blush-700">
                                                                                     Round{' '}
                                                                                     {h.attempt} / 3:{' '}
@@ -218,7 +218,7 @@ export function EditorialTabWaves({
                                                                             {h.feedback
                                                                                 ?.diagnostic && (
                                                                                 <p className="text-ink-600 font-sans">
-                                                                                    <strong className="font-mono text-ink-800">
+                                                                                    <strong className="tabular-nums text-ink-800">
                                                                                         Diagnostic:
                                                                                     </strong>{' '}
                                                                                     {
@@ -230,7 +230,7 @@ export function EditorialTabWaves({
                                                                             {h.feedback
                                                                                 ?.correction && (
                                                                                 <p className="text-gold-ink font-sans">
-                                                                                    <strong className="font-mono text-ink-800">
+                                                                                    <strong className="text-ink-800">
                                                                                         Correction
                                                                                         Fed to
                                                                                         Agent:
@@ -260,7 +260,7 @@ export function EditorialTabWaves({
                                                         tx.beforeSpan !== tx.afterSpan && (
                                                             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 p-3 rounded-xl bg-inset border border-edge-strong text-xs">
                                                                 <div>
-                                                                    <span className="text-[0.625rem] font-mono uppercase text-blush-700 font-bold block mb-1">
+                                                                    <span className="text-xs text-blush-700 font-bold block mb-1">
                                                                         Before ({tx.startAnchor}–
                                                                         {tx.endAnchor})
                                                                     </span>
@@ -269,8 +269,8 @@ export function EditorialTabWaves({
                                                                     </p>
                                                                 </div>
                                                                 <div>
-                                                                    <span className="text-[0.625rem] font-mono uppercase text-sage-800 font-bold block mb-1">
-                                                                        After (Voice-Locked Surgical
+                                                                    <span className="text-xs text-sage-800 font-bold block mb-1">
+                                                                        After (voice-locked surgical
                                                                         Patch)
                                                                     </span>
                                                                     <p className="font-serif text-ink-900 font-medium whitespace-pre-wrap">

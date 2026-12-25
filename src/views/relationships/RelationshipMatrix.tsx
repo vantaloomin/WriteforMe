@@ -38,7 +38,7 @@ export function RelationshipMatrix({
     return (
                     <div className="lg:col-span-2 min-w-0 bg-surface border border-edge rounded-2xl overflow-hidden shadow-sm flex flex-col">
                         <div className="p-5 border-b border-edge bg-inset flex flex-wrap items-center justify-between gap-3">
-                            <h3 className="font-bold text-ink-800 flex items-center gap-2 text-xs uppercase tracking-wider font-mono">
+                            <h3 className="font-bold text-ink-800 flex items-center gap-2 text-xs">
                                 <Layers size={15} className="text-gold-ink" /> Directional{' '}
                                 {matrixView === 'grid' ? 'Grid' : 'List'}
                             </h3>
@@ -112,15 +112,15 @@ export function RelationshipMatrix({
                                                 <tr>
                                                     <th
                                                         scope="col"
-                                                        className="p-3 text-xs font-bold text-ink-500 uppercase border-b border-edge-strong text-left bg-inset font-mono"
+                                                        className="p-3 text-xs font-bold text-ink-500 border-b border-edge-strong text-left bg-inset"
                                                     >
-                                                        Source ➔ Target
+                                                        Source ➔ target
                                                     </th>
                                                     {story.cast.map((c) => (
                                                         <th
                                                             key={c.name}
                                                             scope="col"
-                                                            className="p-3 text-[0.6875rem] font-bold text-ink-700 uppercase border-b border-edge-strong text-center bg-inset font-serif"
+                                                            className="p-3 text-xs font-bold text-ink-700 border-b border-edge-strong text-center bg-inset font-serif"
                                                         >
                                                             <div className="flex flex-col items-center gap-2">
                                                                 <span className="w-8 h-8 rounded-lg overflow-hidden bg-gold-tint border border-gold-edge flex items-center justify-center text-gold-ink shrink-0">
@@ -183,7 +183,7 @@ export function RelationshipMatrix({
                                                                 return (
                                                                     <td
                                                                         key={toChar.name}
-                                                                        className="p-3 text-center bg-inset border-b border-edge text-xs text-ink-500 font-mono italic select-none"
+                                                                        className="p-3 text-center bg-inset border-b border-edge text-xs text-ink-500 italic select-none"
                                                                     >
                                                                         Self
                                                                     </td>
@@ -230,7 +230,7 @@ export function RelationshipMatrix({
                                                                     {rel?.current ? (
                                                                         <div className="flex flex-col items-center gap-1 group/cell">
                                                                             <span
-                                                                                className="line-clamp-2 text-[0.6875rem] font-medium text-ink-800"
+                                                                                className="line-clamp-2 text-xs font-medium text-ink-800"
                                                                                 title={rel.current}
                                                                             >
                                                                                 {rel.current}
@@ -427,14 +427,14 @@ export function RelationshipMatrix({
                                 ))}
                             </div>
                         )}
-                        <div className="p-4 border-t border-edge-strong bg-inset flex gap-4 text-xs text-ink-500 font-mono">
+                        <div className="p-4 border-t border-edge-strong bg-inset flex gap-4 text-xs text-ink-500 tabular-nums">
                             <div className="flex items-center gap-1.5">
                                 <span className="w-2.5 h-2.5 rounded bg-gold-tint border border-gold-edge inline-block" />{' '}
                                 Established
                             </div>
                             <div className="flex items-center gap-1.5">
                                 <span className="w-2.5 h-2.5 rounded bg-surface border border-edge-strong inline-block" />{' '}
-                                Not Defined
+                                Not defined
                             </div>
                             <div className="flex items-center gap-1.5">
                                 <span className="w-2.5 h-2.5 rounded bg-mist-100 border border-edge-strong inline-block" />{' '}

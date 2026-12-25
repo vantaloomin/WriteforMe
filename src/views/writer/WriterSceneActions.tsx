@@ -103,7 +103,7 @@ export function WriterSceneActions({
                             title="Write prose, run editorial review, illustrate, or export"
                         >
                             <Feather size={16} className="w-4 h-4 text-gold-ink" />
-                            <span className="text-[0.6875rem] font-bold inline-flex items-center gap-0.5">
+                            <span className="text-xs font-bold inline-flex items-center gap-0.5">
                                 <span>Write</span>
                                 <ChevronDown size={11} className="w-3 h-3 opacity-75" />
                             </span>
@@ -138,7 +138,7 @@ export function WriterSceneActions({
                                           : 'text-ink-700'
                                 }`}
                             />
-                            <span className="text-[0.6875rem] font-bold inline-flex items-center gap-0.5">
+                            <span className="text-xs font-bold inline-flex items-center gap-0.5">
                                 <span>Audio</span>
                                 <ChevronDown size={11} className="w-3 h-3 opacity-75" />
                             </span>
@@ -155,7 +155,7 @@ export function WriterSceneActions({
                             title="Read this scene in Ebook Reader Mode"
                         >
                             <BookOpen size={16} className="w-4 h-4 text-ink-700" />
-                            <span className="text-[0.6875rem] font-bold">Read</span>
+                            <span className="text-xs font-bold">Read</span>
                         </button>
 
                         {/* Write Popover */}
@@ -217,8 +217,8 @@ export function WriterSceneActions({
                                                 <span>Re-archive Memory</span>
                                             </span>
                                             {isMemStale && (
-                                                <span className="font-mono text-[0.625rem] font-bold text-amber-600 whitespace-nowrap shrink-0">
-                                                    STALE ↻
+                                                <span className="text-xs font-bold text-ember-700 whitespace-nowrap shrink-0">
+                                                    Out of date
                                                 </span>
                                             )}
                                         </button>
@@ -321,11 +321,11 @@ export function WriterSceneActions({
                                         <span>Download MP3</span>
                                     </span>
                                     {writerAudioState.status === 'ready' && (
-                                        <span className="font-mono text-[0.625rem] font-bold text-sage-700 whitespace-nowrap shrink-0">READY ✓</span>
+                                        <span className="tabular-nums text-xs font-bold text-sage-700 whitespace-nowrap shrink-0">Ready</span>
                                     )}
                                     {writerAudioState.status === 'stale' && (
-                                        <span className="font-mono text-[0.625rem] font-bold text-amber-600 whitespace-nowrap shrink-0">
-                                            STALE ↻
+                                        <span className="text-xs font-bold text-ember-700 whitespace-nowrap shrink-0">
+                                            Out of date
                                         </span>
                                     )}
                                 </button>

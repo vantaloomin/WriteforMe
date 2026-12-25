@@ -135,14 +135,14 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
                                     <button
                                         type="button"
                                         onClick={onOpenUpdateModal}
-                                        className="text-xs font-mono font-bold bg-gold-tint text-gold-ink border border-gold-edge px-2 py-0.5 rounded-full inline-flex items-center gap-1 hover:brightness-95 transition-all cursor-pointer"
+                                        className="font-sans text-xs tabular-nums font-bold bg-gold-tint text-gold-ink border border-gold-edge px-2 py-0.5 rounded-full inline-flex items-center gap-1 hover:brightness-95 transition-all cursor-pointer"
                                         title={`Update v${availableUpdateVersion || ''} available — click to review`}
                                     >
                                         <span>{APP_VERSION}</span>
                                         <span className="w-1.5 h-1.5 rounded-full bg-gold animate-pulse" />
                                     </button>
                                 ) : (
-                                    <span className="text-xs font-mono font-bold bg-mist-200/80 text-ink-700 px-2 py-0.5 rounded-full">
+                                    <span className="font-sans text-xs tabular-nums font-bold bg-mist-200/80 text-ink-700 px-2 py-0.5 rounded-full">
                                         {APP_VERSION}
                                     </span>
                                 )}
@@ -359,7 +359,7 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
                                 <span className="nav-label flex items-center justify-between flex-1 gap-1.5">
                                     <span>{isCheckingUpdates ? 'Checking…' : 'Check for Updates'}</span>
                                     {hasAvailableUpdate && (
-                                        <span className="text-[0.625rem] font-mono font-bold bg-gold-tint text-gold-ink px-1.5 py-0.5 rounded-full border border-gold-edge shrink-0">
+                                        <span className="text-xs font-bold bg-gold-tint text-gold-ink px-1.5 py-0.5 rounded-full border border-gold-edge shrink-0">
                                             Update
                                         </span>
                                     )}

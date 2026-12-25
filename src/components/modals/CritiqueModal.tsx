@@ -29,7 +29,7 @@ export function CritiqueModal({ isOpen, beatNumber, critique, onClose }: Critiqu
                     <h3 className="text-sm font-bold text-ember-950 flex items-center gap-2">
                         <AlertTriangle size={16} className="text-ember-600" />
                         Reviewer Objections:{' '}
-                        <span className="font-mono text-xs text-ember-800">
+                        <span className="font-sans tabular-nums text-xs text-ember-800">
                             {beatNumber ? `Beat ${beatNumber}` : 'Scene Validation'}
                         </span>
                     </h3>

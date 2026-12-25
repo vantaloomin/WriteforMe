@@ -100,8 +100,8 @@ export function SettingsAudioDramaAudioCppPanel({
                     <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
                             <Radio size={16} className="text-gold-ink" />
-                            <h4 className="text-xs font-bold text-ink-900 uppercase font-mono tracking-wider">
-                                Audio.cpp Hybrid Studio (Breeze 2 + Drama-3)
+                            <h4 className="text-xs font-bold text-ink-900">
+                                Audio.cpp hybrid studio (Breeze 2 + Drama-3)
                             </h4>
                         </div>
                     </div>
@@ -114,8 +114,8 @@ export function SettingsAudioDramaAudioCppPanel({
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                            <label className="block text-[0.625rem] font-bold text-ink-500 uppercase tracking-wider mb-1 font-mono">
-                                Audio Studio Bridge URL
+                            <label className="block text-xs font-bold text-ink-500 mb-1">
+                                Audio studio bridge URL
                             </label>
                             <input
                                 type="text"
@@ -129,8 +129,8 @@ export function SettingsAudioDramaAudioCppPanel({
                             />
                         </div>
                         <div>
-                            <label className="block text-[0.625rem] font-bold text-ink-500 uppercase tracking-wider mb-1 font-mono">
-                                Audio.cpp Server URL
+                            <label className="block text-xs font-bold text-ink-500 mb-1">
+                                Audio.cpp server URL
                             </label>
                             <input
                                 type="text"
@@ -144,8 +144,8 @@ export function SettingsAudioDramaAudioCppPanel({
 
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div>
-                            <label className="block text-[0.625rem] font-bold text-ink-500 uppercase tracking-wider mb-1 font-mono">
-                                Breeze Model ID
+                            <label className="block text-xs font-bold text-ink-500 mb-1">
+                                Breeze model ID
                             </label>
                             <input
                                 type="text"
@@ -156,8 +156,8 @@ export function SettingsAudioDramaAudioCppPanel({
                             />
                         </div>
                         <div>
-                            <label className="block text-[0.625rem] font-bold text-ink-500 uppercase tracking-wider mb-1 font-mono">
-                                Drama-3 Model ID
+                            <label className="block text-xs font-bold text-ink-500 mb-1">
+                                Drama-3 model ID
                             </label>
                             <input
                                 type="text"
@@ -168,8 +168,8 @@ export function SettingsAudioDramaAudioCppPanel({
                             />
                         </div>
                         <div>
-                            <label className="block text-[0.625rem] font-bold text-ink-500 uppercase tracking-wider mb-1 font-mono">
-                                Verifier Model ID
+                            <label className="block text-xs font-bold text-ink-500 mb-1">
+                                Verifier model ID
                             </label>
                             <input
                                 type="text"
@@ -186,11 +186,11 @@ export function SettingsAudioDramaAudioCppPanel({
                         <div className="flex items-center justify-between">
                             <div className="flex items-center gap-1.5">
                                 <ShieldCheck size={14} className="text-gold-ink" />
-                                <span className="text-[0.6875rem] font-bold text-ink-900 font-mono uppercase tracking-wider">
-                                    VRAM Swapping &amp; Quality Gate
+                                <span className="text-xs font-bold text-ink-900">
+                                    VRAM swapping &amp; quality gate
                                 </span>
                             </div>
-                            <span className="text-[0.625rem] font-mono text-gold-ink font-semibold">
+                            <span className="text-xs text-gold-ink font-semibold">
                                 Wave-Gated Execution
                             </span>
                         </div>
@@ -203,7 +203,7 @@ export function SettingsAudioDramaAudioCppPanel({
                                 <select
                                     value={audioDramaSettings.studioSwapMode || 'patternA'}
                                     onChange={(e) => updateAudioDramaSetting('studioSwapMode', e.target.value)}
-                                    className="w-full bg-surface border border-edge-strong rounded-xl px-2.5 py-1.5 text-xs text-ink-800 font-mono outline-none focus:border-gold mt-1"
+                                    className="w-full bg-surface border border-edge-strong rounded-xl px-2.5 py-1.5 text-xs text-ink-800 tabular-nums outline-none focus:border-gold mt-1"
                                 >
                                     <option value="patternA">
                                         Pattern A: Process Manager (100% Clean CUDA Teardown)
@@ -212,7 +212,7 @@ export function SettingsAudioDramaAudioCppPanel({
                                         Pattern B: Single-Server LRU Eviction (--max-loaded-models 1)
                                     </option>
                                 </select>
-                                <span className="text-[0.625rem] text-ink-400 block mt-1">
+                                <span className="text-xs text-ink-400 block mt-1">
                                     Pattern A guarantees zero CUDA driver fragmentation by managing child daemon
                                     lifetimes.
                                 </span>
@@ -230,7 +230,7 @@ export function SettingsAudioDramaAudioCppPanel({
                                             e.target.value as AudioDramaSettings['asrMode']
                                         )
                                     }
-                                    className="w-full bg-surface border border-edge-strong rounded-xl px-2.5 py-1.5 text-xs text-ink-800 font-mono outline-none focus:border-gold mt-1"
+                                    className="w-full bg-surface border border-edge-strong rounded-xl px-2.5 py-1.5 text-xs text-ink-800 tabular-nums outline-none focus:border-gold mt-1"
                                 >
                                     <option value="auto">
                                         Auto (Server Whisper -&gt; Browser -&gt; Acoustic Sanity)
@@ -239,7 +239,7 @@ export function SettingsAudioDramaAudioCppPanel({
                                     <option value="browser">In-Browser Whisper (transformers.js)</option>
                                     <option value="off">Off (Fast Acoustic Energy / Duration Check Only)</option>
                                 </select>
-                                <span className="text-[0.625rem] text-ink-400 block mt-1">
+                                <span className="text-xs text-ink-400 block mt-1">
                                     Flags autoregressive dropouts or hallucinations (WER threshold: 18%).
                                 </span>
                             </div>
@@ -251,19 +251,19 @@ export function SettingsAudioDramaAudioCppPanel({
                         <div className="flex items-center justify-between gap-2">
                             <div className="flex items-center gap-1.5">
                                 <Cpu size={14} className="text-gold-ink" />
-                                <span className="text-[0.6875rem] font-bold text-ink-900 font-mono uppercase tracking-wider">
-                                    Drama-3 Offload &amp; Performance
+                                <span className="text-xs font-bold text-ink-900">
+                                    Drama-3 offload &amp; performance
                                 </span>
                             </div>
-                            <span className="text-[0.625rem] font-mono text-gold-ink font-semibold">
+                            <span className="text-xs text-gold-ink font-semibold">
                                 Streaming Codec + VQ Cache
                             </span>
                         </div>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                             <div className="bg-surface/80 p-3 rounded-xl border border-edge">
-                                <label className="block text-[0.625rem] font-bold text-ink-500 uppercase tracking-wider mb-1 font-mono">
-                                    Offload Profile
+                                <label className="block text-xs font-bold text-ink-500 mb-1">
+                                    Offload profile
                                 </label>
                                 <select
                                     value={audioDramaSettings.dramaOffloadProfile || 'auto'}
@@ -273,21 +273,21 @@ export function SettingsAudioDramaAudioCppPanel({
                                             e.target.value as AudioDramaSettings['dramaOffloadProfile']
                                         )
                                     }
-                                    className="w-full bg-surface border border-edge-strong rounded-xl px-2.5 py-1.5 text-xs text-ink-800 font-mono outline-none focus:border-gold"
+                                    className="w-full bg-surface border border-edge-strong rounded-xl px-2.5 py-1.5 text-xs text-ink-800 tabular-nums outline-none focus:border-gold"
                                 >
                                     <option value="auto">Auto (VRAM-Tuned Streaming)</option>
                                     <option value="pinned_cache">Pinned Cache (Fastest for 12 GB Q4_K_S)</option>
                                     <option value="resident_hybrid">Resident Hybrid (Split GPU/CPU Layers)</option>
                                     <option value="custom">Custom</option>
                                 </select>
-                                <span className="text-[0.625rem] text-ink-400 block mt-1">
+                                <span className="text-xs text-ink-400 block mt-1">
                                     Auto uses pinned cache + GPU streaming codec on 12–16 GB GPUs (~1.2–1.3x realtime).
                                 </span>
                             </div>
 
                             <div className="bg-surface/80 p-3 rounded-xl border border-edge">
-                                <label className="block text-[0.625rem] font-bold text-ink-500 uppercase tracking-wider mb-1 font-mono">
-                                    Codec Backend
+                                <label className="block text-xs font-bold text-ink-500 mb-1">
+                                    Codec backend
                                 </label>
                                 <select
                                     value={audioDramaSettings.dramaCodecBackend || 'same'}
@@ -297,40 +297,40 @@ export function SettingsAudioDramaAudioCppPanel({
                                             e.target.value as AudioDramaSettings['dramaCodecBackend']
                                         )
                                     }
-                                    className="w-full bg-surface border border-edge-strong rounded-xl px-2.5 py-1.5 text-xs text-ink-800 font-mono outline-none focus:border-gold"
+                                    className="w-full bg-surface border border-edge-strong rounded-xl px-2.5 py-1.5 text-xs text-ink-800 tabular-nums outline-none focus:border-gold"
                                 >
                                     <option value="same">GPU Streaming (Fastest)</option>
                                     <option value="cpu">CPU (Saves ~1.3 GB VRAM)</option>
                                 </select>
-                                <span className="text-[0.625rem] text-ink-400 block mt-1">
+                                <span className="text-xs text-ink-400 block mt-1">
                                     Streaming runs 1-frame codec on GPU without multi-GB offline buffer spikes.
                                 </span>
                             </div>
 
                             <div className="bg-surface/80 p-3 rounded-xl border border-edge">
-                                <label className="block text-[0.625rem] font-bold text-ink-500 uppercase tracking-wider mb-1 font-mono">
-                                    Context Window
+                                <label className="block text-xs font-bold text-ink-500 mb-1">
+                                    Context window
                                 </label>
                                 <select
                                     value={Number(audioDramaSettings.dramaContextLength) || 8192}
                                     onChange={(e) =>
                                         updateAudioDramaSetting('dramaContextLength', Number(e.target.value))
                                     }
-                                    className="w-full bg-surface border border-edge-strong rounded-xl px-2.5 py-1.5 text-xs text-ink-800 font-mono outline-none focus:border-gold"
+                                    className="w-full bg-surface border border-edge-strong rounded-xl px-2.5 py-1.5 text-xs text-ink-800 tabular-nums outline-none focus:border-gold"
                                 >
                                     <option value={4096}>4096 (Short scenes)</option>
                                     <option value={6144}>6144 (-136 MB KV)</option>
                                     <option value={8192}>8192 (Recommended)</option>
                                     <option value={12288}>12288 (Long multi-speaker)</option>
                                 </select>
-                                <span className="text-[0.625rem] text-ink-400 block mt-1">
+                                <span className="text-xs text-ink-400 block mt-1">
                                     8192 prevents CapacityError on 6–8 speaker casts with 15–20s refs.
                                 </span>
                             </div>
 
                             <div className="bg-surface/80 p-3 rounded-xl border border-edge">
-                                <label className="block text-[0.625rem] font-bold text-ink-500 uppercase tracking-wider mb-1 font-mono">
-                                    CPU Threads
+                                <label className="block text-xs font-bold text-ink-500 mb-1">
+                                    CPU threads
                                 </label>
                                 <input
                                     type="number"
@@ -347,7 +347,7 @@ export function SettingsAudioDramaAudioCppPanel({
                                     placeholder="Auto (6 P-cores)"
                                     className="w-full bg-surface border border-edge-strong rounded-xl px-2.5 py-1.5 text-xs text-ink-800 font-mono outline-none focus:border-gold"
                                 />
-                                <span className="text-[0.625rem] text-ink-400 block mt-1">
+                                <span className="text-xs text-ink-400 block mt-1">
                                     Blank uses P-core count (6 threads avoids E-core contention).
                                 </span>
                             </div>
@@ -355,8 +355,8 @@ export function SettingsAudioDramaAudioCppPanel({
                             {(audioDramaSettings.dramaOffloadProfile === 'pinned_cache' ||
                                 audioDramaSettings.dramaOffloadProfile === 'custom') && (
                                 <div className="bg-surface/80 p-3 rounded-xl border border-edge">
-                                    <label className="block text-[0.625rem] font-bold text-ink-500 uppercase tracking-wider mb-1 font-mono">
-                                        Expert Cache Slots (8–256)
+                                    <label className="block text-xs font-bold text-ink-500 mb-1">
+                                        Expert cache slots (8–256)
                                     </label>
                                     <input
                                         type="number"
@@ -373,7 +373,7 @@ export function SettingsAudioDramaAudioCppPanel({
                                         placeholder="Auto (VRAM-sized)"
                                         className="w-full bg-surface border border-edge-strong rounded-xl px-2.5 py-1.5 text-xs text-ink-800 font-mono outline-none focus:border-gold"
                                     />
-                                    <span className="text-[0.625rem] text-ink-400 block mt-1">
+                                    <span className="text-xs text-ink-400 block mt-1">
                                         Clamped automatically against free GPU VRAM (67.5 MB/slot).
                                     </span>
                                 </div>
@@ -382,8 +382,8 @@ export function SettingsAudioDramaAudioCppPanel({
                             {(audioDramaSettings.dramaOffloadProfile === 'resident_hybrid' ||
                                 audioDramaSettings.dramaOffloadProfile === 'custom') && (
                                 <div className="bg-surface/80 p-3 rounded-xl border border-edge">
-                                    <label className="block text-[0.625rem] font-bold text-ink-500 uppercase tracking-wider mb-1 font-mono">
-                                        CPU Expert Layers (0–40)
+                                    <label className="block text-xs font-bold text-ink-500 mb-1">
+                                        CPU expert layers (0–40)
                                     </label>
                                     <input
                                         type="number"
@@ -400,7 +400,7 @@ export function SettingsAudioDramaAudioCppPanel({
                                         placeholder="Auto (VRAM-clamped)"
                                         className="w-full bg-surface border border-edge-strong rounded-xl px-2.5 py-1.5 text-xs text-ink-800 font-mono outline-none focus:border-gold"
                                     />
-                                    <span className="text-[0.625rem] text-ink-400 block mt-1">
+                                    <span className="text-xs text-ink-400 block mt-1">
                                         Lower means more MoE layers pinned in GPU VRAM (0 = all 40 on GPU).
                                     </span>
                                 </div>
@@ -421,7 +421,7 @@ export function SettingsAudioDramaAudioCppPanel({
                             onClick={handleClearRenderCache}
                             className="px-3.5 py-1.5 rounded-xl border border-edge-strong bg-surface hover:bg-wash text-ink-800 text-xs font-semibold shadow-2xs transition-all active:scale-95 cursor-pointer flex items-center gap-1.5"
                         >
-                            <Trash2 size={12} className="text-amber-600" /> Clear Render Cache
+                            <Trash2 size={12} className="text-ember-700" /> Clear Render Cache
                         </button>
                         <button
                             type="button"

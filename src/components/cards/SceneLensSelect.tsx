@@ -17,9 +17,11 @@ export interface SceneLensSelectProps {
 }
 
 /** `ENVIRONMENTAL_IMMERSION` as the card shows it, or as words for the reader. */
-export function lensLabel(mode: string, plain = false): string {
-    const words = mode.replace(/_/g, ' ');
-    return plain ? words.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase()) : words;
+export function lensLabel(mode: string): string {
+    return mode
+        .replace(/_/g, ' ')
+        .toLowerCase()
+        .replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
 export function SceneLensSelect({
@@ -44,11 +46,11 @@ export function SceneLensSelect({
                 className={`max-w-full min-w-0 outline-none cursor-pointer ${
                     plain
                         ? 'bg-transparent text-ink-900 text-sm rounded-md hover:bg-wash focus-visible:ring-1 focus-visible:ring-gold -ml-1'
-                        : 'bg-surface border border-edge-strong text-ink-800 rounded px-2.5 py-0.5 text-xs font-mono focus:border-gold'
+                        : 'bg-surface border border-edge-strong text-ink-800 rounded px-2.5 py-0.5 text-xs tabular-nums focus:border-gold'
                 }`}
             >
                 {hasMissingCurrent && (
-                    <option value={resolvedLens}>{lensLabel(resolvedLens, plain)}</option>
+                    <option value={resolvedLens}>{lensLabel(resolvedLens)}</option>
                 )}
                 {hasCategories ? (
                     <>
@@ -56,7 +58,7 @@ export function SceneLensSelect({
                             <optgroup key={grp.category} label={grp.category}>
                                 {grp.keys.map((modeKey) => (
                                     <option key={modeKey} value={modeKey}>
-                                        {lensLabel(modeKey, plain)}
+                                        {lensLabel(modeKey)}
                                     </option>
                                 ))}
                             </optgroup>
@@ -65,7 +67,7 @@ export function SceneLensSelect({
                             <optgroup label="Custom Modes">
                                 {uncategorized.map((modeKey) => (
                                     <option key={modeKey} value={modeKey}>
-                                        {lensLabel(modeKey, plain)}
+                                        {lensLabel(modeKey)}
                                     </option>
                                 ))}
                             </optgroup>
@@ -74,14 +76,14 @@ export function SceneLensSelect({
                 ) : (
                     Object.keys(modes).map((modeKey) => (
                         <option key={modeKey} value={modeKey}>
-                            {lensLabel(modeKey, plain)}
+                            {lensLabel(modeKey)}
                         </option>
                     ))
                 )}
             </select>
             {!enabled && (
                 <span
-                    className="text-xs font-mono text-ink-400 italic bg-mist-100 px-1.5 py-0.5 rounded border border-edge"
+                    className="text-xs text-ink-400 italic bg-mist-100 px-1.5 py-0.5 rounded border border-edge"
                     title="Narrative lenses are temporarily disabled for generation in Settings / Writer header"
                 >
                     bypassed

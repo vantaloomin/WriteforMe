@@ -179,8 +179,8 @@ export function ActArchitecturePanel({
                 onClick={() => setExpanded((prev) => !prev)}
                 className="w-full flex items-center justify-between gap-2 text-left py-1.5 px-2.5 rounded-lg bg-surface border border-edge hover:bg-lift transition-colors cursor-pointer"
             >
-                <span className="text-xs font-bold font-mono uppercase tracking-wider text-ink-700 min-w-0 truncate">
-                    Act Blueprint{countsSummary ? ` (${countsSummary})` : ''}
+                <span className="text-xs font-bold text-ink-700 min-w-0 truncate">
+                    Act blueprint{countsSummary ? ` (${countsSummary})` : ''}
                 </span>
                 {expanded ? (
                     <ChevronUp size={14} className="shrink-0 text-ink-500" />
@@ -194,8 +194,8 @@ export function ActArchitecturePanel({
                     {opposition && (
                         <div className="bg-surface rounded-xl border border-edge p-3.5 min-w-0">
                             <div className="flex items-center justify-between gap-2 mb-1.5">
-                                <span className="text-xs font-bold font-mono uppercase text-ink-600">
-                                    Opposition &amp; Counter-Pressure
+                                <span className="text-xs font-bold text-ink-600">
+                                    Opposition &amp; counter-pressure
                                 </span>
                                 <EditButton
                                     title={`Act ${actNum} Opposition`}
@@ -216,8 +216,8 @@ export function ActArchitecturePanel({
                     {worldDev && (
                         <div className="bg-surface rounded-xl border border-edge p-3.5 min-w-0">
                             <div className="flex items-center justify-between gap-2 mb-1.5">
-                                <span className="text-xs font-bold font-mono uppercase text-ink-600">
-                                    World Developments
+                                <span className="text-xs font-bold text-ink-600">
+                                    World developments
                                 </span>
                                 <EditButton
                                     title={`Act ${actNum} World Developments`}
@@ -238,8 +238,8 @@ export function ActArchitecturePanel({
                     {knots.length > 0 && (
                         <div className="bg-surface rounded-xl border border-edge p-3.5 min-w-0">
                             <div className="flex items-center justify-between gap-2 mb-2">
-                                <span className="text-xs font-bold font-mono uppercase text-ink-600">
-                                    Thread Knots
+                                <span className="text-xs font-bold text-ink-600">
+                                    Thread knots
                                 </span>
                                 <EditButton
                                     title={`Act ${actNum} Thread Knots`}
@@ -260,7 +260,7 @@ export function ActArchitecturePanel({
                                     return (
                                         <li key={kIdx} className="text-sm text-ink-800 break-words">
                                             {str(k.threads_involved) && (
-                                                <span className="inline-block mr-1.5 px-1.5 py-0.5 rounded bg-inset border border-edge text-xs font-mono font-semibold text-ink-700">
+                                                <span className="inline-block mr-1.5 px-1.5 py-0.5 rounded bg-inset border border-edge text-xs tabular-nums font-semibold text-ink-700">
                                                     {str(k.threads_involved)}
                                                 </span>
                                             )}
@@ -280,8 +280,8 @@ export function ActArchitecturePanel({
                     {setups.length > 0 && (
                         <div className="bg-surface rounded-xl border border-edge p-3.5 min-w-0">
                             <div className="flex items-center justify-between gap-2 mb-2">
-                                <span className="text-xs font-bold font-mono uppercase text-ink-600">
-                                    Setups &amp; Payoffs
+                                <span className="text-xs font-bold text-ink-600">
+                                    Setups &amp; payoffs
                                 </span>
                                 <EditButton
                                     title={`Act ${actNum} Setups & Payoffs`}
@@ -298,11 +298,11 @@ export function ActArchitecturePanel({
                             <ul className="space-y-2">
                                 {setups.map((sp, spIdx) => (
                                     <li key={spIdx} className="text-sm text-ink-800 break-words">
-                                        <span className="inline-block mr-1.5 px-1.5 py-0.5 rounded bg-inset border border-edge text-xs font-mono font-semibold uppercase text-ink-700">
+                                        <span className="inline-block mr-1.5 px-1.5 py-0.5 rounded bg-inset border border-edge text-xs font-semibold text-ink-700">
                                             {sp.kind === 'payoff' ? 'Payoff' : 'Plant'}
                                         </span>
                                         {str(sp.target_id) && (
-                                            <span className="text-xs font-mono text-ink-500 mr-1.5">
+                                            <span className="text-xs tabular-nums text-ink-500 mr-1.5">
                                                 [{str(sp.target_id)}]
                                             </span>
                                         )}
@@ -321,8 +321,8 @@ export function ActArchitecturePanel({
                     {shifts.length > 0 && (
                         <div className="bg-surface rounded-xl border border-edge p-3.5 min-w-0">
                             <div className="flex items-center justify-between gap-2 mb-2">
-                                <span className="text-xs font-bold font-mono uppercase text-ink-600">
-                                    Target Relationship Shifts
+                                <span className="text-xs font-bold text-ink-600">
+                                    Target relationship shifts
                                 </span>
                                 <EditButton
                                     title={`Act ${actNum} Relationship Shifts`}
@@ -357,8 +357,8 @@ export function ActArchitecturePanel({
                     {(pnr || threadPositions.length > 0) && (
                         <div className="bg-surface rounded-xl border border-edge p-3.5 min-w-0">
                             <div className="flex items-center justify-between gap-2 mb-1.5">
-                                <span className="text-xs font-bold font-mono uppercase text-ink-600">
-                                    End-of-Act Handoff
+                                <span className="text-xs font-bold text-ink-600">
+                                    End-of-act handoff
                                 </span>
                                 <EditButton
                                     title={`Act ${actNum} Point of No Return`}
@@ -390,7 +390,7 @@ export function ActArchitecturePanel({
                                             key={tIdx}
                                             className="px-2 py-0.5 rounded-lg bg-inset border border-edge text-xs text-ink-700 break-words"
                                         >
-                                            <strong className="font-mono">{str(tp.thread_id)}:</strong>{' '}
+                                            <strong className="tabular-nums">{str(tp.thread_id)}:</strong>{' '}
                                             {str(tp.state)}
                                         </span>
                                     ))}

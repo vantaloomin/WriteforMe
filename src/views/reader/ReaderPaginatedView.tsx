@@ -129,11 +129,11 @@ export function ReaderPaginatedView({
                         {isSceneTransitioning && activeChapter && (
                             <div className="absolute inset-0 z-25 flex items-center justify-center pointer-events-none transition-opacity duration-300">
                                 <div className="px-6 py-4 rounded-2xl reader-ui-card border reader-ui-border shadow-2xl text-center max-w-sm space-y-1.5 animate-scale-in backdrop-blur-md">
-                                    <span className="text-[0.625rem] font-mono uppercase tracking-widest text-gold font-bold block">
+                                    <span className="text-xs text-gold-ink font-bold block">
                                         Chapter {activeChapter.chapterNumber}
                                     </span>
                                     {activeChapter.title && (
-                                        <h4 className="font-serif font-bold text-base text-ink-900 dark:text-stone-100">
+                                        <h4 className="font-serif font-bold text-base text-ink-900">
                                             {activeChapter.title}
                                         </h4>
                                     )}
@@ -190,12 +190,12 @@ export function ReaderPaginatedView({
                                     }}
                                 >
                                     <div className="reader-chapter-header space-y-1.5 text-center">
-                                        <div className="inline-block px-3.5 py-1 rounded-full reader-ui-card border reader-ui-border text-[0.6875rem] font-mono font-bold uppercase tracking-widest text-gold shadow-2xs mb-2">
+                                        <div className="inline-block px-3.5 py-1 rounded-full reader-ui-card border reader-ui-border text-xs font-bold text-gold-ink shadow-2xs mb-2">
                                             <span className="reader-chapter-number">
                                                 Chapter {activeChapter.chapterNumber}
                                             </span>
                                         </div>
-                                        <h2 className="reader-chapter-title font-serif font-bold text-2xl sm:text-3xl text-ink-900 dark:text-stone-100 tracking-tight leading-tight">
+                                        <h2 className="reader-chapter-title font-serif font-bold text-2xl sm:text-3xl text-ink-900 tracking-tight leading-tight">
                                             {activeChapter.title}
                                         </h2>
                                     </div>

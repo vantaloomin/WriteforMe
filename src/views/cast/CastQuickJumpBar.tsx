@@ -32,8 +32,8 @@ export function CastQuickJumpBar({ cast, portraits, onSelectCharacter }: CastQui
             className="bg-surface p-4 rounded-2xl border border-edge shadow-sm"
         >
             <div className="flex items-center justify-between gap-2 mb-2.5">
-                <span className="text-[0.6875rem] font-mono font-bold uppercase tracking-wider text-ink-500">
-                    Cast Directory ({cast.length})
+                <span className="text-xs font-bold text-ink-500">
+                    Cast directory ({cast.length})
                 </span>
             </div>
             <div
@@ -48,7 +48,7 @@ export function CastQuickJumpBar({ cast, portraits, onSelectCharacter }: CastQui
                             key={c.id || `${c.name}-${i}`}
                             type="button"
                             onClick={() => handleJump(i, c)}
-                            className="shrink-0 w-24 flex flex-col items-center text-center gap-1.5 p-2 rounded-xl border border-edge bg-inset hover:bg-wash hover:border-gold-edge transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-ink"
+                            className="shrink-0 w-28 flex flex-col items-center text-center gap-1.5 p-2 rounded-xl border border-edge bg-inset hover:bg-wash hover:border-gold-edge transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-ink"
                             title={`Jump to ${c.name || `Character ${i + 1}`}`}
                         >
                             <div className="w-14 h-14 aspect-square rounded-lg overflow-hidden bg-surface border border-edge-strong flex items-center justify-center shrink-0">
@@ -68,7 +68,7 @@ export function CastQuickJumpBar({ cast, portraits, onSelectCharacter }: CastQui
                                 {c.name || `Character ${i + 1}`}
                             </span>
                             {c.role && (
-                                <span className="text-[0.625rem] text-ink-500 truncate w-full">
+                                <span className="text-xs text-ink-500 truncate w-full">
                                     {c.role}
                                 </span>
                             )}

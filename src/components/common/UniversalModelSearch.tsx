@@ -99,7 +99,7 @@ export function UniversalModelSearch({
         return (
             <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                    <label className="block text-xs font-bold uppercase tracking-wider text-ink-600 font-mono">
+                    <label className="block text-xs font-bold text-ink-600">
                         {label}
                     </label>
                     {onRefreshCatalog && (
@@ -123,7 +123,7 @@ export function UniversalModelSearch({
                             </span>
                         </div>
                         <span
-                            className={`text-[0.625rem] px-2.5 py-0.5 rounded-full border flex items-center gap-1.5 font-bold uppercase tracking-wider ${
+                            className={`text-xs px-2.5 py-0.5 rounded-full border flex items-center gap-1.5 font-bold ${
                                 isConnected
                                     ? 'bg-sage-tint border-sage-edge text-sage-800'
                                     : isChecking
@@ -148,7 +148,7 @@ export function UniversalModelSearch({
                             {koboldError}
                         </p>
                     )}
-                    <p className="text-[0.6875rem] text-ink-500 italic">
+                    <p className="text-xs text-ink-500 italic">
                         KoboldCPP hosts a single active model on localhost:5001. Model catalog search is disabled.
                     </p>
                 </div>
@@ -173,7 +173,7 @@ export function UniversalModelSearch({
     return (
         <div className="space-y-2.5 relative" ref={dropdownRef}>
             <div className="flex items-center justify-between">
-                <label className="block text-xs font-bold uppercase tracking-wider text-ink-600 font-mono">
+                <label className="block text-xs font-bold text-ink-600">
                     {label}
                 </label>
                 {onRefreshCatalog && (
@@ -235,7 +235,7 @@ export function UniversalModelSearch({
                                     onSelectModel(searchQuery.trim());
                                     setIsDropdownOpen(false);
                                 }}
-                                className="bg-btn hover:bg-btn-hover text-btn-ink text-[0.6875rem] font-bold px-2.5 py-1 rounded-lg transition-colors shadow-2xs"
+                                className="bg-btn hover:bg-btn-hover text-btn-ink text-xs font-bold px-2.5 py-1 rounded-lg transition-colors shadow-2xs"
                                 title="Use entered model ID"
                             >
                                 Use
@@ -275,12 +275,12 @@ export function UniversalModelSearch({
                                                     {modelId}
                                                 </span>
                                                 {m.name && m.name !== modelId && (
-                                                    <span className="text-[0.625rem] text-ink-500 truncate">
+                                                    <span className="text-xs text-ink-500 truncate">
                                                         {m.name}
                                                     </span>
                                                 )}
                                                 {m.description && (
-                                                    <span className="text-[0.625rem] text-ink-400 line-clamp-1">
+                                                    <span className="text-xs text-ink-400 line-clamp-1">
                                                         {m.description}
                                                     </span>
                                                 )}
@@ -289,19 +289,19 @@ export function UniversalModelSearch({
                                                 {m.capabilities && (
                                                     <div className="flex gap-1">
                                                         {m.capabilities.vision && (
-                                                            <span className="text-[0.5625rem] bg-plum-tint text-plum-700 border border-plum-edge px-1.5 py-0.5 rounded-full font-bold">
+                                                            <span className="text-xs bg-plum-tint text-plum-700 border border-plum-edge px-1.5 py-0.5 rounded-full font-bold">
                                                                 Vision
                                                             </span>
                                                         )}
                                                         {m.capabilities.reasoning && (
-                                                            <span className="text-[0.5625rem] bg-ember-tint text-ember-800 border border-ember-edge px-1.5 py-0.5 rounded-full font-bold">
+                                                            <span className="text-xs bg-ember-tint text-ember-800 border border-ember-edge px-1.5 py-0.5 rounded-full font-bold">
                                                                 Reasoning
                                                             </span>
                                                         )}
                                                     </div>
                                                 )}
                                                 {m.contextLength && (
-                                                    <span className="text-[0.625rem] bg-mist-100 border border-edge-strong text-ink-600 px-1.5 py-0.5 rounded font-mono">
+                                                    <span className="text-xs bg-mist-100 border border-edge-strong text-ink-600 px-1.5 py-0.5 rounded tabular-nums">
                                                         {Math.round(m.contextLength / 1024)}k ctx
                                                     </span>
                                                 )}
@@ -341,8 +341,8 @@ export function UniversalModelSearch({
 
             <div className="flex items-center justify-between text-xs text-ink-600 bg-inset border border-edge-strong rounded-xl px-3.5 py-2">
                 <div className="flex items-center gap-2 min-w-0">
-                    <span className="text-ink-400 font-bold uppercase tracking-wider text-[0.625rem] font-mono flex-shrink-0">
-                        Active Model:
+                    <span className="text-ink-400 font-bold text-xs flex-shrink-0">
+                        Active model:
                     </span>
                     <span className="font-mono text-ink-900 font-semibold truncate text-xs">
                         {activeModel || '(None selected)'}
@@ -352,7 +352,7 @@ export function UniversalModelSearch({
                     <button
                         type="button"
                         onClick={() => toggleSaved(activeModel)}
-                        className={`text-[0.6875rem] flex items-center gap-1 px-2.5 py-1 rounded-lg border font-bold transition-all ${
+                        className={`text-xs flex items-center gap-1 px-2.5 py-1 rounded-lg border font-bold transition-all ${
                             isCurrentSaved
                                 ? 'bg-gold-tint border-gold-edge text-gold-ink hover:bg-gold/25'
                                 : 'bg-surface border-edge-strong text-ink-600 hover:text-ink-900 shadow-2xs'
@@ -385,7 +385,7 @@ export function UniversalModelSearch({
                             <button
                                 type="button"
                                 onClick={() => onDeleteModel(entry)}
-                                className="min-h-11 min-w-11 md:min-h-0 md:min-w-0 flex items-center justify-center p-1.5 text-ink-400 hover:text-rose-600 cursor-pointer"
+                                className="min-h-11 min-w-11 md:min-h-0 md:min-w-0 flex items-center justify-center p-1.5 text-ink-400 hover:text-blush-600 cursor-pointer"
                                 aria-label={`Remove ${model} from saved models`}
                             >
                                 <X size={12} aria-hidden="true" />

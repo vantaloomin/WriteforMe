@@ -39,9 +39,9 @@ export interface BeatShape {
     onRemove?: () => void;
 }
 
-export const BEAT_FIXED_LABEL = 'What Must Happen';
+export const BEAT_FIXED_LABEL = 'What must happen';
 export const BEAT_LOCK_LABEL = 'Lock Plan';
-export const BEAT_NAME_LABEL = 'Sequence Name';
+export const BEAT_NAME_LABEL = 'Sequence name';
 export const BEAT_PURPOSE_LABEL = 'Purpose';
 export const BEAT_ADD_LABEL = 'Add Sequence';
 export const BEAT_REMOVE_LABEL = 'Remove Sequence';
@@ -81,7 +81,7 @@ export function BeatDialog({
             label={`Seq ${beat.number}`}
             noun="sequence"
             lead={
-                <span className="shrink-0 rounded-full bg-mist-200/80 px-2.5 py-1 font-mono text-xs font-bold text-ink-700">
+                <span className="shrink-0 rounded-full bg-mist-200/80 px-2.5 py-1 tabular-nums text-xs font-bold text-ink-700">
                     {beat.number}
                 </span>
             }
@@ -112,7 +112,7 @@ export function BeatDialog({
                                 type="button"
                                 data-testid="beat-remove"
                                 onClick={shape.onRemove}
-                                className={`${FOOT_BUTTON} text-rose-700 hover:bg-rose-600/10`}
+                                className={`${FOOT_BUTTON} text-blush-700 hover:bg-rose-600/10`}
                             >
                                 <Trash2 size={16} className="shrink-0" />
                                 <span className="truncate">{BEAT_REMOVE_LABEL}</span>

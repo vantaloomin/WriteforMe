@@ -247,7 +247,7 @@ export function ReaderAudioPlayer({
 
             {isStoredAudio && Number.isFinite(ttsDuration) && ttsDuration > 0 ? (
                 <div className="flex items-center gap-2">
-                    <span className="text-[0.59375rem] font-mono opacity-60 w-8 text-right shrink-0">
+                    <span className="text-xs tabular-nums opacity-60 w-8 text-right shrink-0">
                         {formatPlaybackTime(ttsCurrentTime)}
                     </span>
                     <input
@@ -270,7 +270,7 @@ export function ReaderAudioPlayer({
                         title="Scrub audio timeline"
                         aria-label="Audio scrubber"
                     />
-                    <span className="text-[0.59375rem] font-mono opacity-60 w-8 shrink-0">
+                    <span className="text-xs tabular-nums opacity-60 w-8 shrink-0">
                         {formatPlaybackTime(ttsDuration)}
                     </span>
                 </div>

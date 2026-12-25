@@ -17,8 +17,8 @@ export interface SceneReaderPart {
 }
 
 export const SCENE_TYPE_OPTIONS = [
-    { value: 'PROACTIVE', label: 'Proactive Scene' },
-    { value: 'REACTIVE', label: 'Reactive Sequel' }
+    { value: 'PROACTIVE', label: 'Proactive scene' },
+    { value: 'REACTIVE', label: 'Reactive sequel' }
 ];
 
 export function isProactiveScene(scene: SceneRowData): boolean {
@@ -54,7 +54,7 @@ export function sceneReaderParts(scene: SceneRowData, editable = false): SceneRe
     const parts: SceneReaderPart[] = [
         {
             id: 'scene_events',
-            label: 'Scene Events',
+            label: 'Scene events',
             text: text(scene.scene_events),
             patch: (value) => ({ scene_events: value })
         },
@@ -72,7 +72,7 @@ export function sceneReaderParts(scene: SceneRowData, editable = false): SceneRe
         },
         {
             id: 'the_hinge_moment',
-            label: 'Hinge Moment',
+            label: 'Hinge moment',
             text: text(scene.the_hinge_moment),
             patch: (value) => ({ the_hinge_moment: value })
         },

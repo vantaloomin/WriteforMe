@@ -170,7 +170,7 @@ describe('Phase 5F: WriterView', () => {
             />
         );
 
-        expect(container.textContent).toContain('Dramatic Beats (1)');
+        expect(container.textContent).toContain('Dramatic beats (1)');
 
         // Open Slop Audit Drawer via badge
         const slopBadge = container.querySelector('[data-testid="writer-slop-badge"]') as HTMLButtonElement;

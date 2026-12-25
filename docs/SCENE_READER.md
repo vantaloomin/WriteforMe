@@ -1,6 +1,6 @@
 # Scene reader
 
-Clicking a scene card on the Story Outline or a sequence dashboard opens that scene's plan at
+Clicking a scene card on the Outline or a sequence dashboard opens that scene's plan at
 reading size. It is the scene counterpart of the character reader on the Cast page.
 
 - **What it shows:** Scene Events, Objective, Activity, Hinge Moment, Jump and Causality in a

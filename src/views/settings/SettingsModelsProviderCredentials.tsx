@@ -51,7 +51,7 @@ const answerOf = (status: SettingsModelsTabProps['codexStatus']): string =>
 
 export function SettingsModelsProviderCredentials(props: SettingsModelsProviderCredentialsProps) {
     const { devProvider, openRouterMaxTokens, codexEmbeddingStatus } = props;
-    const code = 'text-ink-700 font-semibold font-mono';
+    const code = 'text-ink-700 font-semibold tabular-nums';
     return (
         <>
             <div className="flex flex-wrap items-center justify-between gap-3">

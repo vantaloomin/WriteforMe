@@ -49,7 +49,7 @@ export const PipelineAudioHero: React.FC<PipelineAudioHeroProps> = ({
                                     }`}
                                 />
                             </div>
-                            <span className="font-mono text-xs font-bold uppercase tracking-wider text-ink-600">
+                            <span className="text-xs font-bold text-ink-600">
                                 {isAudioAutopilotRunning
                                     ? 'Audio Autopilot Active'
                                     : isAudioAutopilotQueued
@@ -58,7 +58,7 @@ export const PipelineAudioHero: React.FC<PipelineAudioHeroProps> = ({
                                         ? 'Full Audio Library Ready'
                                         : 'Audio Studio Standing By'}
                             </span>
-                            <span className="text-[0.625rem] font-mono font-bold px-2.5 py-0.5 rounded-full bg-plum-tint border border-plum-edge text-plum-800">
+                            <span className="text-xs tabular-nums font-bold px-2.5 py-0.5 rounded-full bg-plum-tint border border-plum-edge text-plum-800">
                                 {audioProgress.backendLabel}
                             </span>
                         </div>
@@ -71,7 +71,7 @@ export const PipelineAudioHero: React.FC<PipelineAudioHeroProps> = ({
                         <span className="text-3xl sm:text-4xl font-serif font-bold text-gold-ink tabular-nums">
                             {audioProgress.overallPct}%
                         </span>
-                        <span className="text-[0.6875rem] font-mono uppercase tracking-wider text-ink-500 font-semibold">
+                        <span className="text-xs text-ink-500 font-semibold">
                             Mastered
                         </span>
                     </div>
@@ -90,8 +90,8 @@ export const PipelineAudioHero: React.FC<PipelineAudioHeroProps> = ({
 
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
                         <div className="p-3 rounded-xl bg-inset border border-edge">
-                            <div className="text-[0.625rem] font-mono uppercase tracking-wider text-ink-500 font-bold">
-                                Scenes Ready
+                            <div className="text-xs text-ink-500 font-bold">
+                                Scenes ready
                             </div>
                             <div className="text-sm font-serif font-bold text-ink-900 mt-0.5 tabular-nums">
                                 {audioProgress.readyCount} / {audioProgress.totalDrafted}
@@ -100,12 +100,12 @@ export const PipelineAudioHero: React.FC<PipelineAudioHeroProps> = ({
                         <div
                             className={`p-3 rounded-xl border ${
                                 audioProgress.staleCount > 0
-                                    ? 'bg-ember-tint/60 border-ember-edge'
+                                    ? 'border-ember-edge'
                                     : 'bg-inset border-edge'
                             }`}
                         >
-                            <div className="text-[0.625rem] font-mono uppercase tracking-wider text-ink-500 font-bold">
-                                Needs Refresh
+                            <div className="text-xs text-ink-500 font-bold">
+                                Needs refresh
                             </div>
                             <div
                                 className={`text-sm font-serif font-bold mt-0.5 tabular-nums ${
@@ -116,8 +116,8 @@ export const PipelineAudioHero: React.FC<PipelineAudioHeroProps> = ({
                             </div>
                         </div>
                         <div className="p-3 rounded-xl bg-inset border border-edge">
-                            <div className="text-[0.625rem] font-mono uppercase tracking-wider text-ink-500 font-bold">
-                                Total Runtime
+                            <div className="text-xs text-ink-500 font-bold">
+                                Total runtime
                             </div>
                             <div className="text-sm font-serif font-bold text-ink-900 mt-0.5 tabular-nums">
                                 {formatAudioDuration(audioProgress.totalDurationSec)}
@@ -128,21 +128,21 @@ export const PipelineAudioHero: React.FC<PipelineAudioHeroProps> = ({
 
                 {/* Currently Producing Focus Panel */}
                 {isAudioAutopilotRunning && audioAutopilotProgress ? (
-                    <div className="p-4 rounded-xl bg-gold-tint/35 border border-gold-edge space-y-3">
+                    <div className="p-4 rounded-xl border border-gold-edge space-y-3">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                             <div className="flex flex-wrap items-center gap-2">
-                                <span className="inline-flex items-center gap-1.5 text-[0.625rem] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-gold-tint text-gold-ink border border-gold-edge">
+                                <span className="inline-flex items-center gap-1.5 text-xs font-bold px-2 py-0.5 rounded-full bg-gold-tint text-gold-ink border border-gold-edge">
                                     <Radio size={10} className="animate-pulse" />
-                                    Synthesizing Now
+                                    Synthesizing now
                                 </span>
                                 {(audioAutopilotProgress.currentSceneOrder || 0) > 0 && (
-                                    <span className="text-xs font-mono font-bold text-ink-700">
+                                    <span className="text-xs tabular-nums font-bold text-ink-700">
                                         Scene {audioAutopilotProgress.currentSceneOrder} of{' '}
                                         {audioAutopilotProgress.totalEligibleScenes}
                                     </span>
                                 )}
                             </div>
-                            <span className="text-xs font-mono font-bold text-gold-ink">
+                            <span className="text-xs tabular-nums font-bold text-gold-ink">
                                 {audioAutopilotProgress.stageLabel} · {audioAutopilotProgress.stagePct || 0}%
                             </span>
                         </div>
@@ -156,13 +156,13 @@ export const PipelineAudioHero: React.FC<PipelineAudioHeroProps> = ({
                             </div>
                             <div className="flex flex-wrap items-center gap-2">
                                 {audioAutopilotProgress.activeSpeaker && (
-                                    <span className="inline-flex items-center gap-1 text-[0.6875rem] font-mono font-semibold px-2.5 py-0.5 rounded-full bg-surface border border-gold-edge text-ink-800">
+                                    <span className="inline-flex items-center gap-1 text-xs tabular-nums font-semibold px-2.5 py-0.5 rounded-full bg-surface border border-gold-edge text-ink-800">
                                         <Mic size={11} className="text-gold-ink" />
                                         <span>{audioAutopilotProgress.activeSpeaker}</span>
                                     </span>
                                 )}
                                 {audioAutopilotProgress.chunkCurrent && audioAutopilotProgress.chunkTotal && (
-                                    <span className="text-[0.6875rem] font-mono font-semibold px-2.5 py-0.5 rounded-full bg-surface border border-edge-strong text-ink-700">
+                                    <span className="text-xs tabular-nums font-semibold px-2.5 py-0.5 rounded-full bg-surface border border-edge-strong text-ink-700">
                                         Chunk {audioAutopilotProgress.chunkCurrent}/{audioAutopilotProgress.chunkTotal}
                                     </span>
                                 )}
@@ -180,7 +180,7 @@ export const PipelineAudioHero: React.FC<PipelineAudioHeroProps> = ({
                             <span className="truncate">
                                 {audioAutopilotProgress.stageMessage || 'Synthesizing scene audio...'}
                             </span>
-                            <span className="font-mono text-[0.6875rem] text-ink-500 shrink-0">
+                            <span className="tabular-nums text-xs text-ink-500 shrink-0">
                                 {audioAutopilotProgress.generatedScenes} newly mastered ·{' '}
                                 {audioAutopilotProgress.alreadyCachedScenes} cached skipped
                                 {(audioAutopilotProgress.failedScenes || 0) > 0
@@ -190,9 +190,9 @@ export const PipelineAudioHero: React.FC<PipelineAudioHeroProps> = ({
                         </div>
                     </div>
                 ) : isAudioAutopilotQueued ? (
-                    <div className="p-4 rounded-xl bg-ember-tint/50 border border-ember-edge flex flex-wrap items-center justify-between gap-3">
+                    <div className="p-4 rounded-xl border border-ember-edge flex flex-wrap items-center justify-between gap-3">
                         <div className="space-y-1">
-                            <div className="text-[0.625rem] font-mono font-bold uppercase tracking-wider text-ember-800">
+                            <div className="text-xs font-bold text-ember-800">
                                 Queued
                             </div>
                             <div className="font-serif font-bold text-base text-ink-900">
@@ -204,12 +204,12 @@ export const PipelineAudioHero: React.FC<PipelineAudioHeroProps> = ({
                     <div
                         className={`p-4 rounded-xl border flex flex-wrap items-center justify-between gap-3 ${
                             audioProgress.allAudioComplete
-                                ? 'bg-sage-tint/40 border-sage-edge'
+                                ? 'border-sage-edge'
                                 : 'bg-inset border-edge-strong'
                         }`}
                     >
                         <div className="space-y-1 min-w-0">
-                            <div className="text-[0.625rem] font-mono font-bold uppercase tracking-wider text-ink-500">
+                            <div className="text-xs font-bold text-ink-500">
                                 {audioProgress.totalDrafted === 0
                                     ? 'Awaiting Drafted Prose'
                                     : audioProgress.allAudioComplete
@@ -242,7 +242,7 @@ export const PipelineAudioHero: React.FC<PipelineAudioHeroProps> = ({
                 )}
 
                 {/* Audio Controls Bar */}
-                <div className="flex flex-wrap items-center gap-2.5 pt-1 border-t border-edge-subtle">
+                <div className="flex flex-wrap items-center gap-2.5 pt-1 border-t border-edge">
                     <button
                         type="button"
                         onClick={handleToggleAudioAutopilot}
@@ -270,12 +270,12 @@ export const PipelineAudioHero: React.FC<PipelineAudioHeroProps> = ({
                             </>
                         ) : continuousAutopilot ? (
                             <>
-                                <Clock size={13} className="text-amber-300" />
+                                <Clock size={13} className="text-btn-accent" />
                                 <span>Start Audio After Writing</span>
                             </>
                         ) : (
                             <>
-                                <Headphones size={13} className="text-amber-300" />
+                                <Headphones size={13} className="text-btn-accent" />
                                 <span>
                                     {audioProgress.readyCount > 0 && !audioProgress.allAudioComplete
                                         ? 'Resume Audio Autopilot'

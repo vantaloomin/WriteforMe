@@ -54,10 +54,10 @@ export function ReaderAudioErrorCard({
 
 
     return (
-                        <div className="bg-amber-500/10 border border-amber-500/30 text-ink-900 p-2.5 rounded-xl text-left space-y-2 animate-fade-in shadow-xs">
+                        <div className="bg-ember-tint border border-ember-edge text-ink-900 p-2.5 rounded-xl text-left space-y-2 animate-fade-in shadow-xs">
                             <div className="flex items-start justify-between gap-2">
                                 <div className="flex items-center gap-1.5 min-w-0">
-                                    <AlertCircle size={15} className="text-amber-600 shrink-0" />
+                                    <AlertCircle size={15} className="text-ember-700 shrink-0" />
                                     <span className="text-xs font-bold font-serif text-ink-900 truncate">
                                         {errObj.title}
                                     </span>
@@ -75,7 +75,7 @@ export function ReaderAudioErrorCard({
                                 </button>
                             </div>
 
-                            <p className="text-[0.6875rem] text-ink-600 leading-relaxed font-sans">
+                            <p className="text-xs text-ink-600 leading-relaxed font-sans">
                                 {errObj.message}
                             </p>
 
@@ -96,7 +96,7 @@ export function ReaderAudioErrorCard({
                                             else if (requestChunkAudio)
                                                 requestChunkAudio(ttsCurrentChunkIndex, null, true);
                                         }}
-                                        className="px-2.5 py-1 bg-gold text-white text-[0.6875rem] font-bold rounded-lg hover:opacity-90 active:scale-95 transition-all shadow-2xs flex items-center gap-1 cursor-pointer"
+                                        className="px-2.5 py-1 bg-btn text-btn-ink text-xs font-bold rounded-lg hover:bg-btn-hover active:scale-95 transition-all shadow-2xs flex items-center gap-1 cursor-pointer"
                                     >
                                         <Volume2 size={12} /> {errObj.actionLabel || 'Use Kokoro Voice'}
                                     </button>
@@ -116,7 +116,7 @@ export function ReaderAudioErrorCard({
                                                     autoplay: true
                                                 });
                                         }}
-                                        className="px-2.5 py-1 bg-gold text-white text-[0.6875rem] font-bold rounded-lg hover:opacity-90 active:scale-95 transition-all shadow-2xs flex items-center gap-1 cursor-pointer"
+                                        className="px-2.5 py-1 bg-btn text-btn-ink text-xs font-bold rounded-lg hover:bg-btn-hover active:scale-95 transition-all shadow-2xs flex items-center gap-1 cursor-pointer"
                                     >
                                         <Volume2 size={12} /> {errObj.actionLabel || 'Use Device Voice'}
                                     </button>
@@ -129,7 +129,7 @@ export function ReaderAudioErrorCard({
                                         if (skipTtsChunk && ttsQueue.length > 1) skipTtsChunk(1);
                                         else jumpToRelativeScene(1);
                                     }}
-                                    className="px-2.5 py-1 bg-surface border border-edge-strong hover:bg-wash text-ink-700 text-[0.6875rem] font-semibold rounded-lg active:scale-95 transition-all cursor-pointer flex items-center gap-1"
+                                    className="px-2.5 py-1 bg-surface border border-edge-strong hover:bg-wash text-ink-700 text-xs font-semibold rounded-lg active:scale-95 transition-all cursor-pointer flex items-center gap-1"
                                     title="Skip forward"
                                 >
                                     <SkipForward size={12} /> Skip
@@ -146,7 +146,7 @@ export function ReaderAudioErrorCard({
                                                 autoplay: true
                                             });
                                     }}
-                                    className="px-2.5 py-1 bg-surface border border-edge-strong hover:bg-wash text-ink-700 text-[0.6875rem] font-semibold rounded-lg active:scale-95 transition-all cursor-pointer flex items-center gap-1"
+                                    className="px-2.5 py-1 bg-surface border border-edge-strong hover:bg-wash text-ink-700 text-xs font-semibold rounded-lg active:scale-95 transition-all cursor-pointer flex items-center gap-1"
                                     title="Try again"
                                 >
                                     <RefreshCw size={12} /> Try Again
@@ -160,7 +160,7 @@ export function ReaderAudioErrorCard({
                                             setView('settings');
                                             if (setSettingsTab) setSettingsTab('audio_drama');
                                         }}
-                                        className="px-2 py-1 text-ink-500 hover:text-ink-800 text-[0.6875rem] font-medium transition-colors cursor-pointer flex items-center gap-1 ml-auto"
+                                        className="px-2 py-1 text-ink-500 hover:text-ink-800 text-xs font-medium transition-colors cursor-pointer flex items-center gap-1 ml-auto"
                                     >
                                         <Settings size={12} /> Audio Settings
                                     </button>

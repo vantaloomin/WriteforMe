@@ -6,7 +6,7 @@
  */
 
 import React, { useState } from 'react';
-import { Loader2, RotateCcw, Wand2 } from '@/components';
+import { Loader2, PenTool, RotateCcw } from '@/components';
 import type { PassageRewriteRequest, PassageRewriteResult } from '@/pipeline/passageRewritePipeline';
 import { countWords } from '@/utils';
 
@@ -108,7 +108,7 @@ export const PassageRewriteBar: React.FC<PassageRewriteBarProps> = ({
                         disabled={busy || disabled}
                         className="px-3 py-1.5 rounded-lg text-xs font-bold bg-surface hover:bg-wash border border-edge-strong text-ink-800 flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                     >
-                        {busy ? <Loader2 size={12} className="animate-spin" /> : <Wand2 size={12} />}
+                        {busy ? <Loader2 size={12} className="animate-spin" /> : <PenTool size={12} />}
                         {busy ? 'Rewriting...' : 'Rewrite Selection'}
                     </button>
                     {canUndo && (
@@ -130,7 +130,7 @@ export const PassageRewriteBar: React.FC<PassageRewriteBarProps> = ({
                 </div>
             </div>
             {message && (
-                <p className={`text-xs ${isError ? 'text-rose-700' : 'text-ink-500'}`} role="status">
+                <p className={`text-xs ${isError ? 'text-blush-700' : 'text-ink-500'}`} role="status">
                     {message}
                 </p>
             )}

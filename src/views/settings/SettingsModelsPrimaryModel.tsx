@@ -123,7 +123,7 @@ export function SettingsModelsPrimaryModel({
                         <div className="space-y-2">
                             <label
                                 htmlFor={`${devProvider}-dev-model`}
-                                className="block text-xs font-bold uppercase tracking-wider text-ink-600 font-mono"
+                                className="block text-xs font-bold text-ink-600"
                             >
                                 Model
                             </label>
@@ -134,7 +134,7 @@ export function SettingsModelsPrimaryModel({
                                     setDevModel(e.target.value);
                                     devBridge.setModel(e.target.value);
                                 }}
-                                className="w-full bg-surface border border-edge-strong rounded-xl px-3.5 py-2 text-xs text-ink-800 focus:border-gold focus:ring-1 focus:ring-gold/30 outline-none transition-colors font-mono"
+                                className="w-full bg-surface border border-edge-strong rounded-xl px-3.5 py-2 text-xs text-ink-800 focus:border-gold focus:ring-1 focus:ring-gold/30 outline-none transition-colors tabular-nums"
                             >
                                 <option value="">Bridge default ({devBridge.status.model || 'Default'})</option>
                                 {devModel && !devBridge.models.some((m) => m.id === devModel) && (

@@ -25,28 +25,28 @@ export interface ReaderSection {
 export const READER_SECTION_TITLES: Record<ReaderSectionId, string> = {
     profile: 'Profile',
     history: 'Backstory',
-    sheet: 'Character Sheet',
+    sheet: 'Character sheet',
     interview: 'Interview'
 };
 
 const PROFILE_FIELDS: Array<[field: string, label: string]> = [
     ['summary', 'Summary'],
-    ['aliases', 'Known As / Aliases'],
-    ['details.appearance', 'Physical Appearance'],
-    ['why_it_makes_sense', 'Why It Makes Sense (Safety Habit)'],
-    ['what_it_costs_them', 'What It Costs Them'],
-    ['way_of_living', 'Way of Living (Foil Perspective)'],
-    ['why_it_is_appealing', 'Why It Pulls Protagonist'],
-    ['shared_outlook', 'Shared Outlook'],
-    ['why_they_are_tempting', 'Why They Are Tempting'],
-    ['the_hidden_trap', 'The Hidden Trap (Stagnation)'],
-    ['how_they_ended_up', 'How They Ended Up'],
-    ['human_sympathy', 'Human Sympathy'],
-    ['the_wake_up_call', 'The Wake-Up Call'],
-    ['details.story_events', 'Current Status & Arc'],
-    ['core_desire', 'Core Yearning & Motivation'],
-    ['core_flaw', 'Safety Habit / Core Flaw'],
-    ['vocal_cadence', 'Vocal Cadence & Speech']
+    ['aliases', 'Known as / aliases'],
+    ['details.appearance', 'Physical appearance'],
+    ['why_it_makes_sense', 'Why it makes sense (safety habit)'],
+    ['what_it_costs_them', 'What it costs them'],
+    ['way_of_living', 'Way of living (foil perspective)'],
+    ['why_it_is_appealing', 'Why it pulls protagonist'],
+    ['shared_outlook', 'Shared outlook'],
+    ['why_they_are_tempting', 'Why they are tempting'],
+    ['the_hidden_trap', 'The hidden trap (stagnation)'],
+    ['how_they_ended_up', 'How they ended up'],
+    ['human_sympathy', 'Human sympathy'],
+    ['the_wake_up_call', 'The wake-up call'],
+    ['details.story_events', 'Current status & arc'],
+    ['core_desire', 'Core yearning & motivation'],
+    ['core_flaw', 'Safety habit / core flaw'],
+    ['vocal_cadence', 'Vocal cadence & speech']
 ];
 
 const SINGLE_FIELDS: Array<[id: ReaderSectionId, field: string]> = [

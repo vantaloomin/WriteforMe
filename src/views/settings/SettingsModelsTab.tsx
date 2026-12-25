@@ -71,8 +71,8 @@ export const SettingsModelsTab: React.FC<SettingsModelsTabProps> = (props) => {
 
             {/* API Request Timeout Setting */}
             <div className="pt-5 border-t border-edge-strong space-y-2">
-                <label className="block text-xs font-bold text-ink-700 uppercase tracking-wider font-mono">
-                    API Request Timeout
+                <label className="block text-xs font-bold text-ink-700">
+                    API request timeout
                 </label>
                 <p className="text-xs text-ink-500 mb-2">
                     The maximum time to wait for a model response (or idle gap between streamed tokens/thinking) before cleanly terminating a stalled request.
@@ -93,13 +93,13 @@ export const SettingsModelsTab: React.FC<SettingsModelsTabProps> = (props) => {
                                     )
                                 )
                             }
-                            className="w-full bg-inset border border-edge-strong rounded-xl px-3.5 py-2 text-xs text-ink-800 focus:border-gold focus:ring-1 focus:ring-gold/30 outline-none transition-colors font-mono"
+                            className="w-full bg-inset border border-edge-strong rounded-xl px-3.5 py-2 text-xs text-ink-800 focus:border-gold focus:ring-1 focus:ring-gold/30 outline-none transition-colors tabular-nums"
                             placeholder={String(DEFAULT_API_TIMEOUT_SEC)}
                             min={API_TIMEOUT_BOUNDS.min}
                             max={API_TIMEOUT_BOUNDS.max}
                         />
                     </div>
-                    <span className="text-xs text-ink-500 font-semibold font-mono">
+                    <span className="text-xs text-ink-500 font-semibold tabular-nums">
                         Seconds (Default: {DEFAULT_API_TIMEOUT_SEC})
                     </span>
                 </div>

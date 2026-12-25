@@ -157,7 +157,8 @@ export function ReaderView({
               : readerSettings.readerTheme === 'oled'
                 ? 'reader-theme-oled'
                 : 'reader-theme-light';
-
+    // The paper has its own light and dark, whatever the rest of the app is set to.
+    const isDarkPaper = ['dark', 'oled'].includes(readerSettings.readerTheme);
 
     // OpenDyslexic ships with the app but is only loaded once someone picks it.
     useEffect(() => {
@@ -206,6 +207,7 @@ export function ReaderView({
 
     return (
         <div
+            data-theme={isDarkPaper ? 'dark' : 'light'}
             className={`fixed inset-0 z-50 flex flex-col select-none ${themeClass} transition-colors duration-300 overflow-hidden`}
             onTouchStart={handleReaderTouchStart}
             onTouchMove={handleReaderTouchMove}
@@ -416,7 +418,6 @@ export function ReaderView({
                 visibleScrollChapter={visibleScrollChapter}
                 activeChapter={activeChapter}
                 activeChapterIdx={activeChapterIdx}
-                displayChapter={displayChapter}
                 overallProgressPct={overallProgressPct}
                 scrollProgressPct={scrollProgressPct}
             />

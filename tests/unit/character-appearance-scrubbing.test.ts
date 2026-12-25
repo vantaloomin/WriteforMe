@@ -111,7 +111,7 @@ describe('Task 3: details.appearance Utilization & Scrubbing', () => {
             root!.render(createElement(CharacterCard, { c: charWithAppearance, onEdit }));
         });
 
-        expect(host.textContent).toContain('Physical Appearance');
+        expect(host.textContent).toContain('Physical appearance');
         expect(host.textContent).toContain(
             'Salt-bleached braid, crooked left collarbone, oilskin coat.'
         );

@@ -25,7 +25,7 @@ export function BlueprintEditCoreTabs({
                         {/* Edit Mode: Core Metadata Strip */}
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pb-4 border-b border-edge-soft">
                             <div className="space-y-1">
-                                <label className="text-[0.6875rem] font-mono font-bold uppercase text-ink-500">Title</label>
+                                <label className="text-xs font-bold text-ink-500">Title</label>
                                 <input
                                     type="text"
                                     value={sceneBlueprintDraft.title}
@@ -38,8 +38,8 @@ export function BlueprintEditCoreTabs({
                                 />
                             </div>
                             <div className="space-y-1">
-                                <label className="text-[0.6875rem] font-mono font-bold uppercase text-ink-500">
-                                    POV Character
+                                <label className="text-xs font-bold text-ink-500">
+                                    POV character
                                 </label>
                                 <input
                                     type="text"
@@ -54,7 +54,7 @@ export function BlueprintEditCoreTabs({
                                 />
                             </div>
                             <div className="space-y-1">
-                                <label className="text-[0.6875rem] font-mono font-bold uppercase text-ink-500">
+                                <label className="text-xs font-bold text-ink-500">
                                     Setting
                                 </label>
                                 <input
@@ -70,8 +70,8 @@ export function BlueprintEditCoreTabs({
                                 />
                             </div>
                             <div className="space-y-1">
-                                <label className="text-[0.6875rem] font-mono font-bold uppercase text-ink-500">
-                                    Opening Bridge
+                                <label className="text-xs font-bold text-ink-500">
+                                    Opening bridge
                                 </label>
                                 <input
                                     type="text"
@@ -90,8 +90,8 @@ export function BlueprintEditCoreTabs({
                         {blueprintActiveTab === 'narrative' && (
                             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                                 <div className="space-y-1.5 lg:col-span-2">
-                                    <label className="text-xs font-mono font-bold uppercase text-ink-600">
-                                        Objective / Dramatic Goal
+                                    <label className="text-xs font-bold text-ink-600">
+                                        Objective / dramatic goal
                                     </label>
                                     <textarea
                                         value={sceneBlueprintDraft.objective}
@@ -106,8 +106,8 @@ export function BlueprintEditCoreTabs({
                                     />
                                 </div>
                                 <div className="space-y-1.5 lg:col-span-2">
-                                    <label className="text-xs font-mono font-bold uppercase text-ink-600">
-                                        Scene Events & Plot Points
+                                    <label className="text-xs font-bold text-ink-600">
+                                        Scene events & plot points
                                     </label>
                                     <textarea
                                         value={sceneBlueprintDraft.scene_events}
@@ -122,8 +122,8 @@ export function BlueprintEditCoreTabs({
                                     />
                                 </div>
                                 <div className="space-y-1.5">
-                                    <label className="text-xs font-mono font-bold uppercase text-ink-600">
-                                        Stakes Shift — Start State
+                                    <label className="text-xs font-bold text-ink-600">
+                                        Stakes shift — start state
                                     </label>
                                     <input
                                         type="text"
@@ -138,8 +138,8 @@ export function BlueprintEditCoreTabs({
                                     />
                                 </div>
                                 <div className="space-y-1.5">
-                                    <label className="text-xs font-mono font-bold uppercase text-ink-600">
-                                        Stakes Shift — End State
+                                    <label className="text-xs font-bold text-ink-600">
+                                        Stakes shift — end state
                                     </label>
                                     <input
                                         type="text"
@@ -154,8 +154,8 @@ export function BlueprintEditCoreTabs({
                                     />
                                 </div>
                                 <div className="space-y-1.5 lg:col-span-2">
-                                    <label className="text-xs font-mono font-bold uppercase text-ink-600">
-                                        Exit Hook
+                                    <label className="text-xs font-bold text-ink-600">
+                                        Exit hook
                                     </label>
                                     <textarea
                                         value={sceneBlueprintDraft.exit_hook}
@@ -170,8 +170,8 @@ export function BlueprintEditCoreTabs({
                                     />
                                 </div>
                                 <div className="space-y-1.5">
-                                    <label className="text-xs font-mono font-bold uppercase text-ink-600">
-                                        Active Thread IDs (Comma-separated)
+                                    <label className="text-xs font-bold text-ink-600">
+                                        Active thread IDs (comma-separated)
                                     </label>
                                     <input
                                         type="text"
@@ -186,8 +186,8 @@ export function BlueprintEditCoreTabs({
                                     />
                                 </div>
                                 <div className="space-y-1.5">
-                                    <label className="text-xs font-mono font-bold uppercase text-ink-600">
-                                        Thread Collision
+                                    <label className="text-xs font-bold text-ink-600">
+                                        Thread collision
                                     </label>
                                     <input
                                         type="text"
@@ -207,8 +207,8 @@ export function BlueprintEditCoreTabs({
                         {blueprintActiveTab === 'sandbox' && (
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div className="space-y-1.5">
-                                    <label className="text-xs font-mono font-bold uppercase text-ink-600">
-                                        Physical Activity
+                                    <label className="text-xs font-bold text-ink-600">
+                                        Physical activity
                                     </label>
                                     <textarea
                                         value={sceneBlueprintDraft.surface_activity}
@@ -223,8 +223,8 @@ export function BlueprintEditCoreTabs({
                                     />
                                 </div>
                                 <div className="space-y-1.5">
-                                    <label className="text-xs font-mono font-bold uppercase text-gold-ink">
-                                        Turning Point
+                                    <label className="text-xs font-bold text-gold-ink">
+                                        Turning point
                                     </label>
                                     <textarea
                                         value={sceneBlueprintDraft.the_hinge_moment}
@@ -239,8 +239,8 @@ export function BlueprintEditCoreTabs({
                                     />
                                 </div>
                                 <div className="space-y-1.5">
-                                    <label className="text-xs font-mono font-bold uppercase text-ink-600">
-                                        POV Inner Tension
+                                    <label className="text-xs font-bold text-ink-600">
+                                        POV inner tension
                                     </label>
                                     <textarea
                                         value={sceneBlueprintDraft.main_character_heart}
@@ -255,8 +255,8 @@ export function BlueprintEditCoreTabs({
                                     />
                                 </div>
                                 <div className="space-y-1.5">
-                                    <label className="text-xs font-mono font-bold uppercase text-ink-600">
-                                        Counterpart&apos;s Observable Pressure
+                                    <label className="text-xs font-bold text-ink-600">
+                                        Counterpart&apos;s observable pressure
                                     </label>
                                     <textarea
                                         value={sceneBlueprintDraft.other_character_heart}
@@ -276,8 +276,8 @@ export function BlueprintEditCoreTabs({
                         {blueprintActiveTab === 'atmosphere' && (
                             <div className="space-y-4">
                                 <div className="space-y-1.5">
-                                    <label className="text-xs font-mono font-bold uppercase text-ink-600">
-                                        Staging &amp; Atmosphere
+                                    <label className="text-xs font-bold text-ink-600">
+                                        Staging &amp; atmosphere
                                     </label>
                                     <textarea
                                         value={sceneBlueprintDraft.atmospheric_overview}
@@ -292,8 +292,8 @@ export function BlueprintEditCoreTabs({
                                     />
                                 </div>
                                 <div className="space-y-2">
-                                    <label className="text-xs font-mono font-bold uppercase text-ink-600 block">
-                                        Scene Dynamics (Click to toggle)
+                                    <label className="text-xs font-bold text-ink-600 block">
+                                        Scene dynamics (click to toggle)
                                     </label>
                                     <div className="flex flex-wrap gap-1.5 bg-inset p-3 rounded-xl border border-edge-strong">
                                         {allModalityNames.map((modName, mIdx) => {
@@ -316,7 +316,7 @@ export function BlueprintEditCoreTabs({
                                                             return { ...prev, modality_hand: next };
                                                         });
                                                     }}
-                                                    className={`text-xs font-mono px-2.5 py-1 rounded-full border transition-all cursor-pointer ${
+                                                    className={`text-xs tabular-nums px-2.5 py-1 rounded-full border transition-all cursor-pointer ${
                                                         active
                                                             ? 'bg-gold-tint text-gold-ink border-gold-edge font-bold'
                                                             : 'bg-surface text-ink-600 border-edge hover:border-edge-strong'
@@ -331,8 +331,8 @@ export function BlueprintEditCoreTabs({
                                 </div>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     <div className="space-y-1.5">
-                                        <label className="text-xs font-mono font-bold uppercase text-ink-600">
-                                            Opening State
+                                        <label className="text-xs font-bold text-ink-600">
+                                            Opening state
                                         </label>
                                         <textarea
                                             value={sceneBlueprintDraft.entrance_conditions}
@@ -347,8 +347,8 @@ export function BlueprintEditCoreTabs({
                                         />
                                     </div>
                                     <div className="space-y-1.5">
-                                        <label className="text-xs font-mono font-bold uppercase text-ink-600">
-                                            Closing State
+                                        <label className="text-xs font-bold text-ink-600">
+                                            Closing state
                                         </label>
                                         <textarea
                                             value={sceneBlueprintDraft.exit_conditions}
@@ -363,8 +363,8 @@ export function BlueprintEditCoreTabs({
                                         />
                                     </div>
                                     <div className="space-y-1.5">
-                                        <label className="text-xs font-mono font-bold uppercase text-ink-600">
-                                            Immediate Friction
+                                        <label className="text-xs font-bold text-ink-600">
+                                            Immediate friction
                                         </label>
                                         <textarea
                                             value={sceneBlueprintDraft.micro_conflict_and_tactic}
@@ -381,8 +381,8 @@ export function BlueprintEditCoreTabs({
                                         />
                                     </div>
                                     <div className="space-y-1.5">
-                                        <label className="text-xs font-mono font-bold uppercase text-ink-600">
-                                            Sensory Palette
+                                        <label className="text-xs font-bold text-ink-600">
+                                            Sensory palette
                                         </label>
                                         <textarea
                                             value={sceneBlueprintDraft.sensory_palette}
@@ -397,8 +397,8 @@ export function BlueprintEditCoreTabs({
                                         />
                                     </div>
                                     <div className="space-y-1.5">
-                                        <label className="text-xs font-mono font-bold uppercase text-ink-600">
-                                            Scene Pacing Tempo
+                                        <label className="text-xs font-bold text-ink-600">
+                                            Scene pacing tempo
                                         </label>
                                         <input
                                             type="text"
@@ -413,8 +413,8 @@ export function BlueprintEditCoreTabs({
                                         />
                                     </div>
                                     <div className="space-y-1.5">
-                                        <label className="text-xs font-mono font-bold uppercase text-ink-600">
-                                            Character Voice Directives
+                                        <label className="text-xs font-bold text-ink-600">
+                                            Character voice directives
                                         </label>
                                         <textarea
                                             value={sceneBlueprintDraft.character_voice_directives}

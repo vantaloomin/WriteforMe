@@ -156,7 +156,7 @@ export function SetupView(props: SetupViewProps) {
                         </>
                     ) : (
                         <>
-                            <Feather size={18} className="text-amber-300" /> Start Autopilot
+                            <Feather size={18} className="text-btn-accent" /> Start Autopilot
                         </>
                     )}
                 </button>

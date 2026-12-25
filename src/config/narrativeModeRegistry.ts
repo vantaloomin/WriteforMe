@@ -240,7 +240,7 @@ export const NARRATIVE_MODE_ICONS: Record<string, string> = {
     BASELINE_NEUTRAL: 'book-open',
     MONTAGE_SUMMARY: 'film',
     QUIET_SLICE_OF_LIFE: 'coffee',
-    KINETIC_ACTION: 'zap',
+    KINETIC_ACTION: 'swords',
     ATMOSPHERIC_SUSPENSE: 'eye',
     GRAND_SCALE: 'globe',
     COVER_AND_BLUFF: 'fingerprint',
@@ -261,7 +261,7 @@ export const NARRATIVE_MODE_ICONS: Record<string, string> = {
     INTIMACY_COORDINATOR: 'flame',
     // Legacy fallbacks for unmigrated scene payloads
     ORGANIC_EXPOSITION: 'layers',
-    REVELATION: 'sparkles',
+    REVELATION: 'sun',
     CATHARTIC_INTIMACY: 'flame'
 };
 

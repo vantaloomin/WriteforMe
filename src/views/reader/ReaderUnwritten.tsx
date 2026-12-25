@@ -6,7 +6,7 @@
 
 import { WorkingMark } from '@/components';
 import { VIEW_LABELS } from '@/config';
-import { nextOutlineStep } from '@/domain/story';
+import { nextOutlineStep, sceneNumber } from '@/domain/story';
 import { useUiStore } from '@/stores';
 import type { ReaderViewProps } from './readerTypes';
 
@@ -42,7 +42,10 @@ export function ReaderUnwritten({ story, setView, runningStep, title }: ReaderUn
                     onClick={openNext}
                     className="relative z-20 min-h-11 px-4 bg-btn hover:bg-btn-hover text-btn-ink rounded-xl text-xs font-bold shadow-sm transition-colors cursor-pointer"
                 >
-                    Open {next.kind === 'scene' ? VIEW_LABELS.writer : VIEW_LABELS.structure}
+                    Open{' '}
+                    {next.kind === 'scene'
+                        ? `Scene ${sceneNumber(story || {}, next)}`
+                        : VIEW_LABELS.structure}
                 </button>
             )}
         </div>

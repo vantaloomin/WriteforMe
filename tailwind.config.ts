@@ -26,6 +26,8 @@ const config: Config = {
     theme: {
         screens: {},
         extend: {
+            // A border that names no colour, or one Tailwind cannot make, is the plain line in both themes.
+            borderColor: { DEFAULT: 'var(--border-subtle)' },
             colors: {
                 void: 'var(--bg-void)',
                 surface: 'rgb(var(--surface-rgb) / <alpha-value>)',

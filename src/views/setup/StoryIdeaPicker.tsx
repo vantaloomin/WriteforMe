@@ -120,7 +120,7 @@ export function StoryIdeaPicker({ writingMode, contentPreset, onPick }: StoryIde
                                     className="group text-left bg-surface border border-edge-strong hover:border-gold hover:bg-lift rounded-2xl p-4 md:p-5 flex flex-col gap-3 transition-all cursor-pointer shadow-2xs focus:outline-none focus:ring-2 focus:ring-gold/40"
                                 >
                                     <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                                        <span className="min-w-0 break-words font-mono text-xs font-bold uppercase tracking-wider text-gold-ink">
+                                        <span className="min-w-0 break-words text-xs font-bold text-gold-ink">
                                             {idea.subGenre}
                                             {idea.isCrossGenre ? ` · ${idea.genre}` : ''}
                                         </span>

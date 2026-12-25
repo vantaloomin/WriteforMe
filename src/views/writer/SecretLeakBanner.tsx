@@ -5,7 +5,7 @@
  */
 
 import React, { useState } from 'react';
-import { AlertTriangle, Check, Loader2, Wand2 } from '@/components';
+import { AlertTriangle, Check, Loader2, PenTool } from '@/components';
 import {
     activeSecretLeaks,
     secretCoverStoryText,
@@ -131,7 +131,7 @@ export const SecretLeakBanner: React.FC<SecretLeakBannerProps> = ({
             data-testid="writer-secret-leak-banner"
             className="mb-5 rounded-xl border border-gold-edge bg-surface px-4 py-3 space-y-3"
         >
-            <div className="flex items-center gap-2 text-xs font-bold font-mono uppercase tracking-wider text-gold-ink">
+            <div className="flex items-center gap-2 text-xs font-bold text-gold-ink">
                 <AlertTriangle size={14} className="shrink-0" />
                 <span>
                     {leaks.length === 1
@@ -163,12 +163,12 @@ export const SecretLeakBanner: React.FC<SecretLeakBannerProps> = ({
                                         onClick={() => {
                                             void handleRewrite(leak);
                                         }}
-                                        className="px-2.5 py-1 rounded-lg text-[0.6875rem] font-bold bg-btn hover:bg-btn-hover text-btn-ink flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-45"
+                                        className="px-2.5 py-1 rounded-lg text-xs font-bold bg-btn hover:bg-btn-hover text-btn-ink flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-45"
                                     >
                                         {isBusy ? (
                                             <Loader2 size={12} className="animate-spin shrink-0" />
                                         ) : (
-                                            <Wand2 size={12} className="shrink-0" />
+                                            <PenTool size={12} className="shrink-0" />
                                         )}
                                         <span>Rewrite passage</span>
                                     </button>
@@ -177,7 +177,7 @@ export const SecretLeakBanner: React.FC<SecretLeakBannerProps> = ({
                                     type="button"
                                     disabled={Boolean(busyQuote)}
                                     onClick={() => handleDismiss(leak)}
-                                    className="px-2.5 py-1 rounded-lg text-[0.6875rem] font-bold bg-surface hover:bg-lift border border-edge-strong text-ink-800 flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-45"
+                                    className="px-2.5 py-1 rounded-lg text-xs font-bold bg-surface hover:bg-lift border border-edge-strong text-ink-800 flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-45"
                                 >
                                     <Check size={12} className="shrink-0" />
                                     <span>Keep as intended</span>
@@ -187,7 +187,7 @@ export const SecretLeakBanner: React.FC<SecretLeakBannerProps> = ({
                                         type="button"
                                         disabled={Boolean(busyQuote)}
                                         onClick={() => handleMoveReveal(leak)}
-                                        className="px-2.5 py-1 rounded-lg text-[0.6875rem] font-bold bg-surface hover:bg-lift border border-edge-strong text-ink-800 transition-all cursor-pointer disabled:opacity-45"
+                                        className="px-2.5 py-1 rounded-lg text-xs font-bold bg-surface hover:bg-lift border border-edge-strong text-ink-800 transition-all cursor-pointer disabled:opacity-45"
                                     >
                                         Move reveal here (Seq {selectedSequence + 1})
                                     </button>

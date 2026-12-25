@@ -110,7 +110,9 @@ export function InlineChoiceField({
                 onClick={edit}
                 className={`group inline-flex items-center gap-1 max-w-full min-w-0 text-left cursor-pointer rounded-md hover:bg-wash focus-visible:ring-1 focus-visible:ring-gold outline-none transition-colors ${className}`}
             >
-                <span className="break-words min-w-0">{shown || placeholder}</span>
+                <span className={`break-words min-w-0 ${shown ? '' : 'italic font-normal text-ink-400'}`}>
+                    {shown || placeholder}
+                </span>
                 {options.length > 0 && (
                     <ChevronDown
                         size={11}

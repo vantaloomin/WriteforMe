@@ -27,7 +27,7 @@ function SequenceTile({
     const isDone = isWoven && writtenScenes >= totalScenes;
     const scenes = totalScenes === 1 ? 'scene' : 'scenes';
     const look = `min-w-0 p-3 rounded-xl border text-left flex flex-col gap-1.5 ${
-        isWorking ? 'border-gold bg-gold-tint/25' : 'border-edge bg-inset'
+        isWorking ? 'border-gold' : 'border-edge bg-inset'
     }`;
     const content = (
         <>

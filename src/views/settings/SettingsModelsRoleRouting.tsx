@@ -113,11 +113,11 @@ export function SettingsModelsRoleRouting({
                 >
                     <div>
                         <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-xs font-bold text-ink-900 uppercase tracking-wider font-mono">
-                                Advanced: Multi-Model Pipeline Routing
+                            <span className="text-xs font-bold text-ink-900">
+                                Advanced: multi-model pipeline routing
                             </span>
                             {hasMissingEmbeddingKey && (
-                                <span className="text-[0.6875rem] font-mono font-bold px-2 py-0.5 rounded-md border bg-gold-tint border-gold-edge text-gold-ink inline-flex items-center gap-1">
+                                <span className="text-xs tabular-nums font-bold px-2 py-0.5 rounded-md border bg-gold-tint border-gold-edge text-gold-ink inline-flex items-center gap-1">
                                     <AlertTriangle size={11} /> Embeddings inactive
                                 </span>
                             )}
@@ -142,11 +142,11 @@ export function SettingsModelsRoleRouting({
                             <div className="flex items-start justify-between gap-2">
                                 <div>
                                     <div className="flex items-center gap-2">
-                                        <span className="text-xs font-bold text-ink-900 uppercase tracking-wider font-mono">
-                                            Review Model
+                                        <span className="text-xs font-bold text-ink-900">
+                                            Review model
                                         </span>
                                     </div>
-                                    <p className="text-[0.6875rem] text-ink-500 mt-0.5">
+                                    <p className="text-xs text-ink-500 mt-0.5">
                                         Evaluates structure &amp; beats, runs surgical editors (banned words), and
                                         archives scene memory.
                                     </p>
@@ -158,7 +158,7 @@ export function SettingsModelsRoleRouting({
                                             setReviewModel('');
                                             setReviewProvider('');
                                         }}
-                                        className="text-[0.6875rem] font-mono text-ink-500 hover:text-ink-900 flex items-center gap-1 underline flex-shrink-0 cursor-pointer"
+                                        className="text-xs tabular-nums text-ink-500 hover:text-ink-900 flex items-center gap-1 underline flex-shrink-0 cursor-pointer"
                                         title="Reset to inherit Primary model"
                                     >
                                         <RotateCcw size={11} /> Reset to Primary Default
@@ -219,15 +219,15 @@ export function SettingsModelsRoleRouting({
                                 <div className="space-y-2">
                                     <label
                                         htmlFor={`${effRevProv}-review-model`}
-                                        className="block text-xs font-bold uppercase tracking-wider text-ink-600 font-mono"
+                                        className="block text-xs font-bold text-ink-600"
                                     >
-                                        Review Model ({revBridge.name})
+                                        Review model ({revBridge.name})
                                     </label>
                                     <select
                                         id={`${effRevProv}-review-model`}
                                         value={reviewModel || ''}
                                         onChange={(e) => setReviewModel(e.target.value)}
-                                        className="w-full bg-surface border border-edge-strong rounded-xl px-3.5 py-2 text-xs text-ink-800 focus:border-gold focus:ring-1 focus:ring-gold/30 outline-none transition-colors font-mono"
+                                        className="w-full bg-surface border border-edge-strong rounded-xl px-3.5 py-2 text-xs text-ink-800 focus:border-gold focus:ring-1 focus:ring-gold/30 outline-none transition-colors tabular-nums"
                                     >
                                         <option value="">Inherit Primary Default ({revConfig.model})</option>
                                         {reviewModel && !revBridge.models.some((m) => m.id === reviewModel) && (
@@ -248,11 +248,11 @@ export function SettingsModelsRoleRouting({
                             <div className="flex items-start justify-between gap-2">
                                 <div>
                                     <div className="flex items-center gap-2">
-                                        <span className="text-xs font-bold text-ink-900 uppercase tracking-wider font-mono">
-                                            Prose Model
+                                        <span className="text-xs font-bold text-ink-900">
+                                            Prose model
                                         </span>
                                     </div>
-                                    <p className="text-[0.6875rem] text-ink-500 mt-0.5">
+                                    <p className="text-xs text-ink-500 mt-0.5">
                                         Generates novel manuscript prose scene by scene directly from choreographed
                                         beats.
                                     </p>
@@ -264,7 +264,7 @@ export function SettingsModelsRoleRouting({
                                             setProseModel('');
                                             setProseProvider('');
                                         }}
-                                        className="text-[0.6875rem] font-mono text-ink-500 hover:text-ink-900 flex items-center gap-1 underline flex-shrink-0 cursor-pointer"
+                                        className="text-xs tabular-nums text-ink-500 hover:text-ink-900 flex items-center gap-1 underline flex-shrink-0 cursor-pointer"
                                         title="Reset to inherit Primary model"
                                     >
                                         <RotateCcw size={11} /> Reset to Primary Default
@@ -325,15 +325,15 @@ export function SettingsModelsRoleRouting({
                                 <div className="space-y-2">
                                     <label
                                         htmlFor={`${effPrsProv}-prose-model`}
-                                        className="block text-xs font-bold uppercase tracking-wider text-ink-600 font-mono"
+                                        className="block text-xs font-bold text-ink-600"
                                     >
-                                        Prose Model ({prsBridge.name})
+                                        Prose model ({prsBridge.name})
                                     </label>
                                     <select
                                         id={`${effPrsProv}-prose-model`}
                                         value={proseModel || ''}
                                         onChange={(e) => setProseModel(e.target.value)}
-                                        className="w-full bg-surface border border-edge-strong rounded-xl px-3.5 py-2 text-xs text-ink-800 focus:border-gold focus:ring-1 focus:ring-gold/30 outline-none transition-colors font-mono"
+                                        className="w-full bg-surface border border-edge-strong rounded-xl px-3.5 py-2 text-xs text-ink-800 focus:border-gold focus:ring-1 focus:ring-gold/30 outline-none transition-colors tabular-nums"
                                     >
                                         <option value="">Inherit Primary Default ({prsConfig.model})</option>
                                         {proseModel && !prsBridge.models.some((m) => m.id === proseModel) && (
@@ -351,8 +351,8 @@ export function SettingsModelsRoleRouting({
 
                         {/* Card 4: Embedding Provider Toggle */}
                         <div className="p-4 rounded-xl border border-edge-strong bg-surface space-y-3 shadow-2xs">
-                            <label className="block text-xs font-bold text-ink-700 uppercase tracking-wider font-mono">
-                                Embedding Provider (RAG)
+                            <label className="block text-xs font-bold text-ink-700">
+                                Embedding provider (RAG)
                             </label>
                             <ProviderSelect
                                 name="Embedding service"
@@ -368,7 +368,7 @@ export function SettingsModelsRoleRouting({
                                     <div className="flex items-start gap-2 min-w-0 flex-1">
                                         <AlertTriangle size={14} className="shrink-0 mt-0.5" />
                                         <p className="leading-snug">
-                                            No API key is set for <span className="font-mono font-bold">{embeddingProvider}</span> embeddings. Dense dedup and hybrid canon search are inactive until you add a key or switch providers.
+                                            No API key is set for <span className="tabular-nums font-bold">{embeddingProvider}</span> embeddings. Dense dedup and hybrid canon search are inactive until you add a key or switch providers.
                                         </p>
                                     </div>
                                     {builtInEmbedding && (

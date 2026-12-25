@@ -56,8 +56,8 @@ export function DashboardProseEngineering({
                             {parsedStyle.focalizerBias && (
                                 <div className="p-4 sm:p-5 bg-inset rounded-xl border border-edge-strong space-y-2">
                                     <div className="flex justify-between items-center">
-                                        <span className="text-xs font-bold text-ink-400 uppercase tracking-wider font-mono">
-                                            Focalizer Bias (Protagonist Camera Filter &amp; Blind
+                                        <span className="text-xs font-bold text-ink-400">
+                                            Focalizer bias (protagonist camera filter &amp; blind
                                             Spots)
                                         </span>
                                         <EditButton
@@ -92,8 +92,8 @@ export function DashboardProseEngineering({
                             {thematicLexicon && (
                                 <div className="p-4 sm:p-5 bg-inset rounded-xl border border-edge-strong space-y-2">
                                     <div className="flex justify-between items-center">
-                                        <span className="text-xs font-bold text-ink-400 uppercase tracking-wider font-mono">
-                                            Thematic Lexicon (Required Prose Vocabulary Domain)
+                                        <span className="text-xs font-bold text-ink-400">
+                                            Thematic lexicon (required prose vocabulary domain)
                                         </span>
                                         <EditButton
                                             title="Thematic Lexicon"
@@ -128,8 +128,8 @@ export function DashboardProseEngineering({
                             {parsedStyle.syntacticRhythm && (
                                 <div className="p-4 sm:p-5 bg-inset rounded-xl border border-edge-strong space-y-2">
                                     <div className="flex justify-between items-center">
-                                        <span className="text-xs font-bold text-ink-400 uppercase tracking-wider font-mono">
-                                            Syntactic Rhythm (Sentence Structure &amp; Cadence)
+                                        <span className="text-xs font-bold text-ink-400">
+                                            Syntactic rhythm (sentence structure &amp; cadence)
                                         </span>
                                         <EditButton
                                             title="Syntactic Rhythm"
@@ -163,8 +163,8 @@ export function DashboardProseEngineering({
                             {parsedStyle.antiPatterns && (
                                 <div className="p-4 sm:p-5 bg-inset rounded-xl border border-edge-strong space-y-2">
                                     <div className="flex justify-between items-center">
-                                        <span className="text-xs font-bold text-blush-700 uppercase tracking-wider font-mono flex items-center gap-1.5">
-                                            ⚠️ Prose Anti-Patterns (Stylistic Habits to Avoid)
+                                        <span className="text-xs font-bold text-blush-700 flex items-center gap-1.5">
+                                            Prose anti-patterns (stylistic habits to avoid)
                                         </span>
                                         <EditButton
                                             title="Prose Anti-Patterns"
@@ -241,10 +241,10 @@ export function DashboardProseEngineering({
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
                                         <div className="bg-inset p-4 rounded-xl border border-edge-strong space-y-1.5">
                                             <div className="flex justify-between items-center">
-                                                <span className="text-xs font-bold text-ink-400 uppercase font-mono block">
-                                                    Scenes Per Sequence
+                                                <span className="text-xs font-bold text-ink-400 block">
+                                                    Scenes per sequence
                                                 </span>
-                                                <span className="text-xs font-mono text-ink-400">
+                                                <span className="text-xs tabular-nums text-ink-400">
                                                     Seq {activeSeqIdx + 1} Target
                                                 </span>
                                             </div>
@@ -269,10 +269,10 @@ export function DashboardProseEngineering({
                                         </div>
                                         <div className="bg-inset p-4 rounded-xl border border-edge-strong space-y-1.5">
                                             <div className="flex justify-between items-center">
-                                                <span className="text-xs font-bold text-ink-400 uppercase font-mono block">
-                                                    Novel Length &amp; Pacing
+                                                <span className="text-xs font-bold text-ink-400 block">
+                                                    Novel length &amp; pacing
                                                 </span>
-                                                <span className="text-xs font-mono font-semibold px-2 py-0.5 rounded bg-gold-tint text-gold-ink">
+                                                <span className="text-xs tabular-nums font-semibold px-2 py-0.5 rounded bg-gold-tint text-gold-ink">
                                                     {bookTypeLabel}
                                                 </span>
                                             </div>
@@ -284,21 +284,21 @@ export function DashboardProseEngineering({
                                                     </span>
                                                 </span>
                                                 <span
-                                                    className={`text-xs font-semibold ${activePlan?.driftState?.includes('expansive') ? 'text-amber-600' : activePlan?.driftState?.includes('lean') ? 'text-blue-600' : 'text-emerald-600'}`}
+                                                    className={`text-xs font-semibold ${activePlan?.driftState?.includes('expansive') ? 'text-ember-700' : activePlan?.driftState?.includes('lean') ? 'text-azure-700' : 'text-sage-700'}`}
                                                 >
                                                     {activePlan?.driftState || 'On track'}
                                                 </span>
                                             </div>
                                             <div className="pt-1.5 border-t border-edge-strong flex items-center justify-between text-xs text-ink-500">
                                                 <span>
-                                                    Next Scene Target:{' '}
+                                                    Next scene target:{' '}
                                                     <strong className="font-semibold text-ink-800">
                                                         ~
                                                         {nextSceneTarget.targetWords.toLocaleString()}{' '}
                                                         words
                                                     </strong>
                                                 </span>
-                                                <span className="font-mono text-xs uppercase font-bold text-ink-600">
+                                                <span className="text-xs font-bold text-ink-600">
                                                     [{nextSceneTarget.register.name}]
                                                 </span>
                                             </div>

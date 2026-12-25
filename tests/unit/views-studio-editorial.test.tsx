@@ -1,6 +1,7 @@
 import 'fake-indexeddb/auto';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { VIEW_LABELS } from '@/config';
 import React, { act, createRef } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { DEFAULT_SLOP_CONFIG } from '@/domain/slop';
@@ -243,7 +244,7 @@ describe('Phase 5E: Dashboard and Editorial views', () => {
                 setEditorialHarnessTab={setEditorialHarnessTab}
             />
         );
-        expect(container.textContent).toContain('Developmental Polish');
+        expect(container.textContent).toContain(VIEW_LABELS.editorial);
         expect(container.textContent).toContain('Voice DNA extracted');
 
         const addExemptionBtn = Array.from(container.querySelectorAll('button')).find((b) =>

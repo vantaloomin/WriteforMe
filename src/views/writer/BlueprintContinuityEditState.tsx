@@ -44,8 +44,8 @@ export function BlueprintContinuityEditState({
     return (
         <>
             <div className="space-y-1.5 max-w-xs">
-                <label className="text-xs font-mono font-bold uppercase text-ink-600">
-                    Secret Tension
+                <label className="text-xs font-bold text-ink-600">
+                    Secret tension
                 </label>
                 <select
                     value={sceneBlueprintDraft.epistemic_friction_level}
@@ -66,8 +66,8 @@ export function BlueprintContinuityEditState({
             {/* Editable Knowledge Shifts */}
             <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                    <label className="text-xs font-mono font-bold uppercase text-ink-600">
-                        Knowledge Shifts ({sceneBlueprintDraft.target_epistemic_deltas.length})
+                    <label className="text-xs font-bold text-ink-600">
+                        Knowledge shifts ({sceneBlueprintDraft.target_epistemic_deltas.length})
                     </label>
                     <button
                         type="button"
@@ -91,7 +91,7 @@ export function BlueprintContinuityEditState({
                                     : prev
                             )
                         }
-                        className="text-xs font-bold text-gold-ink bg-gold-tint/60 border border-gold-edge px-2.5 py-1 rounded-lg flex items-center gap-1 cursor-pointer"
+                        className="text-xs font-bold text-gold-ink border border-gold-edge px-2.5 py-1 rounded-lg flex items-center gap-1 cursor-pointer"
                     >
                         <Plus size={12} /> Add Shift
                     </button>

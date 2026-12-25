@@ -190,7 +190,7 @@ const ColorField: React.FC<{ label: string; value: string; onChange: (value: str
                 className="h-8 w-8 shrink-0 cursor-pointer rounded-lg border-0 bg-transparent p-0"
             />
             <div className="min-w-0 flex-1">
-                <label htmlFor={id} className="block text-[0.6875rem] font-semibold text-ink-500">
+                <label htmlFor={id} className="block text-xs font-semibold text-ink-500">
                     {label}
                 </label>
                 <input

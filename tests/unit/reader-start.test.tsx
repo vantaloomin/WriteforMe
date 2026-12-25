@@ -207,7 +207,7 @@ describe('where the text stops', () => {
         stoppedAt('paginated', bookOf(['0-0']), { runningStep: 'Writing scene 1.2' });
         expect(host.textContent).toContain('The rest is not written yet');
         expect(host.querySelector('[role="status"]')?.textContent).toBe('Writing scene 1.2');
-        expect(button('Open Scene Studio')).toBeUndefined();
+        expect(button('Open Scene 1.2')).toBeUndefined();
     });
 
     it('names the chapter only when it is a gap between written ones', () => {
@@ -220,7 +220,7 @@ describe('where the text stops', () => {
     it('opens the scene the story goes on with', () => {
         const nineSequences = Array.from({ length: 9 }, (_, i) => ({ number: i + 1, title: `Tide ${i + 1}` }));
         stoppedAt('paginated', { ...bookOf(['0-0']), sequences: nineSequences });
-        act(() => button('Open Scene Studio')!.click());
+        act(() => button('Open Scene 1.2')!.click());
         expect(setView).toHaveBeenLastCalledWith('writer');
         expect(useUiStore.getState()).toMatchObject({ selectedSequence: 0, selectedScene: 1 });
     });

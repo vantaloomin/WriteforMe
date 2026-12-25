@@ -34,7 +34,7 @@ function Progress({ status, retry }: { status: LocalEmbeddingStatus; retry: () =
                 >
                     <div className="h-full bg-btn transition-all" style={{ width: `${percent}%` }} />
                 </div>
-                <p className="text-xs text-ink-500 font-mono">
+                <p className="text-xs text-ink-500 tabular-nums">
                     {megabytes(status.received)} of {megabytes(status.total)}
                 </p>
             </div>
@@ -125,7 +125,7 @@ export const SettingsLocalEmbedding: React.FC<SettingsLocalEmbeddingProps> = ({ 
             </select>
             <Progress status={status} retry={retry} />
             {koboldUrl && (
-                <p className="text-[0.6875rem] text-ink-500">
+                <p className="text-xs text-ink-500">
                     KoboldCPP embeddings are used automatically ahead of llama.cpp whenever KoboldCPP is running with embeddings enabled.
                 </p>
             )}

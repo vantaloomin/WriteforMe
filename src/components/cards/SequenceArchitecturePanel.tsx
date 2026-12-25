@@ -170,18 +170,18 @@ export function SequenceArchitecturePanel({
 
     return (
         <div
-            className="mt-2.5 border border-edge bg-wash/40 rounded-xl overflow-hidden"
+            className="mt-2.5 border border-edge rounded-xl overflow-hidden"
             onClick={(e) => e.stopPropagation()}
         >
             <button
                 type="button"
                 onClick={() => setOpen((v) => !v)}
-                className="w-full flex items-center justify-between gap-2 px-3 py-2 text-left text-xs font-bold text-ink-700 hover:bg-wash/70 transition-colors cursor-pointer"
+                className="w-full flex items-center justify-between gap-2 px-3 py-2 text-left text-xs font-bold text-ink-700 hover:bg-wash transition-colors cursor-pointer"
                 aria-expanded={open}
             >
                 <span className="flex items-center gap-2 min-w-0">
-                    <span className="uppercase tracking-wider font-mono text-gold-ink">
-                        Sequence Architecture
+                    <span className="text-gold-ink">
+                        Sequence architecture
                     </span>
                     <span className="text-ink-500 font-normal truncate">
                         ({itemCount} {itemCount === 1 ? 'note' : 'notes'})
@@ -199,8 +199,8 @@ export function SequenceArchitecturePanel({
                     {locs.length > 0 && (
                         <div>
                             <div className="flex items-center justify-between gap-2 mb-1">
-                                <span className="font-bold uppercase tracking-wider text-ink-600 font-mono">
-                                    Canonical Locations
+                                <span className="font-bold text-ink-600">
+                                    Canonical locations
                                 </span>
                                 <EditButton
                                     title={`Sequence ${seqNum} Canonical Locations`}
@@ -233,8 +233,8 @@ export function SequenceArchitecturePanel({
                     {oppMove && (
                         <div>
                             <div className="flex items-center justify-between gap-2 mb-1">
-                                <span className="font-bold uppercase tracking-wider text-ink-600 font-mono">
-                                    Opposition & Counter-Pressure
+                                <span className="font-bold text-ink-600">
+                                    Opposition & counter-pressure
                                 </span>
                                 <EditButton
                                     title={`Sequence ${seqNum} Opposition Move`}
@@ -255,8 +255,8 @@ export function SequenceArchitecturePanel({
                     {storylines.length > 0 && (
                         <div>
                             <div className="flex items-center justify-between gap-2 mb-1">
-                                <span className="font-bold uppercase tracking-wider text-ink-600 font-mono">
-                                    Thread Weaving
+                                <span className="font-bold text-ink-600">
+                                    Thread weaving
                                 </span>
                                 <EditButton
                                     title={`Sequence ${seqNum} Thread Weaving`}
@@ -279,7 +279,7 @@ export function SequenceArchitecturePanel({
                                         key={idx}
                                         className="p-2 rounded-lg bg-surface border border-edge break-words"
                                     >
-                                        <span className="font-mono font-bold text-gold-ink mr-1.5">
+                                        <span className="tabular-nums font-bold text-gold-ink mr-1.5">
                                             [{ts.thread_id}]
                                         </span>
                                         <span className="text-ink-800">{ts.storyline_advancement}</span>
@@ -297,8 +297,8 @@ export function SequenceArchitecturePanel({
                     {setups.length > 0 && (
                         <div>
                             <div className="flex items-center justify-between gap-2 mb-1">
-                                <span className="font-bold uppercase tracking-wider text-ink-600 font-mono">
-                                    Setups & Payoffs
+                                <span className="font-bold text-ink-600">
+                                    Setups & payoffs
                                 </span>
                                 <EditButton
                                     title={`Sequence ${seqNum} Setups & Payoffs`}
@@ -321,7 +321,7 @@ export function SequenceArchitecturePanel({
                                         key={idx}
                                         className="p-2 rounded-lg bg-surface border border-edge break-words"
                                     >
-                                        <span className="font-mono font-bold uppercase text-ink-700 mr-1.5">
+                                        <span className="font-bold text-ink-700 mr-1.5">
                                             {sp.kind === 'payoff' ? 'Payoff' : 'Plant'}
                                             {sp.target_id ? ` (${sp.target_id})` : ''}:
                                         </span>
@@ -345,8 +345,8 @@ export function SequenceArchitecturePanel({
                     {shifts.length > 0 && (
                         <div>
                             <div className="flex items-center justify-between gap-2 mb-1">
-                                <span className="font-bold uppercase tracking-wider text-ink-600 font-mono">
-                                    Relationship Shifts
+                                <span className="font-bold text-ink-600">
+                                    Relationship shifts
                                 </span>
                                 <EditButton
                                     title={`Sequence ${seqNum} Relationship Shifts`}

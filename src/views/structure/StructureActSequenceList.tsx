@@ -125,12 +125,12 @@ export function StructureActSequenceList({
                                                         </button>
                                                         <div className="flex-1 min-w-0">
                                                             <div className="flex flex-wrap items-center gap-2 mb-1">
-                                                                <span className="text-xs font-bold text-gold-ink uppercase bg-gold-tint border border-gold-edge px-2.5 py-0.5 rounded-full font-mono">
+                                                                <span className="text-xs font-bold text-gold-ink bg-gold-tint border border-gold-edge px-2.5 py-0.5 rounded-full">
                                                                     Sequence{' '}
                                                                     {sequence.number || seqIdx + 1}
                                                                 </span>
                                                                 {sequence.sequence_function && (
-                                                                    <span className="text-xs font-medium text-ink-600 bg-mist-100 border border-edge-strong px-2.5 py-0.5 rounded-md font-mono">
+                                                                    <span className="text-xs font-medium text-ink-600 bg-mist-100 border border-edge-strong px-2.5 py-0.5 rounded-md tabular-nums">
                                                                         {sequence.sequence_function}
                                                                     </span>
                                                                 )}
@@ -167,17 +167,17 @@ export function StructureActSequenceList({
                                                             </h4>
                                                             {sequence.tactical_question && (
                                                                 <div className="text-xs text-ember-900 bg-ember-tint border border-ember-edge p-2.5 rounded-xl italic mt-1.5">
-                                                                    <span className="font-bold uppercase text-xs not-italic text-ember-800 font-mono mr-1.5">
-                                                                        Tactical Question:
+                                                                    <span className="font-bold text-xs not-italic text-ember-800 mr-1.5">
+                                                                        Tactical question:
                                                                     </span>
                                                                     {sequence.tactical_question}
                                                                 </div>
                                                             )}
                                                             {sequence.four_corner_movement && (
-                                                                <div className="text-xs text-gold-ink bg-gold-tint/40 border border-gold-edge/60 p-2.5 rounded-xl mt-1.5 flex items-start gap-2">
+                                                                <div className="text-xs text-gold-ink border border-gold-edge p-2.5 rounded-xl mt-1.5 flex items-start gap-2">
                                                                     <p className="flex-1 min-w-0 font-serif italic text-ink-800 break-words">
-                                                                        <span className="font-bold uppercase not-italic text-gold-ink font-mono mr-1.5">
-                                                                            ⚖️ Four-Corner
+                                                                        <span className="font-sans font-bold not-italic text-gold-ink mr-1.5">
+                                                                            Four-corner
                                                                             Dialectic:
                                                                         </span>
                                                                         {

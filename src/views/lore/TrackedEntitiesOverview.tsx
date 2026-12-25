@@ -30,8 +30,8 @@ export function TrackedEntitiesOverview({ memory }: TrackedEntitiesOverviewProps
             <div className="space-y-4">
                 {activeSlots.length > 0 && (
                     <div className="space-y-2">
-                        <h4 className="text-xs font-mono font-bold uppercase tracking-wider text-ink-500">
-                            Active State Slots
+                        <h4 className="text-xs font-bold text-ink-500">
+                            Active state slots
                         </h4>
                         <div className="flex flex-wrap gap-2">
                             {activeSlots.map((slot) => {
@@ -39,7 +39,7 @@ export function TrackedEntitiesOverview({ memory }: TrackedEntitiesOverviewProps
                                 return (
                                     <span
                                         key={slot.id}
-                                        className="text-xs font-mono bg-inset border border-edge-strong rounded-lg px-2.5 py-1 text-ink-800"
+                                        className="text-xs tabular-nums bg-inset border border-edge-strong rounded-lg px-2.5 py-1 text-ink-800"
                                         title={slot.detail_note || slot.quote_evidence || undefined}
                                     >
                                         <span className="font-bold">{name}</span>.{slot.slot_key}:{' '}
@@ -53,8 +53,8 @@ export function TrackedEntitiesOverview({ memory }: TrackedEntitiesOverviewProps
 
                 {entities.length > 0 && (
                     <div className="space-y-2">
-                        <h4 className="text-xs font-mono font-bold uppercase tracking-wider text-ink-500">
-                            Tracked Entities
+                        <h4 className="text-xs font-bold text-ink-500">
+                            Tracked entities
                         </h4>
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
                             {entities.slice(0, 36).map((ent) => (
@@ -66,12 +66,12 @@ export function TrackedEntitiesOverview({ memory }: TrackedEntitiesOverviewProps
                                         <span className="font-serif font-bold text-ink-900 truncate">
                                             {ent.canonical_name}
                                         </span>
-                                        <span className="shrink-0 font-mono uppercase text-xs px-1.5 py-0.5 rounded bg-surface border border-edge text-ink-500">
+                                        <span className="inline-block first-letter:uppercase shrink-0 text-xs px-1.5 py-0.5 rounded bg-surface border border-edge text-ink-500">
                                             {ent.primitive === 'character_ref' ? 'cast' : ent.subtype || ent.primitive}
                                         </span>
                                     </div>
                                     {ent.aliases.length > 0 && (
-                                        <p className="text-xs font-mono text-ink-500 truncate">
+                                        <p className="text-xs tabular-nums text-ink-500 truncate">
                                             Aliases: {ent.aliases.join(', ')}
                                         </p>
                                     )}
@@ -79,7 +79,7 @@ export function TrackedEntitiesOverview({ memory }: TrackedEntitiesOverviewProps
                             ))}
                         </div>
                         {entities.length > 36 && (
-                            <p className="text-xs font-mono text-ink-400">
+                            <p className="text-xs tabular-nums text-ink-400">
                                 Showing 36 of {entities.length} tracked entities.
                             </p>
                         )}

@@ -4,7 +4,7 @@
  */
 
 import { useRef } from 'react';
-import { Loader2, Sparkles, Trash2, Upload, User } from '@/components/icons';
+import { Loader2, Paintbrush, Trash2, Upload, User } from '@/components/icons';
 
 export interface CharacterPortraitProps {
     name: string;
@@ -52,7 +52,7 @@ export function CharacterPortrait({
                         {loading ? (
                             <Loader2 size={14} className="animate-spin" />
                         ) : (
-                            <Sparkles size={14} />
+                            <Paintbrush size={14} />
                         )}
                     </button>
                 )}

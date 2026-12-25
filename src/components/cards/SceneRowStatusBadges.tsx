@@ -48,14 +48,14 @@ export function SceneRowStatusBadges({
                             )}
                             {s.user_edited && (
                                 <span
-                                    className="text-[0.6875rem] font-bold font-mono uppercase px-2 py-0.5 rounded-full border bg-gold-tint/50 text-gold-ink border-gold-edge"
+                                    className="text-xs font-bold px-2 py-0.5 rounded-full border text-gold-ink border-gold-edge"
                                     title="Manually edited by user — protected from Continuity Bridge overwrites"
                                 >
                                     Edited
                                 </span>
                             )}
                             {s.is_bridge_scene && (
-                                <span className="text-[0.6875rem] font-bold font-mono uppercase px-2 py-0.5 rounded-full border bg-plum-tint/40 text-plum-800 border-plum-edge">
+                                <span className="text-xs font-bold px-2 py-0.5 rounded-full border text-plum-800 border-plum-edge">
                                     Bridge
                                 </span>
                             )}
@@ -67,9 +67,9 @@ export function SceneRowStatusBadges({
                                         `Scene type set to ${isProactive ? 'REACTIVE' : 'PROACTIVE'}`
                                     )
                                 }
-                                className={`text-xs font-bold uppercase px-2.5 py-0.5 cursor-pointer transition-opacity hover:opacity-80 ${
+                                className={`text-xs font-bold px-2.5 py-0.5 cursor-pointer transition-opacity hover:opacity-80 ${
                                     isStructure
-                                        ? 'rounded-md border font-mono'
+                                        ? 'rounded-md border tabular-nums'
                                         : 'rounded-full border'
                                 } ${
                                     isProactive
@@ -86,7 +86,7 @@ export function SceneRowStatusBadges({
                                       ? 'Reactive Sequel (Reflection)'
                                       : 'Reactive Sequel'}
                             </button>
-                            <span className="inline-flex items-center gap-1 max-w-full min-w-0 text-xs font-medium text-ink-700 bg-mist-100 border border-edge-strong px-2 py-0.5 rounded-md font-mono">
+                            <span className="inline-flex items-center gap-1 max-w-full min-w-0 text-xs font-medium text-ink-700 bg-mist-100 border border-edge-strong px-2 py-0.5 rounded-md tabular-nums">
                                 <span className="shrink-0">POV:</span>
                                 {openEditModal ? (
                                     <InlineChoiceField
@@ -109,7 +109,7 @@ export function SceneRowStatusBadges({
                                     <span>{s.pov_character || 'Unset'}</span>
                                 )}
                             </span>
-                            <span className="inline-flex items-center gap-1 text-xs font-medium text-ink-700 bg-mist-100 border border-edge-strong px-2 py-0.5 rounded-md font-mono max-w-[16.25rem]">
+                            <span className="inline-flex items-center gap-1 text-xs font-medium text-ink-700 bg-mist-100 border border-edge-strong px-2 py-0.5 rounded-md tabular-nums max-w-[16.25rem]">
                                 <span>Setting:</span>
                                 {openEditModal ? (
                                     <InlineChoiceField
@@ -127,7 +127,7 @@ export function SceneRowStatusBadges({
                                 )}
                             </span>
                             {vsLabel && (
-                                <span className="inline-flex items-center gap-1 text-xs font-medium text-ink-700 bg-mist-100 border border-edge-strong px-2 py-0.5 rounded-md font-mono">
+                                <span className="inline-flex items-center gap-1 text-xs font-medium text-ink-700 bg-mist-100 border border-edge-strong px-2 py-0.5 rounded-md tabular-nums">
                                     <span>Shift: {vsLabel}</span>
                                 </span>
                             )}
@@ -135,8 +135,8 @@ export function SceneRowStatusBadges({
                                 <span
                                     className={
                                         isStructure
-                                            ? 'inline-flex items-center gap-1 text-xs font-medium text-ink-600 bg-mist-100 border border-edge-strong px-2 py-0.5 rounded-md font-mono'
-                                            : 'inline-flex items-center gap-1 text-xs font-medium text-ink-600 bg-mist-100 border border-edge-strong px-2.5 py-0.5 rounded-full font-mono'
+                                            ? 'inline-flex items-center gap-1 text-xs font-medium text-ink-600 bg-mist-100 border border-edge-strong px-2 py-0.5 rounded-md '
+                                            : 'inline-flex items-center gap-1 text-xs font-medium text-ink-600 bg-mist-100 border border-edge-strong px-2.5 py-0.5 rounded-full tabular-nums'
                                     }
                                 >
                                     <span>Jump: {s.transition_jump || 'Unset'}</span>

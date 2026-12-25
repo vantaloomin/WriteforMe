@@ -38,7 +38,6 @@ type ReaderBottomChromeProps = Pick<
 > & {
     activeChapter: ReaderChapterEntry | null;
     activeChapterIdx: number;
-    displayChapter: ReaderChapterEntry | null;
     overallProgressPct: number;
     scrollProgressPct: number;
 };
@@ -70,7 +69,6 @@ export function ReaderBottomChrome({
     visibleScrollChapter = 0,
     activeChapter,
     activeChapterIdx,
-    displayChapter,
     overallProgressPct,
     scrollProgressPct,
 }: ReaderBottomChromeProps) {
@@ -134,17 +132,16 @@ export function ReaderBottomChrome({
                                 title={`Chapter Progress: ${chapterProgressPct}%`}
                             >
                                 <div
-                                    className="h-full bg-stone-500 dark:bg-stone-300 rounded-full transition-all duration-200"
+                                    className="h-full bg-ink-500 rounded-full transition-all duration-200"
                                     style={{ width: `${chapterProgressPct}%` }}
                                 />
                             </div>
                         )}
                     </div>
 
-                    <div className="flex items-center justify-between text-[0.65625rem] font-mono opacity-70">
+                    <div className="flex items-center justify-between text-xs tabular-nums opacity-70">
                         <span className="truncate max-w-[8.75rem] sm:max-w-[15rem]">
-                            {story.title ? story.title : 'Manuscript'} • Chapter{' '}
-                            {displayChapter?.chapterNumber || activeChapterIdx + 1}
+                            {story.title || 'Untitled'}
                         </span>
 
                         {hasText && (

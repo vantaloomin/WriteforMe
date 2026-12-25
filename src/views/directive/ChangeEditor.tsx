@@ -163,7 +163,7 @@ export function ChangeEditor({ act, story, allNarrativeModes, onUpdateField, onU
                     <button
                         type="button"
                         onClick={onRemove}
-                        className="inline-flex items-center gap-1.5 min-h-11 md:min-h-9 px-3 -ml-3 rounded-lg text-xs font-bold text-ink-600 hover:text-rose-700 hover:bg-wash cursor-pointer"
+                        className="inline-flex items-center gap-1.5 min-h-11 md:min-h-9 px-3 -ml-3 rounded-lg text-xs font-bold text-ink-600 hover:text-blush-700 hover:bg-wash cursor-pointer"
                     >
                         <Trash2 size={13} /> Remove
                     </button>

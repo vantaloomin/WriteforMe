@@ -128,8 +128,8 @@ export function SettingsModelsImageGen({
     return (
             <div className="pt-6 border-t border-edge-strong space-y-4">
                 <div className="flex justify-between items-center">
-                    <label className="block text-xs font-bold text-ink-700 uppercase tracking-wider font-mono">
-                        Image Generation Settings
+                    <label className="block text-xs font-bold text-ink-700">
+                        Image generation settings
                     </label>
                 </div>
                 <p className="text-xs text-ink-500">
@@ -138,8 +138,8 @@ export function SettingsModelsImageGen({
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                        <label className="flex items-center min-h-[2.25rem] text-xs font-bold text-ink-700 mb-1 font-mono">
-                            Image API Provider
+                        <label className="flex items-center min-h-[2.25rem] text-xs font-bold text-ink-700 mb-1">
+                            Image API provider
                         </label>
                         <div className="relative">
                             <select
@@ -177,7 +177,7 @@ export function SettingsModelsImageGen({
                     {imageProvider !== 'comfyui' && (
                         <div>
                             <div className="flex items-center justify-between min-h-[2.25rem] mb-1">
-                                <label className="block text-xs font-bold text-ink-700 font-mono">Image Model</label>
+                                <label className="block text-xs font-bold text-ink-700 tabular-nums">Image model</label>
                                 {(imageProvider === 'gemini' || imageProvider === 'openrouter') && (
                                     <button
                                         type="button"
@@ -187,7 +187,7 @@ export function SettingsModelsImageGen({
                                                 : fetchOpenRouterImageModels(true)
                                         }
                                         disabled={isFetchingImageModels}
-                                        className="text-xs text-gold-ink hover:text-gold flex items-center gap-1 font-mono cursor-pointer transition-colors min-h-[2.25rem] py-1 px-2.5 rounded-lg hover:bg-gold-tint/50"
+                                        className="text-xs text-gold-ink hover:text-gold flex items-center gap-1 tabular-nums cursor-pointer transition-colors min-h-[2.25rem] py-1 px-2.5 rounded-lg hover:bg-gold-tint"
                                         title={
                                             imageProvider === 'gemini'
                                                 ? 'Fetch available image models on the fly from Gemini API'
@@ -268,16 +268,16 @@ export function SettingsModelsImageGen({
                                         />
                                     </div>
                                     {isFetchingImageModels && openRouterImageModelsList.length === 0 ? (
-                                        <p className="text-[0.6875rem] text-ink-500">
+                                        <p className="text-xs text-ink-500">
                                             Fetching live OpenRouter text-to-image models &amp; pricing...
                                         </p>
                                     ) : selectedOpenRouterImageModel ? (
-                                        <div className="text-[0.6875rem] bg-inset/70 border border-edge rounded-lg px-3 py-2 space-y-1">
+                                        <div className="text-xs bg-inset/70 border border-edge rounded-lg px-3 py-2 space-y-1">
                                             <div className="flex items-center justify-between gap-2">
                                                 <span className="font-mono text-ink-600 truncate">
                                                     {selectedOpenRouterImageModel.id}
                                                 </span>
-                                                <span className="shrink-0 px-1.5 py-0.5 rounded bg-mist-100 border border-edge text-[0.625rem] font-mono text-ink-600">
+                                                <span className="shrink-0 px-1.5 py-0.5 rounded bg-mist-100 border border-edge text-xs tabular-nums text-ink-600">
                                                     {selectedOpenRouterImageModel.modality.replace(
                                                         '->',
                                                         ' → '
@@ -287,7 +287,7 @@ export function SettingsModelsImageGen({
                                             <p
                                                 className={
                                                     selectedOpenRouterImageModel.isFree
-                                                        ? 'font-medium text-emerald-600 dark:text-emerald-400'
+                                                        ? 'font-medium text-sage-700'
                                                         : 'text-ink-600'
                                                 }
                                             >
@@ -295,7 +295,7 @@ export function SettingsModelsImageGen({
                                             </p>
                                         </div>
                                     ) : openRouterImageModelsList.length === 0 ? (
-                                        <p className="text-[0.6875rem] text-ink-500">
+                                        <p className="text-xs text-ink-500">
                                             Click Fetch Models to load live OpenRouter text-to-image
                                             models and pricing.
                                         </p>
@@ -317,8 +317,8 @@ export function SettingsModelsImageGen({
 
                 {imageProvider !== 'comfyui' && (
                     <div>
-                        <label className="block text-xs font-bold text-ink-700 mb-1 font-mono">
-                            {imageProvider === 'openai' ? 'OpenAI API Key' : 'Dedicated Image API Key (Optional)'}
+                        <label className="block text-xs font-bold text-ink-700 mb-1 tabular-nums">
+                            {imageProvider === 'openai' ? 'OpenAI API key' : 'Dedicated image API key (optional)'}
                         </label>
                         <input
                             type="password"
@@ -337,7 +337,7 @@ export function SettingsModelsImageGen({
                 {imageProvider === 'comfyui' && (
                     <div className="p-4 bg-inset border border-edge-strong rounded-xl space-y-4">
                         <div>
-                            <label htmlFor="comfy-url" className="block text-xs font-bold text-ink-700 mb-1 font-mono">
+                            <label htmlFor="comfy-url" className="block text-xs font-bold text-ink-700 mb-1 ">
                                 ComfyUI URL
                             </label>
                             <input
@@ -362,7 +362,7 @@ export function SettingsModelsImageGen({
                                 <div key={field.id}>
                                     <label
                                         htmlFor={`comfy-${field.id}`}
-                                        className="block text-xs font-bold text-ink-700 mb-1 font-mono"
+                                        className="block text-xs font-bold text-ink-700 mb-1 tabular-nums"
                                     >
                                         {field.label}
                                     </label>
@@ -394,7 +394,7 @@ export function SettingsModelsImageGen({
                                 <div key={field.id}>
                                     <label
                                         htmlFor={`comfy-${field.id}`}
-                                        className="block text-xs font-bold text-ink-700 mb-1 font-mono"
+                                        className="block text-xs font-bold text-ink-700 mb-1 tabular-nums"
                                     >
                                         {field.label}
                                     </label>

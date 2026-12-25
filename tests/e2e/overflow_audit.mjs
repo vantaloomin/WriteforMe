@@ -1,10 +1,11 @@
 /**
- * Overflow audit: does anything roll off the page?
+ * Overflow audit: does anything roll off the page, and can all of it be read?
  *
  * Opens every screen of the built app with a story full of long names
  * (tests/e2e/fixtures/longStory.mjs), at a desktop and a phone width, and fails when a piece of
  * text, an image or a control is cut off, pokes out of its box, or needs a sideways scroll to be
- * reached. What counts is in tests/e2e/lib/findOverflow.mjs.
+ * reached. What counts is in tests/e2e/lib/findOverflow.mjs. At the first width it also fails on
+ * text that is too small or too faint, in light and in dark: tests/e2e/lib/readableText.mjs.
  *
  *   npm run test:overflow                         against dist/ (run `npm run build` first)
  *   npm run test:overflow -- --url http://localhost:5173    against a running dev server
@@ -31,6 +32,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 import { resolveChromeFlags, resolveChromePath } from './lib/chrome.mjs';
 import { findOverflow } from './lib/findOverflow.mjs';
+import { findUnreadableText } from './lib/readableText.mjs';
 import { LONG_LOG_ENTRIES, LONG_STORY_ID, buildLongStory, buildShelfStories } from './fixtures/longStory.mjs';
 
 const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -41,7 +43,7 @@ const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../
  * laptop width sits between the tablet and desktop layouts.
  */
 const VIEWPORTS = [
-    { id: 'desktop', width: 1375, height: 900 },
+    { id: 'desktop', width: 1375, height: 900, themes: ['light', 'dark'] },
     { id: 'laptop', width: 1100, height: 800 },
     { id: 'tablet', width: 820, height: 1180 },
     { id: 'phone', width: 390, height: 844 },
@@ -55,7 +57,7 @@ function openFirstScene() {
     row?.click();
 }
 
-/** Runs in the page: opens the first sequence's Scene Studio from the outline. */
+/** Runs in the page: opens the first sequence's page from the outline. */
 function openFirstSequence() {
     window.setView('structure');
     return new Promise((resolve) => {
@@ -216,6 +218,12 @@ async function auditViewport(browser, baseUrl, viewport, opts) {
     const audit = async (label) => {
         await settle(page);
         const { findings } = await page.evaluate(findOverflow);
+        for (const theme of viewport.themes || []) {
+            await page.evaluate(showTheme, theme);
+            const unread = await page.evaluate(findUnreadableText);
+            findings.push(...unread.map((text) => ({ ...text, kind: 'unreadable', box: `${theme}|${text.owner}` })));
+        }
+        if (viewport.themes) await page.evaluate(showTheme, 'light');
         checked += 1;
         if (opts.screenshots) {
             fs.mkdirSync(opts.screenshots, { recursive: true });
@@ -267,6 +275,18 @@ const KIND_TEXT = {
     squeezed: 'squeezed into a column this wide'
 };
 
+/** Runs in the page. Colours are taken after they have changed, so nothing may fade over. */
+function showTheme(theme) {
+    if (!document.getElementById('no-fade')) {
+        const style = document.createElement('style');
+        style.id = 'no-fade';
+        style.textContent = '* { transition: none !important; }';
+        document.head.appendChild(style);
+    }
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+    document.documentElement.setAttribute('data-theme', theme);
+}
+
 /** One line per box: a tab bar that scrolls is one problem, not one per tab. */
 function groupByBox(findings) {
     const groups = new Map();
@@ -292,7 +312,7 @@ async function main() {
     let checked = 0;
     try {
         const viewports = opts.widths
-            ? opts.widths.map((width) => ({ id: `w${width}`, width, height: 900 }))
+            ? opts.widths.map((width, at) => ({ id: `w${width}`, width, height: 900, themes: at ? [] : ['light', 'dark'] }))
             : VIEWPORTS;
         for (const viewport of viewports) {
             const result = await auditViewport(browser, baseUrl, viewport, opts);
@@ -303,6 +323,12 @@ async function main() {
                 failed += groups.length;
                 console.error(`\n  [FAIL] ${label} at ${viewport.id} (${viewport.width}px)`);
                 for (const g of groups) {
+                    if (g.kind === 'unreadable') {
+                        const size = g.isSmall ? `${g.size} px, under 12` : `contrast ${g.ratio} to 1`;
+                        console.error(`    hard to read (${size}, ${g.box.split('|')[0]}): "${g.words}"`);
+                        console.error(`      element: ${g.owner}`);
+                        continue;
+                    }
                     const more = g.count > 1 ? ` (and ${g.count - 1} more in the same box)` : '';
                     const amount = g.kind === 'squeezed' ? `(${g.by}px)` : `by ${g.by}px`;
                     console.error(`    ${KIND_TEXT[g.kind]} ${amount}: "${g.text}"${more}`);

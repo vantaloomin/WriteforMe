@@ -43,7 +43,7 @@ export const SizeSlider: React.FC<SizeSliderProps> = ({
             <div className="flex items-baseline justify-between gap-3 mb-2">
                 <label
                     htmlFor={id}
-                    className="text-[0.625rem] font-bold text-ink-400 uppercase tracking-wider font-mono"
+                    className="text-xs font-bold text-ink-400"
                 >
                     {label}
                 </label>
@@ -57,7 +57,7 @@ export const SizeSlider: React.FC<SizeSliderProps> = ({
                             Reset
                         </button>
                     )}
-                    <output htmlFor={id} className="font-mono text-xs font-bold text-gold-ink tabular-nums">
+                    <output htmlFor={id} className="tabular-nums text-xs font-bold text-gold-ink">
                         {format(shown)}
                     </output>
                 </span>

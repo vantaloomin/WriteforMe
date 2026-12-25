@@ -100,9 +100,9 @@ export function StudioFormModal({
             <form
                 ref={formRef}
                 onSubmit={handleSubmit}
-                className="glass-modal w-full max-w-lg rounded-2xl overflow-hidden shadow-2xl border border-edge/60 bg-surface/98 flex flex-col max-h-[90vh]"
+                className="glass-modal w-full max-w-lg rounded-2xl overflow-hidden shadow-2xl border border-edge bg-surface flex flex-col max-h-[90vh]"
             >
-                <div className="p-5 border-b border-edge-subtle flex justify-between items-start bg-surface-elevated/40">
+                <div className="p-5 border-b border-edge flex justify-between items-start">
                     <div>
                         <h3 id={titleId} className="text-xl font-serif font-bold text-ink-900 tracking-tight">{title}</h3>
                         {subtitle && (
@@ -124,9 +124,9 @@ export function StudioFormModal({
                         const currentVal = values[f.key] !== undefined ? values[f.key] : '';
                         return (
                             <div key={f.key || idx} className="space-y-1.5">
-                                <label className="block text-xs font-semibold uppercase tracking-wider text-ink-700">
+                                <label className="block text-xs font-semibold text-ink-700">
                                     {f.label}
-                                    {f.required && <span className="text-rose-500 ml-1">*</span>}
+                                    {f.required && <span className="text-blush-600 ml-1">*</span>}
                                 </label>
                                 {f.type === 'textarea' ? (
                                     <textarea
@@ -136,7 +136,7 @@ export function StudioFormModal({
                                         placeholder={f.placeholder || ''}
                                         required={f.required}
                                         onChange={(e) => handleChange(f.key, e.target.value)}
-                                        className="w-full px-3.5 py-2.5 rounded-xl border border-edge-subtle bg-canvas/60 text-sm text-ink-900 focus:outline-none focus:ring-2 focus:ring-accent-500/30 focus:border-accent-500 transition-all font-sans placeholder:text-ink-400"
+                                        className="w-full px-3.5 py-2.5 rounded-xl border border-edge-strong bg-inset text-sm text-ink-900 focus:outline-none focus:border-gold transition-all font-sans placeholder:text-ink-400"
                                     />
                                 ) : f.type === 'select' ? (
                                     <select
@@ -144,7 +144,7 @@ export function StudioFormModal({
                                         value={currentVal}
                                         required={f.required}
                                         onChange={(e) => handleChange(f.key, e.target.value)}
-                                        className="w-full px-3.5 py-2.5 rounded-xl border border-edge-subtle bg-canvas/60 text-sm text-ink-900 focus:outline-none focus:ring-2 focus:ring-accent-500/30 focus:border-accent-500 transition-all font-sans cursor-pointer"
+                                        className="w-full px-3.5 py-2.5 rounded-xl border border-edge-strong bg-inset text-sm text-ink-900 focus:outline-none focus:border-gold transition-all font-sans cursor-pointer"
                                     >
                                         {(f.options || []).map((opt, oIdx) => {
                                             const val = typeof opt === 'object' ? opt.value : opt;
@@ -164,16 +164,16 @@ export function StudioFormModal({
                                         placeholder={f.placeholder || ''}
                                         required={f.required}
                                         onChange={(e) => handleChange(f.key, e.target.value)}
-                                        className="w-full px-3.5 py-2.5 rounded-xl border border-edge-subtle bg-canvas/60 text-sm text-ink-900 focus:outline-none focus:ring-2 focus:ring-accent-500/30 focus:border-accent-500 transition-all font-sans placeholder:text-ink-400"
+                                        className="w-full px-3.5 py-2.5 rounded-xl border border-edge-strong bg-inset text-sm text-ink-900 focus:outline-none focus:border-gold transition-all font-sans placeholder:text-ink-400"
                                     />
                                 )}
-                                {f.helpText && <p className="text-[0.6875rem] text-ink-400 mt-1">{f.helpText}</p>}
+                                {f.helpText && <p className="text-xs text-ink-400 mt-1">{f.helpText}</p>}
                             </div>
                         );
                     })}
                 </div>
 
-                <div className="p-4 border-t border-edge-subtle bg-inset/40 flex justify-end items-center gap-2.5">
+                <div className="p-4 border-t border-edge bg-inset/40 flex justify-end items-center gap-2.5">
                     <button
                         type="button"
                         onClick={close}

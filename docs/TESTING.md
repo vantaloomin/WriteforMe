@@ -204,6 +204,11 @@ needs a new one, add it there on purpose.
 npm run test:overflow -- --url http://localhost:5173 --screens structure --screenshots scratch/overflow
 ```
 
+- Hard to read: at the first width every screen is also looked at in light and in dark. Text under
+  12 px or under the WCAG AA contrast (4.5 to 1, large text 3 to 1) fails, and so does a faint hint in
+  an empty field. Use `text-xs` or larger,
+  and the `ink`, `gold-ink`, `sage`, `ember` and `blush` colours, which read in both themes. What
+  counts is in `tests/e2e/lib/readableText.mjs`.
 - A new screen: add its `view` id to `SCREENS` in `tests/e2e/overflow_audit.mjs`. Tabs inside a
   screen go in `each`, so each tab is opened and checked.
 - A new field that shows a name or title: give it a long value in

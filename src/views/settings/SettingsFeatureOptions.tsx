@@ -65,7 +65,7 @@ export const SettingsFeatureOptions: React.FC = () => {
                 return (
                     <div key={key} className="p-4 bg-inset border border-edge-strong rounded-xl space-y-2">
                         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-                            <span className="text-xs font-bold text-ink-900 uppercase tracking-wider font-mono">
+                            <span className="text-xs font-bold text-ink-900">
                                 {title}
                             </span>
                             <ChoiceBar
@@ -87,7 +87,7 @@ export const SettingsFeatureOptions: React.FC = () => {
                         className="flex items-center justify-between p-4 bg-inset border border-edge-strong rounded-xl"
                     >
                         <div className="space-y-0.5 pr-4">
-                            <span className="text-xs font-bold text-ink-900 uppercase tracking-wider font-mono">
+                            <span className="text-xs font-bold text-ink-900">
                                 {title}
                             </span>
                             <p className="text-xs text-ink-500">{help}</p>
@@ -98,8 +98,8 @@ export const SettingsFeatureOptions: React.FC = () => {
             })}
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 p-4 bg-inset border border-edge-strong rounded-xl">
                 <div className="space-y-0.5 pr-4 min-w-0">
-                    <span className="text-xs font-bold text-ink-900 uppercase tracking-wider font-mono">
-                        Characters Write Their Own Lines
+                    <span className="text-xs font-bold text-ink-900">
+                        Characters write their own lines
                     </span>
                     <p className="text-xs text-ink-500">
                         Before a scene is written, each main character in it (up to four) is asked, as themselves and

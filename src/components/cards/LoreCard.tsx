@@ -69,7 +69,7 @@ export const LoreCard = React.memo(function LoreCard({
                     <div className="flex items-center gap-2 flex-wrap">
                         {lore.authority && (
                             <span
-                                className={`text-[0.6875rem] font-mono font-bold px-2 py-0.5 rounded-full border ${
+                                className={`text-xs tabular-nums font-bold px-2 py-0.5 rounded-full border ${
                                     lore.authority === 'user_canon'
                                         ? 'bg-gold-tint border-gold-edge text-gold-ink'
                                         : 'bg-inset border-edge-strong text-ink-600'
@@ -79,7 +79,7 @@ export const LoreCard = React.memo(function LoreCard({
                             </span>
                         )}
                         {lore.category && (
-                            <span className="text-[0.6875rem] font-mono uppercase text-ink-500">
+                            <span className="inline-block first-letter:uppercase text-xs text-ink-500">
                                 {lore.category.replace(/_/g, ' ')}
                             </span>
                         )}
@@ -96,8 +96,8 @@ export const LoreCard = React.memo(function LoreCard({
                 <div className="flex items-start gap-2 self-stretch xl:self-auto min-w-0 xl:shrink-0">
                     <div className="flex flex-col gap-1 text-xs bg-inset p-2 rounded-xl border border-edge-strong flex-1 min-w-0 xl:min-w-[12.5rem] xl:max-w-xs">
                         <div className="flex items-center justify-between gap-2 border-b border-edge-strong pb-1 mb-0.5">
-                            <span className="text-ink-400 font-mono font-bold uppercase text-[0.6875rem]">
-                                Valid Act
+                            <span className="text-ink-400 font-bold text-xs">
+                                Valid act
                             </span>
                             <select
                                 className="min-w-0 max-w-full bg-transparent text-ink-800 text-xs outline-none text-right cursor-pointer font-medium"
@@ -112,8 +112,8 @@ export const LoreCard = React.memo(function LoreCard({
                             </select>
                         </div>
                         <div className="flex items-center justify-between gap-2">
-                            <span className="text-ink-400 font-mono font-bold uppercase text-[0.6875rem]">
-                                Valid Scene
+                            <span className="text-ink-400 font-bold text-xs">
+                                Valid scene
                             </span>
                             <select
                                 className="min-w-0 max-w-full bg-transparent text-ink-800 text-xs outline-none text-right cursor-pointer font-medium"
@@ -158,7 +158,7 @@ export const LoreCard = React.memo(function LoreCard({
                     <button
                         type="button"
                         onClick={() => setIsExpanded((prev) => !prev)}
-                        className="text-[0.6875rem] font-mono text-gold-ink hover:underline font-semibold block cursor-pointer"
+                        className="text-xs tabular-nums text-gold-ink hover:underline font-semibold block cursor-pointer"
                     >
                         {isExpanded
                             ? 'Show less'

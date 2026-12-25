@@ -58,8 +58,8 @@ export function ReaderAudioPopover({
     return (
                 <div className="pb-2.5 mb-1 border-b reader-ui-border text-xs space-y-2.5 max-h-[52vh] overflow-y-auto animate-fade-in">
                     <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono text-[0.625rem] font-bold uppercase tracking-wider text-ink-500">
-                            Jump &amp; Fast-Forward
+                        <span className="text-xs font-bold text-ink-500">
+                            Jump &amp; fast-forward
                         </span>
                         <button
                             type="button"
@@ -76,13 +76,13 @@ export function ReaderAudioPopover({
                             type="button"
                             onClick={() => jumpToRelativeScene(-1)}
                             disabled={!hasPrevScene}
-                            className="px-2.5 py-1 rounded-lg text-[0.6875rem] font-semibold flex items-center gap-1 bg-surface border reader-ui-border hover:bg-lift disabled:opacity-35 cursor-pointer transition-colors"
+                            className="px-2.5 py-1 rounded-lg text-xs font-semibold flex items-center gap-1 bg-surface border reader-ui-border hover:bg-lift disabled:opacity-35 cursor-pointer transition-colors"
                             title="Play previous scene"
                         >
                             <SkipBack size={12} />
                             <span>Prev Scene</span>
                         </button>
-                        <span className="text-[0.625rem] font-mono font-bold text-ink-600 px-1.5 truncate">
+                        <span className="text-xs tabular-nums font-bold text-ink-600 px-1.5 truncate">
                             {playingPlayableIdx >= 0
                                 ? `Scene ${playingPlayableIdx + 1} of ${playableScenes.length}`
                                 : `${playableScenes.length} Scenes`}
@@ -91,7 +91,7 @@ export function ReaderAudioPopover({
                             type="button"
                             onClick={() => jumpToRelativeScene(1)}
                             disabled={!hasNextScene}
-                            className="px-2.5 py-1 rounded-lg text-[0.6875rem] font-semibold flex items-center gap-1 bg-surface border reader-ui-border hover:bg-lift disabled:opacity-35 cursor-pointer transition-colors"
+                            className="px-2.5 py-1 rounded-lg text-xs font-semibold flex items-center gap-1 bg-surface border reader-ui-border hover:bg-lift disabled:opacity-35 cursor-pointer transition-colors"
                             title="Fast-forward to next scene"
                         >
                             <span>Next Scene</span>
@@ -100,7 +100,7 @@ export function ReaderAudioPopover({
                     </div>
 
                     {playableScenes.length > 0 && (
-                        <div className="max-h-40 overflow-y-auto rounded-xl border reader-ui-border bg-wash/70 divide-y divide-edge/50">
+                        <div className="max-h-40 overflow-y-auto rounded-xl border reader-ui-border divide-y divide-edge">
                             {playableScenes.map((sc) => {
                                 const isCurrent =
                                     sc.seqIdx === playingSeq && sc.sceneIdx === playingScIdx;
@@ -133,7 +133,7 @@ export function ReaderAudioPopover({
                                                 );
                                             }
                                         }}
-                                        className={`w-full px-2.5 py-1.5 text-left flex items-center justify-between gap-2 text-[0.6875rem] transition-colors cursor-pointer ${
+                                        className={`w-full px-2.5 py-1.5 text-left flex items-center justify-between gap-2 text-xs transition-colors cursor-pointer ${
                                             isCurrent
                                                 ? 'bg-gold-tint text-gold-ink font-bold'
                                                 : 'hover:bg-surface/80 text-ink-800'
@@ -146,7 +146,7 @@ export function ReaderAudioPopover({
                                                         ? 'bg-emerald-500'
                                                         : scAudioState.status === 'stale'
                                                           ? 'bg-amber-500'
-                                                          : 'border border-ink-400/50'
+                                                          : 'border border-ink-400'
                                                 }`}
                                                 title={
                                                     scAudioState.status === 'ready'
@@ -156,7 +156,7 @@ export function ReaderAudioPopover({
                                                           : 'Live narration'
                                                 }
                                             />
-                                            <span className="font-mono text-[0.625rem] opacity-65 shrink-0">
+                                            <span className="tabular-nums text-xs opacity-65 shrink-0">
                                                 Ch {sc.seqIdx + 1}.{sc.sceneIdx + 1}
                                             </span>
                                             <span className="truncate">
@@ -164,7 +164,7 @@ export function ReaderAudioPopover({
                                             </span>
                                         </div>
                                         {isCurrent && (
-                                            <span className="text-[0.59375rem] font-mono uppercase tracking-wider text-gold-ink shrink-0">
+                                            <span className="text-xs text-gold-ink shrink-0">
                                                 Playing
                                             </span>
                                         )}
@@ -175,7 +175,7 @@ export function ReaderAudioPopover({
                     )}
 
                     <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
-                        <label className="flex items-center gap-2 cursor-pointer select-none text-[0.6875rem] font-medium text-ink-700">
+                        <label className="flex items-center gap-2 cursor-pointer select-none text-xs font-medium text-ink-700">
                             <input
                                 type="checkbox"
                                 checked={readerSettings.ttsAutoFollow !== false}
@@ -197,7 +197,7 @@ export function ReaderAudioPopover({
                                 setView('settings');
                                 if (setSettingsTab) setSettingsTab('audio_drama');
                             }}
-                            className="px-2.5 py-1 rounded-lg bg-surface hover:bg-lift border reader-ui-border text-[0.6875rem] font-semibold text-ink-700 flex items-center gap-1.5 cursor-pointer"
+                            className="px-2.5 py-1 rounded-lg bg-surface hover:bg-lift border reader-ui-border text-xs font-semibold text-ink-700 flex items-center gap-1.5 cursor-pointer"
                         >
                             <Settings size={11} className="text-gold-ink" />
                             <span>Audio Settings…</span>
@@ -206,8 +206,8 @@ export function ReaderAudioPopover({
 
                     {tierIdx === 1 && story?.writing_mode !== 'audio_drama' && (
                         <div className="space-y-1">
-                            <label className="text-[0.625rem] font-mono font-bold uppercase text-ink-400 block">
-                                Kokoro Narrator Voice
+                            <label className="text-xs font-bold text-ink-400 block">
+                                Kokoro narrator voice
                             </label>
                             <select
                                 value={

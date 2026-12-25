@@ -86,9 +86,9 @@ export function SceneRowActions({
                                             }
                                             className={`flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold shadow-2xs hover:shadow-xs transition-all cursor-pointer border ${
                                                 isAnyAudioPlaying
-                                                    ? 'bg-gold-tint hover:bg-gold-tint/80 border-gold-edge text-gold-ink'
+                                                    ? 'bg-gold-tint hover:border-gold border-gold-edge text-gold-ink'
                                                     : isStale
-                                                      ? 'bg-amber-50/90 hover:bg-amber-100 border-amber-300 text-amber-800 dark:bg-amber-950/30 dark:border-amber-700/60 dark:text-amber-300'
+                                                      ? 'bg-ember-tint hover:border-ember-600 border-ember-edge text-ember-800'
                                                       : hasSaved
                                                         ? 'bg-sage-tint hover:bg-sage-tint-strong border-sage-edge text-sage-800'
                                                         : 'bg-surface hover:bg-lift border-edge-strong text-ink-700 hover:text-ink-900'
@@ -113,14 +113,14 @@ export function SceneRowActions({
                                                     size={12}
                                                     className={`fill-current ${
                                                         isStale
-                                                            ? 'text-amber-600'
+                                                            ? 'text-ember-700'
                                                             : hasSaved
                                                               ? 'text-sage-700'
                                                               : 'text-gold-ink'
                                                     }`}
                                                 />
                                             )}
-                                            <span className="hidden sm:inline text-[0.6875rem]">
+                                            <span className="hidden sm:inline text-xs">
                                                 {isAnyAudioPlaying ? 'Pause' : 'Listen'}
                                             </span>
                                         </button>
@@ -132,7 +132,7 @@ export function SceneRowActions({
                                             disabled={isExportingSceneAudio}
                                             className={`flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold shadow-2xs hover:shadow-xs transition-all disabled:opacity-40 cursor-pointer border ${
                                                 isStale
-                                                    ? 'bg-amber-50/90 hover:bg-amber-100 border-amber-300 text-amber-800 dark:bg-amber-950/30 dark:border-amber-700/60 dark:text-amber-300'
+                                                    ? 'bg-ember-tint hover:border-ember-600 border-ember-edge text-ember-800'
                                                     : hasSaved
                                                       ? 'bg-sage-tint hover:bg-sage-tint-strong border-sage-edge text-sage-800'
                                                       : 'bg-surface hover:bg-lift border-edge-strong text-ink-600 hover:text-ink-900'
@@ -155,14 +155,14 @@ export function SceneRowActions({
                                                     size={12}
                                                     className={
                                                         isStale
-                                                            ? 'text-amber-600'
+                                                            ? 'text-ember-700'
                                                             : hasSaved
                                                               ? 'text-sage-700'
                                                               : 'text-gold-ink'
                                                     }
                                                 />
                                             )}
-                                            <span className="text-[0.6875rem] font-mono">
+                                            <span className="text-xs tabular-nums">
                                                 {isStale ? 'MP3 ↻' : hasSaved ? 'MP3 ✓' : 'MP3'}
                                             </span>
                                         </button>
@@ -196,7 +196,7 @@ export function SceneRowActions({
                         <button
                             type="button"
                             onClick={() => onAddSceneAfter(seqIdx, si + 1)}
-                            className="p-1.5 text-ink-600 hover:text-gold-ink bg-surface hover:bg-gold-tint/30 border border-edge-strong rounded-xl transition-colors cursor-pointer"
+                            className="p-1.5 text-ink-600 hover:text-gold-ink bg-surface hover:bg-gold-tint border border-edge-strong rounded-xl transition-colors cursor-pointer"
                             title="Insert Scene Below"
                         >
                             <Plus size={14} />

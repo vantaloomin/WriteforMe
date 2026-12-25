@@ -19,8 +19,8 @@ export function SettingsAudioDramaDirectionPassCard({
     return (
             <div className="p-4 sm:p-5 rounded-xl border border-edge-strong bg-surface space-y-1">
                 <div className="flex items-center justify-between gap-3">
-                    <h4 className="text-xs font-bold text-ink-900 uppercase font-mono tracking-wider">
-                        Voice Director Pass
+                    <h4 className="text-xs font-bold text-ink-900">
+                        Voice director pass
                     </h4>
                     <Switch
                         checked={enableAudioDramaDirectionPass}

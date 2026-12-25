@@ -68,11 +68,11 @@ export const PipelineAudioMode: React.FC<PipelineAudioModeProps> = ({
                         <div className="flex flex-wrap items-center justify-between gap-2">
                             <div className="flex items-center gap-2">
                                 <Layers size={14} className="text-gold-ink" />
-                                <span className="text-xs font-bold font-mono uppercase tracking-wider text-ink-700">
-                                    Scene-by-Scene Audio Matrix
+                                <span className="text-xs font-bold text-ink-700">
+                                    Scene-by-scene audio matrix
                                 </span>
                             </div>
-                            <div className="flex flex-wrap items-center gap-3 text-[0.6875rem] font-mono text-ink-500">
+                            <div className="flex flex-wrap items-center gap-3 text-xs text-ink-500">
                                 <span className="inline-flex items-center gap-1">
                                     <span className="w-2 h-2 rounded-full bg-emerald-500" /> Ready
                                 </span>
@@ -103,7 +103,7 @@ export const PipelineAudioMode: React.FC<PipelineAudioModeProps> = ({
                                             <span className="font-serif font-bold text-ink-900 truncate">
                                                 {shortSequenceName(seqGrp.number, seqGrp.title)}
                                             </span>
-                                            <span className="font-mono text-[0.6875rem] text-ink-500 shrink-0">
+                                            <span className="tabular-nums text-xs text-ink-500 shrink-0">
                                                 {seqGrp.scenes.filter((s) => s.status === 'ready').length}/
                                                 {seqGrp.scenes.length} ready
                                             </span>
@@ -141,7 +141,7 @@ export const PipelineAudioMode: React.FC<PipelineAudioModeProps> = ({
                                                                 setView('writer');
                                                             }
                                                         }}
-                                                        className={`px-2.5 py-1.5 rounded-lg border text-xs font-mono flex items-center gap-1.5 transition-all cursor-pointer ${chipCls}`}
+                                                        className={`px-2.5 py-1.5 rounded-lg border text-xs tabular-nums flex items-center gap-1.5 transition-all cursor-pointer ${chipCls}`}
                                                         title={
                                                             sc.status === 'ready'
                                                                 ? isAnyAudioPlaying
@@ -167,7 +167,7 @@ export const PipelineAudioMode: React.FC<PipelineAudioModeProps> = ({
                                                         )}
                                                         <span className="font-bold">{sc.label}</span>
                                                         {sc.durationSec > 0 && (
-                                                            <span className="text-[0.625rem] opacity-80">
+                                                            <span className="text-xs opacity-80">
                                                                 {formatAudioDuration(sc.durationSec)}
                                                             </span>
                                                         )}
@@ -186,20 +186,20 @@ export const PipelineAudioMode: React.FC<PipelineAudioModeProps> = ({
                         <div className="p-5 rounded-2xl bg-surface border border-edge shadow-sm space-y-3">
                             <div className="flex flex-wrap items-center justify-between gap-2">
                                 <div className="flex flex-wrap items-center gap-2 min-w-0">
-                                    <span className="text-[0.625rem] uppercase font-mono px-2 py-0.5 rounded-full bg-sage-tint border border-sage-edge text-sage-800 font-bold shrink-0">
-                                        Latest Mastered Audio
+                                    <span className="text-xs px-2 py-0.5 rounded-full bg-sage-tint border border-sage-edge text-sage-800 font-bold shrink-0">
+                                        Latest mastered audio
                                     </span>
                                     <span className="font-serif font-bold text-ink-900 text-sm truncate">
                                         Scene {latestAudioArtifact.label}: {latestAudioArtifact.sceneTitle}
                                     </span>
                                 </div>
-                                <span className="text-xs font-mono text-ink-500 shrink-0">
+                                <span className="text-xs tabular-nums text-ink-500 shrink-0">
                                     {formatAudioDuration(latestAudioArtifact.durationSec)} ·{' '}
                                     {formatBytesCompact(latestAudioArtifact.sizeBytes)}
                                 </span>
                             </div>
 
-                            <div className="text-xs text-ink-600 font-mono">
+                            <div className="text-xs text-ink-600 tabular-nums">
                                 {latestAudioArtifact.seqTitle}
                                 {latestAudioArtifact.cueCount > 0
                                     ? ` · ${latestAudioArtifact.cueCount} synchronized cues`
@@ -217,7 +217,7 @@ export const PipelineAudioMode: React.FC<PipelineAudioModeProps> = ({
                                                   follow: false
                                               })
                                     }
-                                    className="px-3.5 py-1.5 rounded-xl text-xs font-bold text-gold-ink bg-gold-tint hover:bg-gold-tint-strong border border-gold-edge flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
+                                    className="px-3.5 py-1.5 rounded-xl text-xs font-bold text-gold-ink bg-gold-tint border border-gold-edge hover:border-gold flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
                                     title={
                                         isAnyAudioPlaying
                                             ? 'Pause / Stop playing audio'
@@ -257,8 +257,8 @@ export const PipelineAudioMode: React.FC<PipelineAudioModeProps> = ({
                         <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
                                 <Terminal size={14} className="text-gold-ink" />
-                                <span className="text-xs font-bold font-mono uppercase tracking-wider text-ink-700">
-                                    Audio Stage Telemetry
+                                <span className="text-xs font-bold text-ink-700">
+                                    Audio stage telemetry
                                 </span>
                             </div>
                             <button
@@ -278,10 +278,10 @@ export const PipelineAudioMode: React.FC<PipelineAudioModeProps> = ({
                                         key={idx}
                                         className="px-3 py-2 rounded-xl bg-blush-tint border border-blush-edge text-xs text-blush-800 flex items-center justify-between gap-2"
                                     >
-                                        <span className="font-mono font-bold truncate">
+                                        <span className="tabular-nums font-bold truncate">
                                             {errItem.sceneLabel}: {errItem.message}
                                         </span>
-                                        <span className="text-[0.625rem] font-mono shrink-0">{errItem.timestamp}</span>
+                                        <span className="text-xs tabular-nums shrink-0">{errItem.timestamp}</span>
                                     </div>
                                 ))}
                             </div>
@@ -299,15 +299,15 @@ export const PipelineAudioMode: React.FC<PipelineAudioModeProps> = ({
                                         className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-inset border border-edge text-xs"
                                     >
                                         <div className="flex items-center gap-2 min-w-0">
-                                            <span className="text-[0.6875rem] font-mono text-ink-400 shrink-0">
+                                            <span className="text-xs tabular-nums text-ink-400 shrink-0">
                                                 {entry.timestamp}
                                             </span>
-                                            <span className="font-mono font-bold text-ink-800 truncate">
+                                            <span className="tabular-nums font-bold text-ink-800 truncate">
                                                 {entry.function}
                                             </span>
                                         </div>
                                         <span
-                                            className={`text-[0.625rem] font-mono font-bold px-2 py-0.5 rounded-full border shrink-0 ${
+                                            className={`text-xs tabular-nums font-bold px-2 py-0.5 rounded-full border shrink-0 ${
                                                 entry.status === 'success'
                                                     ? 'bg-sage-tint border-sage-edge text-sage-800'
                                                     : entry.status === 'error'

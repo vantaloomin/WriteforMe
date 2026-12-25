@@ -81,7 +81,7 @@ export function EditorialOrchestrationBar({
                     <div className="space-y-1">
                         <div className="flex items-center gap-2">
                             {harness.lastRunAt && (
-                                <span className="text-xs font-mono text-ink-400">
+                                <span className="text-xs tabular-nums text-ink-400">
                                     Last run: {new Date(harness.lastRunAt).toLocaleTimeString()}
                                 </span>
                             )}
@@ -107,12 +107,12 @@ export function EditorialOrchestrationBar({
                         >
                             {isRunningEditorialHarness ? (
                                 <>
-                                    <Loader2 size={14} className="animate-spin text-amber-300" />
+                                    <Loader2 size={14} className="animate-spin text-btn-accent" />
                                     <span>Running Harness…</span>
                                 </>
                             ) : (
                                 <>
-                                    <Scale size={14} className="text-amber-300" />
+                                    <Scale size={14} className="text-btn-accent" />
                                     <span>Run Full Review &amp; 3-Wave Revision</span>
                                 </>
                             )}
@@ -144,7 +144,7 @@ export function EditorialOrchestrationBar({
                                     })
                                 }
                                 disabled={isRunningEditorialHarness}
-                                className="px-4 py-2.5 rounded-xl bg-sage-tint hover:bg-sage-tint/80 border border-sage-edge text-sage-800 font-bold text-xs shadow-2xs flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer disabled:opacity-50"
+                                className="px-4 py-2.5 rounded-xl bg-sage-tint hover:border-sage-600 border border-sage-edge text-sage-800 font-bold text-xs shadow-2xs flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer disabled:opacity-50"
                                 title="Execute pending transactions in the compiled 3-Wave Edit Plan through the 4-Gate CI/CD Suite"
                             >
                                 <GitMerge size={14} />
@@ -172,16 +172,16 @@ export function EditorialOrchestrationBar({
                         <div className="flex items-center gap-2 min-w-0 max-w-full">
                             <label
                                 htmlFor="editorial-scope-select"
-                                className="shrink-0 text-xs font-bold uppercase font-mono text-ink-500"
+                                className="shrink-0 text-xs font-bold text-ink-500"
                             >
-                                Target Scope:
+                                Target scope:
                             </label>
                             <select
                                 id="editorial-scope-select"
                                 value={editorialScopeSceneId}
                                 onChange={(e) => setEditorialScopeSceneId(e.target.value)}
                                 disabled={isRunningEditorialHarness}
-                                className="min-w-0 max-w-full sm:max-w-sm text-ellipsis bg-inset border border-edge-strong rounded-xl px-3 py-1.5 text-xs font-mono text-ink-800 outline-none focus:border-gold cursor-pointer"
+                                className="min-w-0 max-w-full sm:max-w-sm text-ellipsis bg-inset border border-edge-strong rounded-xl px-3 py-1.5 text-xs tabular-nums text-ink-800 outline-none focus:border-gold cursor-pointer"
                             >
                                 <option value="ALL">
                                     Full Manuscript ({draftedList.length} Drafted Scene
@@ -211,7 +211,7 @@ export function EditorialOrchestrationBar({
                         </label>
                     </div>
 
-                    <div className="flex items-center gap-2 text-xs font-mono text-ink-500">
+                    <div className="flex items-center gap-2 text-xs text-ink-500">
                         <span>Autopilot Hook:</span>
                         <button
                             type="button"
@@ -236,7 +236,7 @@ export function EditorialOrchestrationBar({
                 {/* Live Execution Progress Bar */}
                 {(isRunningEditorialHarness || editorialHarnessPhase) && (
                     <div className="bg-inset p-4 rounded-xl border border-edge-strong space-y-2">
-                        <div className="flex items-center justify-between text-xs font-mono">
+                        <div className="flex items-center justify-between text-xs tabular-nums">
                             <span className="font-bold text-gold-ink flex items-center gap-2">
                                 {isRunningEditorialHarness && (
                                     <Loader2 size={13} className="animate-spin text-gold-ink" />
@@ -259,24 +259,24 @@ export function EditorialOrchestrationBar({
                 {/* Key Convergence Telemetry Metrics Strip */}
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
                     <div className="bg-inset p-3 rounded-xl border border-edge-soft">
-                        <span className="text-[0.6875rem] font-bold text-ink-500 uppercase font-mono block">
-                            Drafted Scenes
+                        <span className="text-xs font-bold text-ink-500 block">
+                            Drafted scenes
                         </span>
                         <span className="text-lg font-bold font-serif text-ink-900">
                             {draftedList.length}
                         </span>
                     </div>
                     <div className="bg-inset p-3 rounded-xl border border-edge-soft">
-                        <span className="text-[0.6875rem] font-bold text-ink-500 uppercase font-mono block">
-                            Rhythm CV Baseline
+                        <span className="text-xs font-bold text-ink-500 block">
+                            Rhythm CV baseline
                         </span>
                         <span className="text-lg font-bold font-serif text-ink-900">
                             {voiceDna?.syntacticCadence?.coeffOfVariation ?? fallbackRhythmCV}
                         </span>
                     </div>
                     <div className="bg-inset p-3 rounded-xl border border-edge-soft">
-                        <span className="text-[0.6875rem] font-bold text-ink-500 uppercase font-mono block">
-                            Psychic Distance
+                        <span className="text-xs font-bold text-ink-500 block">
+                            Psychic distance
                         </span>
                         <span className="text-lg font-bold font-serif text-ink-900">
                             {voiceDna?.perceptualProfile?.baselinePsychicDistance ??
@@ -284,8 +284,8 @@ export function EditorialOrchestrationBar({
                         </span>
                     </div>
                     <div className="bg-inset p-3 rounded-xl border border-edge-soft">
-                        <span className="text-[0.6875rem] font-bold text-ink-500 uppercase font-mono block">
-                            Layer 0 Divergence
+                        <span className="text-xs font-bold text-ink-500 block">
+                            Layer 0 divergence
                         </span>
                         <span className="text-lg font-bold font-serif text-ink-900">
                             {harness.summary?.meanDivergence !== undefined
@@ -294,19 +294,19 @@ export function EditorialOrchestrationBar({
                         </span>
                     </div>
                     <div className="bg-inset p-3 rounded-xl border border-edge-soft">
-                        <span className="text-[0.6875rem] font-bold text-ink-500 uppercase font-mono block">
-                            Tribunal Tickets
+                        <span className="text-xs font-bold text-ink-500 block">
+                            Tribunal tickets
                         </span>
                         <span className="text-lg font-bold font-serif text-gold-ink">
                             {verifiedTickets.length}{' '}
-                            <span className="text-xs font-mono text-ink-400 font-normal">
+                            <span className="font-sans text-xs tabular-nums text-ink-400 font-normal">
                                 ({harness.summary?.dismissedTicketsCount || 0} vetoed)
                             </span>
                         </span>
                     </div>
                     <div className="bg-inset p-3 rounded-xl border border-edge-soft">
-                        <span className="text-[0.6875rem] font-bold text-ink-500 uppercase font-mono block">
-                            4-Gate CI/CD Commits
+                        <span className="text-xs font-bold text-ink-500 block">
+                            4-Gate CI/CD commits
                         </span>
                         <span className="text-lg font-bold font-serif text-sage-800">
                             {harness.summary?.committedTransactions || 0} / {totalTransactionsCount}

@@ -18,7 +18,7 @@ scene without text.
   as it is and a message says so. Undo in a message follows the same rule.
 - **Patch Prose** keeps a restore point, marks what it changed with the Writer's Changes switch, and
   its message has Undo.
-- **Moving a scene** in the outline or on the Story Board can be undone from its message. A scene
+- **Moving a scene** in the outline or on the Board can be undone from its message. A scene
   that was already written is marked "Moved since it was written" until it is back in its place;
   Patch Prose then changes what no longer follows from its new neighbours, along with any plan
   edits the text still owes.

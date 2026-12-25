@@ -231,7 +231,7 @@ export function LoreView({
                 if (files.length) handlePostGenLoreImport(files);
             }}
             className={`max-w-7xl mx-auto space-y-6 animate-fade-in pb-24 transition-all rounded-2xl ${
-                isDraggingLoreTab ? 'ring-2 ring-gold/40 bg-gold-tint/10 p-2' : ''
+                isDraggingLoreTab ? 'ring-2 ring-gold/40 p-2' : ''
             }`}
         >
             <EditorialSubNav
@@ -244,14 +244,14 @@ export function LoreView({
             />
             <div
                 className={`bg-surface p-6 sm:p-7 rounded-2xl border transition-all shadow-sm flex flex-col xl:flex-row justify-between xl:items-center gap-4 ${
-                    isDraggingLoreTab ? 'border-dashed border-2 border-gold bg-gold-tint/20' : 'border-edge'
+                    isDraggingLoreTab ? 'border-dashed border-2 border-gold' : 'border-edge'
                 }`}
             >
                 <div>
                     <h2 className="text-2xl font-bold font-serif text-ink-900 flex items-center gap-2.5 tracking-tight">
                         <Globe className="text-gold-ink" size={22} /> {VIEW_LABELS.lore}
                         {ragStatus === 'indexing' && (
-                            <span className="text-xs font-mono bg-gold-tint border border-gold-edge text-gold-ink px-2.5 py-0.5 rounded-full animate-pulse">
+                            <span className="font-sans text-xs bg-gold-tint border border-gold-edge text-gold-ink px-2.5 py-0.5 rounded-full animate-pulse">
                                 Syncing...
                             </span>
                         )}
@@ -347,11 +347,11 @@ export function LoreView({
                                 value={loreSearch}
                                 onChange={(e) => setLoreSearch(e.target.value)}
                                 placeholder="Search canon"
-                                className="w-full bg-inset border border-edge-strong rounded-lg pl-8 pr-3 py-1.5 text-xs text-ink-900 focus:border-gold outline-none font-mono"
+                                className="w-full bg-inset border border-edge-strong rounded-lg pl-8 pr-3 py-1.5 text-xs text-ink-900 focus:border-gold outline-none tabular-nums"
                             />
                             <Search size={13} className="absolute left-2.5 top-2.5 text-ink-400" />
                         </div>
-                        <div className="flex items-center gap-3 text-xs font-mono">
+                        <div className="flex items-center gap-3 text-xs tabular-nums">
                             <span className="text-ink-500">
                                 {filteredLore.length} entr{filteredLore.length === 1 ? 'y' : 'ies'}
                                 {loreSearch ? ` matching "${loreSearch}"` : ''}

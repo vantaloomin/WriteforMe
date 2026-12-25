@@ -104,15 +104,15 @@ export function MemoryHealthStrip({
             aria-label="Memory health alerts"
         >
             <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-mono font-bold uppercase tracking-wider inline-flex items-center gap-1.5">
+                <span className="text-xs font-bold inline-flex items-center gap-1.5">
                     <AlertTriangle size={12} className="shrink-0" />
-                    Memory Health ({ordered.length})
+                    Memory health ({ordered.length})
                 </span>
                 {hiddenCount > 0 && (
                     <button
                         type="button"
                         onClick={() => setExpanded(true)}
-                        className="text-xs font-mono underline cursor-pointer"
+                        className="text-xs tabular-nums underline cursor-pointer"
                     >
                         Show {hiddenCount} more
                     </button>
@@ -121,7 +121,7 @@ export function MemoryHealthStrip({
                     <button
                         type="button"
                         onClick={() => setExpanded(false)}
-                        className="text-xs font-mono underline cursor-pointer"
+                        className="text-xs underline cursor-pointer"
                     >
                         Show fewer
                     </button>

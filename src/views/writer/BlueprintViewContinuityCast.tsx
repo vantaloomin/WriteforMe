@@ -57,8 +57,8 @@ export function BlueprintViewContinuityCast({
                                 {/* Planned Plot Commitments */}
                                 <div className="bg-inset p-4 rounded-xl border border-edge-strong space-y-2.5">
                                     <div className="flex items-center justify-between">
-                                        <span className="text-xs font-mono font-bold uppercase text-gold-ink flex items-center gap-1.5">
-                                            <Anchor size={13} /> Planned Plot Commitments ({plotCommitments.length})
+                                        <span className="text-xs font-bold text-gold-ink flex items-center gap-1.5">
+                                            <Anchor size={13} /> Planned plot commitments ({plotCommitments.length})
                                         </span>
                                         <button
                                             type="button"
@@ -82,7 +82,7 @@ export function BlueprintViewContinuityCast({
                                             {plotCommitments.map((pc, pci) => (
                                                 <div
                                                     key={pci}
-                                                    className="bg-gold-tint/50 p-3 rounded-xl border border-gold-edge flex items-start justify-between gap-3"
+                                                    className="p-3 rounded-xl border border-gold-edge flex items-start justify-between gap-3"
                                                 >
                                                     <div className="flex-1 min-w-0">
                                                         {typeof pc === 'object' && pc !== null ? (
@@ -92,7 +92,7 @@ export function BlueprintViewContinuityCast({
                                                                         {pc.description || 'Commitment'}
                                                                     </span>
                                                                     {pc.consequence && (
-                                                                        <span className="text-xs bg-ember-tint border border-ember-edge text-ember-800 px-2 py-0.5 rounded-full font-mono">
+                                                                        <span className="text-xs bg-ember-tint border border-ember-edge text-ember-800 px-2 py-0.5 rounded-full tabular-nums">
                                                                             Consequence: {pc.consequence}
                                                                         </span>
                                                                     )}
@@ -157,9 +157,9 @@ export function BlueprintViewContinuityCast({
                                 {/* Planned Relationship Transformations */}
                                 <div className="bg-inset p-4 rounded-xl border border-edge-strong space-y-2.5">
                                     <div className="flex items-center justify-between">
-                                        <span className="text-xs font-mono font-bold uppercase text-blush-700 flex items-center gap-1.5">
+                                        <span className="text-xs font-bold text-blush-700 flex items-center gap-1.5">
                                             <Heart size={13} className="fill-rose-500/20 text-blush-600" /> Planned
-                                            Relationship Transformations ({relationshipChanges.length})
+                                            relationship transformations ({relationshipChanges.length})
                                         </span>
                                         <button
                                             type="button"
@@ -189,7 +189,7 @@ export function BlueprintViewContinuityCast({
                                                             <span className="text-sm font-bold text-ink-900">
                                                                 {ch.from || '?'}
                                                             </span>
-                                                            <span className="text-xs text-blush-600 font-mono">➔</span>
+                                                            <span className="text-xs text-blush-600 tabular-nums">➔</span>
                                                             <span className="text-sm font-bold text-ink-900">
                                                                 {ch.to || '?'}
                                                             </span>
@@ -230,7 +230,7 @@ export function BlueprintViewContinuityCast({
                                                     </div>
                                                     {ch.trigger && (
                                                         <p className="text-xs text-ink-600 italic">
-                                                            <span className="font-bold text-ink-500 not-italic uppercase text-xs mr-1.5 font-mono">
+                                                            <span className="font-bold text-ink-500 not-italic text-xs mr-1.5">
                                                                 Catalyst:
                                                             </span>
                                                             {ch.trigger}
@@ -247,15 +247,15 @@ export function BlueprintViewContinuityCast({
                                 {/* Living Character States (Always Editable) */}
                                 <div className="bg-inset p-4 rounded-xl border border-edge-strong space-y-3">
                                     <div className="flex items-center justify-between">
-                                        <span className="text-xs font-mono font-bold uppercase text-iris-800 flex items-center gap-1.5">
-                                            <Activity size={13} className="text-iris-600" /> Living Character States (
+                                        <span className="text-xs font-bold text-iris-800 flex items-center gap-1.5">
+                                            <Activity size={13} className="text-iris-700" /> Living character states (
                                             {activeStates.length})
                                         </span>
                                         <span className="text-xs text-ink-400">All fields directly editable</span>
                                     </div>
                                     {activeStates.length === 0 ? (
                                         <p className="text-xs italic text-ink-400">
-                                            Assign characters in Cast Present above to inspect and edit their living
+                                            Assign characters in Cast present above to inspect and edit their living
                                             scene states.
                                         </p>
                                     ) : (
@@ -263,9 +263,9 @@ export function BlueprintViewContinuityCast({
                                             {activeStates.map((as, asi) => (
                                                 <div
                                                     key={asi}
-                                                    className="bg-iris-tint/50 p-3.5 rounded-xl border border-iris-edge space-y-2 text-xs"
+                                                    className="p-3.5 rounded-xl border border-iris-edge space-y-2 text-xs"
                                                 >
-                                                    <div className="font-bold text-sm text-ink-900 border-b border-iris-edge/50 pb-1.5">
+                                                    <div className="font-bold text-sm text-ink-900 border-b border-iris-edge pb-1.5">
                                                         {as.name}
                                                     </div>
                                                     {stateFields.map((sf) => {
@@ -276,7 +276,7 @@ export function BlueprintViewContinuityCast({
                                                                 className="flex items-start justify-between gap-2"
                                                             >
                                                                 <div className="min-w-0 flex-1">
-                                                                    <span className="font-mono font-bold uppercase text-[0.625rem] text-ink-500 mr-1.5">
+                                                                    <span className="font-bold text-xs text-ink-500 mr-1.5">
                                                                         {sf.label}:
                                                                     </span>
                                                                     <span

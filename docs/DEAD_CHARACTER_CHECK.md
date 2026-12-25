@@ -11,7 +11,7 @@ After a scene is written, the app checks it against the story's record of who is
 3. The character's `physical_state` in `character_states`, which the story updates after each scene. It counts only when its opening words say so plainly ("Dead.", "Killed at the bridge"). Anything hedged ("presumed dead", "left for dead", "nearly killed", "dead tired") does not count.
 4. A serial's roster entry with status `dead`.
 
-The Cast page has a "Who Is Dead" panel that shows the record and why each name is on it. Each character can be set to Dead, Alive, or Follow the story.
+The Cast page has a "Who is dead" panel that shows the record and why each name is on it. Each character can be set to Dead, Alive, or Follow the story.
 
 ## What the check does
 

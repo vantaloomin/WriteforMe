@@ -123,7 +123,7 @@ export function ChangeCard(props: ChangeCardProps) {
                             />
                         )}
                         {isHalfMade && <p className="text-sm text-ember-900">The outline is changed, the text is not</p>}
-                        {hasFailed && <p className="text-sm text-rose-700 break-words">Not made: {act.result?.message}</p>}
+                        {hasFailed && <p className="text-sm text-blush-700 break-words">Not made: {act.result?.message}</p>}
                         {hasFailed && act.result?.isTooLarge === true && !isBusy && (
                             <label className="inline-flex items-center gap-2.5 min-h-11 md:min-h-0 text-sm text-ink-800 cursor-pointer">
                                 <input

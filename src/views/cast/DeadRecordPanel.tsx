@@ -45,8 +45,8 @@ export function DeadRecordPanel<TStory extends DeadCheckStory>({ story, setStory
 
     return (
         <details className="rounded-xl border border-edge-soft bg-surface p-4" data-testid="dead-record">
-            <summary className="cursor-pointer text-xs font-bold text-ink-500 uppercase tracking-wider font-mono">
-                Who Is Dead ({dead.size})
+            <summary className="cursor-pointer text-xs font-bold text-ink-500">
+                Who is dead ({dead.size})
             </summary>
             <p className="mt-2 text-xs text-ink-500">
                 A new scene that has one of these characters alive is corrected, unless the scene&apos;s plan names

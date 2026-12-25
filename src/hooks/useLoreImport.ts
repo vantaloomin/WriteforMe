@@ -10,7 +10,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
-import { STORAGE_KEYS } from '@/config';
+import { STORAGE_KEYS, VIEW_LABELS } from '@/config';
 import {
     chunkLoreText,
     combineImportedLoreText,
@@ -279,7 +279,7 @@ export function useLoreImport<TStory extends LoreStory = LoreStory>({
             }
 
             showToast(
-                `Successfully ingested ${files.length} document${files.length === 1 ? '' : 's'} (${totalChunksAdded} segments) into World & Archives!`,
+                `Successfully ingested ${files.length} document${files.length === 1 ? '' : 's'} (${totalChunksAdded} segments) into ${VIEW_LABELS.lore}!`,
                 'success'
             );
         } catch (err) {

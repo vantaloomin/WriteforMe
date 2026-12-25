@@ -7,6 +7,7 @@
  */
 
 import type { Dispatch, SetStateAction } from 'react';
+import { VIEW_LABELS } from '@/config';
 import {
     applyBeatFieldChange,
     applySceneBlueprintUpdate,
@@ -315,7 +316,7 @@ export function useStoryEditors<TStory extends EditorStory = EditorStory>({
     const handleDeleteLore = (idOrIndex: number | string): void => {
         requestConfirm({
             title: 'Delete Canon Entry?',
-            message: 'Are you sure you want to delete this entry from World & Archives?',
+            message: `Are you sure you want to delete this entry from ${VIEW_LABELS.lore}?`,
             confirmLabel: 'Delete Entry',
             danger: true,
             onConfirm: () => {

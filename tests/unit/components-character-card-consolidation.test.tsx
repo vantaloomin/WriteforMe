@@ -57,7 +57,7 @@ describe('CharacterCard canonical consolidation', () => {
         });
 
     it('renders Core Yearning & Motivation from core_desire and edits core_desire', () => {
-        expect(host.textContent).toContain('Core Yearning & Motivation');
+        expect(host.textContent).toContain('Core yearning & motivation');
         expect(host.textContent).toContain(SAMPLE_CHAR.core_desire);
 
         const editBtn = host.querySelector('[title="Edit Yearning & Motivation"]');
@@ -72,7 +72,7 @@ describe('CharacterCard canonical consolidation', () => {
     });
 
     it('renders Safety Habit / Core Flaw from core_flaw and edits core_flaw', () => {
-        expect(host.textContent).toContain('Safety Habit / Core Flaw');
+        expect(host.textContent).toContain('Safety habit / core flaw');
         expect(host.textContent).toContain(SAMPLE_CHAR.core_flaw);
 
         const editBtn = host.querySelector('[title="Edit Safety Habit / Core Flaw"]');
@@ -89,7 +89,7 @@ describe('CharacterCard canonical consolidation', () => {
     it('keeps Backstory, Current Status & Arc, vocal_cadence, and deep_profile visible and editable', () => {
         expect(host.textContent).toContain('Backstory');
         expect(host.textContent).toContain(SAMPLE_CHAR.details!.history);
-        expect(host.textContent).toContain('Current Status & Arc');
+        expect(host.textContent).toContain('Current status & arc');
         expect(host.textContent).toContain(SAMPLE_CHAR.details!.story_events);
         expect(host.textContent).toContain(SAMPLE_CHAR.vocal_cadence);
 
@@ -227,7 +227,7 @@ describe('CharacterCard UI expansion & Story Pulse', () => {
         expect(host.textContent).toContain('Carries quiet grief from the harbor fire.');
         expect(host.textContent).toContain('Always keeps the kettle warm and never presses.');
         expect(host.textContent).toContain('Voice: voice_maren_01');
-        expect(host.textContent).toContain('Story Pulse');
+        expect(host.textContent).toContain('Story pulse');
 
         click(host.querySelector('[title="Edit Aliases (comma-separated)"]'));
         expect(onEdit).toHaveBeenCalledWith(
@@ -237,7 +237,7 @@ describe('CharacterCard UI expansion & Story Pulse', () => {
         );
 
         const pulseToggle = Array.from(host.querySelectorAll('button')).find((b) =>
-            b.textContent?.includes('Story Pulse')
+            b.textContent?.includes('Story pulse')
         );
         click(pulseToggle);
 

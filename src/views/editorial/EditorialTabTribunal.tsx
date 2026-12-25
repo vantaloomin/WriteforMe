@@ -34,17 +34,17 @@ export function EditorialTabTribunal({
                                 >
                                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-edge-soft pb-3">
                                         <div className="flex items-center gap-2">
-                                            <span className="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-gold-tint border border-gold-edge text-gold-ink">
+                                            <span className="text-xs tabular-nums font-bold px-2.5 py-0.5 rounded-full bg-gold-tint border border-gold-edge text-gold-ink">
                                                 {tTicket.sceneId || delib.dossierId}
                                             </span>
-                                            <span className="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-mist-100 border border-edge-strong text-ink-800">
+                                            <span className="text-xs tabular-nums font-bold px-2.5 py-0.5 rounded-full bg-mist-100 border border-edge-strong text-ink-800">
                                                 {tTicket.category || 'EDITORIAL_CASE'}
                                             </span>
-                                            <span className="text-xs font-mono text-ink-500">
+                                            <span className="text-xs tabular-nums text-ink-500">
                                                 {tTicket.wave} • {tTicket.startAnchor}
                                             </span>
                                         </div>
-                                        <div className="flex items-center gap-2 font-mono text-xs">
+                                        <div className="flex items-center gap-2 tabular-nums text-xs">
                                             <span className="px-2.5 py-0.5 rounded-full bg-inset border border-edge-strong text-ink-800 font-bold">
                                                 S_priority = {delib.priorityScore} / 100
                                             </span>
@@ -57,17 +57,17 @@ export function EditorialTabTribunal({
                                     </div>
 
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                                        <div className="p-3.5 rounded-xl bg-blush-tint/25 border border-blush-edge space-y-1">
-                                            <div className="font-mono font-bold uppercase text-blush-800">
-                                                Prosecutor Argument (Continuity &amp; Rigor)
+                                        <div className="p-3.5 rounded-xl border border-blush-edge space-y-1">
+                                            <div className="font-bold text-blush-800">
+                                                Prosecutor argument (continuity &amp; rigor)
                                             </div>
                                             <p className="text-ink-800 leading-relaxed">
                                                 {delib.prosecutorArgument}
                                             </p>
                                         </div>
-                                        <div className="p-3.5 rounded-xl bg-sage-tint/25 border border-sage-edge space-y-1">
-                                            <div className="font-mono font-bold uppercase text-sage-800">
-                                                Defense Counsel Argument (Voice &amp; Subtext)
+                                        <div className="p-3.5 rounded-xl border border-sage-edge space-y-1">
+                                            <div className="font-bold text-sage-800">
+                                                Defense counsel argument (voice &amp; subtext)
                                             </div>
                                             <p className="text-ink-800 leading-relaxed">
                                                 {delib.defenseArgument}
@@ -77,11 +77,11 @@ export function EditorialTabTribunal({
 
                                     <div className="p-3.5 rounded-xl bg-inset border border-edge-strong space-y-2 text-xs">
                                         <div className="flex flex-wrap items-center justify-between gap-2">
-                                            <span className="font-mono font-bold uppercase text-gold-ink flex items-center gap-1.5">
-                                                <Gavel size={13} /> Managing Editor Judge Rubric
+                                            <span className="font-bold text-gold-ink flex items-center gap-1.5">
+                                                <Gavel size={13} /> Managing editor judge rubric
                                                 &amp; Surgical Directive
                                             </span>
-                                            <div className="flex flex-wrap gap-2 font-mono text-[0.6875rem] text-ink-600">
+                                            <div className="flex flex-wrap gap-2 tabular-nums text-xs text-ink-600">
                                                 <span>
                                                     Evidence(E):{' '}
                                                     <strong>{delib.rubricScores?.E}</strong>

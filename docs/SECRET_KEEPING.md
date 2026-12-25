@@ -18,7 +18,7 @@ It now also replaces any sentence that carries most of the truth's telling words
 - A sentence is replaced when it carries enough of the truth's telling words, or enough of the lead clause of a
   sentence before `;` or `—` (trailing prop lists after `—` are excluded so ordinary setting details stay intact).
 - The rest of the field is kept. Character `summary`, `core_desire`, `core_flaw`, `deep_profile`, `history`,
-  `appearance`, and `sheet` are all scrubbed, and **Characters Write Their Own Lines** filters generated lines
+  `appearance`, and `sheet` are all scrubbed, and **Characters write their own lines** filters generated lines
   with `textTellsSecret` before passing them to the Writer.
 
 Code: `src/domain/continuity/secretScrub.ts`, `src/pipeline/proseCastSanitization.ts`,

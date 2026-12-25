@@ -24,7 +24,7 @@ export function FolioSidebarAudioStatus({
         <>
                     {(storyAudioSummary.totalDrafted > 0 || storyAudioSummary.readyCount > 0) && (
                         <div className="bg-inset p-2.5 rounded-xl border border-edge-soft space-y-1.5">
-                            <div className="flex items-center justify-between gap-2 text-[0.6875rem] font-mono">
+                            <div className="flex items-center justify-between gap-2 text-xs tabular-nums">
                                 <span className="text-ink-600 font-semibold truncate">
                                     Audio:{' '}
                                     <strong className="text-ink-900">
@@ -34,7 +34,7 @@ export function FolioSidebarAudioStatus({
                                     </strong>{' '}
                                     Ready
                                     {storyAudioSummary.staleCount > 0 && (
-                                        <span className="text-amber-600 font-semibold">
+                                        <span className="text-ember-700 font-semibold">
                                             {' '}
                                             · {storyAudioSummary.staleCount} Outdated
                                         </span>
@@ -43,7 +43,7 @@ export function FolioSidebarAudioStatus({
                                 <button
                                     type="button"
                                     onClick={handleToggleAudioAutopilot}
-                                    className={`px-2 py-0.5 rounded-lg text-[0.625rem] font-mono font-bold border transition-all cursor-pointer flex items-center gap-1 shrink-0 ${
+                                    className={`px-2 py-0.5 rounded-lg text-xs tabular-nums font-bold border transition-all cursor-pointer flex items-center gap-1 shrink-0 ${
                                         isAudioAutopilotRunning
                                             ? 'bg-gold-tint border-gold-edge text-gold-ink animate-pulse'
                                             : 'bg-surface hover:bg-wash border-edge-strong text-ink-700'

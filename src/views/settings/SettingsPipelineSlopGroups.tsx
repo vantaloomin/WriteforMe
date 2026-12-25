@@ -155,11 +155,11 @@ export function SettingsPipelineSlopGroups({
                                                 <ChevronRight size={15} className="text-ink-500 shrink-0" />
                                             )}
                                             <span className="text-xs font-bold text-ink-900">{grp.label}</span>
-                                            <span className="text-[0.625rem] font-mono text-ink-500 bg-surface px-1.5 py-0.5 rounded border border-edge">
+                                            <span className="text-xs tabular-nums text-ink-500 bg-surface px-1.5 py-0.5 rounded border border-edge">
                                                 {filteredEntries.length}
                                             </span>
                                         </div>
-                                        <p className="text-[0.6875rem] text-ink-500 mt-0.5 pl-5 truncate">{grp.desc}</p>
+                                        <p className="text-xs text-ink-500 mt-0.5 pl-5 truncate">{grp.desc}</p>
                                     </div>
                                 </button>
 
@@ -217,14 +217,14 @@ export function SettingsPipelineSlopGroups({
                                                                     >
                                                                         {entry.title}
                                                                     </button>
-                                                                    <span className="text-[0.625rem] font-mono text-ink-400 px-1.5 py-0.2 rounded bg-inset border border-edge">
+                                                                    <span className="text-xs tabular-nums text-ink-400 px-1.5 py-0.2 rounded bg-inset border border-edge">
                                                                         {entry.isRuleOnly
                                                                             ? entry.match
                                                                             : `${entry.items.length} · ${entry.match}`}
                                                                     </span>
                                                                 </div>
                                                                 {entry.note && (
-                                                                    <p className="text-[0.6875rem] text-ink-500 mt-0.5">
+                                                                    <p className="text-xs text-ink-500 mt-0.5">
                                                                         {entry.note}
                                                                     </p>
                                                                 )}
@@ -253,7 +253,7 @@ export function SettingsPipelineSlopGroups({
                                                                     matchingItems.map((phrase, idx) => (
                                                                         <span
                                                                             key={`${phrase}-${idx}`}
-                                                                            className="inline-flex items-center gap-1 bg-surface text-ink-800 border border-edge-strong px-2 py-0.5 rounded-full text-[0.6875rem] font-mono"
+                                                                            className="inline-flex items-center gap-1 bg-surface text-ink-800 border border-edge-strong px-2 py-0.5 rounded-full text-xs tabular-nums"
                                                                         >
                                                                             <span>{phrase}</span>
                                                                             <button

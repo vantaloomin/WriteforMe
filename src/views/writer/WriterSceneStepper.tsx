@@ -4,6 +4,7 @@
  */
 
 import { ChevronLeft, ChevronRight } from '@/components';
+import { VIEW_LABELS } from '@/config';
 import type { WriterSceneRecord, WriterViewProps } from './writerTypes';
 
 type WriterSceneStepperProps = Pick<
@@ -37,26 +38,26 @@ export function WriterSceneStepper({
                         <button
                             type="button"
                             onClick={() => setView('structure')}
-                            className="inline-flex items-center gap-0.5 text-[0.6875rem] font-mono font-bold uppercase tracking-wider text-gold-ink hover:underline cursor-pointer"
-                            title="Back to Story Outline"
+                            className="inline-flex items-center gap-0.5 text-xs font-bold text-gold-ink hover:underline cursor-pointer"
+                            title={`Back to ${VIEW_LABELS.structure}`}
                         >
                             <ChevronLeft size={12} className="w-3 h-3 shrink-0" /> Seq.{' '}
                             {currentSequence ? currentSequence.number : selectedSequence + 1}
                         </button>
-                        <span className="text-[0.6875rem] font-mono font-bold text-gold-ink/60">·</span>
-                        <span className="text-[0.6875rem] font-mono font-bold uppercase tracking-wider text-gold-ink">
+                        <span className="text-xs tabular-nums font-bold text-gold-ink">·</span>
+                        <span className="text-xs font-bold text-gold-ink">
                             Scene {currentScene.number || selectedScene + 1}
                         </span>
                         {currentScene.user_edited && (
                             <span
-                                className="ml-1 text-[0.625rem] font-mono font-bold uppercase px-1.5 py-0.2 rounded bg-gold-tint text-gold-ink border border-gold-edge"
+                                className="ml-1 text-xs font-bold px-1.5 py-0.2 rounded bg-gold-tint text-gold-ink border border-gold-edge"
                                 title="Manually edited by user — Continuity Bridge will not overwrite fields or splice bridge scenes"
                             >
                                 Edited
                             </span>
                         )}
                         {currentScene.is_bridge_scene && (
-                            <span className="ml-1 text-[0.625rem] font-mono font-bold uppercase px-1.5 py-0.2 rounded bg-plum-tint text-plum-800 border border-plum-edge">
+                            <span className="ml-1 text-xs font-bold px-1.5 py-0.2 rounded bg-plum-tint text-plum-800 border border-plum-edge">
                                 Bridge
                             </span>
                         )}
@@ -73,7 +74,7 @@ export function WriterSceneStepper({
                         >
                             <ChevronLeft size={13} className="w-3.5 h-3.5" />
                         </button>
-                        <span className="px-2 py-1 font-mono text-[0.6875rem] text-ink-500 border-x border-edge">
+                        <span className="px-2 py-1 tabular-nums text-xs text-ink-500 border-x border-edge">
                             {selectedScene + 1} / {seqScenes.length || 1}
                         </span>
                         <button

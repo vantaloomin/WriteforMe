@@ -94,11 +94,11 @@ export function CharacterStoryPulse({ c, story, onNavigateView }: CharacterStory
                 aria-expanded={expanded}
                 className="w-full px-4 py-2.5 flex items-center justify-between gap-2 text-left hover:bg-wash transition-colors cursor-pointer"
             >
-                <span className="flex items-center gap-2 text-[0.6875rem] font-mono font-bold uppercase tracking-wider text-ink-600">
+                <span className="flex items-center gap-2 text-xs font-bold text-ink-600">
                     {expanded ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
-                    Story Pulse
+                    Story pulse
                 </span>
-                <span className="text-[0.625rem] font-mono text-ink-500">
+                <span className="text-xs tabular-nums text-ink-500">
                     {summaryBadges.join(' • ')}
                 </span>
             </button>
@@ -107,8 +107,8 @@ export function CharacterStoryPulse({ c, story, onNavigateView }: CharacterStory
                 <div className="px-4 pb-4 pt-2 border-t border-edge-soft space-y-3 text-xs">
                     {charState && (
                         <div className="space-y-1">
-                            <div className="text-[0.625rem] font-mono font-bold uppercase tracking-wider text-ink-500">
-                                Live Scene State
+                            <div className="text-xs font-bold text-ink-500">
+                                Live scene state
                                 {charState.last_updated_scene
                                     ? ` (${String(charState.last_updated_scene)})`
                                     : ''}
@@ -145,14 +145,14 @@ export function CharacterStoryPulse({ c, story, onNavigateView }: CharacterStory
                     {charArc && (
                         <div className="space-y-1">
                             <div className="flex items-center justify-between gap-2">
-                                <span className="text-[0.625rem] font-mono font-bold uppercase tracking-wider text-ink-500">
-                                    Psychological Arc
+                                <span className="text-xs font-bold text-ink-500">
+                                    Psychological arc
                                 </span>
                                 {onNavigateView && (
                                     <button
                                         type="button"
                                         onClick={() => onNavigateView('dashboard')}
-                                        className="text-[0.625rem] font-semibold text-gold-ink hover:underline inline-flex items-center gap-1 cursor-pointer"
+                                        className="text-xs font-semibold text-gold-ink hover:underline inline-flex items-center gap-1 cursor-pointer"
                                     >
                                         Edit Arc in Dashboard <ExternalLink size={10} />
                                     </button>
@@ -173,14 +173,14 @@ export function CharacterStoryPulse({ c, story, onNavigateView }: CharacterStory
                     {charRels.length > 0 && (
                         <div className="space-y-1.5">
                             <div className="flex items-center justify-between gap-2">
-                                <span className="text-[0.625rem] font-mono font-bold uppercase tracking-wider text-ink-500">
-                                    Key Relationships
+                                <span className="text-xs font-bold text-ink-500">
+                                    Key relationships
                                 </span>
                                 {onNavigateView && (
                                     <button
                                         type="button"
                                         onClick={() => onNavigateView('relationships')}
-                                        className="text-[0.625rem] font-semibold text-gold-ink hover:underline inline-flex items-center gap-1 cursor-pointer"
+                                        className="text-xs font-semibold text-gold-ink hover:underline inline-flex items-center gap-1 cursor-pointer"
                                     >
                                         View Web <ExternalLink size={10} />
                                     </button>
@@ -190,7 +190,7 @@ export function CharacterStoryPulse({ c, story, onNavigateView }: CharacterStory
                                 {charRels.map(([key, rel]) => (
                                     <span
                                         key={key}
-                                        className="px-2 py-1 rounded-lg bg-surface border border-edge text-[0.6875rem] text-ink-700"
+                                        className="px-2 py-1 rounded-lg bg-surface border border-edge text-xs text-ink-700"
                                     >
                                         <strong className="text-ink-900">{key}:</strong>{' '}
                                         {String(rel.current || rel.dynamic || 'Connected')}
