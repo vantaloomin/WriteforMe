@@ -71,12 +71,12 @@ Reader-first Overview with live progress, folded sections, and a unified Export 
 ![EllipsisProse Story Overview](docs/screenshots/overview.png)
 
 ### New Story Setup
-Choose between **Novel**, **Full-Cast Novel**, and **Audio Drama**, set target length, and configure **Book Series** or **Serial Fiction** options:
+A sentence is enough to start. Set the length, and under **More options** choose **Novel**, **Full-Cast Novel** or **Audio Drama**, and a **Book Series** or **Serial Fiction**:
 
 ![New Story Setup](docs/screenshots/new-story.png)
 
 ### Outline & Scenes
-Plan multi-act structures with sequence tactical questions, then open any scene in **Scenes** to manage its blueprint, POV, narrative lens, cast present, value shift, and manuscript prose:
+Plan acts, sequences and scenes in the **Outline**, then open any scene in **Scenes** to read and change its plan and its text side by side:
 
 ![Outline](docs/screenshots/structure.png)
 
@@ -93,7 +93,7 @@ Read your finished chapters in a distraction-free literary layout with typograph
 ![Reading Room](docs/screenshots/reader.png)
 
 ### Settings & Author's Log
-Configure cloud or local text, image, audio, and embedding backends in **Settings**, and inspect every agent prompt, response, and token/cost breakdown in **Author's Log**:
+Configure cloud or local text, image, audio, and embedding backends in **Settings**, and see every call with its prompt, answer, tokens and cost in the **Author's Log**:
 
 ![Settings](docs/screenshots/settings.png)
 
