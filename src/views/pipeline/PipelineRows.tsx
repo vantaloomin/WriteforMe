@@ -21,8 +21,7 @@ const STATE_WORDS: Record<RowState, string> = { done: 'Done', started: 'Started'
 
 function RowMark({ state, isRunning }: Pick<PipelineRow, 'state' | 'isRunning'>) {
     if (isRunning) return <WorkingMark label="Running now" size={16} />;
-    // Keeps the labels of the rows in one line.
-    if (!state) return <span className="w-4 shrink-0" />;
+    if (!state) return null;
     const word = STATE_WORDS[state];
     return (
         <span
@@ -43,9 +42,19 @@ function RowMark({ state, isRunning }: Pick<PipelineRow, 'state' | 'isRunning'>)
     );
 }
 
-export function PipelineRows({ rows }: { rows: PipelineRow[] }) {
+export interface PipelineRowsProps {
+    rows: PipelineRow[];
+    /** Side by side where there is room, for a pair. */
+    isPair?: boolean;
+}
+
+export function PipelineRows({ rows, isPair = false }: PipelineRowsProps) {
     return (
-        <ul className="rounded-2xl bg-surface border border-edge shadow-sm divide-y divide-edge overflow-hidden">
+        <ul
+            className={`rounded-2xl bg-surface border border-edge shadow-sm divide-y divide-edge overflow-hidden ${
+                isPair ? 'lg:grid lg:grid-cols-2 lg:divide-y-0 lg:divide-x' : ''
+            }`}
+        >
             {rows.map((row) => (
                 <li key={row.id}>
                     <button

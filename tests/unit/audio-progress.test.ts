@@ -1,14 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import { recordingProblem } from '@/domain/audio';
 import { audioProgress, describeRecording, type AudioProgressInput, type AudioRun } from '@/domain/story';
 
 const run = (over: Partial<AudioRun> = {}): AudioRun => ({
-    status: 'running',
     currentSeqIdx: 1,
     currentSceneIdx: 0,
     activeStageId: 'synthesis',
     stagePct: 50,
-    chunkCurrent: 4,
-    chunkTotal: 12,
     activeSpeaker: 'Mara',
     problems: {},
     ...over
@@ -78,13 +76,11 @@ describe('how much of a story is recorded', () => {
     it('shows the scene that is recorded now, and counts what it has so far', () => {
         const progress = audioProgress(input({ run: run(), isRunning: true }));
         expect(progress.sequences[1].scenes[0].state).toBe('recording');
-        expect(progress.pct).toBe(38);
+        expect(progress).toMatchObject({ pct: 25, barPct: 38 });
     });
 
     it('keeps why a scene failed after the run, and offers it after those that were not tried', () => {
-        const progress = audioProgress(
-            input({ run: run({ status: 'complete', problems: { '0-1': 'No voice' } }) })
-        );
+        const progress = audioProgress(input({ run: run({ problems: { '0-1': 'No voice' } }) }));
         expect(progress.sequences[0].scenes[1]).toMatchObject({ state: 'failed', problem: 'No voice' });
         expect(progress.next?.number).toBe('2.1');
     });
@@ -95,10 +91,17 @@ describe('how much of a story is recorded', () => {
 });
 
 describe('what a recording is at', () => {
-    it('names the line and who speaks it', () => {
-        expect(describeRecording(run())).toBe('Line 4 of 12, Mara');
-        expect(describeRecording(run({ chunkTotal: null }))).toBe('Mara');
+    it('names who speaks, and what is done around the lines', () => {
+        expect(describeRecording(run())).toBe('Recording Mara');
+        expect(describeRecording(run({ activeSpeaker: null }))).toBe('Recording');
         expect(describeRecording(run({ activeStageId: 'mastering' }))).toBe('Mixing');
         expect(describeRecording(null)).toBe('');
+    });
+});
+
+describe('why a scene got no audio', () => {
+    it('is told in plain words where the error is known, and as it came where it is not', () => {
+        expect(recordingProblem(new Error('Failed to fetch'), 'hybrid')).toBe('Speech server is unreachable');
+        expect(recordingProblem(new Error('No voice for Mara'), 'hybrid')).toBe('No voice for Mara');
     });
 });

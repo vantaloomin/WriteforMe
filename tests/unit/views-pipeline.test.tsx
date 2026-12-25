@@ -63,6 +63,7 @@ const aftermath: AudioScene = {
 
 const audio = (over: Partial<AudioProgress> = {}, scenes = [signalFire, aftermath]): AudioProgress => ({
     pct: 50,
+    barPct: 50,
     writtenScenes: 2,
     readyScenes: 1,
     seconds: 95,
@@ -75,13 +76,10 @@ const audio = (over: Partial<AudioProgress> = {}, scenes = [signalFire, aftermat
 });
 
 const run: AudioRun = {
-    status: 'running',
     currentSeqIdx: 0,
     currentSceneIdx: 1,
     activeStageId: 'synthesis',
     stagePct: 30,
-    chunkCurrent: 4,
-    chunkTotal: 12,
     activeSpeaker: 'Mara',
     problems: {}
 };
@@ -185,7 +183,8 @@ describe('Live Progress, Audio', () => {
     it('says how much is recorded and why the next scene is due, and has one main button', () => {
         const actions = render();
         openTab('Audio');
-        expect(text()).toContain('50% recorded · 1 of 2 written scenes');
+        expect(text()).toContain('50% recorded · 1 of 2 written scenes1m 35s of audio');
+        expect(text()).toContain('Sequence 1: The Cold Pier1 of 2');
         expect(text()).toContain(
             'NextScene 1.2, Aftermath at DawnThe text has changed since it was recorded'
         );
@@ -199,7 +198,7 @@ describe('Live Progress, Audio', () => {
         expect(button('Voices').textContent).toContain('2 of 3 characters');
         press('Voices');
         expect(actions.setView).toHaveBeenLastCalledWith('cast');
-        press('Kokoro');
+        press('Voice engine');
         expect(actions.setSettingsTab).toHaveBeenCalledWith('audio_drama');
         expect(actions.setView).toHaveBeenLastCalledWith('settings');
     });
@@ -219,11 +218,11 @@ describe('Live Progress, Audio', () => {
         expect(actions.playSceneAudio).not.toHaveBeenCalled();
     });
 
-    it('while it records, says which line, and can be stopped', () => {
+    it('while it records, says who speaks, and can be stopped', () => {
         const progress = audio({}, [signalFire, { ...aftermath, state: 'recording' }]);
         render({ audioProgress: progress, audioRun: run, isAudioAutopilotRunning: true, loading: true });
         openTab('Audio');
-        expect(text()).toContain('NowScene 1.2, Aftermath at DawnLine 4 of 12, Mara');
+        expect(text()).toContain('NowScene 1.2, Aftermath at DawnRecording Mara');
         expect(button('Stop Audio Autopilot')).toBeTruthy();
     });
 
@@ -237,11 +236,11 @@ describe('Live Progress, Audio', () => {
 
         render({ audioProgress: none, continuousAutopilot: true });
         openTab('Audio');
-        expect(button('Record after the writing').disabled).toBe(false);
+        expect(button('Record when Autopilot finishes').disabled).toBe(false);
 
         render({ audioProgress: none, continuousAutopilot: true, isAudioAutopilotQueued: true });
         openTab('Audio');
-        expect(text()).toContain('Starts when the writing is done');
+        expect(text()).toContain('Starts when Autopilot finishes');
         expect(button('Cancel')).toBeTruthy();
     });
 
@@ -257,41 +256,54 @@ describe('Live Progress, Audio', () => {
         press('Open Reading Room');
         expect(actions.enterReaderMode).toHaveBeenCalledTimes(1);
 
-        const failed: AudioScene = {
-            ...aftermath,
-            state: 'failed',
-            problem: 'The voice server did not answer'
-        };
+        const failed: AudioScene = { ...aftermath, state: 'failed', problem: 'Speech server is unreachable' };
         render({ audioProgress: audio({ next: failed }, [signalFire, failed]) });
         openTab('Audio');
-        expect(button('1.2 Aftermath at Dawn').textContent).toContain(
-            'Failed: The voice server did not answer'
-        );
+        expect(text()).toContain('NextScene 1.2, Aftermath at DawnSpeech server is unreachable');
+        expect(button('1.2 Aftermath at Dawn').textContent).toContain('Failed');
+    });
+
+    it('does not start while another step works on the story', () => {
+        render({ loading: true });
+        openTab('Audio');
+        expect(button('Start Audio Autopilot').disabled).toBe(true);
     });
 });
 
 describe('Live Progress, All steps', () => {
-    it('names every step, marks the running one and opens the last call of a step', () => {
+    const row = (title: string) =>
+        [...host.querySelectorAll('li')].find((item) => item.textContent?.startsWith(title));
+    const running = () =>
+        [...host.querySelectorAll('[aria-label="Running now"]')].map((mark) => mark.closest('li'));
+
+    it('opens the last call of a step, which can be the check of what it made', () => {
         const latest = call(3, 'success');
         const actions = render({
-            loading: true,
-            currentPipelineStep: 5,
             promptLog: [
                 call(3, 'pending', { isDelay: true }),
                 latest,
-                call(3, 'error'),
-                call(4, 'validation_failed')
+                call(4, 'error'),
+                call(6, 'validation_failed')
             ]
         });
         openTab('All steps');
-        expect(button('Story arc').textContent).not.toContain('Failed');
+        expect(row('Story arc')?.textContent).not.toContain('Failed');
         press('Story arc');
         expect(actions.openLogDetailModal).toHaveBeenCalledWith('verbose', latest);
-        expect(button('Story arc check').textContent).toContain('Failed last time');
+        expect(row('Acts')?.textContent).toContain('Failed last time');
+        expect(row('Sequences')?.querySelector('button')).toBeNull();
+        expect(running()).toEqual([]);
+    });
 
-        const acts = [...host.querySelectorAll('li')].find((row) => row.textContent?.startsWith('Acts'));
-        expect(acts?.querySelector('button')).toBeNull();
-        expect(acts?.querySelector('[aria-label="Running now"]')).toBeTruthy();
-        expect(host.querySelectorAll('[aria-label="Running now"]')).toHaveLength(1);
+    it('marks the step that runs, also while its work is checked', () => {
+        render({ loading: true, currentPipelineStep: 9 });
+        openTab('All steps');
+        expect(running()).toEqual([row('Sequences')]);
+        expect(row('Sequences')?.textContent).not.toContain('Checking');
+
+        render({ loading: true, currentPipelineStep: 10, promptLog: [call(10, 'error')] });
+        openTab('All steps');
+        expect(running()).toEqual([row('Sequences')]);
+        expect(row('Sequences')?.textContent).toContain('SequencesChecking');
     });
 });

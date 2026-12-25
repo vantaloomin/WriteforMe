@@ -14,6 +14,8 @@ export interface PipelineStep {
     /** One plain sentence: what this step does for the story. */
     summary: string;
     iconName: string;
+    /** The calls that check and repair what the step made. */
+    check?: { id: number; title: string };
 }
 
 export interface PipelineStepGroup {
@@ -21,55 +23,51 @@ export interface PipelineStepGroup {
     steps: readonly PipelineStep[];
 }
 
-// Not a tick: on this page a tick means done.
-const CHECK = 'search';
-
 export const PIPELINE_STEP_GROUPS: readonly PipelineStepGroup[] = [
     {
         title: 'The idea',
         steps: [
             { id: 7, title: 'World notes', summary: 'Sums up the world notes you add, or builds a world you ask for.', iconName: 'globe' },
             { id: 1, title: 'Concept', summary: 'Turns your idea into a premise, a cast and the basics of the world.', iconName: 'book-open' },
-            { id: 23, title: STORY_FORM_TITLE, summary: 'Picks the shape of the story, such as three acts, when you leave it open.', iconName: 'columns-3' },
+            { id: 23, title: STORY_FORM_TITLE, summary: 'Picks the shape of the story, such as Mystery or Romance, when you leave it open.', iconName: 'columns-3' },
             { id: 2, title: 'Interviews', summary: 'Interviews each character to find their voice, wants and flaws.', iconName: 'users' },
-            { id: 3, title: 'Story arc', summary: 'Maps where the story starts, where it ends and how each character changes.', iconName: 'git-branch' },
-            { id: 4, title: 'Story arc check', summary: 'Checks that the arc holds together before anything is built on it.', iconName: CHECK }
+            { id: 3, title: 'Story arc', summary: 'Maps where the story starts and ends and who changes, and checks that it holds together.', iconName: 'git-branch', check: { id: 4, title: 'Story arc check' } }
         ]
     },
     {
         title: VIEW_LABELS.structure,
         steps: [
-            { id: 5, title: 'Acts', summary: 'Splits the story into acts and marks the turning points in each.', iconName: 'layers' },
-            { id: 6, title: 'Act check', summary: "Checks that each act's turns are earned and follow from what came before.", iconName: CHECK },
-            { id: 9, title: 'Sequences', summary: 'Breaks the acts into sequences, each with a question to answer.', iconName: 'book' },
-            { id: 10, title: 'Sequence check', summary: 'Checks that every sequence serves its act and ends on a hook.', iconName: CHECK },
-            { id: 11, title: 'Scene plans', summary: 'Plans the scenes of a sequence: who is in them, what happens and what changes.', iconName: 'film' },
-            { id: 12, title: 'Scene plan check', summary: 'Checks that the scenes follow from each other and fixes small problems.', iconName: CHECK }
+            { id: 5, title: 'Acts', summary: 'Splits the story into acts with turning points, and checks that each one is earned.', iconName: 'layers', check: { id: 6, title: 'Act check' } },
+            { id: 9, title: 'Sequences', summary: 'Breaks the acts into sequences, each with a question to answer and a hook to end on.', iconName: 'book', check: { id: 10, title: 'Sequence check' } },
+            { id: 11, title: 'Scene plans', summary: 'Plans who is in each scene and what happens, and checks that one follows from the other.', iconName: 'film', check: { id: 12, title: 'Scene plan check' } }
         ]
     },
     {
         title: 'Text',
         steps: [
-            { id: 18, title: 'Writing', summary: 'Writes the scene.', iconName: 'feather' },
-            { id: 19, title: 'Text check', summary: 'Compares the scene with its plan and the story so far, and repairs what does not match.', iconName: CHECK },
-            { id: 20, title: VIEW_LABELS.inspector, summary: 'Notes what changed for the cast, the world and open threads, for later scenes.', iconName: 'save' }
+            { id: 18, title: 'Writing', summary: 'Writes a scene, compares it with its plan and the story so far, and repairs what is off.', iconName: 'feather', check: { id: 19, title: 'Text check' } },
+            { id: 20, title: VIEW_LABELS.inspector, summary: 'Notes what changed for the cast, the world and open threads, for later scenes.', iconName: 'save' },
+            { id: 21, title: VIEW_LABELS.editorial, summary: 'Reads the whole story cold, marks weak spots and revises them.', iconName: 'scale' }
         ]
     },
     {
         title: 'When you ask for it',
         steps: [
             { id: 25, title: VIEW_LABELS.directive, summary: 'Plans a change you ask for, makes it and checks what it touches.', iconName: 'edit-3' },
-            { id: 21, title: VIEW_LABELS.editorial, summary: 'Reads the whole story cold, marks weak spots and revises them.', iconName: 'scale' },
             { id: 26, title: 'Pictures', summary: 'Describes a cover, a portrait or a scene for the image generator.', iconName: 'image' },
             { id: 22, title: 'Audio', summary: 'Reads the story aloud with a separate voice for each character.', iconName: 'volume-2' }
         ]
     }
 ];
 
-const STEPS = new Map(PIPELINE_STEP_GROUPS.flatMap(({ steps }) => steps.map((step) => [step.id, step] as const)));
+const TITLES = new Map(
+    PIPELINE_STEP_GROUPS.flatMap(({ steps }) => steps)
+        .flatMap((step) => (step.check ? [step, step.check] : [step]))
+        .map(({ id, title }) => [id, title] as const)
+);
 
 /** What a step is called, or nothing for a call that belongs to none. */
-export const pipelineStepTitle = (id: unknown): string | undefined => STEPS.get(Number(id))?.title;
+export const pipelineStepTitle = (id: unknown): string | undefined => TITLES.get(Number(id));
 
 /** By the name of a call in the log. The first that matches wins, so a check comes before what it checks. */
 const STEP_OF_CALL: ReadonlyArray<readonly [number, RegExp]> = [

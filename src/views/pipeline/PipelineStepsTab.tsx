@@ -19,12 +19,17 @@ export interface PipelineStepsTabProps {
 const ROW = 'w-full px-4 sm:px-5 py-3 flex items-start gap-3 text-left text-sm';
 
 export function PipelineStepsTab({ runningStepId, promptLog, openLogDetailModal }: PipelineStepsTabProps) {
-    const row = ({ id, title, summary, iconName }: PipelineStep) => {
-        const lastCall = promptLog.find((entry) => entry.stepId === id && !entry.isDelay);
+    const row = ({ id, title, summary, iconName, check }: PipelineStep) => {
+        const lastCall = promptLog.find(
+            ({ stepId, isDelay }) => !isDelay && (stepId === id || (check && stepId === check.id))
+        );
+        const isChecking = Boolean(check && runningStepId === check.id);
+        const isRunning = runningStepId === id || isChecking;
         const hasFailed = lastCall?.status === 'error' || lastCall?.status === 'validation_failed';
+        const note = isChecking ? 'Checking' : !isRunning && hasFailed ? 'Failed last time' : '';
         const content = (
             <>
-                {runningStepId === id ? (
+                {isRunning ? (
                     <WorkingMark label="Running now" size={16} />
                 ) : (
                     <Icon
@@ -36,8 +41,10 @@ export function PipelineStepsTab({ runningStepId, promptLog, openLogDetailModal 
                 )}
                 <span className="min-w-0 flex-1">
                     <span className="font-bold text-ink-900">{title}</span>
-                    {hasFailed && runningStepId !== id && (
-                        <span className="ml-2 text-blush-700">Failed last time</span>
+                    {note && (
+                        <span className={`ml-2 ${isRunning ? 'text-ink-600' : 'text-blush-700'}`}>
+                            {note}
+                        </span>
                     )}
                     <span className="block text-ink-600">{summary}</span>
                 </span>
@@ -45,11 +52,11 @@ export function PipelineStepsTab({ runningStepId, promptLog, openLogDetailModal 
             </>
         );
         return (
-            <li key={id}>
+            <li key={id} className={isRunning ? 'bg-gold-tint' : ''}>
                 {lastCall ? (
                     <button
                         type="button"
-                        title="Open the last call"
+                        title="See what it did last"
                         onClick={() => openLogDetailModal('verbose', lastCall)}
                         className={`${ROW} hover:bg-wash transition-colors cursor-pointer`}
                     >

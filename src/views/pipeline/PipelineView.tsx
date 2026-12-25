@@ -68,6 +68,7 @@ export function PipelineView(props: PipelineViewProps) {
             {tab === 'audio' && (
                 <PipelineAudioTab
                     {...props}
+                    isStoryRunning={isStoryRunning}
                     openScene={({ seqIdx, sceneIdx }) => openWork({ elementType: 'scene', seqIdx, sceneIdx })}
                 />
             )}

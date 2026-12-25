@@ -15,6 +15,7 @@ export function PipelineAudioTab(props: PipelineAudioTabProps) {
         <div className="space-y-4 sm:space-y-6 animate-fade-in">
             <PipelineAudioHero {...props} />
             <PipelineRows
+                isPair
                 rows={[
                     {
                         id: 'voices',
@@ -23,12 +24,11 @@ export function PipelineAudioTab(props: PipelineAudioTabProps) {
                             castCount > 0
                                 ? `${voicedCount} of ${castCount} ${castCount === 1 ? 'character' : 'characters'}`
                                 : '',
-                        state: voicedCount === 0 ? 'open' : voicedCount < castCount ? 'started' : 'done',
                         onOpen: () => props.setView('cast')
                     },
                     {
                         id: 'engine',
-                        label: 'Read by',
+                        label: 'Voice engine',
                         detail: engine,
                         onOpen: () => {
                             props.setSettingsTab('audio_drama');

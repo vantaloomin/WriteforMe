@@ -8,6 +8,7 @@
  */
 
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
+import { recordingProblem } from '@/domain/audio';
 import { mapAudioStageToCanonical, type AudioRun } from '@/domain/story';
 import type { ExportedSceneAudioResult } from '@/services/audio';
 import type { AudioPipelineWindowGlobals } from './audioProductionTypes';
@@ -20,13 +21,10 @@ type ShowToastFn = (
 ) => void;
 
 export const NEW_AUDIO_RUN: AudioRun = {
-    status: 'running',
     currentSeqIdx: null,
     currentSceneIdx: null,
     activeStageId: 'parsing',
     stagePct: 0,
-    chunkCurrent: null,
-    chunkTotal: null,
     activeSpeaker: null,
     problems: {}
 };
@@ -42,25 +40,47 @@ export interface PendingFinalizeJob {
     promise: Promise<ExportedSceneAudioResult>;
 }
 
+export interface SceneFailureReporterDeps {
+    setAudioAutopilotProgressRef: MutableRefObject<Dispatch<SetStateAction<AudioRun | null>>>;
+    showToastRef: MutableRefObject<ShowToastFn>;
+    win: AudioPipelineWindowGlobals;
+    getFreshStory: () => AudioStoryRecord | null;
+    getBackend: () => string | undefined;
+}
+
+/** Keeps why a scene got no audio for Live Progress, says it once, and logs the whole error. */
+export function createSceneFailureReporter(deps: SceneFailureReporterDeps) {
+    const { setAudioAutopilotProgressRef, showToastRef, win, getFreshStory, getBackend } = deps;
+    return (seqIdx: number, sceneIdx: number, error: unknown): void => {
+        const scene = `${seqIdx + 1}.${sceneIdx + 1}`;
+        const problem = recordingProblem(error, getBackend());
+        setAudioAutopilotProgressRef.current(
+            (prev) => prev && { ...prev, problems: { ...prev.problems, [`${seqIdx}-${sceneIdx}`]: problem } }
+        );
+        console.error(`[Audio Autopilot] Scene ${scene} got no audio:`, error);
+        win.logAudioDramaPipelineStageError?.(
+            'audio_autopilot_scene',
+            `Audio Autopilot failed on Scene ${scene}`,
+            error,
+            { storyId: getFreshStory()?.id, seqIdx, sceneIdx }
+        );
+        showToastRef.current(`Scene ${scene} got no audio: ${problem}`, 'warning');
+    };
+}
+
 export interface PendingFinalizeFlusherDeps {
     holder: PendingFinalizeJobHolder;
     setAudioAutopilotProgressRef: MutableRefObject<
         Dispatch<SetStateAction<AudioRun | null>>
     >;
-    showToastRef: MutableRefObject<ShowToastFn>;
-    win: AudioPipelineWindowGlobals;
-    getFreshStory: () => AudioStoryRecord | null;
     onSceneProcessed: () => void;
-    onSceneFailed: () => void;
+    onSceneFailed: (seqIdx: number, sceneIdx: number, error: unknown) => void;
 }
 
 export function createPendingFinalizeFlusher(deps: PendingFinalizeFlusherDeps) {
     const {
         holder,
         setAudioAutopilotProgressRef,
-        showToastRef,
-        win,
-        getFreshStory,
         onSceneProcessed,
         onSceneFailed
     } = deps;
@@ -87,30 +107,7 @@ export function createPendingFinalizeFlusher(deps: PendingFinalizeFlusherDeps) {
             if (errName === 'AbortError' || errMessage === 'Aborted') {
                 return;
             }
-            onSceneFailed();
-            setAudioAutopilotProgressRef.current((prev) =>
-                prev && { ...prev, problems: { ...prev.problems, [job.sId]: errMessage } }
-            );
-            console.error(
-                `[Audio Autopilot] Error finalizing Scene ${job.seqIdx + 1}.${job.sceneIdx + 1}:`,
-                finErr
-            );
-            if (typeof win.logAudioDramaPipelineStageError === 'function') {
-                win.logAudioDramaPipelineStageError(
-                    'audio_autopilot_scene',
-                    `Audio Autopilot failed on Scene ${job.seqIdx + 1}.${job.sceneIdx + 1}`,
-                    finErr,
-                    {
-                        storyId: getFreshStory()?.id,
-                        seqIdx: job.seqIdx,
-                        sceneIdx: job.sceneIdx
-                    }
-                );
-            }
-            showToastRef.current(
-                `Scene ${job.seqIdx + 1}.${job.sceneIdx + 1} got no audio: ${errMessage}`,
-                'warning'
-            );
+            onSceneFailed(job.seqIdx, job.sceneIdx, finErr);
         }
     };
 
@@ -143,9 +140,7 @@ export function createSceneProgressHandler(deps: SceneProgressHandlerDeps) {
         total,
         stage,
         speaker,
-        message,
-        chunkCurrent,
-        chunkTotal
+        message
     }: Record<string, unknown>) => {
         if (isCancelled() || abortController.signal.aborted) return;
         const sceneLabel = `Scene ${sIdx + 1}.${scIdx + 1}`;
@@ -185,35 +180,12 @@ export function createSceneProgressHandler(deps: SceneProgressHandlerDeps) {
             );
         }
 
-        const resolvedChunkCur =
-            typeof chunkCurrent === 'number'
-                ? chunkCurrent
-                : stageStr === 'synthesizing' &&
-                    typeof current === 'number'
-                  ? current
-                  : null;
-        const resolvedChunkTot =
-            typeof chunkTotal === 'number'
-                ? chunkTotal
-                : stageStr === 'synthesizing' &&
-                    typeof total === 'number'
-                  ? total
-                  : null;
-
         setAudioAutopilotProgressRef.current((prev) =>
             prev
                 ? {
                       ...prev,
                       activeStageId: mappedStageId,
                       stagePct: computedStagePct,
-                      chunkCurrent:
-                          resolvedChunkCur !== null
-                              ? resolvedChunkCur
-                              : prev.chunkCurrent,
-                      chunkTotal:
-                          resolvedChunkTot !== null
-                              ? resolvedChunkTot
-                              : prev.chunkTotal,
                       activeSpeaker:
                           speakerStr ||
                           (mappedStageId === 'synthesis'

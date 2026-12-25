@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { PIPELINE_STEP_GROUPS, VIEW_LABELS, mapLogNameToStepId, pipelineStepTitle } from '@/config';
 
 const STEPS = PIPELINE_STEP_GROUPS.flatMap(({ steps }) => steps);
+/** The steps and the checks that belong to some of them. */
+const ALL = STEPS.flatMap((step) => (step.check ? [step, step.check] : [step]));
 const JARGON = /\b(xml|yaml|json|rag|agent|model|prompt|vector|tier|gate|schema)\b/i;
 
 /** Names the calls of today's pipeline are logged under. */
@@ -72,13 +74,12 @@ describe('the steps a story is made in', () => {
             expect(step.summary.length, `step ${step.id}`).toBeLessThanOrEqual(100);
             expect(`${step.title} ${step.summary}`, `step ${step.id}`).not.toMatch(JARGON);
         }
-        for (const part of ['id', 'title', 'summary'] as const) {
-            expect(new Set(STEPS.map((step) => step[part])).size, part).toBe(STEPS.length);
-        }
+        expect(new Set(STEPS.map(({ summary }) => summary)).size).toBe(STEPS.length);
+        expect(new Set(ALL.map(({ id }) => id)).size).toBe(ALL.length);
     });
 
     it('are all found by the names their calls are logged under', () => {
-        expect(Object.keys(CALLS).sort()).toEqual(STEPS.map(({ title }) => title).sort());
+        expect(Object.keys(CALLS).sort()).toEqual(ALL.map(({ title }) => title).sort());
         for (const [title, names] of Object.entries(CALLS)) {
             for (const name of names) expect(pipelineStepTitle(mapLogNameToStepId(name)), name).toBe(title);
         }
@@ -88,6 +89,6 @@ describe('the steps a story is made in', () => {
 
     it('are listed in docs/STORY_STEPS.md under the same names', () => {
         const doc = readFileSync('docs/STORY_STEPS.md', 'utf8');
-        for (const { id, title } of STEPS) expect(doc).toContain(`| ${id} | ${title} |`);
+        for (const { id, title } of ALL) expect(doc).toContain(`| ${id} | ${title} |`);
     });
 });

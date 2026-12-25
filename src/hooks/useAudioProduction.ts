@@ -55,11 +55,9 @@ export function useAudioProduction(params: UseAudioProductionParams): UseAudioPr
         ttsQueueRef,
         stopTtsPlaybackRef,
         availableSceneAudioMapRef,
-        audioAutopilotProgress,
         setAudioAutopilotProgress
     } = params;
 
-    void audioAutopilotProgress;
 
     const showToastRef = useRef(showToast);
     showToastRef.current = showToast;

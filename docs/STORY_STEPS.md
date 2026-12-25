@@ -1,6 +1,6 @@
 # The steps of a story
 
-Everything a model is asked to do for a story belongs to one step. Live Progress lists them under **All steps** in the order they run, marks the one that runs now and opens the last call of each. The Author's Log names the step of every call.
+Everything a model is asked to do for a story belongs to one step. Live Progress lists them under **All steps** in the order they run, marks the one that runs now and opens the last call of each. The check of what a step made is part of that step there, and has a number and a name of its own. The Author's Log names the step or the check of every call.
 
 A step has a number that is stored with each logged call. A step keeps its number; a new one gets the next free number, and the number of a step that is gone (8, 13, 14, 17) is not used again.
 
@@ -21,8 +21,8 @@ A step has a number that is stored with each logged call. A step keeps its numbe
 | 18 | Writing | `src/pipeline/prosePipeline.ts`, `proseDraftingStep.ts`, `characterLinesPipeline.ts`, `passageRewritePipeline.ts` |
 | 19 | Text check | `src/pipeline/prosePostWriteAudits.ts`, `proseQualityPasses.ts`, `secretLeak.ts`, `deadCheck.ts` |
 | 20 | Memory | `src/pipeline/postSceneExtraction.ts`, `postSceneCommit.ts`, `storySoFarCompression.ts`, `castDigest.ts` |
-| 25 | Change | `src/pipeline/directivePlanner.ts`, `directiveExecutor.ts`, `directiveReview.ts` |
 | 21 | Polish | `src/pipeline/editorialHarnessRunner.ts` |
+| 25 | Change | `src/pipeline/directivePlanner.ts`, `directiveExecutor.ts`, `directiveReview.ts` |
 | 26 | Pictures | `src/hooks/useCoverAndPortraitImages.ts`, `useSceneImages.ts` |
 | 22 | Audio | `src/hooks/useAudioProduction.ts`, `src/pipeline/performanceSheetPipeline.ts`, `voiceDirector.ts` |
 

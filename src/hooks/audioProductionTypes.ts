@@ -82,7 +82,6 @@ export interface UseAudioProductionParams {
     ttsQueueRef: MutableRefObject<SharedTtsQueueItem[]>;
     stopTtsPlaybackRef: MutableRefObject<() => void>;
     availableSceneAudioMapRef: MutableRefObject<Record<string, SceneAudioMeta>>;
-    audioAutopilotProgress: AudioRun | null;
     setAudioAutopilotProgress: Dispatch<SetStateAction<AudioRun | null>>;
 }
 

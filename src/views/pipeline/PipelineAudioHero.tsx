@@ -16,6 +16,7 @@ type PipelineAudioHeroProps = Pick<
     | 'audioRun'
     | 'isAudioAutopilotRunning'
     | 'isAudioAutopilotQueued'
+    | 'isStoryRunning'
     | 'continuousAutopilot'
     | 'handleToggleAudioAutopilot'
     | 'enterReaderMode'
@@ -31,7 +32,7 @@ const WHY_AGAIN: Partial<Record<AudioScene['state'], string>> = {
 
 export function PipelineAudioHero(props: PipelineAudioHeroProps) {
     const { audioProgress, audioRun, openScene } = props;
-    const { pct, writtenScenes, readyScenes, seconds, sequences, next } = audioProgress;
+    const { pct, barPct, writtenScenes, readyScenes, seconds, sequences, next } = audioProgress;
     const isDone = writtenScenes > 0 && readyScenes === writtenScenes;
 
     const nowOrNext = (): Pick<PipelineHeroProps, 'when' | 'title' | 'detail' | 'onOpen'> => {
@@ -47,7 +48,7 @@ export function PipelineAudioHero(props: PipelineAudioHeroProps) {
                 onOpen: () => openScene(scene)
             };
         }
-        if (props.isAudioAutopilotQueued) return { title: 'Starts when the writing is done' };
+        if (props.isAudioAutopilotQueued) return { title: 'Starts when Autopilot finishes' };
         if (isDone) return { title: 'Every written scene is recorded' };
         if (!next) return { title: 'No scene is written yet' };
         return {
@@ -64,8 +65,9 @@ export function PipelineAudioHero(props: PipelineAudioHeroProps) {
                 readyScenes > 0 || props.isAudioAutopilotRunning
                     ? {
                           pct,
+                          barPct,
                           text: `recorded · ${readyScenes} of ${writtenScenes} written ${writtenScenes === 1 ? 'scene' : 'scenes'}`,
-                          amount: formatAudioDuration(seconds)
+                          amount: `${formatAudioDuration(seconds)} of audio`
                       }
                     : undefined
             }
@@ -85,11 +87,11 @@ export function PipelineAudioHero(props: PipelineAudioHeroProps) {
                 <button
                     type="button"
                     onClick={props.handleToggleAudioAutopilot}
-                    disabled={!props.continuousAutopilot && writtenScenes === 0}
+                    disabled={!props.continuousAutopilot && (props.isStoryRunning || writtenScenes === 0)}
                     className={HERO_BUTTON}
                 >
                     <Headphones size={14} className="text-btn-accent" />
-                    {props.continuousAutopilot ? 'Record after the writing' : 'Start Audio Autopilot'}
+                    {props.continuousAutopilot ? 'Record when Autopilot finishes' : 'Start Audio Autopilot'}
                 </button>
             )}
         </PipelineHero>

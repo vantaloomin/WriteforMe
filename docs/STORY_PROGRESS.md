@@ -17,9 +17,9 @@ What was done when is in the Author's Log, not here.
 
 ## The Audio tab
 
-The same layout for the recordings. The figure is the share of written scenes that have a recording matching their text and voices; a scene that is being recorded counts in part. Under it who reads: how many characters have a voice (opens the Cast page) and the engine (opens its settings). Then the written scenes by sequence: one that is ready plays from here, any other opens its page.
+The same layout for the recordings. The figure is the share of written scenes that have a recording matching their text and voices; the bar also shows the part of the scene that is being recorded. Under it how many characters have a voice (opens the Cast page) and the voice engine (opens its settings). Then the written scenes by sequence: one that is ready plays from here, any other opens its page.
 
-A tile says why a scene is not ready: not recorded, the text has changed, a voice has changed, or it failed and with what message. The reason for a failure is kept until the next run.
+A tile says why a scene is not ready: not recorded, the text has changed, a voice has changed, or it failed. Why it failed is at the top once the scene is next, and is kept until the next run.
 
 ## The All steps tab
 

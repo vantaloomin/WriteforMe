@@ -16,6 +16,8 @@ export interface PipelineHeroProps {
     /** Left out while there is nothing to measure. */
     progress?: {
         pct: number;
+        /** Where the bar is, when it shows more than what is finished. */
+        barPct?: number;
         /** "written · 3 of 16 scenes" */
         text: string;
         amount: string;
@@ -29,7 +31,19 @@ export interface PipelineHeroProps {
     children?: ReactNode;
 }
 
+const LINE = 'min-h-11 min-w-0 flex-1 basis-64 flex items-center text-left';
+
 export function PipelineHero({ progress, when, title, detail, onOpen, children }: PipelineHeroProps) {
+    const line = (
+        <span className="flex items-baseline gap-2 min-w-0">
+            {when && <span className="text-sm text-ink-500 shrink-0">{when}</span>}
+            <span className="min-w-0">
+                <span className="font-bold text-ink-900 break-words group-hover:underline">{title}</span>
+                {detail && <span className="block text-sm text-ink-600 break-words">{detail}</span>}
+            </span>
+            {onOpen && <ChevronRight size={14} className="text-ink-500 shrink-0 self-center" />}
+        </span>
+    );
     return (
         <section className="p-5 sm:p-6 rounded-2xl bg-surface border border-edge shadow-sm space-y-4">
             {progress && (
@@ -46,32 +60,20 @@ export function PipelineHero({ progress, when, title, detail, onOpen, children }
                     <div className="w-full h-2 bg-mist-200 rounded-full overflow-hidden">
                         <div
                             className="h-full bg-gold rounded-full transition-all duration-700 ease-out"
-                            style={{ width: `${progress.pct}%` }}
+                            style={{ width: `${progress.barPct ?? progress.pct}%` }}
                         />
                     </div>
                 </>
             )}
 
             <div className="flex flex-wrap items-center justify-between gap-3">
-                <button
-                    type="button"
-                    onClick={onOpen}
-                    disabled={!onOpen}
-                    className="group min-h-11 min-w-0 flex-1 basis-64 text-left cursor-pointer disabled:cursor-default"
-                >
-                    <span className="flex items-baseline gap-2">
-                        {when && <span className="text-sm text-ink-500 shrink-0">{when}</span>}
-                        <span className="min-w-0">
-                            <span className="font-bold text-ink-900 break-words group-enabled:group-hover:underline">
-                                {title}
-                            </span>
-                            {detail && (
-                                <span className="block text-sm text-ink-600 break-words">{detail}</span>
-                            )}
-                        </span>
-                        {onOpen && <ChevronRight size={14} className="text-ink-500 shrink-0 self-center" />}
-                    </span>
-                </button>
+                {onOpen ? (
+                    <button type="button" onClick={onOpen} className={`${LINE} group cursor-pointer`}>
+                        {line}
+                    </button>
+                ) : (
+                    <div className={LINE}>{line}</div>
+                )}
                 {children}
             </div>
         </section>

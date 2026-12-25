@@ -14,7 +14,12 @@ import { computeSceneProseHash, sceneAudioText } from '@/domain/audio';
 import type { AudioRun } from '@/domain/story';
 import { removeSilentSequenceAudio, storedAudioHasVoice, type ExportedSceneAudioResult } from '@/services/audio';
 import { audioStore } from '@/services/storage';
-import { NEW_AUDIO_RUN, createPendingFinalizeFlusher, createSceneProgressHandler } from './audioAutopilotLoopSupport';
+import {
+    NEW_AUDIO_RUN,
+    createPendingFinalizeFlusher,
+    createSceneFailureReporter,
+    createSceneProgressHandler
+} from './audioAutopilotLoopSupport';
 import type { PendingFinalizeJob, PendingFinalizeJobHolder } from './audioAutopilotLoopSupport';
 import { getWindowGlobals } from './audioProductionTypes';
 import type { UseAudioProductionParams, UseAudioProductionResult } from './audioProductionTypes';
@@ -73,7 +78,6 @@ export function useAudioAutopilotLoop({
 
         const runAudioLoop = async () => {
             setLoadingRef.current(true);
-            let loopWasCompleted = false;
             const win = getWindowGlobals();
             const activeAudioStore = win.audioStore || audioStore;
 
@@ -102,15 +106,23 @@ export function useAudioAutopilotLoop({
 
                 setAudioAutopilotProgressRef.current(NEW_AUDIO_RUN);
 
-                const finalizeJobHolder: PendingFinalizeJobHolder = { job: null };
-                const flushPendingFinalize = createPendingFinalizeFlusher({
-                    holder: finalizeJobHolder,
+                const reportFailure = createSceneFailureReporter({
                     setAudioAutopilotProgressRef,
                     showToastRef,
                     win,
                     getFreshStory,
+                    getBackend: () => audioDramaSettingsRef.current?.backend
+                });
+                const onSceneFailed = (seqIdx: number, sceneIdx: number, error: unknown) => {
+                    failedScenes++;
+                    reportFailure(seqIdx, sceneIdx, error);
+                };
+                const finalizeJobHolder: PendingFinalizeJobHolder = { job: null };
+                const flushPendingFinalize = createPendingFinalizeFlusher({
+                    holder: finalizeJobHolder,
+                    setAudioAutopilotProgressRef,
                     onSceneProcessed: () => processedScenes++,
-                    onSceneFailed: () => failedScenes++
+                    onSceneFailed
                 });
 
                 // Voiceless scenes are redone below; stitched sequences made from them go first.
@@ -192,8 +204,6 @@ export function useAudioAutopilotLoop({
                                       currentSceneIdx: scIdx,
                                       activeStageId: 'parsing',
                                       stagePct: 5,
-                                      chunkCurrent: null,
-                                      chunkTotal: null,
                                       activeSpeaker: null
                                   }
                                 : prev
@@ -251,30 +261,7 @@ export function useAudioAutopilotLoop({
                             ) {
                                 break;
                             }
-                            failedScenes++;
-                            setAudioAutopilotProgressRef.current((prev) =>
-                                prev && { ...prev, problems: { ...prev.problems, [sId]: errMessage } }
-                            );
-                            console.error(
-                                `[Audio Autopilot] Error in Scene ${sIdx + 1}.${scIdx + 1}:`,
-                                sceneErr
-                            );
-                            if (typeof win.logAudioDramaPipelineStageError === 'function') {
-                                win.logAudioDramaPipelineStageError(
-                                    'audio_autopilot_scene',
-                                    `Audio Autopilot failed on Scene ${sIdx + 1}.${scIdx + 1}`,
-                                    sceneErr,
-                                    {
-                                        storyId: getFreshStory()?.id,
-                                        seqIdx: sIdx,
-                                        sceneIdx: scIdx
-                                    }
-                                );
-                            }
-                            showToastRef.current(
-                                `Scene ${sIdx + 1}.${scIdx + 1} got no audio: ${errMessage}`,
-                                'warning'
-                            );
+                            onSceneFailed(sIdx, scIdx, sceneErr);
                         }
                     }
                 }
@@ -286,7 +273,6 @@ export function useAudioAutopilotLoop({
                     isAudioAutopilotRunningRef.current &&
                     !abortController.signal.aborted
                 ) {
-                    loopWasCompleted = true;
                     if (failedScenes > 0) {
                         showToastRef.current(
                             `Audio Autopilot ended: ${processedScenes + skippedScenes} of ${processedScenes + skippedScenes + failedScenes} scenes have audio`,
@@ -327,15 +313,7 @@ export function useAudioAutopilotLoop({
                 if (audioAutopilotAbortRef.current === abortController) {
                     audioAutopilotAbortRef.current = null;
                 }
-                setAudioAutopilotProgressRef.current((prev) =>
-                    prev
-                        ? {
-                              ...prev,
-                              status: loopWasCompleted ? 'complete' : 'paused',
-                              activeSpeaker: null
-                          }
-                        : prev
-                );
+                setAudioAutopilotProgressRef.current((prev) => prev && { ...prev, activeSpeaker: null });
                 setIsAudioAutopilotRunning(false);
                 isAudioAutopilotRunningRef.current = false;
                 setLoadingRef.current(false);

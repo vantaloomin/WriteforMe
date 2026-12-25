@@ -99,5 +99,7 @@ export interface PipelineAudioTabProps extends Pick<
     | 'setSettingsTab'
     | 'setView'
 > {
+    /** Autopilot or a single step works on the story. */
+    isStoryRunning: boolean;
     openScene: (scene: Pick<AudioScene, 'seqIdx' | 'sceneIdx'>) => void;
 }

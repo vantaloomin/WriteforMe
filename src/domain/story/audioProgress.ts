@@ -31,8 +31,10 @@ export interface AudioSequence {
 }
 
 export interface AudioProgress {
-    /** Written scenes with a recording that matches, and the running one in part. */
+    /** Written scenes with a recording that matches. */
     pct: number;
+    /** The same with the scene that is recorded now in part. */
+    barPct: number;
     writtenScenes: number;
     readyScenes: number;
     seconds: number;
@@ -47,14 +49,11 @@ export interface AudioProgress {
 
 /** A run of Audio Autopilot, or the last one after it ended. */
 export interface AudioRun {
-    status: 'running' | 'paused' | 'complete';
     currentSeqIdx: number | null;
     currentSceneIdx: number | null;
     activeStageId: string;
     /** How far the scene that is recorded now is. */
     stagePct: number;
-    chunkCurrent: number | null;
-    chunkTotal: number | null;
     activeSpeaker: string | null;
     /** Why a scene got no audio, by its key "sequence-scene". */
     problems: Record<string, string>;
@@ -113,8 +112,10 @@ export function audioProgress(input: AudioProgressInput): AudioProgress {
     const part = all.some(({ state }) => state === 'recording')
         ? Math.min(0.99, (run?.stagePct || 0) / 100)
         : 0;
+    const share = (scenes: number): number => (all.length > 0 ? Math.round((scenes / all.length) * 100) : 0);
     return {
-        pct: all.length > 0 ? Math.min(100, Math.round(((ready.length + part) / all.length) * 100)) : 0,
+        pct: share(ready.length),
+        barPct: share(ready.length + part),
         writtenScenes: all.length,
         readyScenes: ready.length,
         seconds: ready.reduce((sum, { seconds }) => sum + seconds, 0),
@@ -127,19 +128,14 @@ export function audioProgress(input: AudioProgressInput): AudioProgress {
     };
 }
 
-/** What is being done to the scene that is recorded now: "Line 4 of 12, Tomas". */
+/** What is being done to the scene that is recorded now. Which line it is at is in the header. */
 export function describeRecording(run: AudioRun | null): string {
     if (!run) return '';
     switch (run.activeStageId) {
         case 'casting':
             return 'Choosing the voices';
         case 'synthesis':
-            return [
-                run.chunkCurrent && run.chunkTotal ? `Line ${run.chunkCurrent} of ${run.chunkTotal}` : '',
-                run.activeSpeaker || ''
-            ]
-                .filter(Boolean)
-                .join(', ');
+            return `Recording ${run.activeSpeaker || ''}`.trim();
         case 'mastering':
             return 'Mixing';
         case 'archiving':

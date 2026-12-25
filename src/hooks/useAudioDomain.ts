@@ -123,7 +123,6 @@ export function useAudioDomain(params: UseAudioDomainParams) {
         ttsQueueRef,
         stopTtsPlaybackRef,
         availableSceneAudioMapRef,
-        audioAutopilotProgress: params.audioAutopilotProgress,
         setAudioAutopilotProgress: params.setAudioAutopilotProgress
     });
     setAvailableSceneAudioMapRef.current = production.setAvailableSceneAudioMap;
