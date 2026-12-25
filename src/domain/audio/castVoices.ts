@@ -5,9 +5,9 @@
  */
 
 import { isCastFieldLocked } from '@/domain/cast';
-import { KOKORO_VOICES } from '@/config';
 import { getVoiceDescriptionForCharacter } from './voiceDescription';
-import { getDeterministicVoiceSeed, mapCharacterToKokoroVoice } from './voiceIdentity';
+import { kokoroVoiceName, kokoroVoiceOf } from './kokoroVoices';
+import { getDeterministicVoiceSeed } from './voiceIdentity';
 import { synthesizeVoiceDesignProfile, voiceFitsProfile } from './voiceProfileSynthesis';
 import { getVoiceReferenceTextForCharacter } from './voiceReferenceText';
 import { RAIN_SENTENCE, type AudioStoryLike, type VoiceCastMember } from './voiceProfileTypes';
@@ -30,14 +30,9 @@ export interface CastVoice {
     sample: string;
     /** The author wrote the sample, or it is not the one that would be used without them. */
     canResetSample: boolean;
-    /** The voice of Kokoro that is nearest. */
+    /** The voice of Kokoro that reads for them. */
     kokoroVoice: string;
 }
-
-const kokoroName = (description: string, name: string): string => {
-    const id = mapCharacterToKokoroVoice(description, name);
-    return KOKORO_VOICES.find((voice) => voice.id === id)?.shortName || '';
-};
 
 /** Older stories can have the description itself as the sample: the voice then reads that aloud. */
 const saysTheSame = (a: string, b: string): boolean => {
@@ -87,7 +82,7 @@ export function castVoiceOf(
         canResetSample:
             saysTheSame(sample, description) ||
             (isNarrator ? sample !== RAIN_SENTENCE : isWrittenByAuthor('reference_text')),
-        kokoroVoice: kokoroName(description, name)
+        kokoroVoice: kokoroVoiceName(kokoroVoiceOf(speaker, story))
     };
 }
 

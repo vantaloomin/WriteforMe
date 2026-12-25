@@ -364,7 +364,7 @@ export function mergeReturningCast<T extends CastLike>(generated: T[], returning
         if (clean(prior.reference_text)) {
             merged.reference_text = prior.reference_text;
         }
-        ['voice_id', 'voice_sample'].forEach((k) => {
+        ['voice_id', 'voice_sample', 'kokoro_voice'].forEach((k) => {
             if (prior[k] !== undefined && merged[k] === undefined) merged[k] = prior[k];
         });
         return merged as T;
