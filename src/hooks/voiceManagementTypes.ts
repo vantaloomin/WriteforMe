@@ -10,12 +10,12 @@ import type { AudioDramaSettings } from '@/config';
 import type { AudioStoryLike, VoiceCastMember } from '@/domain/audio';
 import type { KokoroWorkerHandle } from '@/services/audio';
 import type { SceneAudioMeta, SequenceAudioMeta } from '@/services/storage';
+import type { AudioCppHealth } from './voicesThatRead';
 
 export interface TtsProbeCacheEntry {
     url: string;
     ts: number;
-    ok: boolean;
-    availableWaves: number[] | null;
+    health: AudioCppHealth;
 }
 
 export interface CollectSpeakerAliasesResult {
@@ -160,7 +160,8 @@ export interface UseVoiceManagementResult {
         options?: { forceRecalibrate?: boolean }
     ) => Promise<void>;
     handleRerollCharacterSeed: (char: VoiceCastMember | string) => void;
-    handleRerollNarratorSeed: () => void;
+    /** Gives a speaker ("Narrator" for the narrator) the voice that a seed makes. */
+    handleSetVoiceSeed: (speaker: VoiceCastMember | string, seed: number) => void;
     handleEditNarratorVoiceProfile: () => void;
     handleEditNarratorSeed: () => void;
     handleEditCharacterVoiceProfile: (char: VoiceCastMember | string) => void;

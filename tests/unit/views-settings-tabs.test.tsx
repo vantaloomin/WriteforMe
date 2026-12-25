@@ -52,7 +52,7 @@ describe('Phase 5G: SettingsView across all 5 tabs', () => {
         const handleAddSlopCategoryItem = vi.fn();
         const updateAudioDramaSetting = vi.fn();
         const testAuditionCharacterVoice = vi.fn();
-        const handleRerollCharacterSeed = vi.fn();
+        const handleSetVoiceSeed = vi.fn();
         const handleExport = vi.fn();
         const handleDeleteStory = vi.fn();
 
@@ -260,19 +260,16 @@ describe('Phase 5G: SettingsView across all 5 tabs', () => {
                     setStory={setStory}
                     audioDramaSettings={{ ...DEFAULT_AUDIO_DRAMA_SETTINGS, backend: 'hybrid', pipelineTier: 4 } as AudioDramaSettings}
                     updateAudioDramaSetting={updateAudioDramaSetting}
-                    ttsActiveDevice="wasm"
-                    isAuditioningVoice={false}
-                    isAnyAudioPlaying={false}
+                    auditioningTarget={null}
                     stopAllAudioPlayback={vi.fn()}
                     testAuditionCharacterVoice={testAuditionCharacterVoice}
                     handleResetAllVoiceAndAudioCaches={vi.fn()}
                     handleEditNarratorSeed={vi.fn()}
-                    handleRerollNarratorSeed={vi.fn()}
                     handleEditNarratorVoiceProfile={vi.fn()}
                     handleEditNarratorReferenceText={vi.fn()}
                     handleResetNarratorReferenceText={vi.fn()}
                     handleEditCharacterSeed={vi.fn()}
-                    handleRerollCharacterSeed={handleRerollCharacterSeed}
+                    handleSetVoiceSeed={handleSetVoiceSeed}
                     handleEditCharacterVoiceProfile={vi.fn()}
                     handleEditCharacterReferenceText={vi.fn()}
                     handleResetCharacterReferenceText={vi.fn()}
@@ -331,26 +328,22 @@ describe('Phase 5G: SettingsView across all 5 tabs', () => {
         act(() => {
             findButton('Audio').click();
         });
-        expect(container.textContent).toContain('Audio Drama Multi-Voice Production');
-        const tierButtons = Array.from(
-            container.querySelectorAll('[aria-label="TTS Generation Pipeline"] [role="radio"]')
-        );
-        expect(tierButtons.length).toBe(5);
-        expect(tierButtons.filter((b) => b.getAttribute('aria-checked') === 'true').length).toBe(1);
         expect(container.textContent).toContain('Drama-3 line by line');
-        expect(container.textContent).toContain('Nora Vale');
         act(() => {
-            findButton('Audition Voice').click();
+            container.querySelector<HTMLButtonElement>('[aria-label="Play the voice of Nora Vale"]')!.click();
         });
-        expect(testAuditionCharacterVoice).toHaveBeenCalledWith(
-            expect.objectContaining({ name: 'Nora Vale' })
-        );
-        const charReroll = container.querySelector('button[title="Re-roll Seed for Nora Vale"]') as HTMLButtonElement;
+        expect(testAuditionCharacterVoice).toHaveBeenCalledWith(expect.objectContaining({ name: 'Nora Vale' }));
         act(() => {
-            charReroll.click();
+            [...container.querySelectorAll<HTMLButtonElement>('button[aria-expanded]')]
+                .find((row) => row.textContent?.trim() === 'Nora Vale')!
+                .click();
         });
-        expect(handleRerollCharacterSeed).toHaveBeenCalledWith(
-            expect.objectContaining({ name: 'Nora Vale' })
+        act(() => {
+            findButton('Try another voice').click();
+        });
+        expect(handleSetVoiceSeed).toHaveBeenCalledWith(
+            expect.objectContaining({ name: 'Nora Vale' }),
+            expect.any(Number)
         );
 
         // Tab 5: Appearance

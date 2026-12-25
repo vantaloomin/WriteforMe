@@ -7,7 +7,12 @@
 
 import { useCallback } from 'react';
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
-import { DEFAULT_SERVICE_URLS, migrateAudioDramaSettings, type AudioDramaSettings } from '@/config';
+import {
+    DEFAULT_SERVICE_URLS,
+    migrateAudioDramaSettings,
+    otherVoicesNotice,
+    type AudioDramaSettings
+} from '@/config';
 import {
     getVoiceReferenceTextForCharacter,
     RAIN_SENTENCE,
@@ -28,6 +33,7 @@ import {
 import { fetchWithTimeout } from '@/services/http';
 import type { CastMember } from '@/types';
 import { reportAudioFailure, runAudioJob, untilStopped, type AudioJobHandle } from './audioJob';
+import type { ResolveLiveTtsTierFn } from './ttsPlaybackTypes';
 import type { AudioStoryRecord, ToastOptionsLike } from './voiceManagementTypes';
 
 export interface UseVoiceTestAuditionParams {
@@ -55,6 +61,8 @@ export interface UseVoiceTestAuditionParams {
     >;
     getLlmKeysRef: MutableRefObject<() => { apiKey: string; openRouterKey: string }>;
     audioDramaSettingsRef: MutableRefObject<AudioDramaSettings>;
+    /** Which voices read right now, which are others while the chosen ones are not there. */
+    resolveVoices: ResolveLiveTtsTierFn;
     stopAllAudioPlayback: () => void;
 }
 
@@ -78,6 +86,7 @@ export function useVoiceTestAudition({
     showToastRef,
     getLlmKeysRef,
     audioDramaSettingsRef,
+    resolveVoices,
     stopAllAudioPlayback
 }: UseVoiceTestAuditionParams) {
     const testAuditionCharacterVoice = useCallback(
@@ -91,13 +100,13 @@ export function useVoiceTestAudition({
                     ? charOrName.name || 'Character'
                     : String(charOrName);
             const anyPlaying = isTtsBusyOrPlayingRef.current || isAuditioningVoiceRef.current;
-            if (anyPlaying) {
-                stopAllAudioPlayback();
-                if (!forceRecalibrate) return;
-            }
+            if (anyPlaying) stopAllAudioPlayback();
 
             const myAuditionSession = auditionSessionIdRef.current + 1;
             auditionSessionIdRef.current = myAuditionSession;
+
+            setIsAuditioningVoice(true);
+            setAuditioningTarget(charName);
 
             await (voiceInvalidationPromiseRef.current || Promise.resolve()).catch(() => {});
             if (auditionSessionIdRef.current !== myAuditionSession) return;
@@ -124,11 +133,11 @@ export function useVoiceTestAudition({
                 ) || RAIN_SENTENCE;
 
             const effAudioSettings = audioDramaSettingsRef.current;
-            const backend: string = effAudioSettings.backend || 'hybrid';
+            const { backend, tier, demotedFrom } = await resolveVoices();
+            if (auditionSessionIdRef.current !== myAuditionSession) return;
+            if (demotedFrom !== null) showToastRef.current(otherVoicesNotice(demotedFrom, tier), 'info');
 
             if (backend === 'system') {
-                setIsAuditioningVoice(true);
-                setAuditioningTarget(charName);
                 if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
                     try {
                         window.speechSynthesis.cancel();
@@ -184,8 +193,6 @@ export function useVoiceTestAudition({
                 }
             }
 
-            setIsAuditioningVoice(true);
-            setAuditioningTarget(charName);
             let auditionUrl: string | null = null;
             /** Making a voice takes a while: the header says so, and its Stop ends the sample too. */
             const makeVoice = async (
@@ -381,6 +388,7 @@ export function useVoiceTestAudition({
             isTtsBusyOrPlayingRef,
             getOrCreateTtsWorkerRef,
             initTtsEngineRef,
+            resolveVoices,
             stopAllAudioPlayback
         ]
     );

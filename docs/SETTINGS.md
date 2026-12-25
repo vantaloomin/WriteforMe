@@ -9,7 +9,7 @@ page points to it. The ids (`pipeline`, `danger`) are stored, so they stay.
 | **Writing** | What is checked, what else is done for a scene, Autopilot, lenses, the slop audit |
 | **Prompts** | The text of each step's instructions (`docs/EDITABLE_PROMPTS.md`) |
 | **Pictures** | The style of the open story, the author's own styles, the service that draws (`docs/OPENAI_IMAGES.md`, `docs/COMFYUI_LAUNCH.md`) |
-| **Audio** | Voices and recording |
+| **Audio** | Which voices read, pauses and music, the voices of the open story, where Audio.cpp answers (`docs/AUDIO_SERVER.md`) |
 | **Appearance** | Colours, sizes, fonts (`docs/APPEARANCE_SIZE.md`) |
 | **Data** | A backup file of the open story, Reset story, Delete all stories |
 
@@ -46,6 +46,18 @@ What most authors change comes first, and what one in a hundred needs comes last
 - A style added here is used by the open story. What is typed in the form is kept when the tab is left
   (`imageStyleDraft`), and another style takes its place only after a question.
 
+## Audio
+
+- The voices stand in the order of what they ask for, from the device voice to 28 GB of models. Their names and
+  lines are `TTS_PIPELINE_TIERS` in `src/config/audioVoices.ts`.
+- From Breeze 2 on (`FIRST_AUDIO_CPP_TIER`) they need Audio.cpp. The row under them says whether it answers and
+  who reads if not (`tierThatReads`, the same choice as `src/hooks/ttsTierResolution.ts`). Finding it running
+  lifts the fallback of this session, so nothing has to be reloaded.
+- The cast of the open story is `castVoices` (`src/domain/audio/castVoices.ts`). A row shows what decides the
+  voice (`VoiceDetails`): the description, and for a voice that is made also the sample and the seed. What a
+  change does to recorded scenes is in `docs/READER_AUDIO.md`.
+- Everything about running Audio.cpp is in the last fold. An empty number is automatic.
+
 ## Data
 
 - The backup file holds the story without its pictures and audio. The EPUB from the Overview holds those too, and
@@ -64,6 +76,7 @@ control on the right.
   takes it with `aria-describedby={useSettingHelp()}`.
 - A number with bounds is a `NumberField`: what is typed counts once it is within them.
 - A menu is a `SettingMenu`, or a `ProviderSelect` for a service, so all of them look and measure the same.
+- A choice whose options need a line each is a `ChoiceList`; short ones are a `ChoiceBar`.
 - A size is a `SettingSlider`. Its Reset shows once the size has moved.
 - A list too long to show folds into `FoldRow`s under a `SearchField`, and ends with `SettingsFileButtons` if it
   can be kept in a file.

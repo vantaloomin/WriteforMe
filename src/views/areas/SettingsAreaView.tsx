@@ -67,12 +67,12 @@ export function SettingsAreaView(props: SettingsAreaViewProps) {
         view
     } = props.shellDomain;
     const {
-        audioDramaSettings, availableSceneAudioMap, handleEditCharacterReferenceText, handleEditCharacterSeed,
+        audioDramaSettings, auditioningTarget, availableSceneAudioMap, handleEditCharacterReferenceText, handleEditCharacterSeed,
         handleEditCharacterVoiceProfile, handleEditNarratorReferenceText, handleEditNarratorSeed,
-        handleEditNarratorVoiceProfile, handleRerollCharacterSeed, handleRerollNarratorSeed,
+        handleEditNarratorVoiceProfile, handleSetVoiceSeed,
         handleResetAllVoiceAndAudioCaches, handleResetCharacterReferenceText,
-        handleResetNarratorReferenceText, isAnyAudioPlaying, isAuditioningVoice, stopAllAudioPlayback,
-        testAuditionCharacterVoice, ttsActiveDevice, updateAudioDramaSetting
+        handleResetNarratorReferenceText, stopAllAudioPlayback, testAuditionCharacterVoice,
+        updateAudioDramaSetting
     } = props.audioDomain;
     const { handleDeleteStory, handleExport, handleResetStoryStage } = props.orchestrationDomain;
     const { loading } = props.generation;
@@ -263,19 +263,16 @@ export function SettingsAreaView(props: SettingsAreaViewProps) {
             setStory={setStory}
             audioDramaSettings={audioDramaSettings}
             updateAudioDramaSetting={updateAudioDramaSetting}
-            ttsActiveDevice={handOff(ttsActiveDevice)}
-            isAuditioningVoice={isAuditioningVoice}
-            isAnyAudioPlaying={isAnyAudioPlaying}
+            auditioningTarget={auditioningTarget}
             stopAllAudioPlayback={stopAllAudioPlayback}
             testAuditionCharacterVoice={testAuditionCharacterVoice}
             handleResetAllVoiceAndAudioCaches={handleResetAllVoiceAndAudioCaches}
             handleEditNarratorSeed={handleEditNarratorSeed}
-            handleRerollNarratorSeed={handleRerollNarratorSeed}
             handleEditNarratorVoiceProfile={handleEditNarratorVoiceProfile}
             handleEditNarratorReferenceText={handleEditNarratorReferenceText}
             handleResetNarratorReferenceText={handleResetNarratorReferenceText}
             handleEditCharacterSeed={handleEditCharacterSeed}
-            handleRerollCharacterSeed={handleRerollCharacterSeed}
+            handleSetVoiceSeed={handleSetVoiceSeed}
             handleEditCharacterVoiceProfile={handleEditCharacterVoiceProfile}
             handleEditCharacterReferenceText={handleEditCharacterReferenceText}
             handleResetCharacterReferenceText={handleResetCharacterReferenceText}

@@ -20,6 +20,7 @@ export * from './SettingRow';
 export * from './ReaderDialog';
 export * from './ReaderTitleField';
 export * from './ChoiceBar';
+export * from './ChoiceList';
 export * from './ProviderSelect';
 export * from './ServiceKeyField';
 export * from './MenuField';

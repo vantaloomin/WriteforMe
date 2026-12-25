@@ -7,7 +7,7 @@ import React from 'react';
 import { SETTINGS_TABS, VIEW_LABELS, type SettingsTabId } from '@/config';
 import { Cpu, Database, Feather, FileText, Headphones, Image, Paintbrush } from '@/components';
 import { SettingsAppearanceTab } from './SettingsAppearanceTab';
-import { SettingsAudioDramaTab } from './SettingsAudioDramaTab';
+import { SettingsAudioTab } from './SettingsAudioTab';
 import { SettingsDataTab } from './SettingsDataTab';
 import { SettingsModelsTab } from './SettingsModelsTab';
 import { SettingsPicturesTab } from './SettingsPicturesTab';
@@ -67,7 +67,7 @@ export const SettingsView: React.FC<SettingsViewProps> = (props) => {
             {settingsTab === 'pipeline' && <SettingsPipelineTab {...props} />}
             {settingsTab === 'prompts' && <SettingsPromptsTab />}
             {settingsTab === 'pictures' && <SettingsPicturesTab {...props} />}
-            {settingsTab === 'audio_drama' && <SettingsAudioDramaTab {...props} />}
+            {settingsTab === 'audio_drama' && <SettingsAudioTab {...props} />}
             {settingsTab === 'appearance' && <SettingsAppearanceTab />}
             {settingsTab === 'danger' && <SettingsDataTab {...props} />}
         </div>
