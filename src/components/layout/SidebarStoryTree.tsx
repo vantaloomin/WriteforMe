@@ -151,7 +151,7 @@ export function SidebarStoryTree({
                                                                             {seqDraftedCount || sceneList.length}
                                                                         </span>
                                                                     )}
-                                                                    <span className="text-xs tabular-nums text-ink-400 font-medium">
+                                                                    <span className="text-xs tabular-nums text-ink-600 font-medium">
                                                                         {sceneList.length || ''}
                                                                     </span>
                                                                 </div>

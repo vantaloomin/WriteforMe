@@ -81,7 +81,7 @@ describe('planned text', () => {
         expect(namedThreads('T1 opens and AT1 stays.', threads)).toBe(
             'The missing page opens and AT1 stays.'
         );
-        expect(namedThreads('T7', threads)).toBe('T7');
+        expect(namedThreads('T7', threads)).toBe('A deleted thread');
         expect(threadIdsIn('The second book, T1', threads)).toEqual(['T2', 'T1']);
     });
 
