@@ -185,7 +185,7 @@ describe('Phase 5A: domain templates/stats, image API, export/import, and RAG re
         );
         expect(Array.from(embeddedMp3Bytes)).toEqual([0xff, 0xfb, 0x90, 0x64]);
 
-        const chapHtml = await loadedZip.file('OEBPS/Text/Act_1_Part_1_Chap_1.xhtml')?.async('text');
+        const chapHtml = await loadedZip.file('OEBPS/Text/Chapter_1.xhtml')?.async('text');
         expect(chapHtml).toContain('appendix-ref');
         expect(chapHtml).toContain('Appendix.xhtml#char_c_elen');
 

@@ -28,10 +28,10 @@ function stepAction(props: OutlineNextStepProps): { label: string; run: () => vo
         case 'overview':
             return { label: `Start in ${VIEW_LABELS.dashboard}`, run: () => props.setView('dashboard') };
         case 'acts':
-            return { label: 'Generate acts and sequences', run: () => void props.generateActsAndSequences() };
+            return { label: 'Weave acts and sequences', run: () => void props.generateActsAndSequences() };
         case 'sequences':
             return {
-                label: story.sequences?.length ? 'Complete sequences' : 'Weave sequences',
+                label: story.sequences?.length ? 'Add the missing sequences' : 'Weave sequences',
                 run: () => void props.requestSequenceWeaving()
             };
         case 'scenes': {

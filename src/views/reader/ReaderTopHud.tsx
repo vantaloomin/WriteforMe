@@ -119,7 +119,7 @@ export function ReaderTopHud({
                             className={`flex items-center gap-1 px-3 py-1.5 rounded-xl reader-ui-card text-xs font-semibold hover:opacity-80 active:scale-95 transition-all shadow-2xs cursor-pointer border ${
                                 isTocOpen ? 'ring-2 ring-gold' : ''
                             }`}
-                            title="Table of Contents (T)"
+                            title="Contents (T)"
                         >
                             <List size={14} />
                             <span className="hidden sm:inline">Contents</span>

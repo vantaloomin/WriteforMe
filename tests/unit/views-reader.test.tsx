@@ -74,11 +74,11 @@ describe('views/reader', () => {
             jumpToReaderScene
         });
         renderIntoRoot(<ReaderView {...scrollProps} />);
-        expect(container.textContent).toContain('Table of Contents');
+        expect(container.textContent).toContain('Contents');
         expect(container.textContent).toContain('Warehouse Alley');
 
         const closeTocBtn = container.querySelector(
-            'button[aria-label="Close Table of Contents"]'
+            'button[aria-label="Close contents"]'
         ) as HTMLButtonElement | null;
         act(() => {
             closeTocBtn?.click();

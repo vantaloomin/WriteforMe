@@ -1,6 +1,6 @@
 /**
  * @module views/reader/ReaderTocDrawer
- * Slide-over Table of Contents drawer for ReaderView with chapter search, what is
+ * Slide-over contents drawer for ReaderView with chapter search, what is
  * recorded, and buttons to listen from any chapter or scene.
  */
 
@@ -100,12 +100,12 @@ export function ReaderTocDrawer({
                 <div className="p-4 pt-[max(1rem,calc(env(safe-area-inset-top,0px)+0.5rem))] border-b flex items-center justify-between reader-ui-border">
                     <div className="flex items-center gap-2">
                         <BookOpen size={16} className="text-gold" />
-                        <h2 className="font-serif font-bold text-base">Table of Contents</h2>
+                        <h2 className="font-serif font-bold text-base">Contents</h2>
                     </div>
                     <button
                         onClick={onClose}
                         className="p-1.5 rounded-lg hover:opacity-70 transition-opacity cursor-pointer"
-                        aria-label="Close Table of Contents"
+                        aria-label="Close contents"
                     >
                         <X size={16} />
                     </button>

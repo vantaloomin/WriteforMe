@@ -64,12 +64,15 @@ describe('the pages and contents of an exported EPUB', () => {
     afterEach(() => vi.restoreAllMocks());
 
     it('links every contents entry to a page that is in the file', async () => {
-        const { zip, read } = await open({ appendix: true });
+        const { read } = await open({ appendix: true });
         const nav = all(await read('OEBPS/Text/nav.xhtml'), /<a href="([^"]+)"/g);
         const ncx = all(await read('OEBPS/toc.ncx'), /<content src="([^"]+)"/g);
         expect(nav.length).toBeGreaterThan(5);
-        for (const href of nav) expect(zip.file(`OEBPS/Text/${href}`), href).not.toBeNull();
-        for (const src of ncx) expect(zip.file(`OEBPS/${src}`), src).not.toBeNull();
+        for (const link of [...nav.map((href) => `Text/${href}`), ...ncx]) {
+            const [page, place] = link.split('#');
+            const text = await read(`OEBPS/${page}`);
+            if (place) expect(text, link).toContain(`id="${place}"`);
+        }
     });
 
     it('gives older readers contents in the order of the book', async () => {
@@ -86,16 +89,15 @@ describe('the pages and contents of an exported EPUB', () => {
         expect(zip.file(`OEBPS/${src}`)).not.toBeNull();
     });
 
-    it('numbers acts, parts and chapters once, and leaves out what is not written', async () => {
+    it('names chapters as the Reading Room does, and leaves out what is not written', async () => {
         const { read } = await open();
         expect(all(await read('OEBPS/Text/nav.xhtml'), /<a href="[^"]+">([^<]+)</g)).toEqual([
             'Act 1: Salt',
-            'Part 1: The Ledger',
-            'Chapter 1: The Washing Pole',
-            'Chapter 2: Low Lamp',
+            'Chapter 1: The Ledger',
+            'The Washing Pole',
+            'Low Lamp',
             'Act 2',
-            'Part 3: Two Boats Out',
-            'Chapter 3: Out Past the Bar'
+            'Chapter 3: Two Boats Out'
         ]);
     });
 
@@ -103,7 +105,7 @@ describe('the pages and contents of an exported EPUB', () => {
         const { zip, read } = await open();
         expect(zip.file('OEBPS/Text/Appendix.xhtml')).toBeNull();
         expect(await read('OEBPS/Text/Title.xhtml')).not.toContain('hang her brother');
-        expect(await read('OEBPS/Text/Act_1_Part_1_Chap_1.xhtml')).not.toContain('<a ');
+        expect(await read('OEBPS/Text/Chapter_1.xhtml')).not.toContain('<a ');
         // The file still holds the whole story, so that Import can restore it.
         const stored = JSON.parse(await read('META-INF/story.json')) as { story: StoryExportInput };
         expect(stored.story.cast).toEqual(story.cast);
@@ -124,6 +126,6 @@ describe('the pages and contents of an exported EPUB', () => {
     it('adds the cast and lore when asked, linked from the first mention', async () => {
         const { read } = await open({ appendix: true });
         expect(await read('OEBPS/Text/Appendix.xhtml')).toContain('She lies to keep the peace.');
-        expect(await read('OEBPS/Text/Act_1_Part_1_Chap_1.xhtml')).toContain('Appendix.xhtml#char_c1');
+        expect(await read('OEBPS/Text/Chapter_1.xhtml')).toContain('Appendix.xhtml#char_c1');
     });
 });

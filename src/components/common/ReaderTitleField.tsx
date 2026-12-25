@@ -11,8 +11,10 @@ export interface ReaderTitleFieldProps {
     label: string;
     value: string;
     maxLength?: number;
-    /** Selects the text once, when the thing was just added. */
+    /** The thing was just added: its text is selected, and there is no old name for Escape to give back. */
     isNew?: boolean;
+    /** Selects the text once, for something that has a name already. */
+    isSelected?: boolean;
     /**
      * Something to read first and rename at times: it looks like a plain title until it is
      * pointed at or typed in, and Escape gives the old name back instead of closing.
@@ -30,6 +32,7 @@ export function ReaderTitleField({
     value,
     maxLength = 120,
     isNew = false,
+    isSelected = false,
     plain = false,
     onCommit,
     testId
@@ -39,10 +42,10 @@ export function ReaderTitleField({
     const ref = useRef<HTMLTextAreaElement | null>(null);
     const givenUp = useRef(false);
     useEffect(() => {
-        if (!isNew) return;
+        if (!isNew && !isSelected) return;
         ref.current?.focus();
         ref.current?.select();
-    }, [isNew]);
+    }, [isNew, isSelected]);
 
     const [refusal, setRefusal] = useState('');
 

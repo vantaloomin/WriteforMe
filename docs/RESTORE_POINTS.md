@@ -16,7 +16,8 @@ A restore point is a whole copy of the story.
 - **Daily backups.** The first save of each day keeps the story as it stood before that save.
   One a day is kept for the last seven days that have one, then one a week for the four weeks
   before those.
-- **Saved by you.** "Save this version" keeps a copy on request. The newest 10 are kept.
+- **Saved by you.** "Save this version" keeps a copy on request and lets it be named;
+  the name can be changed in the list later. Ten are kept, and the ones with a name go last.
 
 An empty story is never copied. Taking a restore point never calls a model.
 

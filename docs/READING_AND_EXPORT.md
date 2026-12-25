@@ -26,7 +26,7 @@ The page's button sits inside the tap zones of page mode, so it needs `relative 
 
 `buildStoryEpubBlob` in `src/services/export/epubExport.ts` makes one file for two uses:
 
-- **Reading copy:** cover, title page, acts, parts and chapters with text. Acts and parts without text are left out. Names come from `actHeading`, `sequenceTitle` and `chapterHeading` in `src/domain/story/partTitles.ts`. Chapters are numbered through the book.
+- **Reading copy:** cover, title page, acts and chapters with text. A chapter is a sequence, with the number it has in the Reading Room; the contents list its scenes under it when there are two or more. Names come from `actHeading`, `sequenceTitle` and `chapterHeading` in `src/domain/story/partTitles.ts`.
 - **Archive:** `META-INF/story.json` holds the whole story, with images and audio beside it. Import restores the story from it.
 
 "EPUB with cast and lore" sets `appendix: true`. It adds the cast sheets and lore after the last chapter and links the first mention of each. The plain EPUB leaves them out because they give the story away; its archive part is the same. The file name carries `Cast_and_Lore`, so the two can be told apart.

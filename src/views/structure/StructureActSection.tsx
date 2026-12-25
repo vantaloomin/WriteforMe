@@ -82,7 +82,7 @@ export function StructureActSection({
                             size={14}
                             className={`transition-transform ${isAllExpanded ? 'rotate-180' : ''}`}
                         />
-                        {isAllExpanded ? 'Close all sequences' : 'Open all sequences'}
+                        {isAllExpanded ? 'Collapse all' : 'Expand all'}
                     </button>
                 </div>
             )}

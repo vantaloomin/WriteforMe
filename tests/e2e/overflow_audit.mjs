@@ -67,7 +67,7 @@ async function openFirstSequence() {
     document.querySelector('main .act-node-btn')?.click();
     await painted();
     const card = document.querySelector('main button[aria-label^="Sequence 1:"]')?.closest('.border-l-4');
-    const button = [...(card?.querySelectorAll('button') || [])].find((b) => b.textContent.trim() === 'Scenes');
+    const button = [...(card?.querySelectorAll('button') || [])].find((b) => b.textContent.trim() === 'Open');
     if (!button) throw new Error('No sequence to open on the Outline');
     button.click();
 }

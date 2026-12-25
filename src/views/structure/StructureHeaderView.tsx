@@ -37,12 +37,12 @@ export function StructureHeaderView({
     const remakes = [];
     if (hasStructure) {
         remakes.push({
-            label: 'Recreate acts',
+            label: 'Re-weave acts and sequences',
             onSelect: () =>
                 requestConfirm({
-                    title: 'Recreate the acts?',
-                    message: 'Acts and sequences are planned again, and all scenes and their text are deleted. History keeps the ones you have now.',
-                    confirmLabel: 'Recreate acts',
+                    title: 'Re-weave the acts and sequences?',
+                    message: 'Both are planned again, and all scenes and their text are deleted. History keeps the ones you have now.',
+                    confirmLabel: 'Re-weave acts and sequences',
                     danger: true,
                     onConfirm: () => void generateActsAndSequences()
                 })

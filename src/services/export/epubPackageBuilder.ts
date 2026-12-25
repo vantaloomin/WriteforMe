@@ -25,7 +25,7 @@ export function writeNavigationDocument(ctx: EpubBuildContext): void {
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops">
 <head>
-<title>Table of Contents</title>
+<title>Contents</title>
 <style>
 body { font-family: sans-serif; line-height: 1.6; padding: 1em; }
 nav ol { list-style-type: none; padding-left: 0; }
@@ -38,7 +38,7 @@ a:hover { text-decoration: underline; }
 </head>
 <body>
 <nav epub:type="toc" id="toc">
-  <h1>Table of Contents</h1>
+  <h1>Contents</h1>
   <ol>
 ${navListItems}
   </ol>
