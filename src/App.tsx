@@ -39,7 +39,7 @@ import { AppViewRouter } from '@/views/AppViewRouter';
             } = generation;
 
             // Story-domain composer (Phase 7a): open story, images, library, narrative modes,
-            // ignore rules, lore import/browse, outline expansion and epistemic editors.
+            // ignore rules, lore import/browse, outline expansion.
             const storyDomain = useStoryDomain({
                 setLoading, setLoadingStep, setWorldPrimer,
                 // Declared further down; read when a canon import runs.

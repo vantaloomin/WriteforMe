@@ -12,6 +12,12 @@ import {
 } from './epistemicGraphUtils';
 import type { EpistemicGraph } from './epistemicGraphTypes';
 
+/** A proposition made from a secret or an arc says what that says now, also after the author edits it. */
+function followSource(propositions: EpistemicGraph['propositions'], id: string, claim_text: string): void {
+    const told = propositions[id];
+    if (told && claim_text && told.claim_text !== claim_text) propositions[id] = { ...told, claim_text };
+}
+
 /** Synchronizes cast, character arcs, and secret vault entries into `epistemic_graph`. */
 export function ensureEpistemicGraph(storyState: ContinuityStoryState = {}): EpistemicGraph {
     const graph = initEpistemicGraph(storyState);
@@ -84,6 +90,7 @@ export function ensureEpistemicGraph(storyState: ContinuityStoryState = {}): Epi
 
         if (lieText) {
             const propLieId = `prop_core_lie_${cId}`;
+            followSource(propositions, propLieId, lieText);
             if (!propositions[propLieId]) {
                 propositions[propLieId] = {
                     id: propLieId,
@@ -117,6 +124,7 @@ export function ensureEpistemicGraph(storyState: ContinuityStoryState = {}): Epi
 
         if (truthNeeded) {
             const propTruthId = `prop_truth_needed_${cId}`;
+            followSource(propositions, propTruthId, truthNeeded);
             if (!propositions[propTruthId]) {
                 propositions[propTruthId] = {
                     id: propTruthId,
@@ -177,6 +185,8 @@ export function ensureEpistemicGraph(storyState: ContinuityStoryState = {}): Epi
             firstClue.benign_reason || coverText || 'Plausible situational stress or distraction.'
         );
 
+        followSource(propositions, propTruthId, truthText);
+        followSource(propositions, propCoverId, coverText);
         if (!propositions[propTruthId] && truthText) {
             propositions[propTruthId] = {
                 id: propTruthId,

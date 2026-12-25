@@ -71,6 +71,9 @@ export interface FormModalState {
     fields: FormModalField[];
     submitLabel: string;
     cancelLabel: string;
+    /** With a label the form also offers to remove what it edits. */
+    removeLabel?: string;
+    onRemove?: () => void;
     onSubmit: ((formData: Record<string, unknown>) => void) | null;
     onCancel: (() => void) | null;
 }
@@ -96,6 +99,8 @@ export interface OpenFormModalOptions {
     fields: FormModalField[];
     submitLabel?: string;
     cancelLabel?: string;
+    removeLabel?: string;
+    onRemove?: () => void;
     onSubmit?: (formData: Record<string, unknown>) => void;
 }
 

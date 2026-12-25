@@ -366,6 +366,8 @@ export const useUiStore = create<UiStore>((set, get) => ({
         fields,
         submitLabel = 'Save',
         cancelLabel = 'Cancel',
+        removeLabel,
+        onRemove,
         onSubmit
     }) =>
         new Promise<Record<string, unknown> | null>((resolve) => {
@@ -377,6 +379,14 @@ export const useUiStore = create<UiStore>((set, get) => ({
                     fields,
                     submitLabel,
                     cancelLabel,
+                    removeLabel,
+                    onRemove: () => {
+                        set((state) => ({
+                            formModalState: { ...state.formModalState, isOpen: false }
+                        }));
+                        onRemove?.();
+                        resolve(null);
+                    },
                     onSubmit: (formData) => {
                         set((state) => ({
                             formModalState: { ...state.formModalState, isOpen: false }

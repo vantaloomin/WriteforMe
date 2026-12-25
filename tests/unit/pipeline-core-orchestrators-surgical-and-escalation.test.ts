@@ -161,7 +161,7 @@ describe('pipeline core orchestrators (Phase 6A)', () => {
         expect(next.prose['0-0'].final).toContain('slipped the brass key inside');
         expect(next.memory?.version).toBe(1);
         expect(next.memory?.pinned_flags).toHaveLength(1);
-        expect(next.memory?.pinned_flags[0].statement).toContain('Nadia acquires brass key');
+        expect(next.memory?.pinned_flags[0].statement).toContain('Nadia picked up brass key');
         expect(
             Object.values(next.memory?.entities || {}).some(
                 (e) => e.primitive === 'object' && e.canonical_name === 'brass key'

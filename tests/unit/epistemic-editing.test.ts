@@ -1,17 +1,12 @@
-import { act } from 'react';
-import { createRoot, type Root } from 'react-dom/client';
-import { afterEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import {
     deleteProposition,
-    invalidateBelief,
+    ensureEpistemicGraph,
     saveBelief,
     saveProposition,
     type ContinuityStoryState,
     type EpistemicGraph
 } from '@/domain/continuity';
-import { useEpistemicEditors, type UseEpistemicEditorsResult } from '@/hooks';
-
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 const graphOf = (story: ContinuityStoryState) => story.epistemic_graph as EpistemicGraph;
 const edgesFor = (story: ContinuityStoryState, propId: string) =>
@@ -106,14 +101,66 @@ describe('epistemic graph edits (pure)', () => {
         expect(edgesFor(next, 'p1').map((e) => e.invalidated_at_scene)).toEqual(['1.2']);
     });
 
-    it('invalidates a belief by identity or by matching key', () => {
-        const story = saveBelief(storyWithProp(), { holder_id: 'Ashe', proposition_id: 'p1' });
-        const edge = edgesFor(story, 'p1')[0];
-        expect(edgesFor(invalidateBelief(story, edge, '2.1'), 'p1')[0].invalidated_at_scene).toBe('2.1');
-        const byKey = invalidateBelief(story, { ...edge }, '2.2');
-        expect(edgesFor(byKey, 'p1')[0].invalidated_at_scene).toBe('2.2');
-        const miss = invalidateBelief(story, { ...edge, acquired_at_scene: '9.9' }, '2.3');
-        expect(edgesFor(miss, 'p1')[0].invalidated_at_scene).toBeNull();
+    /** Jo-like timeline: true from 1.1, doubted from 2.1. */
+    function changedMind() {
+        const first = saveBelief(storyWithProp(), { holder_id: 'Ashe', proposition_id: 'p1' });
+        return saveBelief(first, { holder_id: 'Ashe', proposition_id: 'p1', stance: 'DOUBTS', acquired_at_scene: '2.1' });
+    }
+    const timeline = (story: ContinuityStoryState) =>
+        edgesFor(story, 'p1')
+            .map((e) => [e.stance, e.acquired_at_scene, e.invalidated_at_scene])
+            .sort((a, b) => String(a[1]).localeCompare(String(b[1])));
+
+    it('editing an early belief keeps its end and what they think later', () => {
+        const story = changedMind();
+        const edited = edgesFor(story, 'p1').find((e) => e.stance === 'BELIEVES_TRUE');
+        const next = saveBelief(story, { ...edited, stance: 'SUSPECTS_TRUE', proposition_id: 'p1' }, edited);
+        expect(timeline(next)).toEqual([
+            ['SUSPECTS_TRUE', '1.1', '2.1'],
+            ['DOUBTS', '2.1', null]
+        ]);
+    });
+
+    it('moving a belief leaves nothing behind where it was', () => {
+        const story = changedMind();
+        const edited = edgesFor(story, 'p1').find((e) => e.stance === 'BELIEVES_TRUE');
+        const next = saveBelief(story, { ...edited, acquired_at_scene: '1.2', proposition_id: 'p1' }, edited);
+        expect(timeline(next)).toEqual([
+            ['BELIEVES_TRUE', '1.2', '2.1'],
+            ['DOUBTS', '2.1', null]
+        ]);
+    });
+
+    it('a belief added between two ends where the later one starts', () => {
+        const next = saveBelief(changedMind(), {
+            holder_id: 'Ashe',
+            proposition_id: 'p1',
+            stance: 'SUSPECTS_TRUE',
+            acquired_at_scene: '1.2'
+        });
+        expect(timeline(next)).toEqual([
+            ['BELIEVES_TRUE', '1.1', '1.2'],
+            ['SUSPECTS_TRUE', '1.2', '2.1'],
+            ['DOUBTS', '2.1', null]
+        ]);
+    });
+
+    it('a fact made from a secret or an arc follows it', () => {
+        const story = {
+            ...storyWithProp(),
+            secret_vault: [{ id: 's1', truth: 'It was Ashe', cover_story: 'A burglar' }],
+            character_arcs: [{ character_name: 'Ashe', lie_believed: 'Nobody helps' }]
+        } as unknown as ContinuityStoryState;
+        const claims = (from: ContinuityStoryState) =>
+            Object.values(ensureEpistemicGraph(from).propositions).map((fact) => fact.claim_text);
+        expect(claims(story)).toEqual(expect.arrayContaining(['It was Ashe', 'A burglar', 'Nobody helps']));
+        const edited = {
+            ...story,
+            secret_vault: [{ id: 's1', truth: 'It was the butler', cover_story: 'A cat' }],
+            character_arcs: [{ character_name: 'Ashe', lie_believed: 'Nobody can help' }]
+        } as unknown as ContinuityStoryState;
+        expect(claims(edited)).toEqual(expect.arrayContaining(['It was the butler', 'A cat', 'Nobody can help']));
+        expect(claims(edited)).not.toContain('It was Ashe');
     });
 
     it('deleting a proposition removes its first- and second-order beliefs only', () => {
@@ -135,80 +182,5 @@ describe('epistemic graph edits (pure)', () => {
         const next = saveBelief(storyWithProp(), { holder_id: 'Ashe', proposition_id: 'p1' });
         expect(Array.isArray(graphOf(next).holds_belief_edges)).toBe(true);
         expect(graphOf(next).first_order_edges).toBeUndefined();
-    });
-});
-
-describe('useEpistemicEditors', () => {
-    const roots: Root[] = [];
-    afterEach(() => {
-        while (roots.length) {
-            const root = roots.pop();
-            act(() => root?.unmount());
-        }
-    });
-
-    function mount(initial: ContinuityStoryState = {}) {
-        const toasts: Array<[string, string | undefined]> = [];
-        const confirms: Array<{ title: string; message: string; onConfirm: () => void | Promise<void> }> = [];
-        const box = { story: initial };
-        let latest: UseEpistemicEditorsResult | null = null;
-        function Probe(): null {
-            latest = useEpistemicEditors({
-                setStory: (updater) => {
-                    box.story = updater(box.story);
-                },
-                showToast: (m, v) => toasts.push([m, v]),
-                requestConfirm: (options) => confirms.push(options)
-            });
-            return null;
-        }
-        const root = createRoot(document.createElement('div'));
-        roots.push(root);
-        act(() => root.render(<Probe />));
-        return { current: () => latest as UseEpistemicEditorsResult, toasts, confirms, box };
-    }
-
-    it('starts with closed modals and default viewer state', () => {
-        const h = mount();
-        expect(h.current().epistemicViewTab).toBe('gesm');
-        expect(h.current().epistemicScrubberCoord).toBe('1.1');
-        expect(h.current().epistemicFilterChar).toBe('ALL');
-        expect(h.current().editingPropModal).toMatchObject({ isOpen: false, predicate: 'FACT' });
-        expect(h.current().editingBeliefModal).toMatchObject({ isOpen: false, confidence: 0.85 });
-    });
-
-    it('saving a proposition updates the story, closes the modal and toasts', () => {
-        const h = mount();
-        act(() => h.current().setEditingPropModal((prev) => ({ ...prev, isOpen: true, claim_text: 'draft' })));
-        act(() => h.current().handleSaveProposition({ id: 'p1', claim_text: 'A fact' }));
-        expect(graphOf(h.box.story).propositions.p1.claim_text).toBe('A fact');
-        expect(h.current().editingPropModal).toMatchObject({ isOpen: false, claim_text: 'draft' });
-        expect(h.toasts).toEqual([['Proposition saved to Epistemic Graph.', 'success']]);
-    });
-
-    it('saving and invalidating a belief updates the story', () => {
-        const h = mount(storyWithProp());
-        act(() => h.current().setEditingBeliefModal((prev) => ({ ...prev, isOpen: true })));
-        act(() => h.current().handleSaveBelief({ holder_id: 'Ashe', proposition_id: 'p1' }));
-        expect(h.current().editingBeliefModal.isOpen).toBe(false);
-        const edge = edgesFor(h.box.story, 'p1')[0];
-        act(() => h.current().handleInvalidateBelief(edge, '2.4'));
-        expect(edgesFor(h.box.story, 'p1')[0].invalidated_at_scene).toBe('2.4');
-        expect(h.toasts).toEqual([
-            ['Character belief saved to Epistemic Graph.', 'success'],
-            ['Belief invalidated at Scene 2.4.', 'info']
-        ]);
-    });
-
-    it('deletes a proposition only after confirmation', () => {
-        const h = mount(storyWithProp());
-        act(() => h.current().handleDeleteProposition('p1'));
-        expect(h.confirms[0].title).toBe('Delete Proposition "p1"?');
-        expect(graphOf(h.box.story).propositions.p1).toBeDefined();
-        act(() => {
-            void h.confirms[0].onConfirm();
-        });
-        expect(graphOf(h.box.story).propositions.p1).toBeUndefined();
-        expect(h.toasts).toEqual([['Proposition "p1" deleted.', 'info']]);
     });
 });

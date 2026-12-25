@@ -36,10 +36,9 @@ describe('Overview', () => {
         vi.restoreAllMocks();
     });
 
-    it('renders DashboardView stats, opens the Reading Room and Polish, and switches Epistemic tabs', () => {
+    it('renders DashboardView stats, opens the Reading Room and Polish, and lists the secrets', () => {
         const setView = vi.fn();
         const enterReaderMode = vi.fn();
-        const setEpistemicViewTab = vi.fn();
         const handleExportEpub = vi.fn();
         const story: DashboardStory = {
             id: 'story_dash_1',
@@ -103,18 +102,6 @@ describe('Overview', () => {
                 handleResetStoryStage={vi.fn()}
                 initStory={vi.fn()}
                 generateStoryArc={vi.fn()}
-                epistemicViewTab="gesm"
-                setEpistemicViewTab={setEpistemicViewTab}
-                epistemicScrubberCoord="0.0"
-                setEpistemicScrubberCoord={vi.fn()}
-                epistemicFilterChar="ALL"
-                setEpistemicFilterChar={vi.fn()}
-                epistemicSearchQuery=""
-                setEpistemicSearchQuery={vi.fn()}
-                setEditingPropModal={vi.fn()}
-                setEditingBeliefModal={vi.fn()}
-                handleDeleteProposition={vi.fn()}
-                handleInvalidateBelief={vi.fn()}
                 retroactivelyInjectClue={vi.fn()}
                 openEditModal={vi.fn()}
                 openFormModal={vi.fn()}
@@ -132,7 +119,8 @@ describe('Overview', () => {
 
         expect(container.textContent).toContain('The Salt Observatory');
         expect(container.textContent).toContain('Start reading');
-        expect(container.textContent).toContain('Secret Vault (1)');
+        expect(container.textContent).toContain('1 secret');
+        expect(container.textContent).toContain('The tower broadcasts backwards in time.');
 
         const readBtn = Array.from(container.querySelectorAll('button')).find((b) =>
             b.textContent?.includes('Start reading')
@@ -140,13 +128,9 @@ describe('Overview', () => {
         const exportBtn = container.querySelector<HTMLButtonElement>(
             '[data-testid="export-menu-trigger"]'
         );
-        const vaultTabBtn = Array.from(container.querySelectorAll('button')).find((b) =>
-            b.textContent?.includes('Secret Vault (1)')
-        );
 
         act(() => {
             readBtn?.click();
-            vaultTabBtn?.click();
         });
 
         // The exports sit in one menu: closed until asked for, and closed again after a pick.
@@ -183,6 +167,5 @@ describe('Overview', () => {
         act(() => polish().at(-1)?.click());
         expect(setView).toHaveBeenLastCalledWith('editorial');
         expect(handleExportEpub.mock.calls).toEqual([[]]);
-        expect(setEpistemicViewTab).toHaveBeenCalledWith('vault');
     });
 });
