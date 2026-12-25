@@ -157,6 +157,7 @@ export const useUiStore = create<UiStore>((set, get) => ({
     isSidebarOpen: false,
     librarySearchQuery: '',
     thinkingByStep: null,
+    promptDrafts: {},
     toast: null,
     actionToasts: [],
     confirmModalState: DEFAULT_CONFIRM_MODAL_STATE,
@@ -243,6 +244,13 @@ export const useUiStore = create<UiStore>((set, get) => ({
     },
 
     setThinkingByStep: (thinkingByStep) => set({ thinkingByStep }),
+
+    setPromptDraft: (key, text) => {
+        const promptDrafts = { ...get().promptDrafts };
+        if (text === null) delete promptDrafts[key];
+        else promptDrafts[key] = text;
+        set({ promptDrafts });
+    },
 
     openModelSettings: () => {
         get().setSettingsTab('models');

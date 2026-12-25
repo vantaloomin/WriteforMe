@@ -126,6 +126,8 @@ export interface UiState {
     isShowingSceneEdits: boolean;
     /** The levels of "By step" in Settings, kept while one level for all steps is tried. */
     thinkingByStep: ThinkingBudgets | null;
+    /** Text typed on Settings > Prompts and not saved yet, by prompt, kept while other pages are open. */
+    promptDrafts: Record<string, string>;
     toast: ToastState | null;
     /** Toasts that wait for the author, one per destination view, oldest first. */
     actionToasts: ToastState[];
@@ -149,6 +151,8 @@ export interface UiStoreActions {
     toggleSidebarCollapsed: () => void;
     setSettingsTab: (tab: string) => void;
     setThinkingByStep: (budgets: ThinkingBudgets) => void;
+    /** `null` drops the draft. */
+    setPromptDraft: (key: string, text: string | null) => void;
     /** Opens Settings on the model service and its key. */
     openModelSettings: () => void;
     setLibraryViewMode: (mode: string) => void;

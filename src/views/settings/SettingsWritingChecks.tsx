@@ -6,7 +6,7 @@
  */
 
 import { ChoiceBar, SettingGroup, SettingRow, Switch } from '@/components';
-import { VIEW_LABELS } from '@/config';
+import { VIEW_LABELS, WRITING_SETTING_TITLES } from '@/config';
 import {
     CHECK_MODE_CHOICES,
     nameAuditMode,
@@ -41,7 +41,7 @@ const NAMES_HELP: HelpByMode = {
 const SCENE_CHECKS: ReadonlyArray<{ key: CheckOption; title: string; help: HelpByMode }> = [
     {
         key: 'secretLeakCheck',
-        title: 'Secrets told too early',
+        title: WRITING_SETTING_TITLES.secrets,
         help: {
             flag: `Noted in the ${LOG} and on the scene. Adds a call per scene while a secret is still hidden, and one more to make sure of a find.`,
             fix: 'Rewritten out of the scene. Adds a call per scene while a secret is still hidden, and more when one is told.'
@@ -49,7 +49,7 @@ const SCENE_CHECKS: ReadonlyArray<{ key: CheckOption; title: string; help: HelpB
     },
     {
         key: 'deadCharacterCheck',
-        title: 'Dead characters',
+        title: WRITING_SETTING_TITLES.deadCharacters,
         help: {
             flag: `A scene that names someone dead is noted in the ${LOG}.`,
             fix: 'A sentence that has a dead character alive is rewritten. Adds a call only when a scene names one.'
@@ -114,7 +114,7 @@ export function SettingsWritingChecks(props: SettingsWritingChecksProps) {
                 />
             ))}
             <CheckRow
-                title="Stock names and places"
+                title={WRITING_SETTING_TITLES.stockNames}
                 help={NAMES_HELP}
                 mode={namesMode}
                 onChange={(mode) => changeNames(nameAuditSwitches(mode))}

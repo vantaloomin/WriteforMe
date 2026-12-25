@@ -8,6 +8,7 @@ export * from './premiseAuthors';
 export * from './premiseHooks';
 export * from './modelPresets';
 export * from './settingsTabs';
+export * from './writingSettings';
 export * from './thinkingLevels';
 export * from './bannedPhrases';
 export * from './readerDefaults';

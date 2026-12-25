@@ -11,7 +11,7 @@ page points to it. The ids (`pipeline`, `danger`) are stored, so they stay.
 | **Pictures** | The style of the open story, the author's own styles, the service that draws (`docs/OPENAI_IMAGES.md`, `docs/COMFYUI_LAUNCH.md`) |
 | **Audio** | Voices and recording |
 | **Appearance** | Colours, sizes, fonts (`docs/APPEARANCE_SIZE.md`) |
-| **Data** | Backup, reset, delete |
+| **Data** | A backup file of the open story, Reset story, Delete all stories |
 
 ## Order
 
@@ -46,6 +46,13 @@ What most authors change comes first, and what one in a hundred needs comes last
 - A style added here is used by the open story. What is typed in the form is kept when the tab is left
   (`imageStyleDraft`), and another style takes its place only after a question.
 
+## Data
+
+- The backup file holds the story without its pictures and audio. The EPUB from the Overview holds those too, and
+  Import on the Bookshelf reads both.
+- What a deletion takes with it is said in the question it asks, not on the page.
+- With no story begun, only "Delete all stories" is there.
+
 ## A row
 
 `SettingRow` in a `SettingGroup` (`src/components/common/SettingRow.tsx`): the name on the left, the
@@ -57,6 +64,9 @@ control on the right.
   takes it with `aria-describedby={useSettingHelp()}`.
 - A number with bounds is a `NumberField`: what is typed counts once it is within them.
 - A menu is a `SettingMenu`, or a `ProviderSelect` for a service, so all of them look and measure the same.
+- A size is a `SettingSlider`. Its Reset shows once the size has moved.
+- A list too long to show folds into `FoldRow`s under a `SearchField`, and ends with `SettingsFileButtons` if it
+  can be kept in a file.
 - A setting works by itself. If another one decides whether it does anything, the help line says so, as the
   slop audit does when the Reviewer is not on Auto-fix.
 - A group has a title only where its rows do not say by themselves what they are about ("Pause" needs

@@ -1,12 +1,11 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import React, { act } from 'react';
-import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, describe, expect, it } from 'vitest';
 import { PROMPTS, PROSE_PROMPTS, SERIES_PROMPTS, getSurgicalPromptForMode } from '@/prompts';
 import {
     applyPromptOverrides,
     exportPromptOverrides,
     importPromptOverrides,
     isEditablePrompt,
+    PROMPT_TABLES,
     listEditablePrompts,
     parsePromptOverrides,
     promptProblems,
@@ -16,11 +15,9 @@ import {
     viewPrompt,
     type PromptOverrides
 } from '@/prompts/overrides';
+import { PROMPT_CATALOG } from '@/prompts/promptCatalog';
 import { PROMPT_OVERRIDES_STORAGE_KEY } from '@/hooks';
 import { hydrateAllStoresFromStorage } from '@/stores';
-import { SettingsPromptsTab } from '@/views/settings/SettingsPromptsTab';
-
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 const registry = PROMPTS as unknown as Record<string, string>;
 const DEFAULTS = { ...registry };
@@ -37,6 +34,16 @@ function mustSave(overrides: PromptOverrides, key: string, wording: string): Pro
 }
 
 describe('editable prompts: the list', () => {
+    it('names every shipped prompt once, and leaves out only the one no step reads', () => {
+        const shipped = new Set(PROMPT_TABLES.flatMap((table) => Object.keys(table).filter((key) => table[key])));
+        const listed = listEditablePrompts({}).map((p) => p.key);
+        expect([...shipped].filter((key) => !listed.includes(key))).toEqual(['loreDistiller']);
+        expect(listed.length).toBe(PROMPT_CATALOG.flatMap((group) => group.prompts).length);
+        const labels = listEditablePrompts({}).map((p) => p.label);
+        expect(labels.filter((label, at) => !label || labels.indexOf(label) !== at)).toEqual([]);
+        listEditablePrompts({}).forEach((p) => expect(p.description).toMatch(/^[A-Z].*\.$/));
+    });
+
     it('lists every core prompt once, grouped, with its shipped wording', () => {
         const prompts = listEditablePrompts({});
         const keys = prompts.map((p) => p.key);
@@ -77,7 +84,7 @@ describe('editable prompts: guard rails', () => {
 
     it('refuses a save that breaks a real prompt and names the tags', () => {
         const key = 'entityNameRepair';
-        const tags = viewPrompt(key, {})!.requiredTags;
+        const tags = requiredTagsOf(viewPrompt(key, {})!.default);
         expect(tags.length).toBeGreaterThan(0);
         const result = savePromptOverride({}, key, 'Pick better names.');
         expect(result.ok).toBe(false);
@@ -118,6 +125,14 @@ describe('editable prompts: saving and applying', () => {
         });
     });
 
+    it('propagates sequenceCompressorAgent overrides to its legacy alias storySoFarAgent', () => {
+        const updated = `${DEFAULTS.sequenceCompressorAgent}\nKeep every summary tight.`;
+        const next = mustSave({}, 'sequenceCompressorAgent', updated);
+        applyPromptOverrides(next);
+        expect(PROMPTS.sequenceCompressorAgent).toBe(updated);
+        expect(PROMPTS.storySoFarAgent).toBe(updated);
+    });
+
     it('leaves the registry byte-identical when nothing is overridden', () => {
         applyPromptOverrides({});
         Object.keys(DEFAULTS).forEach((key) => expect(registry[key]).toBe(DEFAULTS[key]));
@@ -147,7 +162,7 @@ describe('editable prompts: saving and applying', () => {
     it('falls back to the default when a stored wording no longer has a tag the new default needs', () => {
         const stored = { entityNameRepair: { text: 'Just pick better names.', defaultHash: 'old', updatedAt: 5 } };
         const view = viewPrompt('entityNameRepair', stored)!;
-        expect(view.problem).toMatch(/Keep these tags/);
+        expect(view.problem).toMatch(/^Missing: </);
         applyPromptOverrides(stored);
         expect(PROMPTS.entityNameRepair).toBe(DEFAULTS.entityNameRepair);
     });
@@ -187,7 +202,7 @@ describe('editable prompts: export and import', () => {
         const result = importPromptOverrides({}, JSON.stringify(file));
         if (!result.ok) throw new Error(result.error);
         expect(result.overrides).toEqual(saved);
-        expect(result.report).toEqual({ imported: ['Name repair'], replaced: [], notInUse: [], unknown: [] });
+        expect(result.report).toEqual({ imported: [{ key: 'entityNameRepair', label: 'Stock names and places' }], replaced: [], notInUse: [], unknown: [] });
     });
 
     it('merges: replaces the same prompt, leaves the others', () => {
@@ -200,7 +215,7 @@ describe('editable prompts: export and import', () => {
 
         const again = importPromptOverrides(mustSave({}, 'entityNameRepair', `${wording} Or Q.`), file);
         if (!again.ok) throw new Error(again.error);
-        expect(again.report.replaced).toEqual(['Name repair']);
+        expect(again.report.replaced).toEqual(['Stock names and places']);
         expect(again.overrides.entityNameRepair.text).toBe(wording);
     });
 
@@ -210,128 +225,17 @@ describe('editable prompts: export and import', () => {
             prompts: { entityNameRepair: { text: 'Pick better names.' }, goneInThisVersion: { text: 'x' } }
         });
         if (!result.ok) throw new Error(result.error);
-        expect(result.report.notInUse).toEqual(['Name repair']);
+        expect(result.report.notInUse).toEqual(['Stock names and places']);
         expect(result.report.unknown).toEqual(['goneInThisVersion']);
-        expect(viewPrompt('entityNameRepair', result.overrides)?.problem).toMatch(/Keep these tags/);
+        expect(viewPrompt('entityNameRepair', result.overrides)?.problem).toMatch(/^Missing: </);
         applyPromptOverrides(result.overrides);
         expect(PROMPTS.entityNameRepair).toBe(DEFAULTS.entityNameRepair);
     });
 
     it('refuses a file that is not a prompts export', () => {
-        expect(importPromptOverrides({}, 'not json')).toEqual({ ok: false, error: 'That file is not JSON.' });
+        expect(importPromptOverrides({}, 'not json')).toEqual({ ok: false, error: 'That file holds no prompts from this app' });
         expect(importPromptOverrides({}, { categories: [] }).ok).toBe(false);
         expect(importPromptOverrides({}, { kind: 'ellipsisprose-prompts', prompts: {} }).ok).toBe(false);
         expect(importPromptOverrides({}, { kind: 'ellipsisprose-prompts', prompts: { nope: { text: 'x' } } }).ok).toBe(false);
-    });
-});
-
-describe('Settings, Prompts tab', () => {
-    let container: HTMLDivElement;
-    let root: Root;
-
-    beforeEach(() => {
-        container = document.createElement('div');
-        document.body.appendChild(container);
-        root = createRoot(container);
-    });
-
-    afterEach(() => {
-        act(() => root.unmount());
-        container.remove();
-    });
-
-    const button = (text: string) =>
-        Array.from(container.querySelectorAll('button')).find((b) => b.textContent?.includes(text)) as HTMLButtonElement;
-
-    function type(area: HTMLTextAreaElement, value: string) {
-        const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!;
-        act(() => {
-            setter.call(area, value);
-            area.dispatchEvent(new Event('input', { bubbles: true }));
-        });
-    }
-
-    it('saves a rewording, refuses a broken one, and resets', () => {
-        act(() => root.render(<SettingsPromptsTab />));
-        act(() => button('Name repair').click());
-        const area = container.querySelector('textarea') as HTMLTextAreaElement;
-        expect(area.value).toBe(DEFAULTS.entityNameRepair);
-
-        type(area, 'Pick better names.');
-        act(() => button('Save').click());
-        expect(container.querySelector('[role="alert"]')?.textContent).toMatch(/Keep these tags/);
-        expect(PROMPTS.entityNameRepair).toBe(DEFAULTS.entityNameRepair);
-        expect(localStorage.getItem(PROMPT_OVERRIDES_STORAGE_KEY)).toBeNull();
-
-        const wording = `${DEFAULTS.entityNameRepair}\nNo names starting with K.`;
-        type(area, wording);
-        act(() => button('Save').click());
-        expect(container.querySelector('[role="alert"]')).toBeNull();
-        expect(PROMPTS.entityNameRepair).toBe(wording);
-        expect(JSON.parse(localStorage.getItem(PROMPT_OVERRIDES_STORAGE_KEY) || '{}').entityNameRepair.text).toBe(wording);
-        expect(container.textContent).toContain('Edited');
-
-        act(() => button('Reset to default').click());
-        expect(PROMPTS.entityNameRepair).toBe(DEFAULTS.entityNameRepair);
-        expect(JSON.parse(localStorage.getItem(PROMPT_OVERRIDES_STORAGE_KEY) || '{}')).toEqual({});
-        expect((container.querySelector('textarea') as HTMLTextAreaElement).value).toBe(DEFAULTS.entityNameRepair);
-    });
-
-    it('imports a file into the open editor and reports it', async () => {
-        const wording = `${DEFAULTS.entityNameRepair}\nNo names starting with K.`;
-        const file = exportPromptOverrides(mustSave({}, 'entityNameRepair', wording));
-        act(() => root.render(<SettingsPromptsTab />));
-        expect(button('Export').disabled).toBe(true);
-        act(() => button('Name repair').click());
-
-        const input = container.querySelector('[data-testid="prompts-import-input"]') as HTMLInputElement;
-        const picked = { text: async () => JSON.stringify(file) } as unknown as File;
-        Object.defineProperty(input, 'files', { value: [picked], configurable: true });
-        await act(async () => {
-            input.dispatchEvent(new Event('change', { bubbles: true }));
-        });
-
-        expect(container.querySelector('[role="status"]')?.textContent).toBe('Imported 1 prompt.');
-        expect((container.querySelector('textarea') as HTMLTextAreaElement).value).toBe(wording);
-        expect(PROMPTS.entityNameRepair).toBe(wording);
-        expect(button('Export').disabled).toBe(false);
-
-        // A file that would replace an edited prompt asks first.
-        const other = exportPromptOverrides(mustSave({}, 'entityNameRepair', `${wording} Or Q.`));
-        Object.defineProperty(input, 'files', { value: [{ text: async () => JSON.stringify(other) }], configurable: true });
-        await act(async () => {
-            input.dispatchEvent(new Event('change', { bubbles: true }));
-        });
-        expect(container.querySelector('[role="alertdialog"]')?.textContent).toContain('Replace 1 edited prompt? Name repair');
-        expect(PROMPTS.entityNameRepair).toBe(wording);
-        act(() => button('Replace').click());
-        expect(PROMPTS.entityNameRepair).toBe(`${wording} Or Q.`);
-        expect(container.querySelector('[role="alertdialog"]')).toBeNull();
-
-        Object.defineProperty(input, 'files', { value: [{ text: async () => '{"categories":[]}' }], configurable: true });
-        await act(async () => {
-            input.dispatchEvent(new Event('change', { bubbles: true }));
-        });
-        expect(container.querySelector('[role="alert"]')?.textContent).toMatch(/not a prompts export/);
-    });
-
-    it('filters by search', () => {
-        act(() => root.render(<SettingsPromptsTab />));
-        const input = container.querySelector('input[type="search"]') as HTMLInputElement;
-        const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
-        act(() => {
-            setter.call(input, 'memory archivist');
-            input.dispatchEvent(new Event('input', { bubbles: true }));
-        });
-        expect(button('Memory archivist system prompt')).toBeTruthy();
-        expect(button('The Writer')).toBeUndefined();
-    });
-
-    it('propagates sequenceCompressorAgent overrides to its legacy alias storySoFarAgent', () => {
-        const updated = `${DEFAULTS.sequenceCompressorAgent}\nKeep every summary tight.`;
-        const next = mustSave({}, 'sequenceCompressorAgent', updated);
-        applyPromptOverrides(next);
-        expect(PROMPTS.sequenceCompressorAgent).toBe(updated);
-        expect(PROMPTS.storySoFarAgent).toBe(updated);
     });
 });

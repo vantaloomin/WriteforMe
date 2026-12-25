@@ -11,6 +11,7 @@ import {
     type StoryBookends
 } from '@/domain/story';
 import { DEFAULT_STORY_FORM } from '@/config/storyForms';
+import { WRITING_SETTING_TITLES } from '@/config/writingSettings';
 import { clearBookends, planDestination, planSpine } from '@/pipeline/bookendPipeline';
 import type { PipelineRuntimeContext } from '@/pipeline/context';
 import { listEditablePrompts } from '@/prompts/overrides';
@@ -296,7 +297,7 @@ describe('the switch and the prompts', () => {
     });
 
     it('lists both prompts for editing', () => {
-        const mine = listEditablePrompts({}).filter((p) => p.group === 'Bookends outline');
+        const mine = listEditablePrompts({}).filter((p) => p.label.startsWith(WRITING_SETTING_TITLES.bookends));
         expect(mine.map((p) => p.key)).toEqual(['bookendsDestination', 'bookendsSpine']);
         expect(mine.every((p) => p.description)).toBe(true);
     });
