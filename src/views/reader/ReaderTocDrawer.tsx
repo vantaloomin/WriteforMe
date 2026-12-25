@@ -4,8 +4,10 @@
  * recorded, and buttons to listen from any chapter or scene.
  */
 
+import { useEffect, useRef } from 'react';
 import { BookOpen, Check, Headphones, Play, Search, Square, X } from '@/components/icons';
 import type { ReaderSettings } from '@/config';
+import { useDialogFocus } from '@/hooks/useDialogFocus';
 import { chapterHeading } from '@/domain/story';
 import type {
     ReaderChapterEntry,
@@ -15,6 +17,10 @@ import type {
     ReaderSceneAudioStatusResult,
     ReaderSceneEntry
 } from './readerTypes';
+
+const ROW = 'min-h-11 md:min-h-0 py-1.5 md:py-0 flex items-center gap-2 flex-1 min-w-0 text-left';
+/** A thumb's width on a phone, as tight as the row on a desktop. */
+const LISTEN = 'min-w-11 min-h-11 md:min-w-0 md:min-h-0 flex items-center justify-center shrink-0';
 
 export interface ReaderTocDrawerProps {
     isOpen: boolean;
@@ -67,6 +73,14 @@ export function ReaderTocDrawer({
     isAnyAudioPlaying = false,
     stopAllAudioPlayback
 }: ReaderTocDrawerProps) {
+    const currentChapter = readerSettings.readingMode === 'scroll' ? visibleScrollChapter : activeChapterIdx;
+    const dialogRef = useDialogFocus<HTMLDivElement>(isOpen);
+    const currentRef = useRef<HTMLDivElement>(null);
+    // A long book opens its contents where the reader is, with no old search in the way.
+    useEffect(() => {
+        if (isOpen) currentRef.current?.scrollIntoView?.({ block: 'center' });
+        else setTocSearchQuery('');
+    }, [isOpen, setTocSearchQuery]);
     if (!isOpen) return null;
 
     const playableList = (flatStoryScenes || []).filter((sc) => sc.hasProse);
@@ -77,11 +91,20 @@ export function ReaderTocDrawer({
         if (playSceneAudio) playSceneAudio(seqIdx, sceneIdx, { autoplay: true, follow: true });
         else playStoredOrLiveSceneAudio?.(seqIdx, sceneIdx, 'story');
     };
-    const savedCount = playableList.filter((sc) =>
+    const hasRecording = ({ seqIdx, sceneIdx }: ReaderSceneEntry) =>
         getSceneAudioStatus
-            ? getSceneAudioStatus(sc.seqIdx, sc.sceneIdx).status === 'ready'
-            : Boolean(availableSceneAudioMap?.[`${sc.seqIdx}-${sc.sceneIdx}`])
-    ).length;
+            ? getSceneAudioStatus(seqIdx, sceneIdx).status === 'ready'
+            : Boolean(availableSceneAudioMap?.[`${seqIdx}-${sceneIdx}`]);
+    const savedCount = playableList.filter(hasRecording).length;
+
+    const query = tocSearchQuery.trim().toLowerCase();
+    const shownChapters = storyChapters.filter(
+        (ch) =>
+            !query ||
+            [ch.title, ...ch.scenes.map((sc) => sc.scene?.title)].some((name) =>
+                (name || '').toLowerCase().includes(query)
+            )
+    );
 
     return (
         <div className="fixed inset-0 z-50 flex">
@@ -91,6 +114,10 @@ export function ReaderTocDrawer({
             />
 
             <div
+                ref={dialogRef}
+                role="dialog"
+                aria-modal="true"
+                aria-label="Contents"
                 className="relative w-full max-w-sm sm:max-w-md h-full reader-ui-card border-r shadow-2xl flex flex-col z-10 animate-fade-in"
                 style={{
                     paddingLeft: 'max(0px, env(safe-area-inset-left, 0px))',
@@ -104,7 +131,7 @@ export function ReaderTocDrawer({
                     </div>
                     <button
                         onClick={onClose}
-                        className="p-1.5 rounded-lg hover:opacity-70 transition-opacity cursor-pointer"
+                        className="p-1.5 min-w-11 min-h-11 md:min-w-0 md:min-h-0 flex items-center justify-center rounded-lg hover:opacity-70 transition-opacity cursor-pointer"
                         aria-label="Close contents"
                     >
                         <X size={16} />
@@ -113,19 +140,19 @@ export function ReaderTocDrawer({
 
                 <div className="p-3 border-b reader-ui-border">
                     <div className="relative">
-                        <Search size={13} className="absolute left-3 top-2.5 opacity-40" />
+                        <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 opacity-40" />
                         <input
                             type="text"
                             value={tocSearchQuery}
                             onChange={(e) => setTocSearchQuery(e.target.value)}
                             placeholder="Search chapters…"
-                            className="w-full bg-wash pl-8 pr-3 py-1.5 rounded-xl text-xs outline-none focus:ring-1 focus:ring-gold"
+                            className="w-full min-h-11 md:min-h-0 bg-wash pl-8 pr-3 py-1.5 rounded-xl text-xs outline-none focus:ring-1 focus:ring-gold"
                         />
                     </div>
                 </div>
 
                 <div className="flex-1 overflow-y-auto p-3 space-y-4">
-                    {canListen && firstPlayable && (
+                    {canListen && firstPlayable && !query && (
                         <div className="mb-2">
                             <button
                                 type="button"
@@ -134,7 +161,7 @@ export function ReaderTocDrawer({
                                         ? stopAllAudioPlayback()
                                         : listenFrom(firstPlayable)
                                 }
-                                className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-gold-tint border border-gold-edge text-gold-ink font-semibold text-xs shadow-xs hover:border-gold active:scale-98 transition-all cursor-pointer"
+                                className="w-full min-h-11 md:min-h-0 flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-gold-tint border border-gold-edge text-gold-ink font-semibold text-xs shadow-xs hover:border-gold active:scale-98 transition-all cursor-pointer"
                             >
                                 {isAnyAudioPlaying ? (
                                     <>
@@ -156,41 +183,20 @@ export function ReaderTocDrawer({
                         </div>
                     )}
 
-                    {storyChapters.map((ch) => {
-                        const filteredScenes = ch.scenes.filter(
-                            (sc) =>
-                                !tocSearchQuery ||
-                                (sc.scene?.title || '')
-                                    .toLowerCase()
-                                    .includes(tocSearchQuery.toLowerCase()) ||
-                                (ch.title || '')
-                                    .toLowerCase()
-                                    .includes(tocSearchQuery.toLowerCase())
-                        );
+                    {shownChapters.length === 0 && (
+                        <p className="py-6 text-center text-xs text-ink-500">No matches</p>
+                    )}
 
-                        if (
-                            filteredScenes.length === 0 &&
-                            tocSearchQuery &&
-                            !(ch.title || '').toLowerCase().includes(tocSearchQuery.toLowerCase())
-                        ) {
-                            return null;
-                        }
-
-                        const isCurrentChapter =
-                            (readerSettings.readingMode === 'scroll'
-                                ? visibleScrollChapter
-                                : activeChapterIdx) === ch.seqIdx;
+                    {shownChapters.map((ch) => {
+                        const isCurrentChapter = currentChapter === ch.seqIdx;
                         const chProseScenes = ch.scenes.filter((sc) => sc.hasProse);
-                        const chSavedCount = chProseScenes.filter((sc) =>
-                            getSceneAudioStatus
-                                ? getSceneAudioStatus(ch.seqIdx, sc.sceneIdx).status === 'ready'
-                                : Boolean(availableSceneAudioMap?.[`${ch.seqIdx}-${sc.sceneIdx}`])
-                        ).length;
+                        const chSavedCount = chProseScenes.filter(hasRecording).length;
 
                         return (
                             <div key={ch.seqIdx} className="space-y-1">
                                 <div
-                                    className={`w-full px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center justify-between ${
+                                    ref={isCurrentChapter ? currentRef : undefined}
+                                    className={`w-full px-2.5 md:py-1.5 rounded-xl text-xs font-bold transition-all flex items-center justify-between ${
                                         isCurrentChapter
                                             ? 'bg-gold-tint text-gold-ink border border-gold-edge'
                                             : 'hover:bg-wash opacity-90'
@@ -201,38 +207,38 @@ export function ReaderTocDrawer({
                                             onClose();
                                             jumpToReaderChapter(ch.seqIdx, 0);
                                         }}
-                                        className="flex items-center gap-2 truncate flex-1 min-w-0 cursor-pointer text-left"
+                                        data-autofocus={isCurrentChapter || undefined}
+                                        aria-current={isCurrentChapter || undefined}
+                                        className={`${ROW} cursor-pointer`}
                                     >
                                         <BookOpen size={13} className="text-gold shrink-0" />
-                                        <span className="truncate">
+                                        <span className="flex-1 min-w-0 line-clamp-2 break-words">
                                             {chapterHeading(ch.chapterNumber, ch.title)}
                                         </span>
-                                    </button>
-                                    <div className="flex items-center gap-1.5 shrink-0 ml-2">
                                         {chSavedCount > 0 && (
                                             <span
-                                                className="text-xs tabular-nums px-1.5 py-0.5 rounded bg-sage-tint text-sage-800 border border-sage-edge"
+                                                className="shrink-0 text-xs tabular-nums px-1.5 py-0.5 rounded bg-sage-tint text-sage-800 border border-sage-edge"
                                                 title={`${chSavedCount} of ${chProseScenes.length} scenes recorded`}
                                             >
                                                 {chSavedCount}/{chProseScenes.length}
                                             </span>
                                         )}
-                                        {canListen && chProseScenes.length > 0 && (
-                                            <button
-                                                type="button"
-                                                onClick={() => listenFrom(chProseScenes[0])}
-                                                className="p-1 rounded-md hover:bg-wash-strong text-gold-ink hover:text-gold transition-colors cursor-pointer"
-                                                title={`Listen from Chapter ${ch.chapterNumber}`}
-                                            >
-                                                <Play size={11} className="fill-current" />
-                                            </button>
-                                        )}
                                         {ch.totalWords > 0 && (
-                                            <span className="text-xs tabular-nums font-normal text-ink-500">
+                                            <span className="shrink-0 text-xs tabular-nums font-normal text-ink-500">
                                                 {ch.totalWords.toLocaleString()}w
                                             </span>
                                         )}
-                                    </div>
+                                    </button>
+                                    {canListen && chProseScenes.length > 0 && (
+                                        <button
+                                            type="button"
+                                            onClick={() => listenFrom(chProseScenes[0])}
+                                            className={`${LISTEN} md:p-1 md:ml-1.5 rounded-md hover:bg-wash-strong text-gold-ink hover:text-gold transition-colors cursor-pointer`}
+                                            title={`Listen from Chapter ${ch.chapterNumber}`}
+                                        >
+                                            <Play size={12} className="fill-current" />
+                                        </button>
+                                    )}
                                 </div>
 
                                 <div className="space-y-0.5 pl-4">
@@ -240,15 +246,12 @@ export function ReaderTocDrawer({
                                         const sId = sc.sceneKey;
                                         const isCompleted =
                                             sc.hasProse && !!readingProgress.completedScenes?.[sId];
-                                        const scAudioStatus = getSceneAudioStatus
-                                            ? getSceneAudioStatus(ch.seqIdx, sc.sceneIdx).status
-                                            : availableSceneAudioMap?.[`${ch.seqIdx}-${sc.sceneIdx}`]
-                                              ? 'ready'
-                                              : 'none';
+                                        const isRecorded = hasRecording(sc);
+                                        const title = sc.scene?.title || `Scene ${scIdx + 1}`;
                                         return (
                                             <div
                                                 key={scIdx}
-                                                className="w-full text-left px-2.5 py-1 rounded-lg text-xs flex items-center justify-between hover:bg-wash transition-colors"
+                                                className="w-full text-left px-2.5 md:py-1 rounded-lg text-xs flex items-center justify-between hover:bg-wash transition-colors"
                                             >
                                                 <button
                                                     type="button"
@@ -257,7 +260,7 @@ export function ReaderTocDrawer({
                                                         onClose();
                                                         jumpToReaderScene(ch.seqIdx, sc.sceneIdx);
                                                     }}
-                                                    className="flex items-center gap-2 truncate flex-1 min-w-0 cursor-pointer disabled:cursor-default disabled:opacity-60 text-left"
+                                                    className={`${ROW} cursor-pointer disabled:cursor-default disabled:opacity-60`}
                                                 >
                                                     {isCompleted ? (
                                                         <Check
@@ -269,36 +272,38 @@ export function ReaderTocDrawer({
                                                     ) : (
                                                         <span className="w-1.5 h-1.5 rounded-full bg-mist-300 shrink-0" />
                                                     )}
-                                                    <span className="truncate">
-                                                        {sc.scene?.title || `Scene ${scIdx + 1}`}
+                                                    <span className="flex-1 min-w-0 line-clamp-2 break-words">
+                                                        {title}
                                                     </span>
-                                                </button>
-                                                <div className="flex items-center gap-1.5 shrink-0 ml-1.5">
                                                     {sc.wordCount > 0 && (
-                                                        <span className="text-xs tabular-nums text-ink-500">
+                                                        <span className="shrink-0 text-xs tabular-nums text-ink-500">
                                                             {sc.wordCount.toLocaleString()}w
                                                         </span>
                                                     )}
-                                                    {canListen && sc.hasProse && (
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => listenFrom(sc)}
-                                                            className={`flex items-center gap-1 px-1.5 py-0.5 rounded transition-colors cursor-pointer ${
-                                                                scAudioStatus === 'ready'
+                                                </button>
+                                                {canListen && sc.hasProse && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => listenFrom(sc)}
+                                                        className={`${LISTEN} ml-1 md:ml-1.5 rounded cursor-pointer`}
+                                                        title={
+                                                            isRecorded
+                                                                ? `Listen to the recording of ${title}`
+                                                                : `Listen from ${title}`
+                                                        }
+                                                    >
+                                                        <span
+                                                            className={`flex items-center gap-1 px-1.5 py-1 md:py-0.5 rounded transition-colors ${
+                                                                isRecorded
                                                                     ? 'bg-sage-tint text-sage-800 border border-sage-edge hover:bg-sage-tint-strong'
                                                                     : 'text-ink-600 hover:text-gold-ink hover:bg-wash-strong'
                                                             }`}
-                                                            title={
-                                                                scAudioStatus === 'ready'
-                                                                    ? 'Listen to the recording'
-                                                                    : 'Listen from this scene'
-                                                            }
                                                         >
-                                                            {scAudioStatus === 'ready' && <Headphones size={10} />}
-                                                            <Play size={8} className="fill-current" />
-                                                        </button>
-                                                    )}
-                                                </div>
+                                                            {isRecorded && <Headphones size={12} />}
+                                                            <Play size={10} className="fill-current" />
+                                                        </span>
+                                                    </button>
+                                                )}
                                             </div>
                                         );
                                     })}

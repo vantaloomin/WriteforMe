@@ -1,12 +1,15 @@
 /**
  * @module components/modals/EditModal
- * One field of the story as a large text box. Closing it with changes asks whether to save them.
+ * One field of the story as a text box, as tall as its text. Closing it with changes asks whether to save them.
  */
 
 import { useEffect, useId, useState } from 'react';
 import { X } from '@/components/icons';
 import { useDialogFocus } from '@/hooks/useDialogFocus';
 import { UnsavedQuestion } from './UnsavedQuestion';
+
+const TEXT =
+    '[grid-area:1/1] min-w-0 p-4 border font-sans text-sm leading-relaxed whitespace-pre-wrap break-words';
 
 export interface EditModalProps {
     isOpen: boolean;
@@ -47,7 +50,7 @@ export function EditModal({ isOpen, title, value = '', onConfirm, onCancel }: Ed
     return (
         <>
             <div
-                className="fixed inset-0 z-[60] flex items-center justify-center bg-stone-950/75 p-4"
+                className="fixed inset-0 z-[60] flex items-start justify-center bg-stone-950/75 px-4 pt-[7.5vh]"
                 // Pressed, not clicked: selecting text and letting go outside the box is not closing it.
                 onMouseDown={(e) => {
                     if (e.target === e.currentTarget) {
@@ -61,7 +64,7 @@ export function EditModal({ isOpen, title, value = '', onConfirm, onCancel }: Ed
                     role="dialog"
                     aria-modal="true"
                     aria-labelledby={titleId}
-                    className="glass-modal w-full max-w-2xl rounded-2xl flex flex-col h-[85vh] overflow-hidden"
+                    className="glass-modal w-full max-w-2xl rounded-2xl flex flex-col max-h-[85vh] overflow-hidden"
                 >
                     <div className="p-4 border-b border-edge-soft flex justify-between items-center gap-3 bg-inset">
                         <h3 id={titleId} className="text-base font-bold text-ink-900 font-serif min-w-0 break-words">
@@ -76,11 +79,15 @@ export function EditModal({ isOpen, title, value = '', onConfirm, onCancel }: Ed
                             <X size={18} />
                         </button>
                     </div>
-                    <div className="flex-1 p-4 overflow-hidden flex flex-col bg-surface">
+                    {/* The copy under the box gives it the height of its text, up to that of the dialog. */}
+                    <div className="flex-1 min-h-0 p-4 overflow-hidden grid grid-rows-[minmax(0,1fr)] bg-surface">
+                        <div aria-hidden="true" className={`field-copy ${TEXT} min-h-32 invisible border-transparent overflow-hidden`}>
+                            {`${localValue}\n`}
+                        </div>
                         <textarea
                             data-autofocus
                             aria-labelledby={titleId}
-                            className="w-full flex-1 bg-inset text-ink-900 p-4 rounded-xl border border-edge-strong focus:border-gold focus:ring-1 focus:ring-gold outline-none resize-none font-sans text-sm leading-relaxed"
+                            className={`${TEXT} min-h-0 w-full h-full bg-inset text-ink-900 rounded-xl border-edge-strong focus:border-gold focus:ring-1 focus:ring-gold outline-none resize-none`}
                             value={localValue}
                             onChange={(e) => setLocalValue(e.target.value)}
                         />

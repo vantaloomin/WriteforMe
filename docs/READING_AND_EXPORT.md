@@ -14,6 +14,8 @@ The scene picked in the studio does not count. A caller that wants one scene pas
 
 `saveReadingProgress` ignores a chapter without text, so it never becomes the saved place or gets a tick in the contents.
 
+The contents open at the chapter being read, with the last search cleared. While they are open, page keys do nothing and Escape closes them. On a phone each row and each listen button is a thumb high.
+
 ## Where the text stops
 
 `ReaderUnwritten` is the one page for this, in both reading modes. While a step runs it names the step ("Writing scene 1.5"). Otherwise it has one button to the screen that writes what comes next, from `nextOutlineStep`. "The end" appears only when that step is `done`.

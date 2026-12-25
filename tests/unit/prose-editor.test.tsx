@@ -252,6 +252,14 @@ describe('scenes that change place', () => {
 });
 
 describe('EditModal', () => {
+    it('keeps a hidden copy of the text under the box, so the box is as tall as what is typed', () => {
+        act(() => root.render(<EditModal isOpen title="Concept" value={'A door\nA key'} onConfirm={vi.fn()} onCancel={vi.fn()} />));
+        const copy = document.querySelector('.field-copy');
+        expect(copy?.textContent).toBe('A door\nA key\n');
+        expect(copy?.getAttribute('aria-hidden')).toBe('true');
+        expect(copy?.parentElement).toBe(document.querySelector('textarea')?.parentElement);
+    });
+
     const mountModal = () => {
         const [onConfirm, onCancel] = [vi.fn(), vi.fn()];
         act(() => root.render(<EditModal isOpen title="Concept" value="A door" onConfirm={onConfirm} onCancel={onCancel} />));
