@@ -5,7 +5,6 @@
  */
 
 import { ChevronRight, Download, EditButton, Loader2, OutlinePlan, PLAN_TOUCH } from '@/components';
-import { VIEW_LABELS } from '@/config';
 import { SEQUENCE_PLAN, readablePlan, sequenceQuestion, sequenceText } from '@/domain/story';
 import type { OutlineEditing } from '@/hooks';
 import { parseMarkdown } from '@/utils';
@@ -143,7 +142,7 @@ export function SequenceCard(props: SequenceCardProps) {
                         }}
                         className={QUIET_BUTTON}
                     >
-                        {VIEW_LABELS.sequence_dashboard}
+                        Open
                     </button>
                 </div>
             </div>

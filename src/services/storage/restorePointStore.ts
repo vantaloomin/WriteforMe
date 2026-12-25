@@ -93,6 +93,22 @@ export class RestorePointStore extends ResilientIdbStore {
         });
     }
 
+    /** Gives a restore point another name. Its copy of the story is not touched. */
+    async rename(id: string, label: string): Promise<void> {
+        try {
+            await this.runTransaction<void>(META_STORE, 'readwrite', (tx, _db, resolve) => {
+                const metas = tx.objectStore(META_STORE);
+                const request = metas.get(id);
+                request.onsuccess = () => {
+                    if (request.result) metas.put({ ...(request.result as RestorePointMeta), label });
+                };
+                tx.oncomplete = () => resolve();
+            });
+        } catch (err) {
+            console.warn('[RestorePoints] Could not rename a restore point:', err);
+        }
+    }
+
     async remove(ids: readonly string[]): Promise<void> {
         if (ids.length === 0) return;
         try {

@@ -416,7 +416,7 @@ export const VIEW_LABELS: Record<string, string> = {
     lore: 'World',
     structure: 'Outline',
     board: 'Board',
-    sequence_dashboard: 'Scenes',
+    sequence_dashboard: 'Sequence',
     writer: 'Scenes',
     directive: 'Change',
     editorial: 'Polish',

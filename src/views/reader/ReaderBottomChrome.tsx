@@ -129,7 +129,7 @@ export function ReaderBottomChrome({
                         {isPaginated && readerTotalPages > 1 && (
                             <div
                                 className="w-full bg-wash h-0.5 rounded-full overflow-hidden"
-                                title={`Chapter Progress: ${chapterProgressPct}%`}
+                                title={`Chapter progress: ${chapterProgressPct}%`}
                             >
                                 <div
                                     className="h-full bg-ink-500 rounded-full transition-all duration-200"

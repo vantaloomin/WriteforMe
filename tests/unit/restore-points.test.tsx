@@ -221,4 +221,39 @@ describe('the restore points panel', () => {
         expect(await restorePointStore.load(back!.id)).toEqual(current);
         host.remove();
     });
+
+    it('lets a version saved on request be named', async () => {
+        const story = { ...storyWith('As it is.'), id: 'named-1' };
+        const host = document.createElement('div');
+        document.body.appendChild(host);
+        const root = createRoot(host);
+        roots.push(root);
+        await act(async () => {
+            root.render(
+                <StoryHistoryButton story={story as never} setStory={vi.fn()} showToast={vi.fn()} loading={false} />
+            );
+        });
+        const press = (label: string) =>
+            act(async () =>
+                [...document.body.querySelectorAll('button')].find((b) => b.textContent?.trim() === label)!.click()
+            );
+        await press('History');
+        await press('Save this version');
+        const field = await vi.waitFor(() => {
+            const found = document.body.querySelector<HTMLTextAreaElement>('textarea[aria-label="Version name"]');
+            if (!found) throw new Error('The saved version is not listed yet');
+            return found;
+        });
+        // Its name is selected, so typing replaces it.
+        expect(document.activeElement).toBe(field);
+        await act(async () => {
+            Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!.call(field, 'First full draft');
+            field.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+        await act(async () => field.blur());
+        const [point] = await restorePointStore.list('named-1');
+        expect(point.label).toBe('First full draft');
+        expect(await restorePointStore.load(point.id)).toEqual(story);
+        host.remove();
+    });
 });

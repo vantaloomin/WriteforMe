@@ -8,6 +8,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { History, Trash2 } from '@/components';
 import { ReaderDialog } from '@/components/common/ReaderDialog';
+import { ReaderTitleField } from '@/components/common/ReaderTitleField';
 import { StudioConfirmModal } from '@/components/modals/StudioConfirmModal';
 import { restorePointAge, type RestorePointMeta } from '@/domain/story';
 import { restorePointStore, storyStore } from '@/services/storage';
@@ -55,6 +56,8 @@ export function StoryHistoryDialog({
     const [confirmId, setConfirmId] = useState<string | null>(null);
     const [deleting, setDeleting] = useState<RestorePointMeta | null>(null);
     const [busy, setBusy] = useState(false);
+    /** The version just saved: its name is ready to be typed over. */
+    const [newId, setNewId] = useState<string | null>(null);
 
     const refresh = useCallback(async (): Promise<void> => {
         setPoints(storyId ? await restorePointStore.list(storyId) : []);
@@ -70,10 +73,16 @@ export function StoryHistoryDialog({
         try {
             const made = await restorePointStore.add(storyId, asRecord(story), 'manual', 'Saved by you');
             if (!made) showToast('This story is still empty', 'info');
+            setNewId(made?.id ?? null);
             await refresh();
         } finally {
             setBusy(false);
         }
+    };
+
+    const rename = async (point: RestorePointMeta, label: string): Promise<void> => {
+        await restorePointStore.rename(point.id, label);
+        await refresh();
     };
 
     const restore = async (point: RestorePointMeta): Promise<void> => {
@@ -149,7 +158,21 @@ export function StoryHistoryDialog({
                     {(points ?? []).map((point) => (
                         <li key={point.id} className="flex flex-wrap items-center gap-x-3 px-4 md:px-6 py-2">
                             <div className="min-w-0 flex-1 basis-48 py-1">
-                                <div className="text-sm font-semibold text-ink-900 break-words">{point.label}</div>
+                                <div className="text-sm font-semibold text-ink-900 break-words">
+                                    {point.kind === 'manual' ? (
+                                        <div className="-mx-2">
+                                            <ReaderTitleField
+                                                label="Version name"
+                                                value={point.label}
+                                                isNew={point.id === newId}
+                                                plain
+                                                onCommit={(name) => void rename(point, name)}
+                                            />
+                                        </div>
+                                    ) : (
+                                        point.label
+                                    )}
+                                </div>
                                 <div className="text-xs text-ink-500">
                                     {restorePointAge(point.timestamp, now)} · {point.words.toLocaleString()} words
                                 </div>

@@ -1,7 +1,7 @@
 /**
  * @module views/reader/readerTypes
  * Strictly typed interfaces shared across ReaderView and its sub-components
- * (audio mini-player, Table of Contents drawer, and appearance drawer).
+ * (audio mini-player, contents drawer, and appearance drawer).
  */
 
 import type React from 'react';

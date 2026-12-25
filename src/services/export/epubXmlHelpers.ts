@@ -6,7 +6,6 @@
  */
 
 import type { JSZipArchive } from '@/services/documents';
-import type { SceneBlueprint } from '@/types';
 import { escapeXml } from '@/utils';
 import type { ExportLegacyChapter, StoryExportInput } from './audioDramaTxtExport';
 import type { EpubBuildContext } from './epubExportTypes';
@@ -62,17 +61,6 @@ export function toXhtml(html: string): string {
             '<$1$2 />'
         )
         .replace(/&nbsp;/g, '&#160;');
-}
-
-export function isActionScene(scene: SceneBlueprint | undefined, sIdx: number): boolean {
-    if (scene && (scene.scene_type || scene.type)) {
-        const t = String(scene.scene_type || scene.type)
-            .toLowerCase()
-            .trim();
-        if (t.includes('proactive') || t.includes('action') || t === 'scene') return true;
-        if (t.includes('reactive') || t.includes('reaction') || t.includes('sequel')) return false;
-    }
-    return sIdx % 2 === 0;
 }
 
 export function getChaptersForAct(
