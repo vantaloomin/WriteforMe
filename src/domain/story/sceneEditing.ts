@@ -14,7 +14,7 @@ import {
     sequenceNumberOf,
     str,
     type SceneEditableStory
-} from './beatEditing';
+} from './editableStory';
 
 /** Why a scene's text wants a look after its plan was edited. */
 export const BLUEPRINT_EDITED_REASON = 'The plan changed after this was written';

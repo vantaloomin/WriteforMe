@@ -8,15 +8,12 @@
 
 import type { Dispatch, SetStateAction } from 'react';
 import {
-    applyBeatFieldChange,
     applySceneBlueprintUpdate,
     dismissStaleProse,
-    insertBeatAfter,
     insertSceneAt,
     markProseMoved,
     undoSceneMove,
     moveSceneBy,
-    removeBeatAt,
     removeSceneAt,
     type SceneBlueprintUpdateOptions,
     removeLoreAt,
@@ -62,22 +59,6 @@ export interface UseStoryEditorsParams<TStory extends EditorStory = EditorStory>
 }
 
 export interface UseStoryEditorsResult<TStory extends EditorStory = EditorStory> {
-    /**
-     * Accepts `(seqIdx, sceneIdx, beatIdx, field, text)`, `(seqIdx, sceneIdx, beatIdx, text)`
-     * (edits `action`), or the legacy `(sceneIdx, beatIdx, text, anyString)` form (a string in
-     * third position) that targets the selected sequence and edits `description`.
-     */
-    handleBeatChange: (
-        seqIdx: number,
-        sceneIdx: number,
-        beatIdx?: number | string,
-        fieldOrText?: string,
-        maybeText?: string
-    ) => void;
-    /** `(seqIdx, sceneIdx, insertAfterIdx)` or legacy `(sceneIdx, insertAfterIdx)` on the selected sequence. */
-    handleAddBeat: (seqIdx: number, sceneIdx: number, insertAfterIdx?: number) => void;
-    /** `(seqIdx, sceneIdx, beatIdx)` or legacy `(sceneIdx, beatIdx)` on the selected sequence. */
-    handleDeleteBeat: (seqIdx: number, sceneIdx: number, beatIdx?: number) => void;
     handleDeleteScene: (seqIdx: number | null | undefined, sceneIdx: number) => void;
     updateSceneBlueprint: (
         seqIdx?: number | null,
@@ -118,72 +99,6 @@ export function useStoryEditors<TStory extends EditorStory = EditorStory>({
         if (updated?.id) {
             store.saveStory(updated.id, updated).catch((err) => console.warn(failureLabel, err));
         }
-    };
-
-    const handleBeatChange: UseStoryEditorsResult<TStory>['handleBeatChange'] = (
-        seqIdx,
-        sceneIdx,
-        beatIdx,
-        fieldOrText,
-        maybeText
-    ) => {
-        let seq = seqIdx;
-        let scene = sceneIdx;
-        let beat = beatIdx as number;
-        let field = 'action';
-        let text = '';
-
-        if (maybeText !== undefined) {
-            field = fieldOrText as string;
-            text = maybeText;
-        } else if (typeof fieldOrText === 'string') {
-            if (beatIdx !== undefined && typeof beatIdx === 'string') {
-                seq = fallbackSequence();
-                scene = seqIdx;
-                beat = sceneIdx;
-                text = beatIdx;
-                field = 'description';
-            } else {
-                text = fieldOrText;
-                field = 'action';
-            }
-        }
-
-        setStory((prev) => applyBeatFieldChange(prev, `${seq}-${scene}`, beat, field, text));
-    };
-
-    const handleAddBeat: UseStoryEditorsResult<TStory>['handleAddBeat'] = (seqIdx, sceneIdx, insertAfterIdx) => {
-        let seq = seqIdx;
-        let scene = sceneIdx;
-        let insertAfter = insertAfterIdx as number;
-        if (insertAfterIdx === undefined) {
-            seq = fallbackSequence();
-            scene = seqIdx;
-            insertAfter = sceneIdx;
-        }
-        setStory((prev) => insertBeatAfter(prev, `${seq}-${scene}`, insertAfter));
-        showToast(`Beat added after Beat ${insertAfter + 1}`);
-    };
-
-    const handleDeleteBeat: UseStoryEditorsResult<TStory>['handleDeleteBeat'] = (seqIdx, sceneIdx, beatIdx) => {
-        let seq = seqIdx;
-        let scene = sceneIdx;
-        let beat = beatIdx as number;
-        if (beatIdx === undefined) {
-            seq = fallbackSequence();
-            scene = seqIdx;
-            beat = sceneIdx;
-        }
-        requestConfirm({
-            title: `Delete Beat ${beat + 1}?`,
-            message: 'This will remove the beat and its generated prose. This action cannot be undone.',
-            confirmLabel: 'Delete Beat',
-            danger: true,
-            onConfirm: () => {
-                setStory((prev) => removeBeatAt(prev, `${seq}-${scene}`, beat));
-                showToast(`Beat ${beat + 1} deleted`);
-            }
-        });
     };
 
     const handleDeleteScene: UseStoryEditorsResult<TStory>['handleDeleteScene'] = (seqIdx, sceneIdx) => {
@@ -353,9 +268,6 @@ export function useStoryEditors<TStory extends EditorStory = EditorStory>({
     };
 
     return {
-        handleBeatChange,
-        handleAddBeat,
-        handleDeleteBeat,
         handleDeleteScene,
         updateSceneBlueprint,
         handleDismissStaleProse,

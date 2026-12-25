@@ -8,7 +8,7 @@ import { useRef, useState } from 'react';
 import type { ProseEditor } from '@/hooks/useProseEditor';
 import { PassageRewriteBar } from './PassageRewriteBar';
 import { SelectionEcho } from './SelectionEcho';
-import type { WriterManuscriptPaneProps } from './writerTypes';
+import type { WriterViewProps } from './writerTypes';
 
 /** SelectionEcho lies under the box with the same classes so their lines agree. */
 const BOX_CLASS =
@@ -16,9 +16,11 @@ const BOX_CLASS =
 
 export interface ProseEditorBoxProps
     extends Pick<
-        WriterManuscriptPaneProps,
-        'selectedSequence' | 'selectedScene' | 'handleRewritePassage' | 'loading'
+        WriterViewProps,
+        'handleRewritePassage' | 'loading'
     > {
+    selectedSequence: number;
+    selectedScene: number;
     editor: ProseEditor;
     /** Ends the edit: Esc or Ctrl+Enter in the box. */
     onDone: () => void;

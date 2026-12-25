@@ -7,6 +7,7 @@
 import { PlanEntries, PlanFold, PlanParts, SceneFacts, type AskFirst, type OpenPlanForm } from '@/components';
 import { SCENE_DETAILS, SCENE_PLAN, plannedParts, stateEntry } from '@/domain/story';
 import { useScenePlan } from '@/hooks/useScenePlan';
+import { SceneBeats } from './SceneBeats';
 import type { WriterSceneRecord, WriterViewProps } from './writerTypes';
 
 type WriterScenePlanProps = Pick<
@@ -18,6 +19,8 @@ type WriterScenePlanProps = Pick<
     | 'updateSceneBlueprint'
     | 'updateCharacterStateForScene'
     | 'openEditModal'
+    | 'loadedImages'
+    | 'deleteBeatImage'
 > & {
     openFormModal: OpenPlanForm;
     requestConfirm: AskFirst;
@@ -26,6 +29,8 @@ type WriterScenePlanProps = Pick<
     isNarrow: boolean;
     currentScene: WriterSceneRecord;
     sceneNumber: string;
+    /** "0-2": the sequence and the scene, as text, beats and pictures are stored. */
+    writerBeatKey: string;
     selectedSequence: number;
     selectedScene: number;
 };
@@ -74,6 +79,11 @@ export function WriterScenePlan(props: WriterScenePlanProps) {
                         />
                     </PlanFold>
                 )}
+                <SceneBeats
+                    beats={props.story.beats?.[props.writerBeatKey]}
+                    pictureOf={(beat) => props.loadedImages[`${props.writerBeatKey}-${beat}`]}
+                    onDeletePicture={(beat) => props.deleteBeatImage(selectedSequence, selectedScene, beat)}
+                />
             </div>
         </div>
     );

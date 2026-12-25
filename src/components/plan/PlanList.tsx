@@ -4,6 +4,7 @@
  * one pencil, which opens a form; the button after the last one adds another.
  */
 
+import type { ReactNode } from 'react';
 import type { PlanEntry } from '@/domain/story';
 import { Plus } from '@/components/icons';
 import { EditButton } from '../common/EditButton';
@@ -38,9 +39,14 @@ export function PlanList({ label, noun, entries, onEdit, onAdd }: PlanListProps)
     );
 }
 
-export type PlanEntriesProps = Pick<PlanListProps, 'noun' | 'entries' | 'onEdit'>;
+export interface PlanEntriesProps extends Pick<PlanListProps, 'noun' | 'entries'> {
+    /** Left out for entries that are only read. */
+    onEdit?: PlanListProps['onEdit'];
+    /** What stands under an entry, such as its picture. */
+    below?: (index: number) => ReactNode;
+}
 
-export function PlanEntries({ noun, entries, onEdit }: PlanEntriesProps) {
+export function PlanEntries({ noun, entries, onEdit, below }: PlanEntriesProps) {
     return (
         <ul className="divide-y divide-edge-soft">
             {entries.map((entry, index) => (
@@ -58,13 +64,16 @@ export function PlanEntries({ noun, entries, onEdit }: PlanEntriesProps) {
                                 <span className="text-ink-500">{note.label}:</span> {note.text}
                             </p>
                         ))}
+                        {below?.(index)}
                     </div>
-                    <EditButton
-                        title={noun}
-                        about={entry.heading || entry.text}
-                        onSave={() => onEdit(index)}
-                        className={PLAN_TOUCH}
-                    />
+                    {onEdit && (
+                        <EditButton
+                            title={noun}
+                            about={entry.heading || entry.text}
+                            onSave={() => onEdit(index)}
+                            className={PLAN_TOUCH}
+                        />
+                    )}
                 </li>
             ))}
         </ul>

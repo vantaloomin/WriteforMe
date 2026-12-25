@@ -2,13 +2,10 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
-    applyBeatFieldChange,
     applySceneBlueprintUpdate,
     dismissStaleProse,
-    insertBeatAfter,
     insertSceneAt,
     moveSceneBy,
-    removeBeatAt,
     removeSceneAt,
     type SceneEditableStory
 } from '@/domain/story';
@@ -51,54 +48,6 @@ function makeStory(): EditorStory {
 
 const titles = (story: SceneEditableStory, seq = '0'): string[] => (story.scenes?.[seq] || []).map((s) => s.title);
 const numbers = (story: SceneEditableStory, seq = '0'): unknown[] => (story.scenes?.[seq] || []).map((s) => s.number);
-
-describe('sceneEditing: beats', () => {
-    it('editing action or reaction rebuilds the combined description', () => {
-        const story = makeStory();
-        const afterAction = applyBeatFieldChange(story, '0-1', 0, 'action', 'pleads');
-        expect(afterAction.beats?.['0-1'][0]).toMatchObject({
-            action: 'pleads',
-            char_A_action: 'pleads',
-            description: '[charm] pleads -> refuses',
-            action_description: '[charm] pleads -> refuses'
-        });
-        const afterReaction = applyBeatFieldChange(afterAction, '0-1', 0, 'reaction', '—');
-        expect(afterReaction.beats?.['0-1'][0].description).toBe('[charm] pleads');
-        expect(story.beats?.['0-1'][0].action).toBe('offers'); // input untouched
-    });
-
-    it('editing any other field replaces the description and backfills an empty action', () => {
-        const story = makeStory();
-        story.beats = { '0-0': [{ number: 1 }] };
-        const next = applyBeatFieldChange(story, '0-0', 0, 'description', 'A gull screams.');
-        expect(next.beats?.['0-0'][0]).toMatchObject({
-            description: 'A gull screams.',
-            action_description: 'A gull screams.',
-            action: 'A gull screams.',
-            char_A_action: 'A gull screams.'
-        });
-        // Out-of-range beat index leaves the list as it was.
-        expect(applyBeatFieldChange(story, '0-0', 5, 'action', 'x').beats?.['0-0']).toEqual([{ number: 1 }]);
-    });
-
-    it('inserts and removes beats with renumbering', () => {
-        const story = makeStory();
-        const inserted = insertBeatAfter(story, '0-1', 0);
-        expect(inserted.beats?.['0-1'].map((b) => [b.number, b.action])).toEqual([
-            [1, 'offers'],
-            [2, ''],
-            [3, 'insists']
-        ]);
-        expect(inserted.beats?.['0-1'][1]).toMatchObject({ beat_type: 'DRAMATIC', valence: 0 });
-        const removed = removeBeatAt(inserted, '0-1', 0);
-        expect(removed.beats?.['0-1'].map((b) => [b.number, b.action])).toEqual([
-            [1, ''],
-            [2, 'insists']
-        ]);
-        expect(removeBeatAt(story, '0-1', 9).beats?.['0-1']).toHaveLength(2);
-        expect(insertBeatAfter(story, '9-9', -1).beats?.['9-9']).toHaveLength(1);
-    });
-});
 
 describe('sceneEditing: scenes', () => {
     it('removeSceneAt drops the scene with its beats/prose and shifts later scenes down', () => {
@@ -369,7 +318,7 @@ describe('useStoryEditors', () => {
         expect(h.saves).toHaveLength(2);
     });
 
-    it('scene and beat deletion wait for confirmation', () => {
+    it('deleting a scene waits for confirmation', () => {
         const h = mount(makeStory(), { seq: 0, scene: 0 });
         h.api().handleDeleteScene(0, 1);
         expect(h.confirms[0].title).toBe('Delete Scene "Bargain"?');
@@ -380,31 +329,5 @@ describe('useStoryEditors', () => {
 
         h.api().handleDeleteScene(0, 9);
         expect(h.confirms).toHaveLength(1);
-
-        h.api().handleDeleteBeat(0, 0, 0);
-        expect(h.confirms[1].title).toBe('Delete Beat 1?');
-        h.confirms[1].onConfirm();
-        expect(h.story().beats?.['0-0']).toEqual([]);
-    });
-
-    it('supports the legacy short argument forms against the selected sequence', () => {
-        const h = mount(makeStory(), { seq: 0, scene: 0 });
-        // Legacy (sceneIdx, beatIdx, text, <any string>) edits description on the selected sequence.
-        (h.api().handleBeatChange as (...args: unknown[]) => void)(1, 0, 'A new line.', 'description');
-        expect(h.story().beats?.['0-1'][0].description).toBe('A new line.');
-        // (seqIdx, sceneIdx, beatIdx, text) edits action
-        h.api().handleBeatChange(0, 1, 1, 'demands');
-        expect(h.story().beats?.['0-1'][1]).toMatchObject({ action: 'demands', description: 'demands' });
-        // (seqIdx, sceneIdx, beatIdx, field, text)
-        h.api().handleBeatChange(0, 1, 1, 'reaction', 'laughs');
-        expect(h.story().beats?.['0-1'][1].description).toBe('demands -> laughs');
-        // (sceneIdx, insertAfterIdx)
-        h.api().handleAddBeat(2, 0);
-        expect(h.story().beats?.['0-2']).toHaveLength(2);
-        expect(h.toasts[h.toasts.length - 1][0]).toBe('Beat added after Beat 1');
-        // (sceneIdx, beatIdx)
-        h.api().handleDeleteBeat(2, 1);
-        h.confirms[h.confirms.length - 1].onConfirm();
-        expect(h.story().beats?.['0-2']).toHaveLength(1);
     });
 });

@@ -184,9 +184,9 @@ export function useStoryDomain(params: UseStoryDomainParams) {
         if (story.writing_mode === 'audio_drama') {
             try {
                 exportSceneAudioDramaTxt(story as StoryExportInput, seq + 1, sc + 1, text.trim());
-                showToast("Scene exported as Audio Drama txt.", "success");
+                showToast('Script saved', 'success');
             } catch (err) {
-                showToast("Export failed: " + (err as Error).message, "error");
+                showToast(`The script could not be saved: ${(err as Error).message}`, 'error');
             }
         } else {
             const textArea = document.createElement("textarea");
@@ -195,8 +195,11 @@ export function useStoryDomain(params: UseStoryDomainParams) {
             textArea.style.left = "-9999px";
             document.body.appendChild(textArea);
             textArea.select();
-            try { document.execCommand('copy'); showToast("Copied to clipboard!"); } catch { alert("Copy failed."); }
+            let isCopied = false;
+            try { isCopied = document.execCommand('copy'); } catch { /* Said below. */ }
             document.body.removeChild(textArea);
+            if (isCopied) showToast('Text copied');
+            else showToast('The text could not be copied', 'error');
         }
     };
 

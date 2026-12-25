@@ -1,7 +1,7 @@
 /**
  * @module views/writer/SecretLeakBanner
  * Inline scene warning shown when un-dismissed secret leaks survive auto-redaction or Flag mode.
- * Offers one-click Rewrite passage, Keep as intended, and Move reveal here actions.
+ * Offers to rewrite the passage, to keep it, or to let the secret come out in this sequence.
  */
 
 import React, { useState } from 'react';
@@ -78,7 +78,7 @@ export const SecretLeakBanner: React.FC<SecretLeakBannerProps> = ({
         if (busyQuote || !handleRewritePassage) return;
         const range = locateQuoteRange(proseText, leak.quote);
         if (!range) {
-            showToast('Could not locate that passage in the scene anymore. Dismiss or edit inline.', 'warning');
+            showToast('That passage is not in the scene any more', 'warning');
             return;
         }
         const sec = (Array.isArray(story.secret_vault) ? story.secret_vault : []).find(
@@ -101,7 +101,7 @@ export const SecretLeakBanner: React.FC<SecretLeakBannerProps> = ({
                 instruction
             });
             if (!res.ok) {
-                showToast(res.problem || 'Could not rewrite the flagged passage.', 'warning');
+                showToast(res.problem || 'The passage could not be rewritten', 'warning');
                 return;
             }
             onSaveProse(res.text);
@@ -113,7 +113,7 @@ export const SecretLeakBanner: React.FC<SecretLeakBannerProps> = ({
     const handleDismiss = (leak: SecretLeakRecord): void => {
         persist(
             (prev) => withSecretLeakDismissed(prev, writerBeatKey, leak.quote),
-            'Marked passage as intended.'
+            'Kept as intended'
         );
     };
 
@@ -122,7 +122,7 @@ export const SecretLeakBanner: React.FC<SecretLeakBannerProps> = ({
         const name = leak.secretTitle || leak.secretId || 'Secret';
         persist(
             (prev) => withSecretRevealMovedToSequence(prev, leak.secretId, targetSeq, writerBeatKey),
-            `Moved "${name}" reveal to Sequence ${targetSeq}.`
+            `“${name}” now comes out in sequence ${targetSeq}`
         );
     };
 
@@ -135,8 +135,8 @@ export const SecretLeakBanner: React.FC<SecretLeakBannerProps> = ({
                 <AlertTriangle size={14} className="shrink-0" />
                 <span>
                     {leaks.length === 1
-                        ? 'Possible early secret reveal'
-                        : `${leaks.length} possible early secret reveals`}
+                        ? 'This may give a secret away too early'
+                        : `${leaks.length} passages may give a secret away too early`}
                 </span>
             </div>
             <div className="space-y-3">
@@ -163,7 +163,7 @@ export const SecretLeakBanner: React.FC<SecretLeakBannerProps> = ({
                                         onClick={() => {
                                             void handleRewrite(leak);
                                         }}
-                                        className="px-2.5 py-1 rounded-lg text-xs font-bold bg-btn hover:bg-btn-hover text-btn-ink flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-45"
+                                        className="px-2.5 py-1 min-h-11 md:min-h-0 rounded-lg text-xs font-bold bg-btn hover:bg-btn-hover text-btn-ink flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-45"
                                     >
                                         {isBusy ? (
                                             <Loader2 size={12} className="animate-spin shrink-0" />
@@ -177,7 +177,7 @@ export const SecretLeakBanner: React.FC<SecretLeakBannerProps> = ({
                                     type="button"
                                     disabled={Boolean(busyQuote)}
                                     onClick={() => handleDismiss(leak)}
-                                    className="px-2.5 py-1 rounded-lg text-xs font-bold bg-surface hover:bg-lift border border-edge-strong text-ink-800 flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-45"
+                                    className="px-2.5 py-1 min-h-11 md:min-h-0 rounded-lg text-xs font-bold bg-surface hover:bg-lift border border-edge-strong text-ink-800 flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-45"
                                 >
                                     <Check size={12} className="shrink-0" />
                                     <span>Keep as intended</span>
@@ -187,9 +187,9 @@ export const SecretLeakBanner: React.FC<SecretLeakBannerProps> = ({
                                         type="button"
                                         disabled={Boolean(busyQuote)}
                                         onClick={() => handleMoveReveal(leak)}
-                                        className="px-2.5 py-1 rounded-lg text-xs font-bold bg-surface hover:bg-lift border border-edge-strong text-ink-800 transition-all cursor-pointer disabled:opacity-45"
+                                        className="px-2.5 py-1 min-h-11 md:min-h-0 rounded-lg text-xs font-bold bg-surface hover:bg-lift border border-edge-strong text-ink-800 transition-all cursor-pointer disabled:opacity-45"
                                     >
-                                        Move reveal here (Seq {selectedSequence + 1})
+                                        Reveal it in this sequence
                                     </button>
                                 )}
                             </div>

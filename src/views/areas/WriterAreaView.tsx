@@ -20,18 +20,18 @@ export interface WriterAreaViewProps {
 
 export function WriterAreaView(props: WriterAreaViewProps) {
     const {
-        allNarrativeModes, copyFullScene, deleteBeatImage, deleteSceneImage, generateBeatImage,
-        generateSceneImage, handleAddBeat, handleAddStoryAllowlistItem, handleBeatChange, handleDeleteBeat,
+        allNarrativeModes, copyFullScene, deleteBeatImage, deleteSceneImage,
+        generateSceneImage, handleAddStoryAllowlistItem,
         handleDismissStaleProse, handleRemoveStoryAllowlistItem, loadedImages, loadingImages, setStory,
         story, storyRef, updateCharacterStateForScene, updateSceneBlueprint
     } = props.storyDomain;
     const { setEditorialScopeSceneId } = props.pipelineDomain;
     const {
-        activeSceneDropdown, openBeats, enableNarrativeLenses, expandedBeatAnalysis, isInspectorMode,
+        activeSceneDropdown, enableNarrativeLenses, isInspectorMode,
         isRunningManualSlopClean, isSceneSplitView, openCritiqueModal, openEditModal, openFormModal,
         requestConfirm, sceneWorkspaceTab, selectedScene, selectedSequence, setActiveSceneDropdown,
         setIsSceneSplitView, setSceneWorkspaceTab, setSelectedScene, setSlopAuditDrawerOpen, setView,
-        showToast, slopAuditDrawerOpen, toggleBeatAnalysis, toggleBeats, view, writerSlopAudit
+        showToast, slopAuditDrawerOpen, view, writerSlopAudit
     } = props.shellDomain;
     const { enterReaderMode } = props.readerDomain;
     const {
@@ -63,10 +63,6 @@ export function WriterAreaView(props: WriterAreaViewProps) {
             setIsSceneSplitView={setIsSceneSplitView}
             allNarrativeModes={allNarrativeModes}
             enableNarrativeLenses={enableNarrativeLenses}
-            openBeats={openBeats}
-            toggleBeats={toggleBeats}
-            expandedBeatAnalysis={expandedBeatAnalysis}
-            toggleBeatAnalysis={toggleBeatAnalysis}
             loading={loading}
             loadingImages={loadingImages}
             loadedImages={handOff(loadedImages)}
@@ -88,11 +84,7 @@ export function WriterAreaView(props: WriterAreaViewProps) {
             handleRegenerateSceneAudio={handleRegenerateSceneAudio}
             handleDirectSceneVoices={handleDirectSceneVoices}
             handleRearchiveSceneMemory={handleRearchiveSceneMemory}
-            handleAddBeat={handleAddBeat}
-            handleBeatChange={handleBeatChange}
-            handleDeleteBeat={handleDeleteBeat}
             generateSceneImage={generateSceneImage}
-            generateBeatImage={generateBeatImage}
             deleteSceneImage={deleteSceneImage}
             deleteBeatImage={deleteBeatImage}
             copyFullScene={copyFullScene}

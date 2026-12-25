@@ -1,7 +1,7 @@
 /**
  * @module hooks/useStoryImagesTypes
  * Shared contracts for the story-images hook family: loaded-image map, the public
- * useStoryImages params/result, and the cover/portrait & scene/beat sub-hook params.
+ * useStoryImages params/result, and the cover/portrait & scene sub-hook params.
  */
 
 import type { ChangeEvent, Dispatch, MutableRefObject, SetStateAction } from 'react';
@@ -125,10 +125,9 @@ export interface UseStoryImagesResult {
     ) => Promise<void>;
     deleteCoverImage: () => Promise<void>;
     handleCoverUpload: (event: ChangeEvent<HTMLInputElement>) => void;
-    generateBeatImage: (seqIdx?: number, sceneIdx?: number, beatIdx?: number) => Promise<void>;
-    deleteBeatImage: (seqIdx?: number, sceneIdx?: number, beatIdx?: number) => Promise<void>;
+    deleteBeatImage: (seqIdx: number, sceneIdx: number, beatIdx: number) => void;
     generateSceneImage: (seqIdx?: number | null, sceneIdx?: number | null) => Promise<void>;
-    deleteSceneImage: (seqIdx?: number | null, sceneIdx?: number | null) => Promise<void>;
+    deleteSceneImage: (seqIdx: number, sceneIdx: number) => void;
 }
 
 export interface UseCoverAndPortraitImagesParams {
@@ -170,7 +169,7 @@ export interface UseCoverAndPortraitImagesParams {
     portraitStoryId: MutableRefObject<string | undefined>;
 }
 
-export interface UseSceneAndBeatImagesParams {
+export interface UseSceneImagesParams {
     story: Record<string, unknown> | null | undefined;
     selectedSequence: number | null;
     selectedScene: number | null;

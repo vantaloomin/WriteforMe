@@ -128,9 +128,9 @@ describe('the scene page', () => {
         const handleAutoGenerateScene = vi.fn();
         renderIntoRoot(<WriterHarness selectedScene={1} audioStatus="none" onAutoGenerate={handleAutoGenerateScene} />);
         const actions = () => container.querySelector('.scene-action-tiles-wrap')!.textContent;
-        expect(actions()).toBe('Illustrate Write scene');
+        expect(actions()).toBe(' Write scene');
         act(() => findButton('Text').click());
-        expect(actions()).toBe('Illustrate');
+        expect(actions()).toBe('');
         act(() => findButton('Write scene').click());
         expect(handleAutoGenerateScene).toHaveBeenCalled();
     });
@@ -174,9 +174,7 @@ describe('the scene page', () => {
             />
         );
 
-        expect(container.textContent).toContain('Dramatic beats (1)');
-
-        // Open Slop Audit Drawer via badge
+        // Open the slop audit via badge
         const slopBadge = container.querySelector('[data-testid="writer-slop-badge"]') as HTMLButtonElement;
         expect(slopBadge).toBeTruthy();
         act(() => {
@@ -186,7 +184,7 @@ describe('the scene page', () => {
         expect(drawer).toBeTruthy();
         expect(drawer?.textContent).toContain('eyes widened');
 
-        expect(slopBadge.textContent).toBe('Slop Audit · 2');
+        expect(slopBadge.textContent).toBe('Slop audit · 2');
         expect(drawer?.textContent).toContain('Everything would change.');
 
         const allowBtn = container.querySelector('[data-testid="slop-allow-btn"]') as HTMLButtonElement;

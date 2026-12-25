@@ -5,7 +5,6 @@
 
 import type React from 'react';
 import type {
-    BeatItem,
     ProseEntry,
     SceneBlueprint,
     SlopAuditReport,
@@ -14,34 +13,8 @@ import type {
 import type { AskFirst, OpenPlanForm } from '@/components';
 import type { PassageRewriteRequest, PassageRewriteResult } from '@/pipeline/passageRewritePipeline';
 import type { PassageDiffPart } from '@/domain/editing';
+import type { PlannedScene } from '@/domain/story';
 import type { SlopHitGroup } from '@/domain/slop';
-
-export interface WriterTargetEpistemicDelta {
-    holder: string;
-    proposition_id: string;
-    operation: string;
-    to_stance: string;
-    to_confidence: number;
-    trigger_clue: string;
-    proposition?: string;
-}
-
-export interface WriterPlotCommitmentObject {
-    description?: string;
-    exact_terms?: string;
-    consequence?: string;
-    [key: string]: unknown;
-}
-
-export type WriterPlotCommitment = string | WriterPlotCommitmentObject;
-
-export interface WriterRelationshipChange {
-    from?: string;
-    to?: string;
-    feeling?: string;
-    trigger?: string;
-    [key: string]: unknown;
-}
 
 export interface WriterCharacterStateFields {
     name?: string;
@@ -56,40 +29,12 @@ export interface WriterCharacterStateFields {
     [key: string]: unknown;
 }
 
-export interface WriterActiveCharacterState {
-    name: string;
-    state: WriterCharacterStateFields;
-}
-
-export interface WriterSceneRecord extends SceneBlueprint {
-    user_edited?: boolean;
-    is_bridge_scene?: boolean;
-    transition_jump?: string;
-    scene_events?: string;
-    exit_hook?: string;
-    surface_activity?: string;
-    the_hinge_moment?: string;
-    main_character_heart?: string;
-    other_character_heart?: string;
-    atmospheric_overview?: string;
-    modality_hand?: string[];
-    entrance_conditions?: string;
-    entrance_condition?: string;
-    exit_conditions?: string;
-    exit_condition?: string;
-    micro_conflict_and_tactic?: string;
-    sensory_palette?: string;
-    scene_pacing_tempo?: string;
-    character_voice_directives?: string;
-    epistemic_friction_level?: string;
-    target_epistemic_deltas?: Array<Partial<WriterTargetEpistemicDelta>>;
-    active_thread_ids?: string[];
-    thread_storylines?: Array<{ thread_id: string; scene_storyline: string }>;
-    thread_weaving_notes?: string;
-    plot_commitments?: WriterPlotCommitment[] | string;
-    relationship_changes?: Array<WriterRelationshipChange | string>;
-    relationship_shifts?: Array<WriterRelationshipChange | string>;
-}
+export type WriterSceneRecord = SceneBlueprint &
+    PlannedScene & {
+        user_edited?: boolean;
+        is_bridge_scene?: boolean;
+        transition_jump?: string;
+    };
 
 export interface WriterProseStaleInfo {
     reason?: string;
@@ -102,36 +47,6 @@ export interface WriterProseRecord extends ProseEntry {
     critique?: string;
     user_edited?: boolean;
     staleInfo?: WriterProseStaleInfo;
-}
-
-export interface WriterBeatRecord extends BeatItem {
-    beat_structure?: { pivot?: string; start?: string; [key: string]: unknown } | string;
-    pivot?: string;
-    character_intent?: unknown;
-    atmosphere_and_feel?:
-        | string
-        | {
-              mood?: string;
-              sensory_anchors?: string[] | string;
-              cognitive_sensory_filters?: string[] | string;
-              subtext?: string;
-              [key: string]: unknown;
-          };
-    epistemic_boundaries?: unknown;
-    authorial_intent?: unknown;
-    tactic?: string;
-    reactor?: string;
-    participants?: string;
-    char_A_action?: string;
-    char_B_reaction?: string;
-    description?: string;
-    action_description?: string;
-    anchor?: string;
-    power_shift?: string;
-    emotional_shift?: string;
-    character?: string;
-    target_character?: string;
-    characters_involved?: string[];
 }
 
 export interface WriterStory extends Story {
@@ -174,10 +89,6 @@ export interface WriterViewProps {
     setIsSceneSplitView: React.Dispatch<React.SetStateAction<boolean>>;
     allNarrativeModes: Record<string, unknown>;
     enableNarrativeLenses: boolean;
-    openBeats: Record<string, boolean>;
-    toggleBeats: (beatKey: string) => void;
-    expandedBeatAnalysis: Record<string, boolean>;
-    toggleBeatAnalysis: (beatId: string) => void;
     loading: boolean;
     loadingImages: Record<string, boolean>;
     loadedImages: Record<string, string>;
@@ -203,17 +114,7 @@ export interface WriterViewProps {
     handleRegenerateSceneAudio: (seqIdx: number, sceneIdx: number) => void | Promise<void>;
     handleDirectSceneVoices: (seqIdx: number, sceneIdx: number) => void | Promise<void>;
     handleRearchiveSceneMemory?: (seqIdx: number, sceneIdx: number) => void | Promise<void>;
-    handleAddBeat: (seqIdx: number, sceneIdx: number, insertAfterIndex?: number) => void;
-    handleBeatChange: (
-        seqIdx: number,
-        sceneIdx: number,
-        beatIdx: number,
-        field: string,
-        val: string
-    ) => void;
-    handleDeleteBeat: (seqIdx: number, sceneIdx: number, beatIdx: number) => void;
     generateSceneImage: (seqIdx: number, sceneIdx: number) => void | Promise<void>;
-    generateBeatImage: (seqIdx: number, sceneIdx: number, beatIdx: number) => void | Promise<void>;
     deleteSceneImage: (seqIdx: number, sceneIdx: number) => void;
     deleteBeatImage: (seqIdx: number, sceneIdx: number, beatIdx: number) => void;
     copyFullScene: () => void;
@@ -233,54 +134,6 @@ export interface WriterViewProps {
     openEditModal: WriterOpenEditModalFn;
     openFormModal: OpenPlanForm;
     requestConfirm: AskFirst;
-    openCritiqueModal: (title: string, critique: string) => void;
-    showToast: WriterShowToastFn;
-}
-
-export interface WriterManuscriptPaneProps {
-    isVisible: boolean;
-    writerBeatKey: string;
-    selectedSequence: number;
-    selectedScene: number;
-    story: WriterStory;
-    storyRef: React.MutableRefObject<WriterStory>;
-    setStory: React.Dispatch<React.SetStateAction<WriterStory>>;
-    isInspectorMode: boolean;
-    openBeats: Record<string, boolean>;
-    toggleBeats: (beatKey: string) => void;
-    expandedBeatAnalysis: Record<string, boolean>;
-    toggleBeatAnalysis: (beatId: string) => void;
-    loading: boolean;
-    loadingImages: Record<string, boolean>;
-    loadedImages: Record<string, string>;
-    isRunningManualSlopClean: boolean;
-    writerSlopAudit: SlopAuditReport | null;
-    slopAuditDrawerOpen: boolean;
-    setSlopAuditDrawerOpen: React.Dispatch<React.SetStateAction<boolean>>;
-    handleAutoGenerateScene: (
-        seqIdx: number,
-        sceneIdx: number,
-        opts?: { forceFullRewrite?: boolean }
-    ) => void | Promise<void>;
-    handleAddBeat: (seqIdx: number, sceneIdx: number, insertAfterIndex?: number) => void;
-    handleBeatChange: (
-        seqIdx: number,
-        sceneIdx: number,
-        beatIdx: number,
-        field: string,
-        val: string
-    ) => void;
-    handleDeleteBeat: (seqIdx: number, sceneIdx: number, beatIdx: number) => void;
-    generateSceneImage: (seqIdx: number, sceneIdx: number) => void | Promise<void>;
-    generateBeatImage: (seqIdx: number, sceneIdx: number, beatIdx: number) => void | Promise<void>;
-    deleteSceneImage: (seqIdx: number, sceneIdx: number) => void;
-    deleteBeatImage: (seqIdx: number, sceneIdx: number, beatIdx: number) => void;
-    handleRunManualSlopClean: (seqIdx: number, sceneIdx: number, group?: SlopHitGroup) => void | Promise<void>;
-    /** Rewrites only the selected passage of the editor's draft; absent where no model is wired. */
-    handleRewritePassage?: (request: PassageRewriteRequest) => Promise<PassageRewriteResult>;
-    handleAddStoryAllowlistItem: (term: string) => void;
-    handleRemoveStoryAllowlistItem: (term: string) => void;
-    openEditModal: WriterOpenEditModalFn;
     openCritiqueModal: (title: string, critique: string) => void;
     showToast: WriterShowToastFn;
 }

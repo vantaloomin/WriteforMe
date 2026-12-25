@@ -192,19 +192,19 @@ describe('the rewrite bar', () => {
         });
         const h = mount(onRewrite);
         h.box().setSelectionRange(START, END);
-        await act(async () => { h.button('Rewrite Selection')!.click(); });
+        await act(async () => { h.button('Rewrite')!.click(); });
         expect(onRewrite).toHaveBeenCalledWith({ seqIdx: 0, sceneIdx: 0, text: SCENE, start: START, end: END, instruction: '' });
         expect(h.draft()).toContain('Her pulse hammered. Outside,');
         expect(h.host.textContent).toContain('Rewrote ');
 
-        await act(async () => { h.button('Undo Rewrite')!.click(); });
+        await act(async () => { h.button('Undo')!.click(); });
         expect(h.draft()).toBe(SCENE);
-        expect(h.button('Undo Rewrite')).toBeUndefined();
+        expect(h.button('Undo')).toBeUndefined();
     });
 
     it('shows why nothing was rewritten and leaves the draft alone', async () => {
         const h = mount(async () => ({ ok: false, problem: 'Select the passage you want rewritten first.' }));
-        await act(async () => { h.button('Rewrite Selection')!.click(); });
+        await act(async () => { h.button('Rewrite')!.click(); });
         expect(h.draft()).toBe(SCENE);
         expect(h.host.textContent).toContain('Select the passage you want rewritten first.');
     });

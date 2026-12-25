@@ -6,10 +6,10 @@
 
 import { EditorialSubNav } from '@/components';
 import type { WriterProseRecord, WriterSceneRecord, WriterViewProps } from './writerTypes';
-import { WriterManuscriptPane } from './WriterManuscriptPane';
 import { WriterSceneActions } from './WriterSceneActions';
 import { WriterScenePlan } from './WriterScenePlan';
 import { WriterSceneStepper } from './WriterSceneStepper';
+import { WriterSceneText } from './WriterSceneText';
 import { WriterWorkspaceBar } from './WriterWorkspaceBar';
 
 export function WriterView(props: WriterViewProps) {
@@ -78,9 +78,10 @@ export function WriterView(props: WriterViewProps) {
                         isVisible={sceneWorkspaceTab === 'blueprint' || isSceneSplitView}
                         isNarrow={isSceneSplitView}
                     />
-                    <WriterManuscriptPane
+                    <WriterSceneText
                         {...props}
                         {...scene}
+                        sceneTitle={currentScene.title || `Scene ${scene.sceneNumber}`}
                         isVisible={sceneWorkspaceTab === 'manuscript' || isSceneSplitView}
                     />
                 </div>
