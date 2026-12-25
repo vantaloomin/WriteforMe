@@ -6,8 +6,8 @@
 import { FoldRow, Play, SettingGroup, Square, VoiceDetails } from '@/components';
 import { FIRST_AUDIO_CPP_TIER } from '@/config';
 import { NARRATOR, castVoices, type AudioStoryLike, type CastVoice } from '@/domain/audio';
-import { useVoiceTrials } from '@/hooks';
-import type { SettingsAudioTabProps, SettingsCastMember } from './settingsTypes';
+import { useSpeakerVoice } from '@/hooks';
+import type { SettingsAudioTabProps } from './settingsTypes';
 
 const PLAY =
     'shrink-0 w-11 h-11 md:w-9 md:h-9 -ml-3.5 md:-ml-2 rounded-full flex items-center justify-center text-gold-ink hover:bg-lift transition-colors cursor-pointer';
@@ -20,23 +20,14 @@ type Props = SettingsAudioTabProps & {
 };
 
 function SpeakerRow({ settings, voice }: { settings: Props; voice: CastVoice }) {
-    const { auditioningTarget, stopAllAudioPlayback, testAuditionCharacterVoice } = settings;
     const isMadeForSpeaker = settings.reads >= FIRST_AUDIO_CPP_TIER;
-    const isPlaying = auditioningTarget === voice.name;
-    const member = voice.speaker === NARRATOR ? null : (voice.speaker as SettingsCastMember);
-    const speaker = member ?? NARRATOR;
-    const play = () => void testAuditionCharacterVoice(speaker);
-    const { tryAnother, goBack } = useVoiceTrials({
-        seed: voice.seed,
-        setSeed: (seed) => settings.handleSetVoiceSeed(speaker, seed),
-        play
-    });
+    const { isPlaying, togglePlay, changes } = useSpeakerVoice(voice, settings);
     return (
         <FoldRow
             action={
                 <button
                     type="button"
-                    onClick={isPlaying ? stopAllAudioPlayback : play}
+                    onClick={togglePlay}
                     aria-label={
                         isPlaying ? `Stop the voice of ${voice.name}` : `Play the voice of ${voice.name}`
                     }
@@ -59,30 +50,7 @@ function SpeakerRow({ settings, voice }: { settings: Props; voice: CastVoice }) 
             }
         >
             <div className="pb-5 md:pl-9">
-                <VoiceDetails
-                    voice={voice}
-                    isMadeForSpeaker={isMadeForSpeaker}
-                    onEditDescription={() =>
-                        member
-                            ? settings.handleEditCharacterVoiceProfile(member)
-                            : settings.handleEditNarratorVoiceProfile()
-                    }
-                    onEditSample={() =>
-                        member
-                            ? settings.handleEditCharacterReferenceText(member)
-                            : settings.handleEditNarratorReferenceText()
-                    }
-                    onResetSample={() =>
-                        member
-                            ? settings.handleResetCharacterReferenceText(member)
-                            : settings.handleResetNarratorReferenceText()
-                    }
-                    onEditSeed={() =>
-                        member ? settings.handleEditCharacterSeed(member) : settings.handleEditNarratorSeed()
-                    }
-                    onTryAnother={tryAnother}
-                    onGoBack={goBack}
-                />
+                <VoiceDetails voice={voice} isMadeForSpeaker={isMadeForSpeaker} {...changes} />
             </div>
         </FoldRow>
     );

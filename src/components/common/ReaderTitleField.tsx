@@ -51,8 +51,8 @@ export function ReaderTitleField({
     };
 
     return (
-        // The copy under the field gives it the height of its text, up to three lines.
-        <span className="grid min-w-0 max-h-24 overflow-hidden">
+        // The copy under the field gives it the height of its text, up to five lines.
+        <span className="grid min-w-0 max-h-36 overflow-hidden">
             <span
                 aria-hidden="true"
                 className={`${TEXT} invisible border-transparent [grid-area:1/1] min-w-0`}

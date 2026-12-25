@@ -13,6 +13,7 @@ import {
     StructureView,
     type LibraryStoryRecord
 } from '@/views';
+import { castAudio } from './helpers/castPage';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -277,26 +278,19 @@ describe('Phase 5D: Extracted core Studio views', () => {
                 selectedScene={null}
                 loadedImages={{}}
                 portraitLoading={{}}
-                isAnyAudioPlaying={false}
-                isAuditioningVoice={false}
                 openEditModal={vi.fn()}
                 openFormModal={openFormModal}
                 showToast={vi.fn()}
-                findCastIndexForChar={() => 0}
-                commitVoiceEditUpdate={vi.fn()}
                 generateCharacterPortrait={vi.fn()}
                 uploadCharacterPortrait={vi.fn()}
                 removeCharacterPortrait={vi.fn()}
-                handleRerollCharacterSeed={vi.fn()}
-                handleResetCharacterReferenceText={vi.fn()}
-                testAuditionCharacterVoice={vi.fn()}
-                stopAllAudioPlayback={vi.fn()}
+                audio={castAudio()}
             />
         );
 
         expect(container.textContent).toContain('Mara Vance');
         const addBtn = Array.from(container.querySelectorAll('button')).find((b) =>
-            b.textContent?.includes('Add Character')
+            b.textContent?.includes('Add character')
         );
         act(() => {
             addBtn?.click();

@@ -18,7 +18,6 @@ import {
 } from '@/domain/audio';
 import { castLockKey, lockCastField } from '@/domain/cast';
 import { findCastIndexForChar } from './speakerAliasResolver';
-import { randomVoiceSeed } from './useVoiceTrials';
 import type { AudioStoryRecord, ToastOptionsLike } from './voiceManagementTypes';
 
 export interface UseVoiceProfileEditorsParams {
@@ -74,11 +73,6 @@ export function useVoiceProfileEditors({
             });
         },
         [commitVoiceEditUpdate]
-    );
-
-    const handleRerollCharacterSeed = useCallback(
-        (char: VoiceCastMember | string) => handleSetVoiceSeed(char, randomVoiceSeed()),
-        [handleSetVoiceSeed]
     );
 
     const handleEditNarratorVoiceProfile = useCallback(() => {
@@ -306,7 +300,6 @@ export function useVoiceProfileEditors({
     );
 
     return {
-        handleRerollCharacterSeed,
         handleSetVoiceSeed,
         handleEditNarratorVoiceProfile,
         handleEditNarratorSeed,

@@ -166,3 +166,22 @@ export function acceptableDeadRewrite(original: string, rewrite: string): boolea
     const ratio = clean.length / Math.max(1, original.trim().length);
     return ratio >= 0.4 && ratio <= 1.8;
 }
+
+/** The author's own word on one character, or `story` to go by what the story says. */
+export type DeadMark = 'story' | 'dead' | 'alive';
+
+export const deadMarkOf = (member: DeadCheckCastMember): DeadMark =>
+    member.deceased === true ? 'dead' : member.deceased === false ? 'alive' : 'story';
+
+/** Whether the story itself holds them dead, whatever the author has marked. */
+export const storySaysDead = (story: DeadCheckStory, member: DeadCheckCastMember): boolean =>
+    deadCharacters({ ...story, cast: [withDeadMark(member, 'story')] }).some(
+        ({ name }) => name.toLowerCase() === text(member.name).toLowerCase()
+    );
+
+export function withDeadMark<T extends DeadCheckCastMember>(member: T, mark: DeadMark): T {
+    const next = { ...member };
+    if (mark === 'story') delete next.deceased;
+    else next.deceased = mark === 'dead';
+    return next;
+}

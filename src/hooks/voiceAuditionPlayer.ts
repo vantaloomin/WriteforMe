@@ -90,11 +90,7 @@ export function useVoiceTestAudition({
     stopAllAudioPlayback
 }: UseVoiceTestAuditionParams) {
     const testAuditionCharacterVoice = useCallback(
-        async (
-            charOrName: VoiceCastMember | string,
-            options: { forceRecalibrate?: boolean } = {}
-        ): Promise<void> => {
-            const forceRecalibrate = Boolean(options?.forceRecalibrate);
+        async (charOrName: VoiceCastMember | string): Promise<void> => {
             const charName =
                 typeof charOrName === 'object' && charOrName !== null
                     ? charOrName.name || 'Character'
@@ -223,14 +219,12 @@ export function useVoiceTestAudition({
                     if (!/^https?:\/\//i.test(targetUrl)) targetUrl = `http://${targetUrl}`;
                     targetUrl = targetUrl.replace(/\/+$/, '');
 
-                    let masterRec: MasterVoiceRecordLike | null = forceRecalibrate
-                        ? null
-                        : await getCachedSpeakerMasterVoice(
-                              (freshCharObj as VoiceCastMember | null) || charName,
-                              activeStory,
-                              effectiveSettings,
-                              targetUrl
-                          );
+                    let masterRec: MasterVoiceRecordLike | null = await getCachedSpeakerMasterVoice(
+                        (freshCharObj as VoiceCastMember | null) || charName,
+                        activeStory,
+                        effectiveSettings,
+                        targetUrl
+                    );
                     if (!masterRec) {
                         const isMade = await makeVoice(async (job) => {
                             if (isAudioCppQueueBusy()) job.say('Waiting its turn');
@@ -257,7 +251,7 @@ export function useVoiceTestAudition({
                                 return await ensureSpeakerMasterVoice(
                                     (latestChar as VoiceCastMember | null) || charName,
                                     latestStory,
-                                    { ...effectiveSettings, forceRecalibrate },
+                                    effectiveSettings,
                                     targetUrl,
                                     job.signal
                                 );

@@ -7,6 +7,7 @@ import type React from 'react';
 import type { SearchableModelEntry } from '@/components';
 import type { AudioDramaSettings } from '@/config';
 import type { StoryResetStageKey } from '@/domain/lifecycle';
+import type { VoiceActions } from '@/hooks';
 import type { ComfyOptionsCatalog, ComfyStatusInfo } from '@/services/images';
 import type {
     CodexModelInfo,
@@ -274,7 +275,7 @@ export interface SettingsPipelineTabProps {
     showToast: SettingsShowToastFn;
 }
 
-export interface SettingsAudioTabProps {
+export interface SettingsAudioTabProps extends VoiceActions {
     enableAudioDramaDirectionPass: boolean;
     setEnableAudioDramaDirectionPass: (enabled: boolean) => void;
     story: SettingsStory;
@@ -283,24 +284,7 @@ export interface SettingsAudioTabProps {
         key: K,
         value: AudioDramaSettings[K]
     ) => void;
-    /** Whose voice is being made or played. */
-    auditioningTarget: string | null;
-    stopAllAudioPlayback: () => void;
-    testAuditionCharacterVoice: (
-        target: SettingsCastMember | string,
-        opts?: { forceRecalibrate?: boolean }
-    ) => void | Promise<void>;
     handleResetAllVoiceAndAudioCaches: () => void | Promise<void>;
-    handleEditNarratorSeed: () => void;
-    handleEditNarratorVoiceProfile: () => void;
-    handleEditNarratorReferenceText: () => void;
-    handleResetNarratorReferenceText: () => void;
-    handleEditCharacterSeed: (char: SettingsCastMember) => void;
-    /** The speaker is a cast member, or "Narrator". */
-    handleSetVoiceSeed: (speaker: SettingsCastMember | string, seed: number) => void;
-    handleEditCharacterVoiceProfile: (char: SettingsCastMember) => void;
-    handleEditCharacterReferenceText: (char: SettingsCastMember) => void;
-    handleResetCharacterReferenceText: (char: SettingsCastMember) => void;
 }
 
 export interface SettingsDangerTabProps {

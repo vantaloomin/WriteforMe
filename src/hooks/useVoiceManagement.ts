@@ -190,7 +190,6 @@ export function useVoiceManagement(
     });
 
     const {
-        handleRerollCharacterSeed,
         handleSetVoiceSeed,
         handleEditNarratorVoiceProfile,
         handleEditNarratorSeed,
@@ -291,7 +290,6 @@ export function useVoiceManagement(
         stopAuditionPlayback,
         stopAllAudioPlayback,
         testAuditionCharacterVoice,
-        handleRerollCharacterSeed,
         handleSetVoiceSeed,
         handleEditNarratorVoiceProfile,
         handleEditNarratorSeed,

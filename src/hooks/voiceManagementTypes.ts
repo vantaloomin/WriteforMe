@@ -155,11 +155,7 @@ export interface UseVoiceManagementResult {
     ) => AudioStoryRecord | null;
     stopAuditionPlayback: () => void;
     stopAllAudioPlayback: () => void;
-    testAuditionCharacterVoice: (
-        charOrName: VoiceCastMember | string,
-        options?: { forceRecalibrate?: boolean }
-    ) => Promise<void>;
-    handleRerollCharacterSeed: (char: VoiceCastMember | string) => void;
+    testAuditionCharacterVoice: (charOrName: VoiceCastMember | string) => Promise<void>;
     /** Gives a speaker ("Narrator" for the narrator) the voice that a seed makes. */
     handleSetVoiceSeed: (speaker: VoiceCastMember | string, seed: number) => void;
     handleEditNarratorVoiceProfile: () => void;

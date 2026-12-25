@@ -48,6 +48,34 @@ export const CHARACTER_ARC_LABELS = {
     web_pressure: 'Effect on the others'
 } as const;
 
+/** One character. The keys are the stored fields; those of `details` go by their own name. */
+export const CHARACTER_LABELS = {
+    name: 'Name',
+    role: 'Role',
+    corner_role: 'Part in the dilemma',
+    aliases: 'Also called',
+    summary: 'Summary',
+    voice_sample: 'In their own words',
+    core_desire: 'Wants',
+    core_flaw: 'Flaw',
+    why_it_makes_sense: 'Why the flaw makes sense',
+    what_it_costs_them: 'What the flaw costs them',
+    way_of_living: 'How they live',
+    why_it_is_appealing: 'Why it appeals to the main character',
+    shared_outlook: 'What they and the main character agree on',
+    why_they_are_tempting: 'Why they are tempting',
+    the_hidden_trap: 'The hidden trap',
+    how_they_ended_up: 'How they ended up this way',
+    human_sympathy: 'Why we feel for them',
+    the_wake_up_call: 'What they show the main character',
+    appearance: 'Appearance',
+    history: 'Backstory',
+    story_events: 'Story so far',
+    sheet: 'Character sheet',
+    deep_profile: 'Interview',
+    vocal_cadence: 'Voice'
+} as const;
+
 /** The plan of an act or a sequence, on the Outline and in Scenes. */
 export const OUTLINE_LABELS = {
     title: 'Title',

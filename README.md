@@ -83,7 +83,7 @@ Plan multi-act structures with sequence tactical questions, then open any scene 
 ![Scenes](docs/screenshots/writer.png)
 
 ### Cast
-Browse the quick-jump **Cast directory**, edit character roles and details in place, and run model-free **Cast Board & Checks**:
+Meet everyone in the story on short cards, **Open** one to read and edit their profile, backstory, interview, voice and what the story has made of them, and check the cast on the **Cast board**:
 
 ![Cast](docs/screenshots/cast.png)
 
