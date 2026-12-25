@@ -39,7 +39,7 @@ export const SettingsView: React.FC<SettingsViewProps> = (props) => {
 
             <nav
                 aria-label={VIEW_LABELS.settings}
-                className="grid grid-cols-[repeat(auto-fit,minmax(5.125rem,1fr))] sm:grid-cols-4 lg:grid-cols-7 gap-1 sm:gap-1.5 p-1.5 bg-mist-100 border border-edge-strong rounded-2xl mb-6 shadow-2xs"
+                className="grid grid-cols-[repeat(4,auto)] sm:grid-cols-4 lg:grid-cols-7 gap-1 sm:gap-1.5 p-1.5 bg-mist-100 border border-edge-strong rounded-2xl mb-6 shadow-2xs"
             >
                 {SETTINGS_TABS.map(({ id, label }) => {
                     const TabIcon = TAB_ICONS[id];
@@ -49,7 +49,7 @@ export const SettingsView: React.FC<SettingsViewProps> = (props) => {
                             type="button"
                             onClick={() => setSettingsTab(id)}
                             aria-current={settingsTab === id ? 'page' : undefined}
-                            className={`min-w-0 whitespace-nowrap min-h-11 md:min-h-[2.375rem] py-2 px-0 sm:px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
+                            className={`min-w-0 whitespace-nowrap min-h-11 md:min-h-[2.375rem] py-2 px-1 sm:px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
                                 settingsTab === id
                                     ? 'bg-btn text-btn-ink shadow-2xs'
                                     : 'text-ink-600 hover:text-ink-900 hover:bg-mist-200/60'
