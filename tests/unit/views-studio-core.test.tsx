@@ -9,7 +9,6 @@ import {
     InspectorView,
     LibraryView,
     LoreView,
-    RelationshipsView,
     SetupView,
     StructureView,
     type LibraryStoryRecord
@@ -195,10 +194,10 @@ describe('Phase 5D: Extracted core Studio views', () => {
         expect(container.textContent).toContain('1 story');
 
         const readBtn = Array.from(container.querySelectorAll('button')).find(
-            (b) => b.getAttribute('title') === 'Read Manuscript'
+            (b) => b.textContent?.trim() === 'Read'
         );
         const dupBtn = Array.from(container.querySelectorAll('button')).find(
-            (b) => b.getAttribute('title') === 'Duplicate Story'
+            (b) => b.getAttribute('title') === 'Duplicate story'
         );
         act(() => {
             readBtn?.click();
@@ -338,57 +337,6 @@ describe('Phase 5D: Extracted core Studio views', () => {
         });
         expect(rebuildRagIndex).toHaveBeenCalledTimes(1);
         expect(setLorePage).toHaveBeenCalledTimes(1);
-    });
-
-    it('renders RelationshipsView grid/list toggle and Establish Relationship button', () => {
-        const setMatrixView = vi.fn();
-        const openFormModal = vi.fn();
-
-        renderIntoRoot(
-            <RelationshipsView
-                view="relationships"
-                setView={vi.fn()}
-                story={{
-                    cast: [
-                        { id: 'c1', name: 'Mara' },
-                        { id: 'c2', name: 'Elias' }
-                    ],
-                    relationships: {
-                        'Mara->Elias': { current: 'Guarded trust', trust_level: 7, history: [] }
-                    }
-                }}
-                setStory={vi.fn()}
-                isInspectorMode={false}
-                selectedSequence={null}
-                selectedScene={null}
-                loadedImages={{}}
-                matrixView="grid"
-                setMatrixView={setMatrixView}
-                matrixScroll={{ left: false, right: false }}
-                matrixScrollRef={createRef<HTMLDivElement>()}
-                measureMatrixScroll={vi.fn()}
-                selectedRel={null}
-                setSelectedRel={vi.fn()}
-                selectMatrixRelationship={vi.fn()}
-                openFormModal={openFormModal}
-                requestConfirm={vi.fn()}
-                showToast={vi.fn()}
-            />
-        );
-
-        expect(container.textContent).toContain('Guarded trust');
-        const listBtn = Array.from(container.querySelectorAll('button')).find(
-            (b) => b.textContent?.trim() === 'List'
-        );
-        const addBtn = Array.from(container.querySelectorAll('button')).find((b) =>
-            b.textContent?.includes('Establish Relationship')
-        );
-        act(() => {
-            listBtn?.click();
-            addBtn?.click();
-        });
-        expect(setMatrixView).toHaveBeenCalledWith('list');
-        expect(openFormModal).toHaveBeenCalledTimes(1);
     });
 
     it('renders StructureView outline & sequence_dashboard and handles expand & Add Scene', () => {

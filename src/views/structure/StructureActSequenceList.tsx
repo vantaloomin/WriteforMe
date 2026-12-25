@@ -14,6 +14,7 @@ import {
     SceneRow,
     SequenceArchitecturePanel
 } from '@/components';
+import { VIEW_LABELS } from '@/config';
 import { getStaleMeta, hasSceneProseEntry } from './structureViewHelpers';
 import type { StructureSceneItem, StructureSequenceItem, StructureViewProps } from './structureViewTypes';
 
@@ -288,7 +289,7 @@ export function StructureActSequenceList({
                                                             }}
                                                             className="bg-surface hover:bg-wash border border-edge-strong text-ink-700 px-3.5 py-1.5 rounded-xl font-bold text-xs transition-all shadow-2xs cursor-pointer"
                                                         >
-                                                            Dashboard
+                                                            {VIEW_LABELS.sequence_dashboard}
                                                         </button>
                                                         <button
                                                             type="button"

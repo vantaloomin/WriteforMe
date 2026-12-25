@@ -11,7 +11,7 @@ import {
     Edit3,
     Feather,
     Globe,
-    Heart,
+    Share2,
     Layers,
     Scale,
     Search,
@@ -93,7 +93,7 @@ export function EditorialSubNav({
             {
                 id: 'relationships',
                 label: VIEW_LABELS.relationships,
-                icon: Heart,
+                icon: Share2,
                 badge: null
             },
             {

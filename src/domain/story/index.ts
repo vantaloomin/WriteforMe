@@ -48,6 +48,7 @@ export * from './logDetail';
 export * from './outlineExpansion';
 export * from './restorePoints';
 export * from './contentDial';
+export * from './relationshipEdits';
 export * from './relationshipGraph';
 export * from './narration';
 export * from './board';

@@ -8,7 +8,6 @@ import {
     NARRATIVE_LENSES_STORAGE_KEY,
     hasModelRoutingOverrides,
     readScrollEdges,
-    toSelectedRelationship,
     useActiveStory,
     useAudioFollowState,
     useGenerationStatus,
@@ -115,35 +114,6 @@ describe('useGenerationStatus', () => {
 });
 
 describe('relationship matrix', () => {
-    const relationships = {
-        'Ana->Ben': { current: 'Wary allies', hidden_tension: 'Debt', trust_level: '7', history: [{ chapter: '1', change: 'Met' }] }
-    };
-
-    it('flattens a stored relationship for the editor', () => {
-        expect(toSelectedRelationship(relationships, 'Ana', 'Ben')).toEqual({
-            from: 'Ana',
-            to: 'Ben',
-            key: 'Ana->Ben',
-            current: 'Wary allies',
-            hidden_tension: 'Debt',
-            trust_level: 7,
-            history: [{ chapter: '1', change: 'Met' }]
-        });
-    });
-
-    it('gives a blank editor state with trust 5 when nothing is stored', () => {
-        expect(toSelectedRelationship(relationships, 'Ben', 'Ana')).toEqual({
-            from: 'Ben',
-            to: 'Ana',
-            key: 'Ben->Ana',
-            current: '',
-            hidden_tension: '',
-            trust_level: 5,
-            history: []
-        });
-        expect(toSelectedRelationship(undefined, 'A', 'B').trust_level).toBe(5);
-    });
-
     it('reports which edges still have content', () => {
         expect(readScrollEdges(null)).toEqual({ left: false, right: false });
         expect(readScrollEdges({ scrollWidth: 100, clientWidth: 100, scrollLeft: 0 })).toEqual({ left: false, right: false });
@@ -152,15 +122,14 @@ describe('relationship matrix', () => {
         expect(readScrollEdges({ scrollWidth: 300, clientWidth: 100, scrollLeft: 200 })).toEqual({ left: true, right: false });
     });
 
-    it('selects a relationship through the hook', () => {
+    it('remembers the chosen pair', () => {
         const get = mountHook(() =>
-            useRelationshipMatrix({ relationships, view: 'dashboard', matrixView: 'grid', storyId: 's', castCount: 2 })
+            useRelationshipMatrix({ view: 'dashboard', matrixView: 'grid', storyId: 's', castCount: 2 })
         );
-        expect(get().selectedRel).toBeNull();
+        expect(get().selectedPair).toBeNull();
         expect(get().matrixScroll).toEqual({ left: false, right: false });
-        act(() => get().selectMatrixRelationship({ name: 'Ana' }, { name: 'Ben' }));
-        expect(get().selectedRel?.key).toBe('Ana->Ben');
-        expect(get().selectedRel?.trust_level).toBe(7);
+        act(() => get().setSelectedPair({ from: 'Ana', to: 'Ben' }));
+        expect(get().selectedPair).toEqual({ from: 'Ana', to: 'Ben' });
     });
 });
 

@@ -177,7 +177,7 @@ describe('Phase 5H: StudioSidebar, StudioHeader, and remaining modals', () => {
         expect(container.textContent).toContain('The Salt Observatory');
         expect(container.textContent).toContain('Antigravity MCP');
 
-        const menuBtn = container.querySelector('button[aria-label="Open Navigation Menu"]') as HTMLButtonElement;
+        const menuBtn = container.querySelector('button[aria-label="Open menu"]') as HTMLButtonElement;
         act(() => {
             menuBtn.click();
         });
@@ -189,7 +189,7 @@ describe('Phase 5H: StudioSidebar, StudioHeader, and remaining modals', () => {
         // The button never starts a run by itself: handleAutopilot asks first.
         expect(handleAutopilot).toHaveBeenCalledWith({ fromSetup: false });
 
-        const themeBtn = container.querySelector('button[aria-label="Toggle Theme"]') as HTMLButtonElement;
+        const themeBtn = container.querySelector('button[aria-label="Use dark mode"]') as HTMLButtonElement;
         act(() => {
             themeBtn.click();
         });

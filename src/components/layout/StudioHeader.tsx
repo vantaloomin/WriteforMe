@@ -7,7 +7,8 @@
 import React from 'react';
 import { LiveCreationIsland } from '@/components/common';
 import { ChevronRight, Feather, Menu, Moon, Square, Sun } from '@/components/icons';
-import { hasStoryStarted } from '@/domain/lifecycle';
+import { VIEW_LABELS } from '@/config';
+import { BLANK_STORY_TITLE, hasStoryStarted } from '@/domain/lifecycle';
 import type { RunningWork } from '@/domain/story';
 import { useRunningWork } from '@/hooks';
 import type { Story } from '@/types';
@@ -85,7 +86,7 @@ export const StudioHeader: React.FC<StudioHeaderProps> = ({
                     <button
                         onClick={() => setIsSidebarOpen(true)}
                         className="md:hidden text-ink-600 hover:text-ink-900 p-2 min-h-[2.75rem] min-w-[2.75rem] flex items-center justify-center rounded-xl bg-mist-100 hover:bg-wash border border-edge-strong transition-colors shrink-0 shadow-2xs cursor-pointer active:scale-95"
-                        aria-label="Open Navigation Menu"
+                        aria-label="Open menu"
                     >
                         <Menu size={18} />
                     </button>
@@ -94,25 +95,27 @@ export const StudioHeader: React.FC<StudioHeaderProps> = ({
                     <div className="flex items-center gap-2 text-xs text-ink-500 min-w-0">
                         {hasStory && (
                             <>
-                                <span
+                                <button
+                                    type="button"
                                     onClick={() => {
                                         setView('library');
                                         refreshLibrary();
                                     }}
                                     className="hidden sm:inline hover:text-gold-ink cursor-pointer font-medium transition-colors whitespace-nowrap"
                                 >
-                                    Bookshelf
-                                </span>
+                                    {VIEW_LABELS.library}
+                                </button>
                                 <ChevronRight size={12} className="hidden sm:block text-ink-300 shrink-0" />
-                                <span
+                                <button
+                                    type="button"
                                     onClick={() => setView('dashboard')}
                                     className={`font-serif font-bold text-ink-900 hover:text-gold-ink cursor-pointer min-w-0 max-w-[8.75rem] sm:max-w-[15rem] truncate transition-colors whitespace-nowrap ${
                                         // On a phone the running step takes the title's room.
                                         running.isRunning ? 'hidden sm:inline' : ''
                                     }`}
                                 >
-                                    {story.title || 'Untitled Novel'}
-                                </span>
+                                    {story.title || BLANK_STORY_TITLE}
+                                </button>
                             </>
                         )}
                     </div>
@@ -120,7 +123,7 @@ export const StudioHeader: React.FC<StudioHeaderProps> = ({
                     {isMcpConnected && (
                         <span
                             className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-gold-tint text-gold-ink border border-gold-edge shadow-2xs whitespace-nowrap ml-1"
-                            title="Connected to Antigravity MCP Server (port 3002)"
+                            title="Connected on port 3002"
                         >
                             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                             Antigravity MCP
@@ -170,12 +173,8 @@ export const StudioHeader: React.FC<StudioHeaderProps> = ({
                             // A phone has no room for it beside the running step; Settings has it too.
                             running.isRunning ? 'max-sm:hidden' : ''
                         }`}
-                        title={
-                            theme === 'dark'
-                                ? 'Switch to Light Theme (Folio Bianca)'
-                                : 'Switch to Dark Theme (Atelier Nuit)'
-                        }
-                        aria-label="Toggle Theme"
+                        title={theme === 'dark' ? 'Use light mode' : 'Use dark mode'}
+                        aria-label={theme === 'dark' ? 'Use light mode' : 'Use dark mode'}
                     >
                         {theme === 'dark' ? (
                             <Sun size={15} className="text-[#C9A96E]" />

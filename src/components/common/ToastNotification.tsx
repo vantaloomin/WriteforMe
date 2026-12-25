@@ -282,10 +282,9 @@ function PassingToast({
                                         bc.onStudio?.();
                                     }}
                                     className="py-1.5 px-2.5 rounded-xl bg-surface hover:bg-wash border border-edge-strong text-ink-700 text-xs font-semibold flex items-center justify-center gap-1 active:scale-95 transition-all cursor-pointer"
-                                    title="Open Story Overview"
                                 >
                                     <Activity size={12} />
-                                    <span>Studio</span>
+                                    <span>{VIEW_LABELS.dashboard}</span>
                                 </button>
                             )}
                         </div>

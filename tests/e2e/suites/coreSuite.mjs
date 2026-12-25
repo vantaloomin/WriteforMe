@@ -96,7 +96,7 @@ export async function runCoreSuite({ cdp, exceptions, badStaticResponses, baseUr
 
     // Toggle Dark Mode & capture library_dark
     const lightBg = await cdp.eval(`getComputedStyle(document.documentElement).getPropertyValue('--bg-void').trim()`, false);
-    await clickButton('Toggle Theme', 'aria-label');
+    await clickButton('Use dark mode', 'aria-label');
     await sleep(250);
     const darkInfo = await cdp.eval(`({
         hasDarkClass: document.documentElement.classList.contains('dark'),
@@ -111,7 +111,7 @@ export async function runCoreSuite({ cdp, exceptions, badStaticResponses, baseUr
     assert('View [settings] renders cleanly', mainLen > 100, `len=${mainLen}`);
     await capture('settings_dark');
 
-    await clickButton('Toggle Theme', 'aria-label');
+    await clickButton('Use light mode', 'aria-label');
     await sleep(250);
 
     await clickButton('New Story', 'title');
@@ -120,7 +120,7 @@ export async function runCoreSuite({ cdp, exceptions, badStaticResponses, baseUr
     assert('View [setup] renders cleanly', mainLen > 100, `len=${mainLen}`);
     await capture('setup_light');
 
-    await clickButton('Overview & World Bible', 'title');
+    await clickButton('Overview', 'title');
     await sleep(300);
     mainLen = await cdp.eval(`document.querySelector('main')?.innerText.length || 0`, false);
     assert('View [dashboard] renders cleanly', mainLen > 100, `len=${mainLen}`);
@@ -141,11 +141,11 @@ export async function runCoreSuite({ cdp, exceptions, badStaticResponses, baseUr
     await sleep(250);
     assert('View [pipeline] renders cleanly', (await cdp.eval(`document.querySelector('main')?.innerText.length || 0`, false)) > 50);
 
-    await clickButton("Author's Log (LLM Logs)", 'title');
+    await clickButton("Author's Log", 'title');
     await sleep(250);
     assert('View [logs] renders cleanly', (await cdp.eval(`document.querySelector('main')?.innerText.length || 0`, false)) > 50);
 
-    await clickButton('Novel Structure', 'title');
+    await clickButton('Outline', 'title');
     await sleep(300);
     assert('View [structure] renders cleanly', (await cdp.eval(`document.querySelector('main')?.innerText.length || 0`, false)) > 50);
 
@@ -176,7 +176,7 @@ export async function runCoreSuite({ cdp, exceptions, badStaticResponses, baseUr
         assert(`View [${viewKey}] renders cleanly`, res.clicked && len > 50, JSON.stringify({ res, len }));
     }
 
-    await clickButton('Reading & Listening Room', 'title');
+    await clickButton('Reading Room', 'title');
     await sleep(400);
     const readerText = await cdp.eval(`document.querySelector('main')?.innerText || ''`, false);
     assert('View [reader] renders story prose cleanly', readerText.includes('The Salt Clock') || readerText.includes('iron-gall ink'), `len=${readerText.length}`);

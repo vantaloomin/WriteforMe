@@ -78,7 +78,7 @@ export function usePipelineDomain(params: UsePipelineDomainParams) {
 
     // Relationship editor selection and grid scroll edges (Phase 7).
     const matrix = useRelationshipMatrix({
-        relationships: story.relationships, view, matrixView,
+        view, matrixView,
         storyId: story?.id, castCount: story?.cast?.length
     });
 
