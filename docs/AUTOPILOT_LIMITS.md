@@ -1,7 +1,7 @@
 # Autopilot limits and the balance readout
 
 Autopilot used to have one brake: you. It ran until the book was done, something failed, or you
-pressed Stop. Three limits and a readout now sit in Settings, Pipeline, "Autopilot limits".
+pressed Stop. Three limits and a readout now sit in Settings, Writing, under "Autopilot".
 
 ## Pause at a checkpoint
 

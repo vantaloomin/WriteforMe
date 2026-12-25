@@ -25,7 +25,7 @@ export interface ChoiceBarProps<T extends string> {
 
 export function ChoiceBar<T extends string>({ name, value, options, onChange, size = 'md', fill = false }: ChoiceBarProps<T>) {
     const group = useId();
-    const segment = size === 'sm' ? 'min-h-[2.25rem] px-3 text-xs' : 'min-h-[2.75rem] px-4 text-xs';
+    const segment = size === 'sm' ? 'min-h-11 md:min-h-[2.25rem] px-3 text-xs' : 'min-h-[2.75rem] px-4 text-xs';
     return (
         <div
             role="radiogroup"

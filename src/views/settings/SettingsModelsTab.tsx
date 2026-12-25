@@ -1,6 +1,6 @@
 /**
  * @module views/settings/SettingsModelsTab
- * Model Options tab (`settingsTab === 'models'`): the AI service and its key, the model, models of
+ * Models tab (`settingsTab === 'models'`): the AI service and its key, the model, models of
  * their own for some steps, the timeout, and pictures.
  */
 

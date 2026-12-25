@@ -14,6 +14,13 @@ export interface NarrativeModeDefinition {
     icon?: string;
 }
 
+/** `ENVIRONMENTAL_IMMERSION` in words. */
+export function lensLabel(mode: string): string {
+    if (mode === 'BASELINE_NEUTRAL') return 'None';
+    const words = mode.replace(/_/g, ' ').toLowerCase();
+    return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
 export const NARRATIVE_MODE_CATEGORIES = [
     'Baseline & Pacing',
     'Action & Tension',

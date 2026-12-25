@@ -1,6 +1,6 @@
 # Built-in embeddings
 
-Lore search (RAG) needs an embedding model. Settings > Model Options > Embedding Provider has **Built-in**: the app downloads llama.cpp and a small embedding model, starts it, and rebuilds the lore index. Picking the provider is the whole setup. Ported from Prospero's Companion (`providers/builtin_recall.py`).
+Lore search (RAG) needs an embedding model. Settings > Models > Embedding Provider has **Built-in**: the app downloads llama.cpp and a small embedding model, starts it, and rebuilds the lore index. Picking the provider is the whole setup. Ported from Prospero's Companion (`providers/builtin_recall.py`).
 
 | How the app runs | Who runs the model | Where its files go | When it closes |
 | --- | --- | --- | --- |

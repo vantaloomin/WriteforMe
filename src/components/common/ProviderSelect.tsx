@@ -1,6 +1,6 @@
 /**
  * @module components/common/ProviderSelect
- * The model service picker, in Model Options and on New Story. A list rather than a row of
+ * The model service picker, in Settings and on New Story. A list rather than a row of
  * buttons: there are eight services and the row wrapped onto two or three lines.
  */
 

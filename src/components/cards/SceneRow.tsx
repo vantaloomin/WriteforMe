@@ -6,12 +6,11 @@
 
 import { useRef, useState } from 'react';
 import { Icon } from '@/components/icons';
-import { narrativeModeIcon, resolveNarrativeModeId } from '@/config';
+import { lensLabel, narrativeModeIcon, resolveNarrativeModeId } from '@/config';
 import { BRIDGE_SCENE_LABEL, SCENE_LABELS } from '@/config/storyFieldLabels';
 import type { PlannedScene } from '@/domain/story';
 import { EditButton } from '../common/EditButton';
 import { InlineChoiceField } from '../common/InlineChoiceField';
-import { lensLabel } from './SceneLensSelect';
 import { SceneReader } from './SceneReader';
 import { sceneCastNames } from './sceneReaderParts';
 import { SceneRowActions } from './SceneRowActions';

@@ -19,18 +19,18 @@ export const AI_SLOP_REGISTRY: SlopPack = {
     patterns: [
         {
             id: "em_dash",
-            title: "Em dash in any form",
+            title: "Em dash",
             severity: "flag",
             note: "Governed by Em-Dash Policy (default: density cap of 3 per 1,000 words, excluding Audio Drama dialogue interruptions)."
         },
         {
             id: "not_x_but_y",
-            title: "\"Not X, but Y\" / \"It wasn't X, it was Y\"",
+            title: "“Not X, but Y” or “It wasn’t X, it was Y”",
             severity: "flag"
         },
         {
             id: "triad",
-            title: "Triad rhythm: \"It was X, it was Y, it was Z\"",
+            title: "Threes: “It was X, it was Y, it was Z”",
             severity: "flag"
         },
         {
@@ -40,7 +40,7 @@ export const AI_SLOP_REGISTRY: SlopPack = {
         },
         {
             id: "synth_quantum",
-            title: "Synth- or Quantum- names",
+            title: "Names with Synth- or Quantum-",
             severity: "hard"
         },
         {
@@ -51,7 +51,7 @@ export const AI_SLOP_REGISTRY: SlopPack = {
         },
         {
             id: "wiki_here_is",
-            title: "Chatbot preamble left at the top (\"Here is the scene\")",
+            title: "Chatbot opening left at the top: “Here is the scene”",
             severity: "hard",
             regex: "^\\s*(?:Here is|Here's|Here are) (?:a|an|the|your) (?:[\\w-]+ ){0,3}(?:scene|chapter|story|draft|rewrite|revision|prose|passage|text|version|continuation|script|outline)\\b",
             flags: "i"
@@ -65,21 +65,21 @@ export const AI_SLOP_REGISTRY: SlopPack = {
         },
         {
             id: "wiki_ing_tail",
-            title: "\"-ing\" tail that adds an analysis (\", underscoring ...\")",
+            title: "A tail that explains: “, underscoring …”",
             severity: "flag",
             regex: ",\\s+(?:underscoring|reflecting|symbolizing|ensuring|contributing to|cementing|solidifying|demonstrating|illustrating|signaling|signalling|embodying)\\b",
             flags: "i"
         },
         {
             id: "wiki_not_just",
-            title: "\"Not just X, but also Y\"",
+            title: "“Not just X, but also Y”",
             severity: "flag",
             regex: "\\bnot (?:just|only|merely|simply)\\b[^.!?;\\n]{1,80}?\\bbut\\b",
             flags: "i"
         },
         {
             id: "wiki_no_no_just",
-            title: "\"No X, no Y, just Z\"",
+            title: "“No X, no Y, just Z”",
             severity: "flag",
             regex: "\\bno [^,.!?;\\n]{1,30}, no [^,.!?;\\n]{1,30},? (?:just|only)\\b",
             flags: "i"

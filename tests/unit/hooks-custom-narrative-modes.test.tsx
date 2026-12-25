@@ -27,19 +27,19 @@ const scene = (mode: string) => ({ dominant_narrative_mode: mode }) as unknown a
 
 describe('custom narrative mode rules (pure)', () => {
     it('normalises ids to upper-case letters, digits and underscores', () => {
-        expect(normalizeCustomModeId('  noir beat-2_x! ')).toBe('NOIRBEAT2_X');
+        expect(normalizeCustomModeId('  noir beat-2_x! ')).toBe('NOIR_BEAT2_X');
         expect(normalizeCustomModeId('')).toBe('');
     });
 
     it('accepts a valid draft and trims its text', () => {
         expect(validateCustomModeDraft(draft(), {}, null)).toEqual({
             ok: true,
-            mode: { id: 'NOIRBEAT', context: 'Smoky rooms', prompt: 'Write it hardboiled', icon: 'moon' }
+            mode: { id: 'NOIR_BEAT', context: 'Smoky rooms', prompt: 'Write it hardboiled', icon: 'moon' }
         });
     });
 
     it('rejects empty ids, built-in ids, duplicates and missing text', () => {
-        const existing = { NOIRBEAT: { id: 'NOIRBEAT', context: 'c', prompt: 'p' } };
+        const existing = { NOIR_BEAT: { id: 'NOIR_BEAT', context: 'c', prompt: 'p' } };
         const error = (d: ReturnType<typeof draft>, modes = {}, editing: string | null = null) => {
             const result = validateCustomModeDraft(d, modes, editing);
             return result.ok ? null : result.error;
@@ -47,8 +47,8 @@ describe('custom narrative mode rules (pure)', () => {
         expect(error(draft({ id: '!!!' }))).toMatch(/needs a name/);
         expect(error(draft({ id: builtInId.toLowerCase() }))).toMatch(/built-in/);
         expect(error(draft(), existing)).toMatch(/has this name/);
-        expect(error(draft(), existing, 'OTHER')).toMatch(/Another mode/);
-        expect(error(draft(), existing, 'NOIRBEAT')).toBeNull();
+        expect(error(draft(), existing, 'OTHER')).toMatch(/Another lens/);
+        expect(error(draft(), existing, 'NOIR_BEAT')).toBeNull();
         expect(error(draft({ context: '  ' }))).toMatch(/when to use/);
         expect(error(draft({ prompt: '' }))).toMatch(/how scenes/);
     });
@@ -138,7 +138,7 @@ describe('useCustomNarrativeModes', () => {
         expect(narrativeModeIcon('NOIR', h.current().allNarrativeModes)).toBe('moon');
         expect(h.current().newModeId).toBe('');
         expect(h.current().newModeIcon).toBe('tag');
-        expect(h.toasts).toEqual([['“NOIR” added', 'success']]);
+        expect(h.toasts).toEqual([['“Noir” added', 'success']]);
         expect(JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}').NOIR.icon).toBe('moon');
 
         const again = mount();
@@ -149,7 +149,7 @@ describe('useCustomNarrativeModes', () => {
         const h = mount();
         fillForm(h, builtInId);
         act(() => h.current().handleSaveCustomMode());
-        expect(h.toasts).toEqual([['A built-in mode has this name', 'warning']]);
+        expect(h.toasts).toEqual([['A built-in lens has this name', 'warning']]);
         expect(h.current().customModes).toEqual({});
         expect(h.current().newModeId).toBe(builtInId);
     });
@@ -164,7 +164,7 @@ describe('useCustomNarrativeModes', () => {
         act(() => h.current().handleSaveCustomMode());
         expect(h.current().customModes.NOIR.prompt).toBe('new prompt');
         expect(h.current().editingModeId).toBeNull();
-        expect(h.toasts).toEqual([['“NOIR” saved', 'success']]);
+        expect(h.toasts).toEqual([['“Noir” saved', 'success']]);
     });
 
     it('renaming a mode replaces the entry and repoints scenes that used it', () => {
@@ -175,7 +175,7 @@ describe('useCustomNarrativeModes', () => {
         act(() => h.current().handleSaveCustomMode());
         expect(Object.keys(h.current().customModes)).toEqual(['GOTHIC']);
         expect(h.box.story.scenes?.['1_1'].map((s) => s.dominant_narrative_mode)).toEqual(['GOTHIC', builtInId]);
-        expect(h.toasts).toEqual([['“GOTHIC” saved', 'success']]);
+        expect(h.toasts).toEqual([['“Gothic” saved', 'success']]);
         expect(Object.keys(JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'))).toEqual(['GOTHIC']);
     });
 
@@ -195,14 +195,14 @@ describe('useCustomNarrativeModes', () => {
         act(() => h.current().handleStartEditCustomMode(h.current().customModes.NOIR));
         act(() => h.current().handleDeleteCustomMode('NOIR'));
         expect(h.confirms).toHaveLength(1);
-        expect(h.confirms[0].title).toContain('NOIR');
+        expect(h.confirms[0].title).toContain('Noir');
         expect(h.current().customModes.NOIR).toBeDefined();
         act(() => {
             void h.confirms[0].onConfirm();
         });
         expect(h.current().customModes).toEqual({});
         expect(h.current().editingModeId).toBeNull();
-        expect(h.toasts).toEqual([['“NOIR” deleted', 'info']]);
+        expect(h.toasts).toEqual([['“Noir” deleted', 'info']]);
         expect(localStorage.getItem(STORAGE_KEY)).toBe('{}');
     });
 });

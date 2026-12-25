@@ -1,18 +1,26 @@
 /**
  * @module views/settings/SettingsView
- * Main Settings view (`view === 'settings'`) with 6-tab navigation:
- * Model Options, Pipeline Settings, Prompts, Audio Drama, Appearance, and Danger.
+ * Settings (`view === 'settings'`): one tab at a time, named in `config/settingsTabs`.
  */
 
 import React from 'react';
-import { VIEW_LABELS } from '@/config';
-import { AlertTriangle, Cpu, FileText, Paintbrush, Radio, Workflow } from '@/components';
+import { SETTINGS_TABS, VIEW_LABELS, type SettingsTabId } from '@/config';
+import { Cpu, Database, Feather, FileText, Headphones, Paintbrush } from '@/components';
 import { SettingsAppearanceTab, SettingsDangerTab } from './SettingsAppearanceDangerTabs';
 import { SettingsAudioDramaTab } from './SettingsAudioDramaTab';
 import { SettingsModelsTab } from './SettingsModelsTab';
 import { SettingsPipelineTab } from './SettingsPipelineTab';
 import { SettingsPromptsTab } from './SettingsPromptsTab';
 import type { SettingsViewProps } from './settingsTypes';
+
+const TAB_ICONS: Record<SettingsTabId, typeof Cpu> = {
+    models: Cpu,
+    pipeline: Feather,
+    prompts: FileText,
+    audio_drama: Headphones,
+    appearance: Paintbrush,
+    danger: Database
+};
 
 export const SettingsView: React.FC<SettingsViewProps> = (props) => {
     const { view, settingsTab, setSettingsTab } = props;
@@ -27,81 +35,30 @@ export const SettingsView: React.FC<SettingsViewProps> = (props) => {
                 {VIEW_LABELS.settings}
             </h2>
 
-            {/* Settings Navigation Tabs */}
-            <div className="grid grid-cols-2 md:grid-cols-3 2xl:grid-cols-6 gap-1.5 p-1.5 bg-mist-100 border border-edge-strong rounded-2xl mb-6 shadow-2xs">
-                <button
-                    type="button"
-                    onClick={() => setSettingsTab('models')}
-                    className={`min-w-0 whitespace-nowrap min-h-[2.375rem] py-2 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
-                        settingsTab === 'models'
-                            ? 'bg-btn text-btn-ink shadow-2xs'
-                            : 'text-ink-600 hover:text-ink-900 hover:bg-mist-200/60'
-                    }`}
-                >
-                    <Cpu size={14} />
-                    <span>Model Options</span>
-                </button>
-                <button
-                    type="button"
-                    onClick={() => setSettingsTab('pipeline')}
-                    className={`min-w-0 whitespace-nowrap min-h-[2.375rem] py-2 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
-                        settingsTab === 'pipeline'
-                            ? 'bg-btn text-btn-ink shadow-2xs'
-                            : 'text-ink-600 hover:text-ink-900 hover:bg-mist-200/60'
-                    }`}
-                >
-                    <Workflow size={14} />
-                    <span>Pipeline Settings</span>
-                </button>
-                <button
-                    type="button"
-                    onClick={() => setSettingsTab('prompts')}
-                    className={`min-w-0 whitespace-nowrap min-h-[2.375rem] py-2 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
-                        settingsTab === 'prompts'
-                            ? 'bg-btn text-btn-ink shadow-2xs'
-                            : 'text-ink-600 hover:text-ink-900 hover:bg-mist-200/60'
-                    }`}
-                >
-                    <FileText size={14} />
-                    <span>Prompts</span>
-                </button>
-                <button
-                    type="button"
-                    onClick={() => setSettingsTab('audio_drama')}
-                    className={`min-w-0 whitespace-nowrap min-h-[2.375rem] py-2 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
-                        settingsTab === 'audio_drama'
-                            ? 'bg-btn text-btn-ink shadow-2xs'
-                            : 'text-ink-600 hover:text-ink-900 hover:bg-mist-200/60'
-                    }`}
-                >
-                    <Radio size={14} className={settingsTab === 'audio_drama' ? 'text-btn-accent' : 'text-gold-ink'} />
-                    <span>Audio Drama</span>
-                </button>
-                <button
-                    type="button"
-                    onClick={() => setSettingsTab('appearance')}
-                    className={`min-w-0 whitespace-nowrap min-h-[2.375rem] py-2 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
-                        settingsTab === 'appearance'
-                            ? 'bg-btn text-btn-ink shadow-2xs'
-                            : 'text-ink-600 hover:text-ink-900 hover:bg-mist-200/60'
-                    }`}
-                >
-                    <Paintbrush size={14} />
-                    <span>Appearance</span>
-                </button>
-                <button
-                    type="button"
-                    onClick={() => setSettingsTab('danger')}
-                    className={`min-w-0 whitespace-nowrap min-h-[2.375rem] py-2 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
-                        settingsTab === 'danger'
-                            ? 'bg-rose-600 text-white shadow-2xs'
-                            : 'text-blush-700 hover:text-blush-900 hover:bg-blush-tint'
-                    }`}
-                >
-                    <AlertTriangle size={14} />
-                    <span>Danger</span>
-                </button>
-            </div>
+            <nav
+                aria-label={VIEW_LABELS.settings}
+                className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5 p-1.5 bg-mist-100 border border-edge-strong rounded-2xl mb-6 shadow-2xs"
+            >
+                {SETTINGS_TABS.map(({ id, label }) => {
+                    const TabIcon = TAB_ICONS[id];
+                    return (
+                        <button
+                            key={id}
+                            type="button"
+                            onClick={() => setSettingsTab(id)}
+                            aria-current={settingsTab === id ? 'page' : undefined}
+                            className={`min-w-0 whitespace-nowrap min-h-11 md:min-h-[2.375rem] py-2 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
+                                settingsTab === id
+                                    ? 'bg-btn text-btn-ink shadow-2xs'
+                                    : 'text-ink-600 hover:text-ink-900 hover:bg-mist-200/60'
+                            }`}
+                        >
+                            <TabIcon size={14} aria-hidden="true" />
+                            {label}
+                        </button>
+                    );
+                })}
+            </nav>
 
             {settingsTab === 'models' && <SettingsModelsTab {...props} />}
             {settingsTab === 'pipeline' && <SettingsPipelineTab {...props} />}

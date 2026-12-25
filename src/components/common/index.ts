@@ -15,6 +15,7 @@ export * from './ClippedText';
 export * from './SegmentedChoice';
 export * from './SizeSlider';
 export * from './Switch';
+export * from './SettingRow';
 export * from './ReaderDialog';
 export * from './ReaderTitleField';
 export * from './ChoiceBar';

@@ -1,6 +1,6 @@
 /**
  * @module views/settings/SettingsReasoning
- * How much each pipeline step may think before it answers, in Model Options under the primary
+ * How much each pipeline step may think before it answers, under the primary
  * model. Off sends no thinking budget for that step.
  */
 

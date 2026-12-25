@@ -48,8 +48,8 @@ context) and classifies any candidate hit as `spoiler`, `near_spoiler`, or `clue
 - No call is made when the story has no unrevealed secret at that point (including series secrets checked via
   `isHiddenThisBook` and `getRevealSeq`).
 
-Set it to Off or Flag (leaks are logged and flagged in the scene, not rewritten) under **Settings, Pipeline, Secret
-Leak Check**. The prompts (**Secret leak judge**, **Secret blind check**, **Secret redaction**) are editable under
+Set it to Off or Flag (leaks are logged and flagged in the scene, not rewritten) under **Settings, Writing, Secrets
+told too early**. The prompts (**Secret leak judge**, **Secret blind check**, **Secret redaction**) are editable under
 Settings, Prompts.
 
 Code: `src/pipeline/secretLeak.ts`, `src/domain/story/secretLeakRecords.ts`, `src/views/writer/SecretLeakBanner.tsx`,

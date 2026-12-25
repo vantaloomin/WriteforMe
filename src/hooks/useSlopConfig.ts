@@ -1,16 +1,16 @@
 /**
  * @module hooks/useSlopConfig
  * Owns the AI Slop & Naming configuration (Phase 6E-3): the config and legacy banned-phrase list
- * with their localStorage persistence, the Settings editor's input state, and the editor
- * handlers. The edits themselves are pure functions in `@/domain/slop`.
+ * with their localStorage persistence, and the handlers of the editor in Settings. The edits themselves are pure functions in `@/domain/slop`.
  */
 
 import { useEffect, useState } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import { DEFAULT_BANNED_PHRASES, STORAGE_KEYS } from '@/config';
 import {
-    addCustomSlopPhrase,
+    CUSTOM_SLOP_LIST,
     addSlopCategoryItem,
+    buildEffectiveSlopData,
     exportSlopConfigAsJson,
     normalizeSlopConfig,
     removeSlopCategoryItem,
@@ -35,19 +35,8 @@ export interface UseSlopConfigResult {
     setBannedPhrases: Dispatch<SetStateAction<string[]>>;
     slopConfig: SlopConfig;
     setSlopConfig: Dispatch<SetStateAction<SlopConfig>>;
-    newBannedPhraseInput: string;
-    setNewBannedPhraseInput: Dispatch<SetStateAction<string>>;
-    slopSearchQuery: string;
-    setSlopSearchQuery: Dispatch<SetStateAction<string>>;
-    expandedSlopGroups: Record<string, boolean>;
-    setExpandedSlopGroups: Dispatch<SetStateAction<Record<string, boolean>>>;
-    expandedSlopCategories: Record<string, boolean>;
-    setExpandedSlopCategories: Dispatch<SetStateAction<Record<string, boolean>>>;
-    newCategoryItemInputs: Record<string, string>;
-    setNewCategoryItemInputs: Dispatch<SetStateAction<Record<string, string>>>;
-    handleAddBannedPhrase: () => void;
     handleSetSlopCategorySeverity: (categoryId: string, severity: string) => void;
-    handleAddSlopCategoryItem: (categoryId: string, rawValue: unknown) => void;
+    handleAddSlopCategoryItem: (categoryId: string, rawValue: string) => void;
     handleRemoveSlopCategoryItem: (categoryId: string, itemText: string) => void;
     handleResetSlopConfig: () => void;
     handleImportSlopJson: (file: File | null | undefined) => Promise<void>;
@@ -79,18 +68,6 @@ function readStoredSlopConfig(): SlopConfig {
 export function useSlopConfig({ showToast }: UseSlopConfigParams): UseSlopConfigResult {
     const [bannedPhrases, setBannedPhrases] = useState<string[]>(readStoredBannedPhrases);
     const [slopConfig, setSlopConfig] = useState<SlopConfig>(readStoredSlopConfig);
-    const [newBannedPhraseInput, setNewBannedPhraseInput] = useState('');
-    const [slopSearchQuery, setSlopSearchQuery] = useState('');
-    const [expandedSlopGroups, setExpandedSlopGroups] = useState<Record<string, boolean>>({
-        prose_style: true,
-        names_places: false,
-        patterns_rhythm: false,
-        custom: true
-    });
-    const [expandedSlopCategories, setExpandedSlopCategories] = useState<Record<string, boolean>>({
-        custom_user: true
-    });
-    const [newCategoryItemInputs, setNewCategoryItemInputs] = useState<Record<string, string>>({});
 
     useEffect(() => {
         safeLocalStorageSet(BANNED_PHRASES_STORAGE_KEY, bannedPhrases);
@@ -99,40 +76,30 @@ export function useSlopConfig({ showToast }: UseSlopConfigParams): UseSlopConfig
         safeLocalStorageSet(SLOP_CONFIG_STORAGE_KEY, slopConfig);
     }, [slopConfig]);
 
-    const handleAddBannedPhrase = (): void => {
-        const val = newBannedPhraseInput.trim();
-        if (!val) return;
-        if (bannedPhrases.some((p) => p.toLowerCase() === val.toLowerCase())) {
-            showToast(`“${val}” is already on your list`, 'info');
-            return;
-        }
-        setBannedPhrases((prev) => [...prev, val]);
-        setSlopConfig((prev) => addCustomSlopPhrase(prev, val));
-        setNewBannedPhraseInput('');
-        showToast(`“${val}” added to your list`, 'success');
-    };
-
     const handleSetSlopCategorySeverity = (categoryId: string, severity: string): void => {
         setSlopConfig((prev) => setSlopCategorySeverity(prev, categoryId, severity));
     };
 
-    const handleAddSlopCategoryItem = (categoryId: string, rawValue: unknown): void => {
-        const val = String(rawValue || '').trim();
+    const handleAddSlopCategoryItem = (categoryId: string, rawValue: string): void => {
+        const val = rawValue.trim();
         if (!val) return;
-        const valLow = val.toLowerCase();
-        if (categoryId === 'custom_user') {
-            // The legacy banned-phrase list mirrors the custom category.
-            setBannedPhrases((prev) => (prev.some((p) => p.toLowerCase() === valLow) ? prev : [...prev, val]));
+        const isValue = (phrase: string): boolean => phrase.toLowerCase() === val.toLowerCase();
+        const list = buildEffectiveSlopData(slopConfig, bannedPhrases).categories.find(({ id }) => id === categoryId);
+        if (list?.items.some(isValue)) {
+            showToast(`“${val}” is already on this list`, 'info');
+            return;
+        }
+        if (categoryId === CUSTOM_SLOP_LIST) {
+            // The legacy banned-phrase list mirrors the author's own words.
+            setBannedPhrases((prev) => (prev.some(isValue) ? prev : [...prev, val]));
         }
         setSlopConfig((prev) => addSlopCategoryItem(prev, categoryId, val));
-        setNewCategoryItemInputs((prev) => ({ ...prev, [categoryId]: '' }));
-        showToast(`“${val}” added`, 'success');
     };
 
     const handleRemoveSlopCategoryItem = (categoryId: string, itemText: string): void => {
         const targetLow = String(itemText || '').trim().toLowerCase();
         if (!targetLow) return;
-        if (categoryId === 'custom_user') {
+        if (categoryId === CUSTOM_SLOP_LIST) {
             setBannedPhrases((prev) => prev.filter((p) => p.toLowerCase() !== targetLow));
         }
         setSlopConfig((prev) => removeSlopCategoryItem(prev, categoryId, itemText));
@@ -186,17 +153,6 @@ export function useSlopConfig({ showToast }: UseSlopConfigParams): UseSlopConfig
         setBannedPhrases,
         slopConfig,
         setSlopConfig,
-        newBannedPhraseInput,
-        setNewBannedPhraseInput,
-        slopSearchQuery,
-        setSlopSearchQuery,
-        expandedSlopGroups,
-        setExpandedSlopGroups,
-        expandedSlopCategories,
-        setExpandedSlopCategories,
-        newCategoryItemInputs,
-        setNewCategoryItemInputs,
-        handleAddBannedPhrase,
         handleSetSlopCategorySeverity,
         handleAddSlopCategoryItem,
         handleRemoveSlopCategoryItem,

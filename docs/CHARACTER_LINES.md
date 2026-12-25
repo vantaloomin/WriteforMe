@@ -9,10 +9,10 @@ It is **off by default**. It adds model calls, so it costs more and takes longer
 
 ## Switching it on
 
-Settings, Pipeline, **Characters write their own lines**:
+Settings, Writing, **Characters write their own lines**:
 
 - **Off**
-- **Key scenes**: the last scene of each sequence, where the sequence turns.
+- **Sequence endings**: the last scene of each sequence, where the sequence turns.
 - **Every scene**
 
 ## What happens

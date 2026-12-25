@@ -4,12 +4,13 @@
  * what it changes and who is there. On the scene page and in the scene reader.
  */
 
+import { lensLabel } from '@/config';
 import { SCENE_LABELS } from '@/config/storyFieldLabels';
 import { Plus, X } from '@/components/icons';
 import { parseValueShiftInput } from '@/domain/story';
 import { ChoiceBar } from '../common/ChoiceBar';
 import { InlineChoiceField } from '../common/InlineChoiceField';
-import { SceneLensSelect, lensLabel } from './SceneLensSelect';
+import { SceneLensSelect } from './SceneLensSelect';
 import {
     SCENE_FIELD_UNSET,
     SCENE_TYPE_OPTIONS,

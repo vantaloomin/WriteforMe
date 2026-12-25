@@ -4,7 +4,6 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { DEFAULT_BANNED_PHRASES } from '@/config';
 import {
     AI_SLOP_REGISTRY,
-    addCustomSlopPhrase,
     addSlopCategoryItem,
     addStoryAllowlistTerm,
     normalizeSlopConfig,
@@ -27,12 +26,6 @@ describe('slop config edits (pure)', () => {
         const config = base();
         expect(setSlopCategorySeverity(config, 'x', 'hard').categorySeverities.x).toBe('hard');
         expect(setSlopCategorySeverity(config, 'x', 'loud')).toBe(config);
-    });
-
-    it('adds custom phrases once, case-insensitively', () => {
-        const once = addCustomSlopPhrase(base(), 'Ozone tang');
-        expect(once.customItemsByCategory.custom_user).toContain('Ozone tang');
-        expect(addCustomSlopPhrase(once, 'ozone TANG')).toBe(once);
     });
 
     it('removing a built-in records it as removed; re-adding it restores it', () => {
@@ -119,20 +112,20 @@ describe('useSlopConfig', () => {
         expect(h.current().slopConfig.enableSlopAudit).toBe(true);
     });
 
-    it('adds a banned phrase to both lists, clears the input and rejects duplicates', () => {
+    it('adds a word of the author to both lists, and only once', () => {
         const h = mountSlop();
-        act(() => h.current().setNewBannedPhraseInput('  gossamer  '));
-        act(() => h.current().handleAddBannedPhrase());
+        act(() => h.current().handleAddSlopCategoryItem('custom_user', '  gossamer  '));
         expect(h.current().bannedPhrases).toContain('gossamer');
         expect(h.current().slopConfig.customItemsByCategory.custom_user).toContain('gossamer');
-        expect(h.current().newBannedPhraseInput).toBe('');
-        expect(h.toasts.at(-1)).toEqual(['“gossamer” added to your list', 'success']);
         expect(JSON.parse(localStorage.getItem('ellipsisprose_banned_phrases') || '[]')).toContain('gossamer');
+        // The word shows up in the list, so nothing needs to be said.
+        expect(h.toasts).toEqual([]);
 
-        act(() => h.current().setNewBannedPhraseInput('GOSSAMER'));
-        act(() => h.current().handleAddBannedPhrase());
+        act(() => h.current().handleAddSlopCategoryItem('custom_user', 'GOSSAMER'));
         expect(h.current().bannedPhrases.filter((p) => p.toLowerCase() === 'gossamer')).toHaveLength(1);
-        expect(h.toasts.at(-1)).toEqual(['“GOSSAMER” is already on your list', 'info']);
+        expect(h.toasts).toEqual([['“GOSSAMER” is already on this list', 'info']]);
+        act(() => h.current().handleAddSlopCategoryItem('custom_user', '   '));
+        expect(h.toasts).toHaveLength(1);
     });
 
     it('category items mirror into the legacy list only for the custom category', () => {
@@ -142,7 +135,6 @@ describe('useSlopConfig', () => {
         act(() => h.current().handleAddSlopCategoryItem(builtInCategory.id, 'thrumming'));
         expect(h.current().bannedPhrases).not.toContain('thrumming');
         expect(h.current().slopConfig.customItemsByCategory[builtInCategory.id]).toContain('thrumming');
-        expect(h.toasts.at(-1)?.[0]).toBe('“thrumming” added');
 
         act(() => h.current().handleRemoveSlopCategoryItem('custom_user', 'Velvet Dark'));
         expect(h.current().bannedPhrases).not.toContain('velvet dark');

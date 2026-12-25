@@ -30,16 +30,6 @@ export function setSlopCategorySeverity(config: SlopConfig, categoryId: string, 
     };
 }
 
-/** Appends a phrase to the user's custom list unless it is already there (case-insensitive). */
-export function addCustomSlopPhrase(config: SlopConfig, phrase: string): SlopConfig {
-    const existing = listOf(config?.customItemsByCategory, 'custom_user');
-    if (includesInsensitive(existing, phrase.toLowerCase())) return config;
-    return {
-        ...config,
-        customItemsByCategory: { ...(config?.customItemsByCategory || {}), custom_user: [...existing, phrase] }
-    };
-}
-
 /**
  * Adds an item to a category. If the item is a built-in the user had removed earlier, it is
  * also taken off the category's removed list so it is active again.

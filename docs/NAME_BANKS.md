@@ -3,7 +3,7 @@
 EllipsisProse used to only ban stock AI names (Elara, Voss, Blackwood) and leave the model to pick the
 replacement. The name banks give it real names to pick from, and catch the made-up shapes no list can hold.
 
-Turn it off under **Settings, Pipeline, Real-Name Bank**. With it off, prompts and audits are exactly as before.
+Turn it off under **Settings, Writing, Names of the time and place**. With it off, prompts and audits are exactly as before.
 
 ## What it does
 
