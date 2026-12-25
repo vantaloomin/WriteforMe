@@ -130,7 +130,7 @@ describe('StoryBoardView', () => {
         const dialog = document.querySelector('[role="dialog"]');
         expect(dialog?.textContent).toContain('Tide');
         const write = [...dialog!.querySelectorAll('button')].find((b) =>
-            /write/i.test(b.textContent || b.getAttribute('aria-label') || '')
+            b.textContent === 'Open scene'
         );
         click(write);
         expect(spies.setSelectedSequence).toHaveBeenCalledWith(0);

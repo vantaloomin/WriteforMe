@@ -58,6 +58,45 @@ const CAST = [
     }
 }));
 
+/** Every kind of entry a plan can hold, with names that do not fit on a line. */
+const SHARED_PLAN = {
+    setups_and_payoffs: [
+        {
+            kind: 'plant',
+            target_id: 'secret_long_1',
+            detail: 'The key hangs on the wrong hook, and Seraphina straightens it without a word.',
+            benign_cover: `Hubert is known to put things back where ${UNBREAKABLE} left them.`
+        },
+        { kind: 'payoff', target_id: 'T1', detail: 'The hook is empty.', expectation_vs_reality: UNBREAKABLE }
+    ],
+    relationship_shifts: [
+        { from: CAST[0].name, to: CAST[1].name, target_dynamic: 'Polite, and no longer friends.', catalyst: 'The laugh at the wrong moment.' }
+    ]
+};
+const THREADS = [
+    { id: 'T1', name: 'The letter in the drawer that nobody in this house has ever admitted to opening' },
+    { id: 'T2', name: UNBREAKABLE }
+];
+const ACT_PLAN = {
+    ...SHARED_PLAN,
+    opposition_and_counterpressure: 'The rest of the house goes on as if nothing had been found.',
+    world_building_developments: 'The clocks go back, and the crescent is dark before anyone is home.',
+    knots: [{ threads_involved: 'T1, T2', collision: 'Asking about one means asking about the other.', irreversible_cost: 'The Friday table.' }],
+    act_end_handoff: {
+        point_of_no_return: 'She puts the letter where he will find it.',
+        thread_positions: [{ thread_id: 'T1', state: 'Known to two of them.' }, { thread_id: 'T2', state: UNBREAKABLE }]
+    }
+};
+const SEQUENCE_PLAN = {
+    ...SHARED_PLAN,
+    canonical_locations: ['The back sitting room of the house on Featherstonehaugh Crescent', UNBREAKABLE],
+    opposition_move: 'Hubert asks the neighbours to supper, so that nothing can be said.',
+    thread_storylines: [
+        { thread_id: 'T1', storyline_advancement: 'The drawer is locked again.', weaving_interaction: 'It costs her the one ally she had in the house.' },
+        { thread_id: 'T9', storyline_advancement: 'Nobody has asked about it since.', weaving_interaction: '' }
+    ]
+};
+
 const ACTS = [
     'Act 1: The Couch, the Glass, and the Walnut Table',
     'Act 2: Everybody Knew, the Sober Sunday, and the October Friday',
@@ -70,7 +109,8 @@ const ACTS = [
     description:
         'The household rearranges itself around a thing nobody will name, and each small courtesy becomes a way of not asking the question that would end the arrangement.',
     act_mandate:
-        'Close every door that the previous act left open, and open exactly one that cannot be closed again.'
+        'Close every door that the previous act left open, and open exactly one that cannot be closed again.',
+    ...ACT_PLAN
 }));
 
 const SEQUENCE_TITLES = [
@@ -178,7 +218,8 @@ const SEQUENCES = SEQUENCE_TITLES.map((title, idx) => ({
         'Can Seraphina get through one more ordinary Friday at the walnut table without asking who moved it, and when the silence finally breaks, will she take the answer she is given?',
     four_corner_movement:
         'Challenger friction: Hubert moves first, making the question undeniable. Honest Mirror: the glass on the draining board reflects the habit back at her, unnamed.',
-    description: SEQUENCE_BRIEF
+    description: SEQUENCE_BRIEF,
+    ...SEQUENCE_PLAN
 }));
 
 const SCENE_TITLES = [
@@ -364,6 +405,7 @@ export function buildLongStory() {
         },
         cast: CAST,
         acts: ACTS,
+        threads: THREADS,
         sequences: SEQUENCES,
         scenes: buildScenes(),
         beats: {

@@ -62,13 +62,11 @@ describe('SceneRow reader', () => {
         act(() =>
             root.render(
                 <SceneRow
-                    variant="structure"
                     scene={PIER}
                     siblings={[PIER, VAULT]}
                     sceneIdx={0}
                     seqIdx={2}
                     sequence={{ number: 1 }}
-                    getModeIcon={() => 'feather'}
                     openEditModal={openEditModal}
                     onUpdateField={onUpdateField}
                     setSelectedScene={setSelectedScene}
@@ -92,9 +90,9 @@ describe('SceneRow reader', () => {
     const inReader = (selector: string) => reader()?.querySelector(selector);
 
     it('opens when the card is clicked, not when a control on it is', () => {
-        click(host.querySelector('[title="Delete Scene"]'));
+        click(host.querySelector('[title="Delete scene"]'));
         expect(handleDeleteScene).toHaveBeenCalledWith(2, 0);
-        click(host.querySelector('[title="Edit Objective"]'));
+        click(host.querySelector('[title="Edit title"]'));
         expect(reader()).toBeNull();
 
         click(host.querySelector('p'));
@@ -154,16 +152,16 @@ describe('SceneRow reader', () => {
         );
         click(reactive);
         expect(onUpdateField).toHaveBeenCalledWith(2, 0, { scene_type: 'REACTIVE' });
-        expect(inReader('[aria-label^="Edit Shift"]')?.textContent).toBe('Calm ➔ Panic');
+        expect(inReader('[aria-label^="Edit Before and after"]')?.textContent).toBe('Calm → Panic');
     });
 
     it('stays open while its own controls are used, and edits the scene it shows', () => {
         click(host.querySelector('h4 button'));
         openEditModal.mockClear();
-        click(inReader('[title="Edit Hinge moment"]'));
+        click(inReader('[title="Edit Turning point"]'));
         expect(reader()).not.toBeNull();
         const [title, value, save] = openEditModal.mock.calls[0];
-        expect([title, value]).toEqual(['Scene 1.1 Hinge moment', 'She lets go of the rail.']);
+        expect([title, value]).toEqual(['Scene 1.1 Turning point', 'She lets go of the rail.']);
         save('She jumps.');
         expect(onUpdateField).toHaveBeenCalledWith(2, 0, { the_hinge_moment: 'She jumps.' });
 
@@ -171,7 +169,7 @@ describe('SceneRow reader', () => {
         click(inReader('[aria-label="Next scene"]'));
         expect(reader()?.getAttribute('aria-label')).toBe('The Vault');
         expect((inReader('[aria-label="Next scene"]') as HTMLButtonElement).disabled).toBe(true);
-        click(inReader('[title="Edit Objective"]'));
+        click(inReader('[title="Edit Goal"]'));
         openEditModal.mock.calls[1][2]('Open the vault.');
         expect(onUpdateField).toHaveBeenLastCalledWith(2, 1, {
             objective: 'Open the vault.',

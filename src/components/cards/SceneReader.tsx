@@ -5,7 +5,7 @@
  */
 
 import { useEffect, useRef } from 'react';
-import { Edit3 } from '@/components/icons';
+import { SCENE_LABELS } from '@/config/storyFieldLabels';
 import { parseValueShiftInput } from '@/domain/story';
 import { parseMarkdown } from '@/utils';
 import { EditButton } from '../common/EditButton';
@@ -34,11 +34,10 @@ export interface SceneReaderProps {
     onStep?: (delta: -1 | 1) => void;
     hasPrevious?: boolean;
     hasNext?: boolean;
-    /** Saves a change to the scene, with the message to confirm it. */
-    onPatch: (patch: Record<string, unknown>, toast: string) => void;
+    onPatch: (patch: Record<string, unknown>) => void;
     /** Opens the full-screen editor for a long text. Without it the reader is read-only. */
     openEditModal?: (title: string, initialValue: string, onSave: (val: string) => void) => void;
-    /** Opens the scene in the Writer. */
+    /** Opens the scene's own page, where it is written. */
     onWrite?: () => void;
     /** The scene was just added: it opens with its title selected. */
     isNew?: boolean;
@@ -80,7 +79,6 @@ export function SceneReader({
 
     const short = (
         label: string,
-        name: string,
         value: string,
         save: (val: string) => Record<string, unknown>,
         options?: string[]
@@ -90,12 +88,12 @@ export function SceneReader({
             <dd className={FACT_VALUE}>
                 {canEdit ? (
                     <InlineChoiceField
-                        label={name}
+                        label={label}
                         value={value}
                         placeholder={SCENE_FIELD_UNSET}
                         allowEmpty
                         options={options?.map((option) => ({ value: option, label: option }))}
-                        onCommit={(val) => onPatch(save(val), `Updated ${name}`)}
+                        onCommit={(val) => onPatch(save(val))}
                     />
                 ) : (
                     value || SCENE_FIELD_UNSET
@@ -108,11 +106,12 @@ export function SceneReader({
         <dl
             className={`grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 items-center ${className}`}
         >
-            <dd className="col-span-2 pb-2">
+            <dt className={FACT_LABEL}>{SCENE_LABELS.scene_type}</dt>
+            <dd className={FACT_VALUE}>
                 {canEdit ? (
                     <div
                         role="radiogroup"
-                        aria-label="Scene type"
+                        aria-label={SCENE_LABELS.scene_type}
                         className="inline-flex flex-wrap gap-1 p-1 rounded-xl bg-inset border border-edge"
                     >
                         {SCENE_TYPE_OPTIONS.map((option) => (
@@ -121,13 +120,7 @@ export function SceneReader({
                                 type="button"
                                 role="radio"
                                 aria-checked={option.value === type}
-                                onClick={() =>
-                                    option.value !== type &&
-                                    onPatch(
-                                        { scene_type: option.value },
-                                        `Scene type set to ${option.label}`
-                                    )
-                                }
+                                onClick={() => option.value !== type && onPatch({ scene_type: option.value })}
                                 className={`px-3 h-9 rounded-lg text-xs font-bold whitespace-nowrap cursor-pointer transition-colors ${
                                     option.value === type
                                         ? 'bg-btn text-btn-ink'
@@ -139,39 +132,30 @@ export function SceneReader({
                         ))}
                     </div>
                 ) : (
-                    <span className="text-sm text-ink-900">
-                        {SCENE_TYPE_OPTIONS.find((option) => option.value === type)?.label}
-                    </span>
+                    SCENE_TYPE_OPTIONS.find((option) => option.value === type)?.label
                 )}
             </dd>
             {short(
-                'POV',
-                'POV Character',
+                SCENE_LABELS.pov_character,
                 scene.pov_character || '',
                 (val) => ({ pov_character: val }),
                 cast
             )}
-            {short('Setting', 'Setting', scene.setting || '', (val) => ({ setting: val }))}
+            {short(SCENE_LABELS.setting, scene.setting || '', (val) => ({ setting: val }))}
             {(shift || canEdit) &&
-                short('Shift', 'Shift', shift, (val) => ({
+                short(SCENE_LABELS.value_shift, shift, (val) => ({
                     value_shift: parseValueShiftInput(val)
                 }))}
             {hasLenses && (
                 <>
-                    <dt className={FACT_LABEL}>Lens</dt>
+                    <dt className={FACT_LABEL}>{SCENE_LABELS.dominant_narrative_mode}</dt>
                     <dd className={`${FACT_VALUE} gap-1.5`}>
                         {canEdit ? (
                             <SceneLensSelect
-                                plain
                                 value={scene.dominant_narrative_mode}
                                 modes={allNarrativeModes}
                                 enabled={enableNarrativeLenses}
-                                onChange={(mode) =>
-                                    onPatch(
-                                        { dominant_narrative_mode: mode },
-                                        `Scene lens set to ${lensLabel(mode)}`
-                                    )
-                                }
+                                onChange={(mode) => onPatch({ dominant_narrative_mode: mode })}
                             />
                         ) : (
                             lensLabel(scene.dominant_narrative_mode || 'BASELINE_NEUTRAL')
@@ -180,16 +164,10 @@ export function SceneReader({
                 </>
             )}
             {cast.length > 0 && (
-                <dd className="col-span-2 flex flex-wrap gap-1.5 pt-3">
-                    {cast.map((name, i) => (
-                        <span
-                            key={i}
-                            className="text-xs bg-mist-100 border border-edge-strong text-ink-600 px-2 py-0.5 rounded-full font-medium"
-                        >
-                            {name}
-                        </span>
-                    ))}
-                </dd>
+                <>
+                    <dt className={FACT_LABEL}>{SCENE_LABELS.characters_present}</dt>
+                    <dd className={`${FACT_VALUE} py-3 lg:py-1.5 break-words`}>{cast.join(', ')}</dd>
+                </>
             )}
         </dl>
     );
@@ -212,7 +190,7 @@ export function SceneReader({
                         value={title}
                         isNew={isNew}
                         plain
-                        onCommit={(val) => onPatch({ title: val }, 'Updated Title')}
+                        onCommit={(val) => onPatch({ title: val })}
                     />
                 ) : (
                     title
@@ -233,7 +211,7 @@ export function SceneReader({
                             }}
                             className="bg-surface hover:bg-lift border border-edge-strong text-ink-800 px-4 h-10 rounded-xl text-sm font-bold flex items-center gap-2 cursor-pointer transition-colors"
                         >
-                            <Edit3 size={14} className="text-gold-ink" /> Write
+                            Open scene
                         </button>
                     </footer>
                 )
@@ -266,11 +244,7 @@ export function SceneReader({
                                                 openEditModal(
                                                     `Scene ${number} ${part.label}`,
                                                     part.text,
-                                                    (val) =>
-                                                        onPatch(
-                                                            part.patch!(val),
-                                                            `Updated ${part.label}`
-                                                        )
+                                                    (val) => onPatch(part.patch!(val))
                                                 )
                                             }
                                         />
@@ -284,9 +258,7 @@ export function SceneReader({
                                         }}
                                     />
                                 ) : (
-                                    <p className="font-serif italic text-ink-400">
-                                        {SCENE_FIELD_UNSET}
-                                    </p>
+                                    <p className="text-sm text-ink-500">Nothing yet</p>
                                 )}
                             </section>
                         ))}

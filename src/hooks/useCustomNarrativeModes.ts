@@ -9,8 +9,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import {
+    DEFAULT_MODE_ICON,
     NARRATIVE_MODES,
-    NARRATIVE_MODE_ICONS,
     STORAGE_KEYS,
     type NarrativeModeDefinition
 } from '@/config';
@@ -25,7 +25,6 @@ import type { SceneBlueprint } from '@/types';
 import { safeLocalStorageSet } from '@/utils';
 
 export const CUSTOM_MODES_STORAGE_KEY = STORAGE_KEYS.customModes;
-const DEFAULT_MODE_ICON = 'tag';
 
 type ToastVariant = 'success' | 'error' | 'info' | 'warning';
 type ModeStory = { scenes?: Record<string, SceneBlueprint[]> };
@@ -50,7 +49,6 @@ export interface UseCustomNarrativeModesResult {
     setCustomModes: Dispatch<SetStateAction<CustomNarrativeModes>>;
     /** Built-in modes overlaid with the custom ones. */
     allNarrativeModes: Record<string, NarrativeModeDefinition>;
-    getModeIcon: (modeId: string) => string;
     editingModeId: string | null;
     newModeId: string;
     setNewModeId: Dispatch<SetStateAction<string>>;
@@ -92,12 +90,6 @@ export function useCustomNarrativeModes<TStory extends ModeStory = ModeStory>({
     }, [customModes]);
 
     const allNarrativeModes = useMemo(() => ({ ...NARRATIVE_MODES, ...customModes }), [customModes]);
-
-    const getModeIcon = (modeId: string): string => {
-        const modeObj = allNarrativeModes[modeId];
-        if (modeObj && modeObj.icon) return modeObj.icon;
-        return NARRATIVE_MODE_ICONS[modeId] || DEFAULT_MODE_ICON;
-    };
 
     const alertUser = (message: string): void => {
         if (notifyAlert) notifyAlert(message);
@@ -169,7 +161,6 @@ export function useCustomNarrativeModes<TStory extends ModeStory = ModeStory>({
         customModes,
         setCustomModes,
         allNarrativeModes,
-        getModeIcon,
         editingModeId,
         newModeId,
         setNewModeId,

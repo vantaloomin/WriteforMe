@@ -396,13 +396,13 @@ const FIELD_NAMES: Record<string, string> = Object.fromEntries(
         .map((field) => [field.key, field.label])
 );
 
-/** The planner's own words with its code names put into the author's: `scene_events` is Scene Events. */
+/** The planner's own words with its code names put into the author's: the `scene_events` is “What happens”. */
 export function plainPlanText(value: unknown): string {
-    return str(value).replace(/`?\b([A-Za-z]+(?:_[A-Za-z]+)+)\b`?/g, (whole, code: string) => {
+    return str(value).replace(/(\bthe )?`?\b([A-Za-z]+(?:_[A-Za-z]+)+)\b`?/gi, (whole, the = '', code: string) => {
         const action = DIRECTIVE_ACTION_META[code];
-        if (action) return action.label.toLowerCase();
+        if (action) return the + action.label.toLowerCase();
         const field = FIELD_NAMES[code.toLowerCase()];
-        if (field) return field.replace(/^[A-Z](?=[a-z ])/, (first) => first.toLowerCase());
-        return whole.startsWith('`') ? code.replace(/_/g, ' ').toLowerCase() : whole;
+        if (field) return `“${field}”`;
+        return whole.includes('`') ? the + code.replace(/_/g, ' ').toLowerCase() : whole;
     });
 }

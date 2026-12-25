@@ -1,7 +1,7 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { NARRATIVE_MODES } from '@/config';
+import { NARRATIVE_MODES, narrativeModeIcon } from '@/config';
 import {
     normalizeCustomModeId,
     removeCustomMode,
@@ -123,7 +123,7 @@ describe('useCustomNarrativeModes', () => {
         const h = mount();
         expect(h.current().customModes).toEqual({});
         expect(h.current().allNarrativeModes[builtInId]).toBe(NARRATIVE_MODES[builtInId]);
-        expect(h.current().getModeIcon('NOT_A_MODE')).toBe('tag');
+        expect(narrativeModeIcon('NOT_A_MODE', h.current().allNarrativeModes)).toBe('tag');
     });
 
     it('adds a mode, resets the form and persists it across a remount', () => {
@@ -137,7 +137,7 @@ describe('useCustomNarrativeModes', () => {
             icon: 'moon'
         });
         expect(h.current().allNarrativeModes.NOIR.prompt).toBe('Hardboiled');
-        expect(h.current().getModeIcon('NOIR')).toBe('moon');
+        expect(narrativeModeIcon('NOIR', h.current().allNarrativeModes)).toBe('moon');
         expect(h.current().newModeId).toBe('');
         expect(h.current().newModeIcon).toBe('tag');
         expect(h.toasts).toEqual([['Custom mode NOIR added!', 'success']]);

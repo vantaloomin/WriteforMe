@@ -389,12 +389,10 @@ describe('components & hooks Phase 4A', () => {
                 <LoreCard lore={{ topic: 'Breakwater', detail: 'An old seawall built from basalt blocks.' }} />
                 <LoreFileCard file={{ id: 'f1', name: 'notes.md', text: 'Harbor map notes' }} />
                 <SceneRow
-                    variant="structure"
                     scene={{ number: 1, title: 'The Pier', scene_type: 'PROACTIVE', pov_character: 'Mara' }}
                     sceneIdx={0}
                     seqIdx={0}
                     sequence={{ number: 1 }}
-                    getModeIcon={() => 'feather'}
                     setSelectedScene={setSelectedScene}
                     setView={onSelectView}
                     handleDeleteScene={handleDeleteScene}

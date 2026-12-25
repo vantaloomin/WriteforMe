@@ -265,6 +265,15 @@ export const NARRATIVE_MODE_ICONS: Record<string, string> = {
     CATHARTIC_INTIMACY: 'flame'
 };
 
+/** The icon of a mode the author did not give one. */
+export const DEFAULT_MODE_ICON = 'tag';
+
+/** A mode's icon by name: the author's own choice, or the one it comes with. */
+export function narrativeModeIcon(modeId: string, modes: Record<string, unknown> = NARRATIVE_MODES): string {
+    const chosen = (modes[modeId] as NarrativeModeDefinition | undefined)?.icon;
+    return chosen || NARRATIVE_MODE_ICONS[modeId] || DEFAULT_MODE_ICON;
+}
+
 export const STRUCTURAL_MODALITIES: Record<string, StructuralModalityDefinition> = {
     DIRECT_ENGAGEMENT: {
         id: 'DIRECT_ENGAGEMENT',

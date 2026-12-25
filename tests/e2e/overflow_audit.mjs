@@ -54,18 +54,22 @@ const VIEWPORTS = [
 /** Runs in the page: opens the first scene from the sidebar, so the Writer has a scene to show. */
 function openFirstScene() {
     const row = [...document.querySelectorAll('button')].find((b) => /^\s*1\.1\b/.test(b.textContent));
-    row?.click();
+    if (!row) throw new Error('No scene to open in the sidebar');
+    row.click();
 }
 
-/** Runs in the page: opens the first sequence's page from the outline. */
-function openFirstSequence() {
+/** Runs in the page: opens the first sequence's page from the Outline, by the button on its card. */
+async function openFirstSequence() {
+    const painted = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     window.setView('structure');
-    return new Promise((resolve) => {
-        requestAnimationFrame(() => {
-            [...document.querySelectorAll('main button')].find((b) => b.textContent.trim() === 'Dashboard')?.click();
-            resolve();
-        });
-    });
+    await painted();
+    // The Outline keeps the act that was looked at last.
+    document.querySelector('main .act-node-btn')?.click();
+    await painted();
+    const card = document.querySelector('main button[aria-label^="Sequence 1:"]')?.closest('.border-l-4');
+    const button = [...(card?.querySelectorAll('button') || [])].find((b) => b.textContent.trim() === 'Scenes');
+    if (!button) throw new Error('No sequence to open on the Outline');
+    button.click();
 }
 
 /** Runs in the page: unfolds More Options on New Story. */

@@ -37,13 +37,13 @@ export function StructureHeaderView({
     const remakes = [];
     if (hasStructure) {
         remakes.push({
-            label: 'Recreate Acts',
+            label: 'Recreate acts',
             description: 'Plan the acts and sequences again; removes all scenes and prose.',
             onSelect: () =>
                 requestConfirm({
-                    title: 'Recreate Acts?',
+                    title: 'Recreate acts?',
                     message: 'This plans the acts and sequences again and removes all scenes and their prose.',
-                    confirmLabel: 'Recreate Acts',
+                    confirmLabel: 'Recreate acts',
                     danger: true,
                     onConfirm: () => void generateActsAndSequences()
                 })
@@ -51,7 +51,7 @@ export function StructureHeaderView({
     }
     if ((story.sequences?.length ?? 0) >= storySequenceCount(story)) {
         remakes.push({
-            label: 'Re-Weave Sequences',
+            label: 'Re-weave sequences',
             description: 'Plan the sequences again; removes all scenes and prose.',
             onSelect: () => void requestSequenceWeaving()
         });

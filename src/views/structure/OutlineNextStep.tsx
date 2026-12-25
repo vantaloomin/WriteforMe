@@ -28,22 +28,22 @@ function stepAction(props: OutlineNextStepProps): { label: string; run: () => vo
         case 'overview':
             return { label: `Start in ${VIEW_LABELS.dashboard}`, run: () => props.setView('dashboard') };
         case 'acts':
-            return { label: 'Generate Acts & Sequences', run: () => void props.generateActsAndSequences() };
+            return { label: 'Generate acts and sequences', run: () => void props.generateActsAndSequences() };
         case 'sequences':
             return {
-                label: story.sequences?.length ? 'Complete Sequences' : 'Weave Sequences',
+                label: story.sequences?.length ? 'Complete sequences' : 'Weave sequences',
                 run: () => void props.requestSequenceWeaving()
             };
         case 'scenes': {
             const number = story.sequences?.[step.sequence]?.number || step.sequence + 1;
             return {
-                label: `Weave Scenes for Sequence ${number}`,
+                label: `Weave scenes for sequence ${number}`,
                 run: () => void props.requestSceneWeaving(step.sequence)
             };
         }
         case 'scene':
             return {
-                label: `Write Scene ${sceneNumber(story, step)}`,
+                label: `Write scene ${sceneNumber(story, step)}`,
                 run: () => props.writeScene(step.sequence, step.scene)
             };
         case 'done':

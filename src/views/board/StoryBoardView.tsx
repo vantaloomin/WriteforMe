@@ -383,10 +383,9 @@ export function StoryBoardView({
                     hasNext={openAt < board.cards.length - 1}
                     allNarrativeModes={allNarrativeModes}
                     enableNarrativeLenses={enableNarrativeLenses}
-                    onPatch={(patch, toast) => {
+                    onPatch={(patch) => {
                         fresh.current = null;
                         updateSceneBlueprint(open.seqIdx, open.sceneIdx, patch);
-                        showToast(toast);
                     }}
                     openEditModal={openEditModal}
                     onWrite={() => {

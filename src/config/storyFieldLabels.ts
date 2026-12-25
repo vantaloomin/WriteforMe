@@ -47,3 +47,52 @@ export const CHARACTER_ARC_LABELS = {
     arc_catalyst: 'What changes them',
     web_pressure: 'Effect on the others'
 } as const;
+
+/** The plan of an act or a sequence, on the Outline and in Scenes. */
+export const OUTLINE_LABELS = {
+    title: 'Title',
+    question: 'Question it asks',
+    description: 'What happens',
+    opposition: STORY_ARC_LABELS.counterforce_engine,
+    world: 'What changes in the world',
+    places: 'Places',
+    test: 'How it tests the main character',
+    threads: 'Threads',
+    collisions: 'Where threads collide',
+    setups: 'Setups and payoffs',
+    relationships: 'Relationships',
+    noReturn: 'Point of no return',
+    threadsAtEnd: 'Where the threads end up'
+} as const;
+
+/** The plan of a scene. The keys are the stored fields. */
+export const SCENE_LABELS = {
+    scene_events: 'What happens',
+    objective: 'Goal',
+    micro_conflict_and_tactic: STORY_ARC_LABELS.counterforce_engine,
+    surface_activity: 'What keeps their hands busy',
+    the_hinge_moment: 'Turning point',
+    main_character_heart: 'What goes unsaid',
+    other_character_heart: 'What the other one wants',
+    entrance_conditions: 'How it opens',
+    exit_hook: 'How it ends',
+    exit_conditions: 'Where it leaves them',
+    transition_jump: 'Since the last scene',
+    causality: 'Why it follows',
+    atmospheric_overview: 'Place and mood',
+    sensory_palette: 'Sights, sounds and smells',
+    modality_hand: 'How it plays',
+    scene_pacing_tempo: 'Pace',
+    character_voice_directives: 'How they speak',
+    plot_commitments: 'What it sets up',
+    epistemic_friction_level: 'Risk to the secrets',
+    value_shift: 'Before and after',
+    scene_type: 'Kind',
+    pov_character: 'Point of view',
+    setting: 'Setting',
+    characters_present: 'Who is there',
+    dominant_narrative_mode: 'Lens'
+} as const;
+
+/** Someone goes after something, or takes in what just happened. */
+export const SCENE_TYPE_LABELS = { PROACTIVE: 'Action', REACTIVE: 'Reaction' } as const;

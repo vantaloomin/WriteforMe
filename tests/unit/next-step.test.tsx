@@ -97,10 +97,10 @@ describe('OutlineNextStep', () => {
     };
     it('names and does the next thing', () => {
         const write = props(plannedStory({ '0-0': 'a' }));
-        expect(press(write)).toBe('Write Scene 1.2');
+        expect(press(write)).toBe('Write scene 1.2');
         expect(write.writeScene).toHaveBeenCalledWith(0, 1);
         const weave = props(plannedStory(everyScene));
-        expect(press(weave)).toBe('Weave Scenes for Sequence 3');
+        expect(press(weave)).toBe('Weave scenes for sequence 3');
         expect(weave.requestSceneWeaving).toHaveBeenCalledWith(2);
     });
     it('shows the step that is running and no button', () => {
