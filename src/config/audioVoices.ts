@@ -183,6 +183,11 @@ export function otherVoicesNotice(chosenTier: number, tier: number): string {
     return `${voicesName(chosenTier)} is not available, so ${readerName(tier)} reads`;
 }
 
+/** The same for a recording, by the backend that made it; '' when the chosen voices did. */
+export function othersReadNotice(chosen: string | undefined, readBy: string | undefined): string {
+    return readBy ? otherVoicesNotice(tierOf(chosen), tierOf(readBy)) : '';
+}
+
 /** The name of the voices these settings pick. */
 export function ttsTierLabel(settings: Partial<AudioDramaSettings> | null | undefined): string {
     const tier =
@@ -190,6 +195,12 @@ export function ttsTierLabel(settings: Partial<AudioDramaSettings> | null | unde
         TTS_PIPELINE_TIERS[Number(settings?.pipelineTier)] ||
         TTS_PIPELINE_TIERS[TTS_PIPELINE_TIERS.length - 1];
     return tier.shortLabel;
+}
+
+/** Whose voices are on a recording. That of the device can only be heard, so Kokoro is recorded. */
+export function recordingVoices(settings: Partial<AudioDramaSettings> | null | undefined): string {
+    const chosen = ttsTierLabel(settings);
+    return chosen === voicesName(0) ? `${voicesName(1)}, as the voice of this device cannot be recorded` : chosen;
 }
 
 export const DEFAULT_AUDIO_DRAMA_SETTINGS: AudioDramaSettings = {

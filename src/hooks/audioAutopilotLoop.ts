@@ -9,7 +9,7 @@
 
 import { useEffect, useRef } from 'react';
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
-import { otherVoicesNotice, tierOf, type AudioDramaSettings } from '@/config';
+import { othersReadNotice, readerName, tierOf, type AudioDramaSettings } from '@/config';
 import {
     checkSceneRecording,
     computeSceneProseHash,
@@ -91,7 +91,7 @@ export function useAudioAutopilotLoop({
                 let processedScenes = 0;
                 let skippedScenes = 0;
                 let failedScenes = 0;
-                let othersRead = '';
+                const readByOthers: string[] = [];
 
                 const hasText = Array.from({ length: seqCount }).some((_, sIdx) =>
                     (initialStory?.scenes?.[sIdx] || []).some((_scene: unknown, scIdx: number) =>
@@ -125,11 +125,13 @@ export function useAudioAutopilotLoop({
                     setAudioAutopilotProgressRef,
                     onSceneProcessed: ({ readBy }) => {
                         processedScenes++;
-                        if (!readBy || othersRead) return;
-                        // Said with the first scene, while there is something to stop.
-                        const chosen = tierOf(audioDramaSettingsRef.current?.backend);
-                        othersRead = otherVoicesNotice(chosen, tierOf(readBy));
-                        showToastRef.current(othersRead, 'warning', { durationMs: 0 });
+                        if (!readBy) return;
+                        readByOthers.push(readerName(tierOf(readBy)));
+                        // Said with the first scene, while there is something to stop. The voice of the
+                        // device can never be recorded, which the question before the run has said.
+                        const chosen = audioDramaSettingsRef.current?.backend;
+                        if (readByOthers.length > 1 || tierOf(chosen) === 0) return;
+                        showToastRef.current(othersReadNotice(chosen, readBy), 'warning', { durationMs: 0 });
                     },
                     onSceneFailed
                 });
@@ -277,16 +279,18 @@ export function useAudioAutopilotLoop({
                     isAudioAutopilotRunningRef.current &&
                     !abortController.signal.aborted
                 ) {
-                    if (failedScenes > 0) {
-                        showToastRef.current(
-                            `Audio Autopilot ended: ${processedScenes + skippedScenes} of ${processedScenes + skippedScenes + failedScenes} scenes are recorded`,
-                            'warning'
-                        );
-                    } else {
-                        const done = 'Every written scene is recorded';
-                        if (othersRead) showToastRef.current(`${done}. ${othersRead}`, 'warning', { durationMs: 0 });
-                        else showToastRef.current(done, 'success');
-                    }
+                    const isOther = readByOthers.length > 0 && tierOf(audioDramaSettingsRef.current?.backend) > 0;
+                    const others = isOther
+                        ? `. ${readByOthers[0]} read ${readByOthers.length} of them`
+                        : '';
+                    const recorded = processedScenes + skippedScenes;
+                    const done =
+                        failedScenes > 0
+                            ? `Audio Autopilot ended: ${recorded} of ${recorded + failedScenes} scenes are recorded`
+                            : 'Every written scene is recorded';
+                    const isClean = failedScenes === 0 && !isOther;
+                    if (isClean) showToastRef.current(done, 'success');
+                    else showToastRef.current(`${done}${others}`, 'warning', { durationMs: 0 });
                 }
             } catch (loopErr) {
                 const errName =

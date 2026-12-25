@@ -4,6 +4,7 @@
  * the clips, and keeps the result when all of it was recorded here.
  */
 
+import { othersReadNotice } from '@/config';
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
 import {
     askAboutSequenceGaps,
@@ -141,6 +142,7 @@ export function useSequenceStoryAudioExport({
         setIsExportingSequenceAudio(true);
         try {
             await runAudioJob(`Making the MP3 of sequence ${seqNum}`, async (job) => {
+                let othersRead = '';
                 for (const sceneIdx of toRecord) {
                     const name = `${seqNum}.${sceneIdx + 1}`;
                     job.say(`Scene ${name}`);
@@ -150,7 +152,8 @@ export function useSequenceStoryAudioExport({
                         onProgress: job.sayLine(name),
                         signal: job.signal
                     });
-                    if ('deferred' in recorded) await recorded.finalize();
+                    const { readBy } = 'deferred' in recorded ? await recorded.finalize() : recorded;
+                    othersRead ||= othersReadNotice(audioDramaSettingsRef.current?.backend, readBy);
                 }
                 if (toRecord.length > 0) saved = await planOf(currentStory, targetSeq);
                 const clips = saved.plan.items;
@@ -161,6 +164,7 @@ export function useSequenceStoryAudioExport({
                     clips,
                     name: `Sequence ${seqNum}`,
                     leftOut: hasAudio ? '' : scenesInWords(seqNum, saved.plan.missingIndices),
+                    othersRead,
                     format: `seq_mp3:${seqNum}`,
                     scopeTag: formatSequenceScopeTag(seqNum),
                     settings,

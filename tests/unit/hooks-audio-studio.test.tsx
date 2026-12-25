@@ -163,7 +163,7 @@ describe('hooks Phase 6E-2 (useVoiceManagement, useAudioProduction)', () => {
         act(() => hook.current.handleToggleAudioAutopilot());
         const question = requestConfirm.mock.calls[0][0];
         expect(question.message).toMatch(/^About 1 minute of audio\./);
-        expect(question.message).toContain('Voices: Device voice');
+        expect(question.message).toContain('Voices: Kokoro, as the voice of this device cannot be recorded');
         expect(hook.current.isAudioAutopilotRunning).toBe(false);
 
         await act(async () => {

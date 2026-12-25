@@ -69,8 +69,9 @@ voices and the date of each recording, so an import still knows which are out of
 The joined audio of a sequence is used only while every scene in it has the text it had then
 (`isJoinedAudioCurrent`).
 
-When the chosen voices cannot be used and others record, Audio Autopilot says so with the first scene and again
-at the end.
+When the chosen voices cannot be used and others record, that is said with the file or the scene
+(`othersReadNotice`). Audio Autopilot says so with the first scene, and at the end how many scenes they read. The
+voice of the device can never be recorded, so the question before the run names Kokoro instead.
 
 ## When a voice changes
 

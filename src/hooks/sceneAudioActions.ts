@@ -5,7 +5,7 @@
  */
 
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
-import { otherVoicesNotice, tierOf } from '@/config';
+import { othersReadNotice } from '@/config';
 import { checkSceneRecording, sceneAudioText } from '@/domain/audio';
 import { formatSceneScopeTag } from '@/services/export';
 import { audioStore } from '@/services/storage';
@@ -109,10 +109,12 @@ export function useSceneAudioActions({
         setIsExportingSceneAudio(true);
         try {
             await runAudioJob(`Making the MP3 of scene ${scene.name}`, async (job) => {
+                let othersRead = '';
                 let blob = await savedAudio(scene);
                 if (!blob) {
                     const recorded = await recordScene(scene.targetSeq, scene.targetScene, job);
                     blob = recorded.mp3Blob || recorded.blob || null;
+                    othersRead = othersReadNotice(audioDramaSettingsRef.current?.backend, recorded.readBy);
                 }
                 if (!blob) throw new Error('The recording is empty');
                 await downloadMp3({
@@ -122,6 +124,7 @@ export function useSceneAudioActions({
                         { blob, label: `Scene ${scene.name}`, seqIdx: scene.targetSeq, sceneIdx: scene.targetScene }
                     ],
                     name: `Scene ${scene.name}`,
+                    othersRead,
                     format: `scene_mp3:${scene.name}`,
                     scopeTag: formatSceneScopeTag(scene.targetSeq + 1, scene.targetScene + 1),
                     settings: audioDramaSettingsRef.current,
@@ -146,13 +149,13 @@ export function useSceneAudioActions({
         }
         setIsRegeneratingSceneAudio(true);
         try {
-            let readBy: string | undefined;
+            let others = '';
             const isDone = await runAudioJob(`Recording scene ${name}`, async (job) => {
-                readBy = (await recordScene(targetSeq, targetScene, job)).readBy;
+                const { readBy } = await recordScene(targetSeq, targetScene, job);
+                others = othersReadNotice(audioDramaSettingsRef.current?.backend, readBy);
             }, { sceneKey: `${targetSeq}-${targetScene}` });
             if (!isDone) return;
-            if (readBy) {
-                const others = otherVoicesNotice(tierOf(audioDramaSettingsRef.current?.backend), tierOf(readBy));
+            if (others) {
                 showToastRef.current(`Scene ${name} is recorded. ${others}`, 'warning', { durationMs: 0 });
             } else {
                 showToastRef.current(`Scene ${name} is recorded`, 'success');

@@ -151,7 +151,7 @@ describe('changing a voice', () => {
             [
                 '1 recorded scene still has the old voice of Maren Vance',
                 'info',
-                { durationMs: 8000, actionLabel: 'Undo', onAction: expect.any(Function) }
+                { actionLabel: 'Undo', onAction: expect.any(Function) }
             ]
         ]);
         expect(setQueue.mock.calls[0][0]).toEqual([
@@ -171,14 +171,15 @@ describe('changing a voice', () => {
     it('is undone from that notice, unless the cast was changed again', async () => {
         commit('Maren Vance', withSeed(99));
         showToast.mock.calls[0][2].onAction();
-        expect(storyRef.current?.cast).toEqual(STORY.cast);
+        // With the date of the last change too, which is all that recordings without signatures go by.
+        expect(storyRef.current).toEqual(STORY);
         expect(showToast.mock.calls[1]).toEqual(['The old voice is back', 'success']);
 
         commit('Maren Vance', withSeed(99));
         commit('Maren Vance', withSeed(12));
         showToast.mock.calls[2][2].onAction();
         expect(storyRef.current?.cast?.[0].voice_seed).toBe(12);
-        expect(showToast.mock.calls.at(-1)?.[0]).toBe('The story has changed since');
+        expect(showToast.mock.calls.at(-1)?.[0]).toBe('The new voice stays: the cast has changed since');
         await waiting.current;
     });
 

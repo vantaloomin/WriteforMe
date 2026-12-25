@@ -6,7 +6,7 @@
 
 import { useCallback } from 'react';
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
-import { ttsTierLabel } from '@/config';
+import { recordingVoices } from '@/config';
 import {
     askAboutStoryGaps,
     buildStoryAudioExportPlan,
@@ -225,7 +225,7 @@ export function useStoryAudioActions({
                 scenes: scenesToRecord,
                 replaced: staleCount,
                 words: wordsToRecord,
-                voices: ttsTierLabel(audioDramaSettingsRef.current)
+                voices: recordingVoices(audioDramaSettingsRef.current)
             }),
             onConfirm: start
         });

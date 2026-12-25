@@ -272,6 +272,14 @@ describe('audio downloads', () => {
         requestConfirm.mockResolvedValueOnce(true);
         await actions.handleDownloadSequenceAudio(0);
         expect(record.mock.calls.map(([, sceneIdx]) => sceneIdx)).toEqual([1]);
+        expect(toasts.at(-1)).toEqual(['Sequence 1 is downloaded', 'success']);
+
+        // Others than the chosen voices recorded it: that is said with the file.
+        saved.at(-1)!.textHash = 'an older text';
+        record.mockImplementationOnce(async () => ({ mp3Blob: mp3(), readBy: 'kokoro' }));
+        requestConfirm.mockResolvedValueOnce(true);
+        await actions.handleDownloadSequenceAudio(0);
+        expect(toasts.at(-1)?.[0]).toMatch(/^Sequence 1 is downloaded\. .* so Kokoro reads$/);
     });
 
     it('asks once when nothing that is missing can be recorded', async () => {
@@ -397,9 +405,12 @@ describe('the question before the story is downloaded', () => {
             title: 'Download the story with scenes out of date?',
             message: 'Scenes 1.1 and 1.2 are out of date. Audio Autopilot records them again.'
         });
-        expect(ask([plan(1, [0], 2)], ['0-0']).message).toContain('Missing: scene 1.2. Scene 1.1 is out of date.');
+        expect(ask([plan(1, [0], 2)], ['0-0']).message).toMatch(/those that have text\. Scene 1\.1 is out of date\.$/);
         const many = [0, 1, 2, 3, 4, 5, 6];
-        expect(ask([plan(1, many, 7)], many.map((at) => `0-${at}`)).message).toContain('7 scenes are out of date.');
+        const all = many.map((at) => `0-${at}`);
+        expect(ask([plan(1, many, 7)], all).message).toContain('Scenes 1.1 to 1.7 are out of date.');
+        const spread = many.map((at) => `0-${at * 2}`);
+        expect(ask([plan(1, many, 7)], spread).message).toContain('7 scenes are out of date.');
     });
 
     it('puts what is missing and what is out of date of a sequence in one question', () => {

@@ -129,7 +129,7 @@ export function useStoryTransfer<TStory extends TransferStory = TransferStory>({
             const { oldAudioCount: old } = result;
             if (old > 0) {
                 const which = old === 1 ? 'recording in it is' : 'recordings in it are';
-                showToast(`EPUB saved. ${old} ${which} out of date`, 'warning');
+                showToast(`EPUB saved. ${old} ${which} out of date`, 'warning', { durationMs: 0 });
             }
         } catch (e) {
             const msg = problemInWords(e);

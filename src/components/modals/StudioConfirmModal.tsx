@@ -93,7 +93,14 @@ export function StudioConfirmModal({
                         <X size={16} />
                     </button>
                 </div>
-                <div className="flex flex-wrap justify-end items-center gap-2 pt-2 border-t border-edge">
+                <div
+                    className={`flex gap-2 pt-2 border-t border-edge ${
+                        // Three buttons do not fit beside each other on a phone.
+                        secondaryLabel && !isSecondaryDestructive
+                            ? 'flex-col-reverse md:flex-row md:justify-end md:items-center'
+                            : 'flex-wrap justify-end items-center'
+                    }`}
+                >
                     {isSecondaryDestructive && secondaryLabel && onSecondary && (
                         <button
                             type="button"
@@ -125,7 +132,7 @@ export function StudioConfirmModal({
                         type="button"
                         data-autofocus={!danger || undefined}
                         onClick={onConfirm}
-                        className={`px-4 py-2 min-h-11 md:min-h-0 rounded-xl text-xs font-bold shadow-sm transition-all flex items-center gap-1.5 ${
+                        className={`px-4 py-2 min-h-11 md:min-h-0 rounded-xl text-xs font-bold shadow-sm transition-all flex items-center justify-center gap-1.5 ${
                             danger
                                 ? 'text-white bg-rose-600 hover:bg-rose-700 active:scale-95'
                                 : 'text-btn-ink bg-btn hover:bg-btn-hover active:scale-95'

@@ -53,7 +53,7 @@ describe('Audio Autopilot, when the chosen voices do not answer', () => {
         const stays = { durationMs: 0 };
         expect(await run('kokoro')).toEqual([
             [others, 'warning', stays],
-            [expect.stringMatching(/^Every written scene is recorded\. .* so Kokoro reads$/), 'warning', stays]
+            ['Every written scene is recorded. Kokoro read 2 of them', 'warning', stays]
         ]);
     });
 

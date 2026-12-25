@@ -44,11 +44,15 @@ function runsOf(numbers: number[]): string[] {
 
 /** Names that fit in a sentence; more of them are only counted. */
 const MOST_NAMES = 6;
-/** "Scenes 1.2 and 1.4 are out of date." */
-function outOfDate(names: string[]): string {
-    if (names.length === 0) return '';
-    const which = names.length > MOST_NAMES ? `${names.length} scenes` : counted('Scene', names);
-    return ` ${which} ${names.length === 1 ? 'is' : 'are'} out of date.`;
+/** "Scenes 1.2 and 1.4 to 1.7 are out of date.", from the scene numbers of each sequence. */
+function outOfDate(scenes: Array<[seqNum: number, numbers: number[]]>): string {
+    const count = scenes.reduce((sum, [, numbers]) => sum + numbers.length, 0);
+    if (count === 0) return '';
+    const names = scenes.flatMap(([seqNum, numbers]) =>
+        runsOf(numbers).map((run) => `${seqNum}.${run.replace(' to ', ` to ${seqNum}.`)}`)
+    );
+    const which = names.length > MOST_NAMES ? `${count} scenes` : `Scene${count === 1 ? '' : 's'} ${inWords(names)}`;
+    return ` ${which} ${count === 1 ? 'is' : 'are'} out of date.`;
 }
 
 /** `toRecord` holds the places of the missing scenes that have text, `old` those out of date. */
@@ -63,7 +67,7 @@ export function askAboutSequenceGaps(
     const noText = unwritten.length
         ? ` ${counted('Scene', unwritten)} ${unwritten.length === 1 ? 'has' : 'have'} no text yet.`
         : '';
-    const again = outOfDate(old.map(name));
+    const again = outOfDate([[plan.seqNum, old.map((sceneIdx) => sceneIdx + 1)]]);
     const count = toRecord.length + old.length;
     if (count === 0) {
         return {
@@ -120,10 +124,10 @@ export function askAboutStoryGaps(plan: StoryAudioExportPlan, old: string[] = []
             : [])
     ].join(', ');
     const again = outOfDate(
-        old.map((place) => {
-            const [sequence, scene] = place.split('-').map(Number);
-            return `${plan.seqPlans[sequence]?.seqNum ?? sequence + 1}.${scene + 1}`;
-        })
+        plan.seqPlans.map(({ seqNum }, sequence) => [
+            seqNum,
+            old.filter((place) => place.startsWith(`${sequence}-`)).map((place) => Number(place.split('-')[1]) + 1)
+        ])
     );
     if (!missing && again) {
         const title = 'Download the story with scenes out of date?';
@@ -138,7 +142,7 @@ export function askAboutStoryGaps(plan: StoryAudioExportPlan, old: string[] = []
     const covered = plan.coveredSceneCount;
     return {
         title,
-        message: `${covered} of ${plan.totalOutlinedScenes} scenes are recorded. Missing: ${missing}.${again} Audio Autopilot records those that have text.`,
+        message: `${covered} of ${plan.totalOutlinedScenes} scenes are recorded. Missing: ${missing}. Audio Autopilot records those that have text.${again}`,
         confirmLabel
     };
 }
