@@ -1,7 +1,7 @@
 /**
  * @module views/lore/LoreView
  * The World page: where people, places and things stand, the facts the story keeps to, and the ways
- * to bring facts in. Editing is in `useCanonEditors`.
+ * to bring facts in. The forms are in `useCanonEditors`.
  */
 
 import {
@@ -16,8 +16,7 @@ import {
 } from '@/components';
 import { VIEW_LABELS } from '@/config';
 import { cloneUnifiedMemory, storyMemoryOf } from '@/domain/memory';
-import { useCanonEditors, type FactForm, type UseCanonEditorsParams } from '@/hooks';
-import type { UnifiedStoryMemory } from '@/types';
+import type { CanonEntry, UnifiedStoryMemory } from '@/types';
 import { StoryNow } from './StoryNow';
 import { WorldBuilderPanel, type WorldBuilderPanelProps } from './WorldBuilderPanel';
 
@@ -62,9 +61,8 @@ export interface LoreViewProps {
     ragStatus: string;
     handlePostGenLoreImport: (files: File[]) => void | Promise<void>;
     buildWorld?: WorldBuilderPanelProps['buildWorld'];
-    syncStoryCanon?: UseCanonEditorsParams<LoreStory>['refile'];
-    handleDeleteLore: (idOrIndex: number | string) => void | Promise<void>;
-    openFormModal: (form: FactForm) => unknown;
+    addFact: () => void;
+    editFact: (fact: Partial<CanonEntry>) => void;
     showToast: (msg: string, type?: string) => void;
 }
 
@@ -88,23 +86,20 @@ export function LoreView({
     ragStatus,
     handlePostGenLoreImport,
     buildWorld,
-    syncStoryCanon,
-    handleDeleteLore,
-    openFormModal,
+    addFact,
+    editFact,
     showToast
 }: LoreViewProps) {
     const memory = storyMemoryOf(story);
     const hasFacts = memory.canon_entries.some((entry) => entry.status === 'active');
     const isFiling = ragStatus === 'indexing';
-    const { addEntry, editEntry } = useCanonEditors({
-        story,
-        setStory,
-        openForm: openFormModal,
-        deleteEntry: handleDeleteLore,
-        refile: syncStoryCanon
-    });
+    const countLine =
+        filteredLore.length === 0
+            ? 'No facts match'
+            : filteredLore.length === 1
+              ? '1 fact'
+              : `${filteredLore.length} facts`;
     const chooseFiles = () => document.getElementById('postGenLoreFileInput')?.click();
-    const builder = buildWorld && <WorldBuilderPanel buildWorld={buildWorld} showToast={showToast} />;
 
     return (
         <div
@@ -165,17 +160,23 @@ export function LoreView({
                         }}
                     />
                     {hasFacts && (
-                        <button type="button" onClick={chooseFiles} disabled={isFiling} className={SECONDARY}>
-                            <Upload size={14} /> Import
-                        </button>
+                        <>
+                            <button
+                                type="button"
+                                onClick={chooseFiles}
+                                disabled={isFiling}
+                                className={SECONDARY}
+                            >
+                                <Upload size={14} /> Import
+                            </button>
+                            <button type="button" onClick={addFact} className={SECONDARY}>
+                                <Plus size={14} /> Add fact
+                            </button>
+                        </>
                     )}
-                    <button type="button" onClick={addEntry} disabled={isFiling} className={SECONDARY}>
-                        <Plus size={14} /> Add fact
-                    </button>
                 </div>
             </div>
 
-            {!hasFacts && builder}
             <StoryNow
                 memory={memory}
                 isInspectorMode={isInspectorMode}
@@ -194,14 +195,19 @@ export function LoreView({
                     <h3 className="text-lg font-bold font-serif text-ink-900">
                         No facts about the world yet
                     </h3>
-                    <button
-                        type="button"
-                        onClick={chooseFiles}
-                        disabled={isFiling}
-                        className="text-xs bg-btn hover:bg-btn-hover text-btn-ink font-bold px-5 py-2.5 min-h-11 md:min-h-0 rounded-xl inline-flex items-center gap-2 transition-all shadow-sm disabled:opacity-50"
-                    >
-                        <Upload size={14} /> Import
-                    </button>
+                    <div className="flex flex-wrap justify-center gap-2">
+                        <button
+                            type="button"
+                            onClick={chooseFiles}
+                            disabled={isFiling}
+                            className="text-xs bg-btn hover:bg-btn-hover text-btn-ink font-bold px-5 py-2.5 min-h-11 md:min-h-0 rounded-xl inline-flex items-center gap-2 transition-all shadow-sm disabled:opacity-50"
+                        >
+                            <Upload size={14} /> Import a document or lorebook
+                        </button>
+                        <button type="button" onClick={addFact} className={SECONDARY}>
+                            <Plus size={14} /> Add fact
+                        </button>
+                    </div>
                 </div>
             ) : (
                 <div className="space-y-4">
@@ -220,11 +226,8 @@ export function LoreView({
                                 className="absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-400 pointer-events-none"
                             />
                         </div>
-                        <div
-                            className="flex items-center gap-3 text-xs tabular-nums text-ink-500"
-                            role="status"
-                        >
-                            {filteredLore.length === 1 ? '1 fact' : `${filteredLore.length} facts`}
+                        <div className="flex items-center gap-3 text-xs tabular-nums text-ink-500">
+                            <span role="status">{isFiling ? 'Filing…' : countLine}</span>
                             {totalLorePages > 1 && (
                                 <span className="flex items-center gap-1.5">
                                     <button
@@ -251,18 +254,18 @@ export function LoreView({
                         </div>
                     </div>
 
-                    <div className="grid lg:grid-cols-2 gap-4 items-start">
+                    <div className="grid lg:grid-cols-2 gap-4">
                         {paginatedLore.map((entry, index) => (
                             <LoreCard
                                 key={entry.id || `${entry.topic}-${index}`}
                                 lore={entry}
-                                onEdit={() => editEntry(entry)}
+                                onEdit={() => editFact(entry)}
                             />
                         ))}
                     </div>
                 </div>
             )}
-            {hasFacts && builder}
+            {buildWorld && <WorldBuilderPanel buildWorld={buildWorld} showToast={showToast} />}
         </div>
     );
 }

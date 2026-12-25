@@ -4,7 +4,6 @@
  * shows the short account of the world that goes with every scene.
  */
 
-import { useState } from 'react';
 import {
     EditorialSubNav,
     FoldedSection,
@@ -15,6 +14,7 @@ import {
     type LoreEntryItem
 } from '@/components';
 import { VIEW_LABELS } from '@/config';
+import type { CanonEntry } from '@/types';
 import { parseMarkdown } from '@/utils';
 
 export interface MemorySearchResult {
@@ -35,8 +35,12 @@ export interface InspectorViewProps {
     ragTestQuery: string;
     setRagTestQuery: (query: string) => void;
     ragTestLoading: boolean;
-    ragTestResults: MemorySearchResult[];
+    /** Null until something was asked and answered. */
+    ragTestResults: MemorySearchResult[] | null;
     handleRagTest: () => void | Promise<void>;
+    /** Every fact as it is now, so that a found one shows what was changed since the search. */
+    facts: readonly CanonEntry[];
+    editFact: (fact: Partial<CanonEntry>) => void;
     isRebuilding: boolean;
     rebuildSearch: () => void | Promise<void>;
 }
@@ -54,16 +58,21 @@ export function InspectorView({
     ragTestLoading,
     ragTestResults,
     handleRagTest,
+    facts,
+    editFact,
     isRebuilding,
     rebuildSearch
 }: InspectorViewProps) {
-    const [asked, setAsked] = useState('');
-    const search = async () => {
-        const query = ragTestQuery.trim();
-        if (!query || ragTestLoading) return;
-        await handleRagTest();
-        setAsked(query);
-    };
+    const found = (ragTestResults || []).flatMap(({ entry, ...rest }) => {
+        const current = facts.find((fact) => fact.id === entry.id);
+        return current ? [{ ...rest, entry: current }] : [];
+    });
+    const answer =
+        found.length === 0
+            ? 'Nothing found'
+            : found.length === 1
+              ? '1 fact found'
+              : `${found.length} facts found`;
 
     return (
         <div className="max-w-7xl mx-auto space-y-6 animate-fade-in pb-24">
@@ -75,56 +84,56 @@ export function InspectorView({
                 selectedSequence={selectedSequence}
                 selectedScene={selectedScene}
             />
-            <div className="bg-surface p-6 sm:p-7 rounded-2xl border border-edge shadow-sm space-y-5">
+            <div className="bg-surface p-6 sm:p-7 rounded-2xl border border-edge shadow-sm">
                 <h2 className="text-2xl font-bold font-serif text-ink-900 flex items-center gap-2.5 tracking-tight">
                     <Search className="text-gold-ink" size={22} /> {VIEW_LABELS.inspector}
                 </h2>
-                <form
-                    className="flex gap-2"
-                    onSubmit={(event) => {
-                        event.preventDefault();
-                        void search();
-                    }}
-                >
-                    <input
-                        type="search"
-                        aria-label="Search what the story knows"
-                        placeholder="Who may use magic?"
-                        value={ragTestQuery}
-                        onChange={(event) => setRagTestQuery(event.target.value)}
-                        className="flex-1 min-w-0 bg-inset border border-edge-strong rounded-xl px-4 py-2 min-h-11 md:min-h-0 text-sm text-ink-800 focus:border-gold focus:ring-1 focus:ring-gold/30 outline-none"
-                    />
-                    <button
-                        type="submit"
-                        disabled={ragTestLoading || !ragTestQuery.trim()}
-                        className="shrink-0 bg-btn hover:bg-btn-hover text-btn-ink px-6 py-2 min-h-11 md:min-h-0 rounded-xl font-bold text-xs shadow-sm transition-all disabled:opacity-50"
+                {facts.length === 0 ? (
+                    <p className="text-sm text-ink-600 mt-3">No facts about the world yet</p>
+                ) : (
+                    <form
+                        className="flex gap-2 mt-5"
+                        onSubmit={(event) => {
+                            event.preventDefault();
+                            if (ragTestQuery.trim() && !ragTestLoading) void handleRagTest();
+                        }}
                     >
-                        {ragTestLoading ? (
-                            <Loader2 className="animate-spin" size={14} aria-label="Searching" />
-                        ) : (
-                            'Search'
-                        )}
-                    </button>
-                </form>
+                        <input
+                            type="search"
+                            aria-label="Search what the story knows"
+                            placeholder="Who may use magic?"
+                            value={ragTestQuery}
+                            onChange={(event) => setRagTestQuery(event.target.value)}
+                            className="flex-1 min-w-0 bg-inset border border-edge-strong rounded-xl px-4 py-2 min-h-11 md:min-h-0 text-sm text-ink-800 focus:border-gold focus:ring-1 focus:ring-gold/30 outline-none"
+                        />
+                        <button
+                            type="submit"
+                            disabled={ragTestLoading || !ragTestQuery.trim()}
+                            className="shrink-0 bg-btn hover:bg-btn-hover text-btn-ink px-6 py-2 min-h-11 md:min-h-0 rounded-xl font-bold text-xs shadow-sm transition-all disabled:opacity-50"
+                        >
+                            {ragTestLoading ? (
+                                <Loader2 className="animate-spin" size={14} aria-label="Searching" />
+                            ) : (
+                                'Search'
+                            )}
+                        </button>
+                    </form>
+                )}
+                <p role="status" className="text-xs text-ink-500 tabular-nums mt-3 empty:mt-0">
+                    {ragTestResults && !ragTestLoading ? answer : ''}
+                </p>
             </div>
 
-            <div role="status" className="space-y-4 empty:hidden">
-                {ragTestResults.map(({ score, entry, metadata }, index) => (
-                    <div key={entry.id || index} className="space-y-1">
-                        <LoreCard lore={entry} />
-                        {isInspectorMode && (
-                            <pre className="text-xs text-ink-500 font-mono px-5 whitespace-pre-wrap break-words">
-                                {JSON.stringify({ score: Number(score.toFixed(3)), ...metadata })}
-                            </pre>
-                        )}
-                    </div>
-                ))}
-                {asked && !ragTestLoading && ragTestResults.length === 0 && (
-                    <p className="text-sm text-ink-600 text-center py-8 break-words">
-                        Nothing found for “{asked}”.
-                    </p>
-                )}
-            </div>
+            {found.map(({ score, entry, metadata }) => (
+                <div key={entry.id} className="space-y-1">
+                    <LoreCard lore={entry} onEdit={() => editFact(entry)} />
+                    {isInspectorMode && (
+                        <pre className="text-xs text-ink-500 font-mono px-5 whitespace-pre-wrap break-words">
+                            {JSON.stringify({ score: Number(score.toFixed(3)), ...metadata })}
+                        </pre>
+                    )}
+                </div>
+            ))}
 
             {worldPrimer && (
                 <FoldedSection title="The world in short" summary={worldPrimer}>
@@ -135,16 +144,18 @@ export function InspectorView({
                 </FoldedSection>
             )}
 
-            <div className="flex justify-end">
-                <button
-                    type="button"
-                    onClick={() => void rebuildSearch()}
-                    disabled={isRebuilding}
-                    className="text-xs font-semibold text-ink-500 hover:text-ink-900 min-h-11 md:min-h-0 disabled:opacity-60"
-                >
-                    {isRebuilding ? 'Rebuilding the search…' : 'Rebuild the search'}
-                </button>
-            </div>
+            {facts.length > 0 && (
+                <div className="flex justify-end">
+                    <button
+                        type="button"
+                        onClick={() => void rebuildSearch()}
+                        disabled={isRebuilding}
+                        className="text-xs font-semibold text-ink-500 hover:text-ink-900 min-h-11 md:min-h-0 disabled:opacity-60"
+                    >
+                        {isRebuilding ? 'Rebuilding the search…' : 'Rebuild the search'}
+                    </button>
+                </div>
+            )}
         </div>
     );
 }

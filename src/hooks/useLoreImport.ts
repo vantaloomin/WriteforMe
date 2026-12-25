@@ -196,6 +196,7 @@ export function useLoreImport<TStory extends LoreStory = LoreStory>({
         try {
             const facts: CanonEntry[] = [];
             const readNames: string[] = [];
+            const unread: string[] = [];
             let leftOut = 0;
 
             for (const file of files) {
@@ -207,7 +208,7 @@ export function useLoreImport<TStory extends LoreStory = LoreStory>({
                         ? lorebookFacts(book)
                         : documentFacts((await extractTextFromFile(file, reportProgress)) || '', filename);
                     if (found.length === 0) {
-                        showToast(`There is no text to read in ${filename}.`, 'warn');
+                        unread.push(`There is no text to read in ${filename}.`);
                         continue;
                     }
                     facts.push(...found);
@@ -215,10 +216,13 @@ export function useLoreImport<TStory extends LoreStory = LoreStory>({
                     leftOut += book?.skipped ?? 0;
                 } catch (err) {
                     console.error(`Failed to read ${filename}:`, err);
-                    showToast(`${filename}: ${errorMessage(err)}`, 'error');
+                    unread.push(`${filename}: ${errorMessage(err)}`);
                 }
             }
-            if (facts.length === 0) return; // Each file has already said why.
+            if (facts.length === 0) {
+                showToast(unread.join(' '), 'error');
+                return;
+            }
 
             let updated: TStory | null = null;
             setStory((prev) => {
@@ -236,7 +240,8 @@ export function useLoreImport<TStory extends LoreStory = LoreStory>({
 
             const from = readNames.length === 1 ? readNames[0] : `${readNames.length} files`;
             const left = leftOut > 0 ? ` ${leftOut} switched off or empty, left out.` : '';
-            showToast(`${facts.length === 1 ? '1 fact' : `${facts.length} facts`} added from ${from}.${left}`, 'success');
+            const added = `${facts.length === 1 ? '1 fact' : `${facts.length} facts`} added from ${from}.${left}`;
+            showToast([added, ...unread].join(' '), unread.length > 0 ? 'warn' : 'success');
         } catch (err) {
             console.error('Failed to import facts about the world:', err);
             showToast(`The import did not work: ${errorMessage(err)}`, 'error');

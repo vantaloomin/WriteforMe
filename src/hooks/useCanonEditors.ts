@@ -9,8 +9,10 @@ import {
     CANON_CATEGORY_LABELS,
     canonName,
     cloneUnifiedMemory,
+    isStatusQuoTopic,
     linkTextToEntityIds,
     renamedTopic,
+    statusQuoChange,
     storyMemoryOf
 } from '@/domain/memory';
 import type { CanonEntry, UnifiedStoryMemory } from '@/types';
@@ -24,6 +26,7 @@ export interface UseCanonEditorsParams<TStory extends WorldStory> {
     openForm: (form: FactForm) => unknown;
     /** Asks first, then deletes. */
     deleteEntry: (id: string) => void | Promise<void>;
+    showToast?: (message: string, variant?: 'success') => void;
     refile?: (
         story: TStory,
         options?: { compilePrimer?: boolean; forcePrimerWhenEmpty?: boolean }
@@ -42,26 +45,42 @@ export function useCanonEditors<TStory extends WorldStory>({
     setStory,
     openForm,
     deleteEntry,
+    showToast,
     refile
 }: UseCanonEditorsParams<TStory>): CanonEditors {
     const change = (
         edit: (memory: UnifiedStoryMemory) => void,
-        options?: { compilePrimer: boolean }
+        options?: { compilePrimer: boolean },
+        alongside: (prev: TStory) => object = () => ({})
     ): void => {
         let updated: TStory | null = null;
         setStory((prev) => {
             const memory = cloneUnifiedMemory(storyMemoryOf(prev));
             edit(memory);
-            updated = { ...prev, memory };
+            updated = { ...prev, ...alongside(prev), memory };
             return updated;
         });
-        if (updated) void refile?.(updated, options && { ...options, forcePrimerWhenEmpty: true });
+        if (!updated || !refile) return;
+        Promise.resolve(refile(updated, options && { ...options, forcePrimerWhenEmpty: true })).catch((err) =>
+            console.warn('Filing the changed facts for the search did not work:', err)
+        );
     };
 
     const fields = (entry?: Partial<CanonEntry>): FactForm['fields'] => {
         const category = entry?.category || 'general';
         const from = entry?.valid_from_coord || THE_START;
-        const kinds = Object.entries(CANON_CATEGORY_LABELS).map(([value, label]) => ({ value, label }));
+        const kinds = Object.entries(CANON_CATEGORY_LABELS)
+            .filter(([value]) => value !== 'imported_doc' || value === category)
+            .map(([value, label]) => ({ value, label }));
+        const kind: FactForm['fields'][number] = {
+            key: 'category',
+            label: 'Kind',
+            type: 'select',
+            defaultValue: category,
+            options: CANON_CATEGORY_LABELS[category]
+                ? kinds
+                : [...kinds, { value: category, label: category }]
+        };
         const scenes = sceneChoices(story as Parameters<typeof sceneChoices>[0]);
         return [
             { key: 'name', label: 'Name', required: true, defaultValue: entry && canonName(entry) },
@@ -73,15 +92,8 @@ export function useCanonEditors<TStory extends WorldStory>({
                 required: true,
                 defaultValue: entry?.statement
             },
-            {
-                key: 'category',
-                label: 'Kind',
-                type: 'select',
-                defaultValue: category,
-                options: CANON_CATEGORY_LABELS[category]
-                    ? kinds
-                    : [...kinds, { value: category, label: category }]
-            },
+            // The opening situation is a kind of its own, and stays one.
+            ...(isStatusQuoTopic(entry?.topic) ? [] : [kind]),
             {
                 key: 'from',
                 label: 'True from',
@@ -94,10 +106,10 @@ export function useCanonEditors<TStory extends WorldStory>({
         ];
     };
 
-    const read = (data: Record<string, string>) => ({
+    const read = (data: Record<string, string>, entry?: Partial<CanonEntry>) => ({
         name: (data.name || '').trim(),
         statement: (data.statement || '').trim(),
-        category: data.category || 'general',
+        category: data.category || entry?.category || 'general',
         from: data.from || THE_START
     });
 
@@ -128,6 +140,7 @@ export function useCanonEditors<TStory extends WorldStory>({
                     },
                     { compilePrimer: true }
                 );
+                showToast?.(`“${name}” added.`, 'success');
             }
         });
     };
@@ -141,22 +154,26 @@ export function useCanonEditors<TStory extends WorldStory>({
             removeLabel: 'Delete',
             onRemove: () => void deleteEntry(id),
             onSubmit: (data) => {
-                const { name, statement, category, from } = read(data);
+                const { name, statement, category, from } = read(data, entry);
                 if (!name || !statement) return;
                 const isReworded = name !== canonName(entry) || statement !== entry.statement;
-                change((memory) => {
-                    const at = memory.canon_entries.findIndex((stored) => stored.id === id);
-                    if (at === -1) return;
-                    memory.canon_entries[at] = {
-                        ...memory.canon_entries[at],
-                        topic: renamedTopic(entry, name),
-                        statement,
-                        category,
-                        valid_from_coord: from,
-                        // What the writer put in their own words is theirs: no later scene may replace it.
-                        ...(isReworded ? { authority: 'user_canon' as const, user_edited: true } : {})
-                    };
-                });
+                change(
+                    (memory) => {
+                        const at = memory.canon_entries.findIndex((stored) => stored.id === id);
+                        if (at === -1) return;
+                        memory.canon_entries[at] = {
+                            ...memory.canon_entries[at],
+                            topic: renamedTopic(entry, name),
+                            statement,
+                            category,
+                            valid_from_coord: from,
+                            // What the writer put in their own words is theirs: no later scene may replace it.
+                            ...(isReworded ? { authority: 'user_canon' as const, user_edited: true } : {})
+                        };
+                    },
+                    undefined,
+                    (prev) => statusQuoChange(prev, id, statement)
+                );
             }
         });
     };

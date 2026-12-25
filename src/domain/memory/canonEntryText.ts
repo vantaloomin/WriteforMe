@@ -16,14 +16,14 @@ export const CANON_CATEGORY_LABELS: Record<string, string> = {
     system: 'System',
     faction: 'Group',
     history: 'History',
-    culture: 'Custom',
+    culture: 'Tradition',
     geography: 'Place',
     entity_trait: 'Trait',
     imported_doc: 'Document'
 };
 
-/** The opening situation is filed in parts, as "Status Quo — Rules & Norms (2)". */
-const STATUS_QUO_PART = /^Status Quo\s+—\s+(.+?)(?:\s+\(\d+\))?$/i;
+/** The opening situation is filed in parts, as "Status Quo — Rules and norms (2)". */
+const STATUS_QUO_PART = /^Status Quo\s+—\s+(.+)$/i;
 const STATUS_QUO = 'Status quo';
 
 /** The name on the card. A part of the opening situation goes by its own heading. */
@@ -54,8 +54,8 @@ function canonSource(entry: EntryLike): string {
     if (entry.id?.startsWith('canon_ui_')) return 'Added by you';
     if (entry.authority === 'prose_derived') {
         return entry.created_coord && entry.created_coord !== '0.0'
-            ? `From Scene ${entry.created_coord}`
-            : 'From the prose';
+            ? `Found in Scene ${entry.created_coord}`
+            : 'Found in the prose';
     }
     if (entry.doc_title) return `From ${entry.doc_title}`;
     return /^canon_(?:imp|up|lb)_/.test(entry.id || '') ? 'Imported' : '';

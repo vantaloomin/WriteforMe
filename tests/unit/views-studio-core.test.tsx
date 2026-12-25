@@ -117,6 +117,20 @@ describe('Phase 5D: Extracted core Studio views', () => {
 
     it('renders InspectorView with the world in short, what it found and the scores', async () => {
         const handleRagTest = vi.fn();
+        const harborWards = {
+            id: 'c1',
+            topic: 'Harbor Wards',
+            statement: 'Wards ring every lighthouse.',
+            entity_ids: ['world_main'],
+            category: 'general',
+            scope: 'global' as const,
+            authority: 'user_canon' as const,
+            salience: 0.8,
+            created_coord: '0.0',
+            valid_from_coord: '0.0',
+            parent_canon_id: null,
+            status: 'active' as const
+        };
 
         renderIntoRoot(
             <InspectorView
@@ -133,11 +147,13 @@ describe('Phase 5D: Extracted core Studio views', () => {
                 ragTestResults={[
                     {
                         score: 0.912,
-                        entry: { id: 'c1', topic: 'Harbor Wards', statement: 'Wards ring every lighthouse.' },
+                        entry: harborWards,
                         metadata: { scope: 'global' }
                     }
                 ]}
                 handleRagTest={handleRagTest}
+                facts={[harborWards]}
+                editFact={vi.fn()}
                 isRebuilding={false}
                 rebuildSearch={vi.fn()}
             />
@@ -314,8 +330,8 @@ describe('Phase 5D: Extracted core Studio views', () => {
                 setIsDraggingLoreTab={vi.fn()}
                 ragStatus="idle"
                 handlePostGenLoreImport={vi.fn()}
-                handleDeleteLore={vi.fn()}
-                openFormModal={vi.fn()}
+                addFact={vi.fn()}
+                editFact={vi.fn()}
                 showToast={vi.fn()}
             />
         );

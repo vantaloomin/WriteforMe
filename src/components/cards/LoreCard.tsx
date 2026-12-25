@@ -14,7 +14,6 @@ export type LoreEntryItem = Partial<CanonEntry> & { detail?: string };
 
 export interface LoreCardProps {
     lore: LoreEntryItem;
-    /** Without it the fact is for reading only, as in a search. */
     onEdit?: () => void;
 }
 

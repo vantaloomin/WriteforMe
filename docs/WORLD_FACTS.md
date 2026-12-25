@@ -8,16 +8,16 @@ The name, one quiet line, and the text (`src/components/cards/LoreCard.tsx`). Th
 
 | Shown | When |
 | --- | --- |
-| The kind: Rule, Place, Group, Custom, History, Trait, Status quo | It is not General |
+| The kind: Rule, Place, Group, Tradition, History, Trait, Status quo | It is not General |
 | Edited by you | A person reworded it |
 | Added by you | It was typed on the World page |
-| From Scene 1.4 | It was found in a written scene |
+| Found in Scene 1.4 | A written scene brought it up |
 | From Harbour notes | It came from a document or lorebook of that name |
 | True from Scene 2.3 | It is not true from the start of the story |
 
-A fact planned with the story and true from its first page says none of this.
+A fact planned with the story and true from its first page says none of this. The search box on the page looks in this line too.
 
-The opening situation is stored in parts with topics like `Status Quo — Rules and norms (2)`. The mark in front is how the prompts find it, so the page shows the heading alone and `renamedTopic` puts the mark back after a rename. Paragraphs about the same thing that follow each other are kept in one part up to 900 characters.
+The opening situation is stored in parts with topics like `Status Quo — Rules and norms (2)`. The mark in front is how the prompts find it, so the page leaves it out and `renamedTopic` puts it back after a rename. The same text is on the Overview as one piece: `statusQuoChange` in `statusQuoText.ts` changes it along with the part, or the next outline would bring the old part back. Paragraphs about the same thing that follow each other are kept in one part up to 900 characters.
 
 ## Changing one
 
@@ -27,8 +27,8 @@ A fact whose name or text a person changed becomes the writer's own (`authority:
 
 ## Bringing facts in
 
-**Import** takes documents and lorebooks, one or many, and dropping files on the page does the same. `lorebookIn` in `src/services/documents/cardFiles.ts` tells them apart; the facts are made in `src/domain/lore/worldFacts.ts`. A file that cannot be read says so and does not stop the others.
+**Import** takes documents and lorebooks, one or many, and dropping files on the page does the same. `lorebookIn` in `src/services/documents/cardFiles.ts` tells them apart; the facts are made in `src/domain/lore/worldFacts.ts`. A file that cannot be read is named in the message at the end and does not stop the others. A character card without a lorebook is refused, because it belongs on the Cast page.
 
 ## Searching
 
-The Memory page asks with the same search the writer uses while drafting (`LORE_SEARCH.md`). Scores are shown in inspector mode only. **Rebuild the search** reads every fact again; it is needed after a change of embedding model.
+The Memory page asks with the same search the writer uses while drafting (`LORE_SEARCH.md`). What it finds can be changed right there, with the same form. Scores are shown in inspector mode only. **Rebuild the search** reads every fact again; it is needed after a change of embedding model.

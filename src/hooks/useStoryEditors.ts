@@ -23,7 +23,13 @@ import {
     type SceneEditableStory
 } from '@/domain/story';
 import { addStoryAllowlistTerm, removeStoryAllowlistTerm } from '@/domain/slop';
-import { cloneUnifiedMemory, shiftMemoryCoordsAfterSceneDelete } from '@/domain/memory';
+import {
+    canonName,
+    cloneUnifiedMemory,
+    shiftMemoryCoordsAfterSceneDelete,
+    statusQuoChange,
+    storyMemoryOf
+} from '@/domain/memory';
 import { storyStore as defaultStoryStore } from '@/services/storage';
 
 export type EditorStory = SceneEditableStory & { id?: string; slop_allowlist?: unknown };
@@ -313,8 +319,12 @@ export function useStoryEditors<TStory extends EditorStory = EditorStory>({
     };
 
     const handleDeleteLore = (idOrIndex: number | string): void => {
+        const known =
+            typeof idOrIndex === 'string'
+                ? storyMemoryOf(story).canon_entries.find((entry) => entry.id === idOrIndex)
+                : undefined;
         requestConfirm({
-            title: 'Delete this fact?',
+            title: known ? `Delete “${canonName(known)}”?` : 'Delete this fact?',
             message: 'The story no longer keeps to it. What is already written stays as it is.',
             confirmLabel: 'Delete',
             danger: true,
@@ -325,6 +335,7 @@ export function useStoryEditors<TStory extends EditorStory = EditorStory>({
                         if (!mem || mem.version !== 1) return prev;
                         const updated = {
                             ...prev,
+                            ...statusQuoChange(prev, idOrIndex, null),
                             memory: {
                                 ...mem,
                                 canon_entries: mem.canon_entries.filter((c) => c.id !== idOrIndex)

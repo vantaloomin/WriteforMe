@@ -7,7 +7,8 @@
  */
 
 import { handOff, setStoryFor, storyFor, storyRefFor } from '@/compat/shellBoundary';
-import { findCastIndexForChar } from '@/hooks';
+import { storyMemoryOf } from '@/domain/memory';
+import { findCastIndexForChar, useCanonEditors } from '@/hooks';
 import type { RefObject } from 'react';
 import type { UseAudioDomainResult, UseGenerationStatusResult, UseOrchestrationDomainResult, UsePipelineDomainResult, UseReaderDomainResult, UseShellDomainResult, UseStoryDomainResult } from '@/hooks';
 import { CastView } from '../cast/CastView';
@@ -76,6 +77,10 @@ export function CatalogAreaView(props: CatalogAreaViewProps) {
     } = props.orchestrationDomain;
     const { continuousAutopilot, loading, worldPrimer } = props.generation;
     const { clearImportedLore, handleRunHarnessInspectorTool, loreInputRef } = props;
+    const canonEditors = useCanonEditors<typeof story>({
+        story, setStory: setStoryFor(setStory), openForm: handOff(openFormModal),
+        deleteEntry: handleDeleteLore, showToast, refile: handOff(syncStoryCanon)
+    });
 
     return (
         <>
@@ -169,9 +174,8 @@ export function CatalogAreaView(props: CatalogAreaViewProps) {
                     ragStatus={ragStatus}
                     handlePostGenLoreImport={handlePostGenLoreImport}
                     buildWorld={handleBuildWorld}
-                    syncStoryCanon={handOff(syncStoryCanon)}
-                    handleDeleteLore={handleDeleteLore}
-                    openFormModal={handOff(openFormModal)}
+                    addFact={canonEditors.addEntry}
+                    editFact={canonEditors.editEntry}
                     showToast={showToast}
                 />
             )}
@@ -259,6 +263,8 @@ export function CatalogAreaView(props: CatalogAreaViewProps) {
                     ragTestLoading={ragTestLoading}
                     ragTestResults={handOff(ragTestResults)}
                     handleRagTest={handleRagTest}
+                    facts={storyMemoryOf(story).canon_entries.filter((fact) => fact.status === 'active')}
+                    editFact={canonEditors.editEntry}
                     isRebuilding={isRebuildingRag || ragStatus === 'indexing'}
                     rebuildSearch={rebuildRagIndex}
                 />

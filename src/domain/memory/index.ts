@@ -4,6 +4,7 @@
  */
 
 export * from './canonEntryText';
+export * from './statusQuoText';
 export * from './canonKeyHelpers';
 export * from './clockParser';
 export * from './entityRegistry';

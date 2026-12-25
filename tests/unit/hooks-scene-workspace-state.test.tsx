@@ -164,7 +164,7 @@ describe('panel state hooks', () => {
             ragStatus: 'idle',
             isRebuildingRag: false,
             ragTestQuery: '',
-            ragTestResults: [],
+            ragTestResults: null,
             ragTestLoading: false
         });
         act(() => h().setRagStatus('ready'));

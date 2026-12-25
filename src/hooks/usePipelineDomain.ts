@@ -105,7 +105,12 @@ export function usePipelineDomain(params: UsePipelineDomainParams) {
     const isRebuildingRagRef = useRef(rag.isRebuildingRag);
     isRebuildingRagRef.current = rag.isRebuildingRag;
 
-    const { ragTestQuery, setRagTestLoading, setRagTestResults } = rag;
+    const { ragTestQuery, setRagTestLoading, setRagTestQuery, setRagTestResults } = rag;
+    // An answer belongs to the story it was asked of.
+    useEffect(() => {
+        setRagTestQuery('');
+        setRagTestResults(null);
+    }, [story?.id, setRagTestQuery, setRagTestResults]);
 
     // Instantiate/Update Embedding Service
     const { apiKey, openRouterKey, nanoGptKey, koboldUrl, basaltUrl, codexUrl, embeddingProvider } = catalog;
@@ -136,6 +141,7 @@ export function usePipelineDomain(params: UsePipelineDomainParams) {
     const handleRagTest = async () => {
         if (!ragTestQuery.trim()) return;
         setRagTestLoading(true);
+        setRagTestResults(null);
         try {
             const rawMem = story?.memory as UnifiedStoryMemory | undefined;
             const mem: UnifiedStoryMemory =
