@@ -150,18 +150,10 @@ export function useShellDomain(params: UseShellDomainParams) {
 
     // Outline folding and the Structure act tab (Phase 7).
     const outlineCollapse = useOutlineCollapseState();
-    const { setCollapsedActs, setOpenBeats, setExpandedBeatAnalysis } = outlineCollapse;
+    const { setCollapsedActs } = outlineCollapse;
 
     const toggleAct = (idx: number | string) => {
         setCollapsedActs(prev => ({ ...prev, [idx]: !prev[idx] }));
-    };
-
-    const toggleBeats = (bId: string) => {
-        setOpenBeats(prev => ({ ...prev, [bId]: !prev[bId] }));
-    };
-
-    const toggleBeatAnalysis = (bId: string) => {
-        setExpandedBeatAnalysis(prev => ({ ...prev, [bId]: !prev[bId] }));
     };
 
     // Continuous Autopilot switch and run bookkeeping (Phase 7); the loop itself starts further down.
@@ -302,7 +294,7 @@ export function useShellDomain(params: UseShellDomainParams) {
         ...disclosures,
         isSidebarOpen, setIsSidebarOpen, isSidebarCollapsed, setIsSidebarCollapsed,
         ...outlineCollapse,
-        toggleAct, toggleBeats, toggleBeatAnalysis,
+        toggleAct,
         ...autopilot,
         writerSlopAudit,
         ...setupDraft,

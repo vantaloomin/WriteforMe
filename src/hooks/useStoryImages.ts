@@ -2,7 +2,7 @@
  * @module hooks/useStoryImages
  * Cover, character portrait, scene illustration, and beat illustration state management:
  * composes useImageApiClient (settings + callImageAPI), useCoverAndPortraitImages, and
- * useSceneAndBeatImages; owns IndexedDB hydration (`ImageStore`) and the load effects.
+ * useSceneImages; owns IndexedDB hydration (`ImageStore`) and the load effects.
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -14,7 +14,7 @@ import type {
 } from './useStoryImagesTypes';
 import { useImageApiClient, useImageApiSettings } from './useImageApiClient';
 import { useCoverAndPortraitImages } from './useCoverAndPortraitImages';
-import { useSceneAndBeatImages } from './useSceneAndBeatImages';
+import { useSceneImages } from './useSceneImages';
 
 export type {
     LoadedImagesMap,
@@ -260,11 +260,8 @@ export function useStoryImages({
         portraitStoryId
     });
 
-    const { generateBeatImage, deleteBeatImage, generateSceneImage, deleteSceneImage } =
-        useSceneAndBeatImages({
+    const { deleteBeatImage, generateSceneImage, deleteSceneImage } = useSceneImages({
             story,
-            selectedSequence,
-            selectedScene,
             storyId,
             callAI,
             callImageAPI,
@@ -299,7 +296,6 @@ export function useStoryImages({
         removeCharacterPortrait,
         deleteCoverImage,
         handleCoverUpload,
-        generateBeatImage,
         deleteBeatImage,
         generateSceneImage,
         deleteSceneImage

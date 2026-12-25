@@ -4,7 +4,7 @@
  * taking a move back.
  */
 
-import type { SceneEditableStory } from './beatEditing';
+import type { SceneEditableStory } from './editableStory';
 import { BLUEPRINT_EDITED_REASON, proseEntryText, type ProseStaleInfo } from './sceneEditing';
 
 export const SCENE_MOVED_REASON = 'Moved since it was written';

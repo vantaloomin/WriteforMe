@@ -44,7 +44,7 @@ context) and classifies any candidate hit as `spoiler`, `near_spoiler`, or `clue
   re-verified once with the blind reader (with one retry on failure).
 - It fails open: any unfixed paragraph stays untouched, its structured warning is stored on `prose[key].secret_leaks`,
   and a warning toast names the secret and links to the Writer, where `SecretLeakBanner` offers **Rewrite passage**,
-  **Keep as intended**, and **Move reveal here**.
+  **Keep as intended**, and **Reveal it in this sequence**.
 - No call is made when the story has no unrevealed secret at that point (including series secrets checked via
   `isHiddenThisBook` and `getRevealSeq`).
 

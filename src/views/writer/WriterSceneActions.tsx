@@ -111,21 +111,6 @@ export function WriterSceneActions(props: WriterSceneActionsProps) {
             </h2>
 
             <div className="scene-action-tiles-wrap relative flex flex-wrap items-center gap-2">
-                {!hasSceneProse && (
-                    <button
-                        type="button"
-                        onClick={illustrate}
-                        disabled={loading || props.loadingImages[pictureKey]}
-                        className={PLAIN}
-                    >
-                        {props.loadingImages[pictureKey] ? (
-                            <Loader2 size={13} className="animate-spin text-gold-ink" />
-                        ) : (
-                            <Image size={13} className="text-gold-ink" />
-                        )}
-                        {props.loadedImages[pictureKey] ? 'Illustrate again' : 'Illustrate'}
-                    </button>
-                )}
                 {hasSceneProse && (
                     <div className="sm:relative">
                         <button

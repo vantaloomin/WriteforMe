@@ -51,7 +51,7 @@ the built-in ones matched by id. Exported packs keep the regex.
 
 ## What a scene's page shows
 
-The Slop Audit button counts the hits a text should not keep: the hard ones and the closing lines.
+The Slop audit button counts the hits a text should not keep: the hard ones and the closing lines.
 With none of those it has no number. A scene without any hit has no button, unless the story has
 allowed words, which are taken back in the drawer.
 `groupSlopHits` in `src/domain/slop/slopHitGroups.ts` makes the split. Everything else is a smaller

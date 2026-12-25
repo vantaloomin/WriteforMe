@@ -14,7 +14,7 @@ import { formOf, formSequences } from './form';
 import { formatScenePlannerCraftXml } from './formPrompt';
 import { computeSequenceLengthPlan } from './novelLengthCalculator';
 import { applySceneBlueprintUpdate, insertSceneAt } from './sceneEditing';
-import type { SceneEditableStory } from './beatEditing';
+import type { SceneEditableStory } from './editableStory';
 import { buildGenreToneBlocks, getAuthorNoteXml } from './storyStyleBlocks';
 
 type Rec = Record<string, unknown>;

@@ -8,7 +8,7 @@ import { useEffect, useRef } from 'react';
 import { ChevronRight, Loader2, X } from '@/components';
 import { groupSlopHits, type SlopHitGroup } from '@/domain/slop';
 import type { SlopAuditReport, SlopHit } from '@/types/slop';
-import type { WriterManuscriptPaneProps } from './writerTypes';
+import type { WriterViewProps } from './writerTypes';
 
 /** Habits of the whole passage: there is no word in them that an author could allow. */
 const STRUCTURAL_SLOP_IDS = new Set([
@@ -51,7 +51,7 @@ export function SlopAuditButton({ audit, allowlist, isOpen, onToggle }: SlopAudi
                     : 'bg-surface hover:bg-lift border-edge-strong hover:border-gold/50 text-ink-800'
             }`}
         >
-            Slop Audit{main.length > 0 && ` · ${main.length}`}
+            Slop audit{main.length > 0 && ` · ${main.length}`}
         </button>
     );
 }
@@ -114,9 +114,7 @@ function Folded({ label, isOpen, children }: { label: string; isOpen?: boolean; 
 }
 
 type SlopAuditDrawerProps = Pick<
-    WriterManuscriptPaneProps,
-    | 'selectedSequence'
-    | 'selectedScene'
+    WriterViewProps,
     | 'story'
     | 'isRunningManualSlopClean'
     | 'writerSlopAudit'
@@ -125,7 +123,10 @@ type SlopAuditDrawerProps = Pick<
     | 'handleRunManualSlopClean'
     | 'handleAddStoryAllowlistItem'
     | 'handleRemoveStoryAllowlistItem'
->;
+> & {
+    selectedSequence: number;
+    selectedScene: number;
+};
 
 export function SlopAuditDrawer(props: SlopAuditDrawerProps) {
     return props.slopAuditDrawerOpen && props.writerSlopAudit ? <OpenDrawer {...props} /> : null;
@@ -181,7 +182,7 @@ function OpenDrawer({
         >
             <div className="min-h-11 flex items-center gap-2">
                 <h3 className="flex-1 min-w-0 text-sm font-semibold text-ink-900">
-                    {main.length + minor.length > 0 ? 'Slop Audit' : 'Nothing to fix'}
+                    {main.length + minor.length > 0 ? 'Slop audit' : 'Nothing to fix'}
                 </h3>
                 {main.length > 0 && fixButton('main', main.length)}
                 <button

@@ -10,6 +10,7 @@ export type {
     PlanPart,
     PlanTextPart
 } from './planParts';
+export * from './sceneBeats';
 export * from './scenePlan';
 export * from './sceneStates';
 export * from './planText';
@@ -53,7 +54,7 @@ export * from './stats';
 export * from './summaryCheck';
 export * from './directiveCastResolver';
 export * from './directivePlanBuilder';
-export * from './beatEditing';
+export * from './editableStory';
 export * from './characterNameSanitizer';
 export * from './sceneEditing';
 export * from './sceneMoves';

@@ -5,7 +5,7 @@
  * - secretLeak reads cover_story.public_belief, sends planned clues/POV, respects series holding,
  *   drops clue_or_prop & blind-rejected false positives, keeps partial paragraph fixes, and rechecks
  * - sanitizeActiveCast scrubs summary, core_desire, core_flaw; Character Lines filters leaked lines
- * - SecretLeakBanner renders and executes Keep as intended / Move reveal here / Rewrite passage
+ * - SecretLeakBanner renders and executes Keep as intended / Reveal it in this sequence / Rewrite passage
  */
 import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
@@ -258,7 +258,7 @@ describe('secretLeakRecords and SecretLeakBanner', () => {
         expect((edited.prose['1-4'] as Record<string, unknown>).secret_leaks).toBeUndefined();
     });
 
-    it('renders actions and handles Keep as intended / Move reveal here / Rewrite passage', async () => {
+    it('renders actions and handles Keep as intended / Reveal it in this sequence / Rewrite passage', async () => {
         let state = {
             id: 's1',
             secret_vault: [{ id: 'sec_2', title: 'Log', cover_story: { public_belief: 'Coursework only.' }, reveal_anchor: { sequence_number: 6 } }],
@@ -304,7 +304,7 @@ describe('secretLeakRecords and SecretLeakBanner', () => {
                 />
             );
         });
-        expect(container.textContent).toContain('Possible early secret reveal');
+        expect(container.textContent).toContain('This may give a secret away too early');
         expect(container.textContent).toContain('forty-one entries');
 
         const buttons = Array.from(container.querySelectorAll('button'));
@@ -321,7 +321,7 @@ describe('secretLeakRecords and SecretLeakBanner', () => {
         expect(onSaveProse).toHaveBeenCalledWith('She glanced down at her screen.');
 
         act(() => {
-            buttons.find((b) => b.textContent?.includes('Move reveal here'))?.click();
+            buttons.find((b) => b.textContent?.includes('Reveal it in this sequence'))?.click();
         });
         expect((state.secret_vault![0] as { reveal_anchor: { sequence_number: number } }).reveal_anchor.sequence_number).toBe(2);
 

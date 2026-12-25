@@ -1,7 +1,7 @@
 /**
  * @module views/writer/PassageRewriteBar
  * Sits under the inline editor: select a passage in the text box, say what you want (or nothing),
- * and only that passage is rewritten. The result lands in the box like typed text; Undo Rewrite
+ * and only that passage is rewritten. The result lands in the box like typed text; Undo
  * takes it out again.
  */
 
@@ -36,7 +36,7 @@ export const PassageRewriteBar: React.FC<PassageRewriteBarProps> = ({
     const [busy, setBusy] = useState(false);
     const [message, setMessage] = useState('');
     const [isError, setIsError] = useState(false);
-    /** The draft before the last rewrite and the draft it produced, for Undo Rewrite. */
+    /** The draft before the last rewrite and the draft it produced, for Undo. */
     const [undo, setUndo] = useState<{ before: string; after: string } | null>(null);
 
     const run = async (): Promise<void> => {
@@ -96,9 +96,9 @@ export const PassageRewriteBar: React.FC<PassageRewriteBarProps> = ({
                         }
                     }}
                     maxLength={600}
-                    placeholder="Select a passage above, then say how to change it (optional): tenser, shorter, more of her fear..."
+                    placeholder="Select a passage, then say how"
                     aria-label="How to rewrite the selected passage"
-                    className="flex-1 min-w-0 px-3 py-1.5 rounded-lg border border-edge-strong bg-surface text-xs text-ink-900 outline-none focus:ring-1 focus:ring-gold-edge"
+                    className="flex-1 min-w-0 min-h-11 md:min-h-0 px-3 py-1.5 rounded-lg border border-edge-strong bg-surface text-xs text-ink-900 outline-none focus:ring-1 focus:ring-gold-edge"
                 />
                 <div className="flex items-center gap-2 shrink-0">
                     <button
@@ -106,10 +106,10 @@ export const PassageRewriteBar: React.FC<PassageRewriteBarProps> = ({
                         onMouseDown={(e) => e.preventDefault()}
                         onClick={() => void run()}
                         disabled={busy || disabled}
-                        className="px-3 py-1.5 rounded-lg text-xs font-bold bg-surface hover:bg-wash border border-edge-strong text-ink-800 flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                        className="px-3 py-1.5 min-h-11 md:min-h-0 rounded-lg text-xs font-bold bg-surface hover:bg-wash border border-edge-strong text-ink-800 flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                     >
                         {busy ? <Loader2 size={12} className="animate-spin" /> : <PenTool size={12} />}
-                        {busy ? 'Rewriting...' : 'Rewrite Selection'}
+                        {busy ? 'Rewriting' : 'Rewrite'}
                     </button>
                     {canUndo && (
                         <button
@@ -118,13 +118,13 @@ export const PassageRewriteBar: React.FC<PassageRewriteBarProps> = ({
                                 if (!undo) return;
                                 setDraft(undo.before);
                                 setUndo(null);
-                                setMessage('Rewrite undone.');
+                                setMessage('Undone');
                                 setIsError(false);
                             }}
-                            className="px-3 py-1.5 rounded-lg text-xs font-bold border border-edge-strong text-ink-700 hover:bg-wash flex items-center gap-1.5 cursor-pointer"
+                            className="px-3 py-1.5 min-h-11 md:min-h-0 rounded-lg text-xs font-bold border border-edge-strong text-ink-700 hover:bg-wash flex items-center gap-1.5 cursor-pointer"
                         >
                             <RotateCcw size={12} />
-                            Undo Rewrite
+                            Undo
                         </button>
                     )}
                 </div>
