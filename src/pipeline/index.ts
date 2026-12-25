@@ -13,6 +13,7 @@ export * from './arcAndActs';
 export * from './sceneBlueprints';
 export * from './sceneFill';
 export * from './initStory';
+export * from './finishCreation';
 export * from './prosePipeline';
 export * from './directivePlanner';
 export * from './directiveConsistencyReview';

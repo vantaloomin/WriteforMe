@@ -294,6 +294,8 @@ export interface DashboardViewProps {
         isAutopilotOrEvent?: boolean,
         options?: Record<string, unknown>
     ) => void | Promise<void>;
+    /** Goes on with a creation that was stopped once the cast was there. */
+    finishCreation: () => void | Promise<void>;
     generateStoryArc: () => void | Promise<void>;
     rebuildStorySoFar?: () => void | Promise<void>;
     /** Starts the next book of the series from this story. Absent hides the action. */

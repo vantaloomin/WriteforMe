@@ -62,7 +62,6 @@ export const STORAGE_KEYS = {
     localEmbeddingModel: 'ellipsisprose_local_embedding_model',
     enableAudioDramaDirection: 'ellipsisprose_enable_audio_drama_direction',
     enableMcpBridge: 'ellipsisprose_enable_mcp_bridge',
-    enableNarrativeLenses: 'ellipsisprose_enable_narrative_lenses',
     enableNarrativeLensesV2: 'ellipsisprose_enable_narrative_lenses_v2',
     enableReview: 'ellipsisprose_enable_review',
     enableStylePolish: 'ellipsisprose_enable_style_polish',

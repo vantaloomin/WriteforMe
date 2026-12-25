@@ -5,10 +5,11 @@
  */
 
 import { getDeterministicVoiceSeed, type AudioStoryLike } from '@/domain/audio';
-import { isCastFieldLocked, shouldIncludeCharacterInterview } from '@/domain/cast';
+import { shouldIncludeCharacterInterview } from '@/domain/cast';
 import { getSceneActiveCast, type ActiveCastMember } from '@/domain/story';
 import type { CastMember, SceneBlueprint } from '@/types';
 import { safeJsonStringify } from '@/utils';
+import { withInterviews } from './castInterviews';
 import {
     asArray,
     asOptionalRecord,
@@ -246,35 +247,7 @@ export async function prepareSceneDraftInputs(args: {
         }
     }
     if (castWasUpdated) {
-        ctx.setStory((prev) => {
-            const nextCast = asArray<CastMember & Record<string, unknown>>(prev.cast).map((pc) => {
-                const updatedCh = mutableCast.find((mc) => mc.name === pc.name);
-                if (!updatedCh) return pc;
-                const pcDetails = asRecord(pc.details);
-                const updDetails = asRecord(updatedCh.details);
-                const resolvedRefText = isCastFieldLocked(prev, pc as CastMember, 'reference_text')
-                    ? pc.reference_text
-                    : updatedCh.reference_text || pc.reference_text;
-                return {
-                    ...pc,
-                    voice_sample: pc.voice_sample || updatedCh.voice_sample,
-                    ...(resolvedRefText ? { reference_text: resolvedRefText } : {}),
-                    vocal_cadence: isCastFieldLocked(prev, pc as CastMember, 'vocal_cadence')
-                        ? pc.vocal_cadence
-                        : updatedCh.vocal_cadence || pc.vocal_cadence,
-                    core_desire: isCastFieldLocked(prev, pc as CastMember, 'core_desire')
-                        ? pc.core_desire
-                        : pc.core_desire || updatedCh.core_desire,
-                    details: {
-                        ...pcDetails,
-                        history: asString(pcDetails.history) || asString(updDetails.history),
-                        deep_profile:
-                            asString(pcDetails.deep_profile) || asString(updDetails.deep_profile)
-                    }
-                };
-            });
-            return { ...prev, cast: nextCast };
-        });
+        ctx.setStory((prev) => withInterviews(prev, mutableCast));
     }
     return {
         sId,

@@ -56,6 +56,7 @@ export function DashboardView({
     handleToggleAudioAutopilot,
     handleResetStoryStage,
     initStory,
+    finishCreation,
     generateStoryArc,
     rebuildStorySoFar,
     startNextBook,
@@ -133,6 +134,7 @@ export function DashboardView({
                         loading={loading}
                         initializingStoryId={initializingStoryId}
                         initStory={initStory}
+                        finishCreation={finishCreation}
                     />
 
                     <DashboardStorySoFar

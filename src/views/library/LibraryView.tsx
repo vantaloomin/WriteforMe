@@ -4,7 +4,7 @@
  * completion progress, search filtering, duplication, import, and deletion.
  */
 
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 import type React from 'react';
 import { VIEW_LABELS } from '@/config';
 import {
@@ -91,6 +91,9 @@ export function LibraryView({
     handleUpdateStoryCoverStyle,
     onSelectStory
 }: LibraryViewProps) {
+    const fileRef = useRef<HTMLInputElement>(null);
+    const pickFile = () => fileRef.current?.click();
+
     // Enrich stories with computed stats
     const enrichedStories = useMemo(
         () =>
@@ -140,16 +143,10 @@ export function LibraryView({
                     </div>
                     {libraryStories.length > 0 && (
                         <div className="lib-header-actions">
-                            <label className="lib-import-btn">
+                            <button type="button" onClick={pickFile} className="lib-import-btn">
                                 <Download size={14} />
                                 <span>Import</span>
-                                <input
-                                    type="file"
-                                    onChange={handleImport}
-                                    className="hidden"
-                                    accept=".json,.epub"
-                                />
-                            </label>
+                            </button>
                             <button onClick={() => setView('setup')} className="lib-new-btn">
                                 <Plus size={15} />
                                 <span>New Story</span>
@@ -181,6 +178,8 @@ export function LibraryView({
                 )}
             </header>
 
+            <input ref={fileRef} type="file" onChange={handleImport} hidden accept=".json,.epub" />
+
             {/* ── Content ── */}
             {libraryStories.length === 0 ? (
                 /* Empty state */
@@ -190,15 +189,9 @@ export function LibraryView({
                         <button onClick={() => setView('setup')} className="lib-empty-primary">
                             <Plus size={16} /> New Story
                         </button>
-                        <label className="lib-empty-secondary">
+                        <button type="button" onClick={pickFile} className="lib-empty-secondary">
                             <Download size={14} /> Import
-                            <input
-                                type="file"
-                                onChange={handleImport}
-                                className="hidden"
-                                accept=".json,.epub"
-                            />
-                        </label>
+                        </button>
                     </div>
                 </div>
             ) : filteredStories.length === 0 ? (

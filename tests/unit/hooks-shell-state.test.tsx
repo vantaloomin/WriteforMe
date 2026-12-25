@@ -4,8 +4,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
     ACTIVE_STORY_ID_STORAGE_KEY,
     DEFAULT_STORY_ID,
-    NARRATIVE_LENSES_LEGACY_STORAGE_KEY,
-    NARRATIVE_LENSES_STORAGE_KEY,
     readScrollEdges,
     useActiveStory,
     useAudioFollowState,
@@ -14,6 +12,8 @@ import {
     useOutlineCollapseState,
     useRelationshipMatrix
 } from '@/hooks';
+import { STORAGE_KEYS } from '@/config';
+import { useSettingsStore } from '@/stores';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -132,21 +132,15 @@ describe('relationship matrix', () => {
 });
 
 describe('shell view state', () => {
-    it('narrative lenses default to on and write both storage keys', () => {
+    it('lenses are on by default, and switching them off is kept', () => {
+        useSettingsStore.getState().hydrateFromStorage();
         const get = mountHook(useNarrativeLensesToggle);
         expect(get()[0]).toBe(true);
-        expect(localStorage.getItem(NARRATIVE_LENSES_STORAGE_KEY)).toBe('true');
-        expect(localStorage.getItem(NARRATIVE_LENSES_LEGACY_STORAGE_KEY)).toBe('true');
         act(() => get()[1](false));
-        expect(localStorage.getItem(NARRATIVE_LENSES_STORAGE_KEY)).toBe('false');
-        expect(localStorage.getItem(NARRATIVE_LENSES_LEGACY_STORAGE_KEY)).toBe('false');
-    });
-
-    it('narrative lenses restore an explicit off, and ignore the legacy key', () => {
-        localStorage.setItem(NARRATIVE_LENSES_LEGACY_STORAGE_KEY, 'false');
-        expect(mountHook(useNarrativeLensesToggle)()[0]).toBe(true);
-        localStorage.setItem(NARRATIVE_LENSES_STORAGE_KEY, 'false');
-        expect(mountHook(useNarrativeLensesToggle)()[0]).toBe(false);
+        expect(get()[0]).toBe(false);
+        expect(localStorage.getItem(STORAGE_KEYS.enableNarrativeLensesV2)).toBe('false');
+        act(() => useSettingsStore.getState().hydrateFromStorage());
+        expect(get()[0]).toBe(false);
     });
 
     it('audio follow starts on', () => {
