@@ -346,9 +346,8 @@ describe('universal unified memory upgrades', () => {
                 makeCanon({ id: 'sq1', topic: 'Status Quo Setting', authority: 'user_canon', statement: 'Second paragraph here with enough details to match completely.' })
             );
 
-            const report = analyzeMemoryHealth(memory, { embeddingProvider: 'gemini', hasMissingEmbeddingKey: true });
+            const report = analyzeMemoryHealth(memory);
             const kinds = new Set(report.issues.map((i) => i.kind));
-            expect(kinds.has('embeddings_inactive')).toBe(true);
             expect(kinds.has('orphan_place')).toBe(true);
             expect(kinds.has('custody_slot_mismatch')).toBe(true);
             expect(kinds.has('overdue_flag')).toBe(true);

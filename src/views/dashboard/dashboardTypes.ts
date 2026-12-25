@@ -5,7 +5,6 @@
 
 import type React from 'react';
 import type { StoryResetStageKey } from '@/domain/lifecycle';
-import type { MemoryHealthOptions } from '@/domain/memory';
 import type { StoryMemory } from '@/types';
 
 export interface DashboardCastMember {
@@ -308,5 +307,4 @@ export interface DashboardViewProps {
     openFormModal: (opts: DashboardOpenFormOptions) => unknown;
     requestConfirm: (opts: DashboardRequestConfirmOptions) => unknown;
     showToast: (msg: string, type?: string) => void;
-    memoryHealthOptions?: MemoryHealthOptions;
 }

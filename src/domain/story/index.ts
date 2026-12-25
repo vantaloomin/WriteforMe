@@ -8,6 +8,7 @@ export * from './entities';
 export * from './bookLengthSpecs';
 export * from './novelLengthCalculator';
 export * from './sceneWordTargetPlanner';
+export * from './lengthPlan';
 export * from './storySequenceReindex';
 export * from './storyArcNormalizer';
 export * from './storyArcParser';
