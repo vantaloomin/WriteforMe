@@ -16,6 +16,7 @@ import {
     Sun,
     Type
 } from '@/components/icons';
+import { VIEW_LABELS } from '@/config';
 import { chapterHeading } from '@/domain/story';
 import type { ReaderChapterEntry, ReaderViewProps } from './readerTypes';
 
@@ -106,10 +107,10 @@ export function ReaderTopHud({
                                 setView('writer');
                             }}
                             className="flex items-center gap-1 px-3 py-1.5 rounded-xl reader-ui-card text-xs font-semibold hover:opacity-80 active:scale-95 transition-all shadow-2xs cursor-pointer border"
-                            title="Return to Writer Studio"
+                            title={VIEW_LABELS.writer}
                         >
                             <ArrowLeft size={14} />
-                            <span className="hidden sm:inline">Studio</span>
+                            <span className="hidden sm:inline">{VIEW_LABELS.writer}</span>
                         </button>
 
                         <button

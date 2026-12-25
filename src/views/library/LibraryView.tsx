@@ -264,7 +264,7 @@ export function LibraryView({
                                                 onSelectStory(item, 'reader');
                                             }}
                                             className="lib-card-action-btn lib-card-action-btn--gold"
-                                            title="Read Novel"
+                                            title="Read"
                                         >
                                             <BookOpen size={13} />
                                         </button>
@@ -283,7 +283,8 @@ export function LibraryView({
                                                     handleUpdateStoryCoverStyle(item.id, nextStyle);
                                                 }}
                                                 className="lib-card-action-btn"
-                                                title="Cycle Typography & Palette"
+                                                title="Change cover style"
+                                                aria-label="Change cover style"
                                             >
                                                 <Shuffle size={13} />
                                             </button>
@@ -295,7 +296,7 @@ export function LibraryView({
                                                 handleDuplicateStory(item);
                                             }}
                                             className="lib-card-action-btn"
-                                            title="Duplicate Story"
+                                            title="Duplicate story"
                                         >
                                             <Copy size={13} />
                                         </button>
@@ -306,7 +307,7 @@ export function LibraryView({
                                                 handleDeleteLibraryStory(item, e);
                                             }}
                                             className="lib-card-action-btn lib-card-action-btn--danger"
-                                            title="Delete Story"
+                                            title="Delete story"
                                         >
                                             <Trash2 size={13} />
                                         </button>
@@ -353,7 +354,7 @@ export function LibraryView({
                                         {isActive && (
                                             <span
                                                 className="lib-active-dot"
-                                                title="Active project"
+                                                title="Open now"
                                             />
                                         )}
                                         <h2
@@ -401,7 +402,6 @@ export function LibraryView({
                                             writtenPct === 0 ? (
                                                 <span
                                                     className="inline-flex items-center gap-1 text-xs tabular-nums font-semibold text-gold-ink"
-                                                    title="Initializing Story Bible"
                                                 >
                                                     <Loader2 size={11} className="animate-spin" />
                                                     Building…
@@ -444,7 +444,6 @@ export function LibraryView({
                                                 onSelectStory(item, 'reader');
                                             }}
                                             className="flex-1 py-1 px-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all bg-gold-tint hover:border-gold border border-gold-edge text-gold-ink active:scale-95 shadow-2xs cursor-pointer"
-                                            title="Read Manuscript"
                                         >
                                             <BookOpen size={12} />
                                             <span>Read</span>
@@ -456,10 +455,9 @@ export function LibraryView({
                                                 onSelectStory(item, 'dashboard');
                                             }}
                                             className="flex-1 py-1 px-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all bg-surface hover:bg-wash border border-edge-strong text-ink-700 active:scale-95 shadow-2xs cursor-pointer"
-                                            title="Open Studio"
                                         >
                                             <Activity size={12} />
-                                            <span>Studio</span>
+                                            <span>{VIEW_LABELS.dashboard}</span>
                                         </button>
                                     </div>
                                 </div>

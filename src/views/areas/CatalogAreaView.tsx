@@ -51,9 +51,9 @@ export function CatalogAreaView(props: CatalogAreaViewProps) {
         editorialToolArgs, editorialToolName, editorialToolOutput, editorialUseDeepLLM,
         handleRagTest, isRebuildingRag, isRunningEditorialHarness,
         matrixScroll, matrixScrollRef, matrixView, measureMatrixScroll, ragStatus, ragTestLoading, ragTestQuery,
-        ragTestResults, selectMatrixRelationship, selectedRel, setEditorialScopeSceneId,
+        ragTestResults, selectedPair, setEditorialScopeSceneId,
         setEditorialToolArgs, setEditorialToolName, setEditorialUseDeepLLM,
-        setMatrixView, setRagTestQuery, setSelectedRel
+        setMatrixView, setRagTestQuery, setSelectedPair
     } = props.pipelineDomain;
     const {
         inputAuthorNote, inputBookType, inputConcept, inputContentPreset,
@@ -198,9 +198,8 @@ export function CatalogAreaView(props: CatalogAreaViewProps) {
                     matrixScroll={matrixScroll}
                     matrixScrollRef={matrixScrollRef}
                     measureMatrixScroll={measureMatrixScroll}
-                    selectedRel={selectedRel}
-                    setSelectedRel={setSelectedRel}
-                    selectMatrixRelationship={selectMatrixRelationship}
+                    selectedPair={selectedPair}
+                    setSelectedPair={setSelectedPair}
                     openFormModal={handOff(openFormModal)}
                     requestConfirm={requestConfirm}
                     showToast={showToast}

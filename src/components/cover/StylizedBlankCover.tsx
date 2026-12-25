@@ -111,7 +111,8 @@ function CoverComposition({
         <button
             onClick={onCycleStyle}
             className="absolute top-2 right-2 z-20 p-1.5 rounded-full bg-black/20 hover:bg-black/50 text-white/80 hover:text-white backdrop-blur-xs opacity-0 group-hover:opacity-100 transition-opacity shadow-sm"
-            title="Cycle Typography & Orientation"
+            title="Change cover style"
+            aria-label="Change cover style"
         >
             <Shuffle size={11} />
         </button>

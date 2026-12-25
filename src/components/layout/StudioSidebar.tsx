@@ -21,9 +21,8 @@ import {
     Workflow,
     X
 } from '@/components/icons';
-import { APP_VERSION } from '@/config';
+import { APP_VERSION, VIEW_LABELS } from '@/config';
 import { hasStoryStarted } from '@/domain/lifecycle';
-import { sceneAt } from '@/domain/story';
 import type { Story } from '@/types';
 import { SidebarStoryTree } from './SidebarStoryTree';
 
@@ -136,7 +135,7 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
                                         type="button"
                                         onClick={onOpenUpdateModal}
                                         className="font-sans text-xs tabular-nums font-bold bg-gold-tint text-gold-ink border border-gold-edge px-2 py-0.5 rounded-full inline-flex items-center gap-1 hover:brightness-95 transition-all cursor-pointer"
-                                        title={`Update v${availableUpdateVersion || ''} available — click to review`}
+                                        title={`Version ${availableUpdateVersion || ''} is ready`}
                                     >
                                         <span>{APP_VERSION}</span>
                                         <span className="w-1.5 h-1.5 rounded-full bg-gold animate-pulse" />
@@ -184,16 +183,16 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
                                 refreshLibrary();
                             }}
                             className={`nav-btn ${view === 'library' ? 'active' : ''}`}
-                            title="Bookshelf"
+                            title={VIEW_LABELS.library}
                         >
-                            <Library size={15} /> <span className="nav-label">Bookshelf</span>
+                            <Library size={15} /> <span className="nav-label">{VIEW_LABELS.library}</span>
                         </button>
                         <button
                             onClick={() => setView('setup')}
                             className={`nav-btn ${view === 'setup' ? 'active' : ''}`}
-                            title="New Story"
+                            title={VIEW_LABELS.setup}
                         >
-                            <Plus size={15} /> <span className="nav-label">New Story</span>
+                            <Plus size={15} /> <span className="nav-label">{VIEW_LABELS.setup}</span>
                         </button>
                     </div>
 
@@ -205,14 +204,14 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
                                     className={`nav-btn ${
                                         ['dashboard', 'cast', 'relationships', 'lore', 'inspector'].includes(view) ? 'active' : ''
                                     }`}
-                                    title="Overview & World Bible"
+                                    title={VIEW_LABELS.dashboard}
                                 >
-                                    <Activity size={15} /> <span className="nav-label">Overview</span>
+                                    <Activity size={15} /> <span className="nav-label">{VIEW_LABELS.dashboard}</span>
                                 </button>
                                 <button
                                     onClick={() => setView('pipeline')}
                                     className={`nav-btn ${view === 'pipeline' ? 'active' : ''}`}
-                                    title="Live Progress"
+                                    title={VIEW_LABELS.pipeline}
                                 >
                                     <div className="relative flex items-center">
                                         <Workflow size={15} />
@@ -221,20 +220,14 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
                                         )}
                                     </div>
                                     <span className="nav-label flex items-center justify-between flex-1">
-                                        <span>Live Progress</span>
+                                        <span>{VIEW_LABELS.pipeline}</span>
                                         {(loading || continuousAutopilot || isAudioAutopilotRunning) && (
                                             <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse ml-1" />
                                         )}
                                     </span>
                                 </button>
                                 <button
-                                    onClick={() => {
-                                        if (sceneAt(story, selectedSequence, selectedScene)) {
-                                            setView('writer');
-                                        } else {
-                                            setView('structure');
-                                        }
-                                    }}
+                                    onClick={() => setView('structure')}
                                     className={`nav-btn ${
                                         [
                                             'structure',
@@ -248,16 +241,16 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
                                             ? 'active'
                                             : ''
                                     }`}
-                                    title="Novel Structure"
+                                    title={VIEW_LABELS.structure}
                                 >
-                                    <Layers size={15} /> <span className="nav-label">Novel Structure</span>
+                                    <Layers size={15} /> <span className="nav-label">{VIEW_LABELS.structure}</span>
                                 </button>
                                 <button
                                     onClick={() => enterReaderMode()}
                                     className={`nav-btn ${view === 'reader' ? 'active' : ''}`}
-                                    title="Reading & Listening Room"
+                                    title={VIEW_LABELS.reader}
                                 >
-                                    <BookOpen size={15} /> <span className="nav-label">Reading Room</span>
+                                    <BookOpen size={15} /> <span className="nav-label">{VIEW_LABELS.reader}</span>
                                 </button>
                             </div>
 
@@ -327,16 +320,16 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
                         <button
                             onClick={() => setView('settings')}
                             className={`nav-btn ${view === 'settings' ? 'active' : ''}`}
-                            title="Settings"
+                            title={VIEW_LABELS.settings}
                         >
-                            <Settings size={15} /> <span className="nav-label">Settings</span>
+                            <Settings size={15} /> <span className="nav-label">{VIEW_LABELS.settings}</span>
                         </button>
                         <button
                             onClick={() => setView('logs')}
                             className={`nav-btn ${view === 'logs' ? 'active' : ''}`}
-                            title="Author's Log (LLM Logs)"
+                            title={VIEW_LABELS.logs}
                         >
-                            <History size={15} /> <span className="nav-label">Author&apos;s Log</span>
+                            <History size={15} /> <span className="nav-label">{VIEW_LABELS.logs}</span>
                         </button>
                         {onCheckForUpdates && (
                             <button
@@ -346,8 +339,8 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
                                 className="nav-btn"
                                 title={
                                     hasAvailableUpdate
-                                        ? `Update v${availableUpdateVersion || ''} available — click to view changelog`
-                                        : 'Check for EllipsisProse updates'
+                                        ? `Version ${availableUpdateVersion || ''} is ready`
+                                        : 'Check for updates'
                                 }
                             >
                                 <div className="relative flex items-center">
