@@ -4,13 +4,12 @@
  */
 
 import { ChoiceBar, SettingGroup, SettingRow, Switch } from '@/components';
+import { WRITING_SETTING_TITLES } from '@/config';
 import { CHARACTER_LINES_CHOICES } from '@/domain/cast';
 import { useFeatureOptionsStore } from '@/stores';
 import type { SettingsPipelineTabProps } from './settingsTypes';
 
-const SECOND_PASS = 'Second pass on each scene';
-const OWN_LINES = 'Characters write their own lines';
-const BOOKENDS = 'Bookends outline';
+const { secondPass: SECOND_PASS, ownLines: OWN_LINES, bookends: BOOKENDS } = WRITING_SETTING_TITLES;
 
 type SettingsWritingStepsProps = Pick<SettingsPipelineTabProps, 'enableStylePolish' | 'setEnableStylePolish'>;
 

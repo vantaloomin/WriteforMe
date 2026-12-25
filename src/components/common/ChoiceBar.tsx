@@ -1,7 +1,7 @@
 /**
  * @module components/common/ChoiceBar
  * Pick one of a few short options on one line, every option in view. A radio group, so arrow
- * keys move between segments. For options with long names use `SegmentedChoice`, which stacks.
+ * keys move between segments. For options with long names use `SettingMenu`.
  */
 
 import React, { useId } from 'react';

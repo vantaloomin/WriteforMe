@@ -378,7 +378,7 @@ describe('Phase 5G: SettingsView across all 5 tabs', () => {
             findButton('Data').click();
         });
         act(() => {
-            findButton('Export Database JSON').click();
+            findButton('Export').click();
         });
         expect(handleExport).toHaveBeenCalledTimes(1);
         act(() => {

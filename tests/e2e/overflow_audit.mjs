@@ -13,7 +13,7 @@
  *   npm run test:overflow -- --screenshots scratch/overflow save a PNG of every screen it checks
  *
  *   npm run test:overflow -- --widen 0                      turn off the font allowance (below)
- *   npm run test:overflow -- --scale 125                    every width at this Interface Size
+ *   npm run test:overflow -- --scale 125                    every width at this Interface size
  *   npm run test:overflow -- --widths 1024,1279             these window widths instead
  *
  * Text is set 0.05em wider per letter than the app draws it. Fonts differ from machine to machine
@@ -38,7 +38,7 @@ import { LONG_LOG_ENTRIES, LONG_STORY_ID, buildLongStory, buildShelfStories } fr
 const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
 /**
- * `scale` is the Interface Size setting (Settings > Appearance), in percent. Growing the
+ * `scale` is the Interface size setting (Settings > Appearance), in percent. Growing the
  * interface lays the page out like a narrower window, so the large sizes are checked too, and a
  * laptop width sits between the tablet and desktop layouts.
  */
@@ -77,6 +77,18 @@ function openMoreOptions() {
     document.querySelector('main details summary')?.click();
 }
 
+/** Runs in the page: opens every group on Settings > Prompts and the first text of each. */
+async function openPrompts() {
+    const painted = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const folded = () => [...document.querySelectorAll('main section button[aria-expanded="false"]')];
+    [...document.querySelectorAll('main h2 + nav > button')].find((b) => b.textContent.trim() === 'Prompts').click();
+    await painted();
+    const groups = folded();
+    groups.forEach((group) => group.click());
+    await painted();
+    groups.forEach((group) => group.nextElementSibling.querySelector('button').click());
+}
+
 /**
  * One entry per screen. `view` is the id `setView` takes. `before` runs in the page once the
  * screen is up. `each` names controls to click one at a time (tabs, mostly), auditing after each
@@ -100,7 +112,8 @@ const SCREENS = [
     { view: 'pipeline' },
     { view: 'reader' },
     { view: 'logs', open: [1, 2, 3, 4].map((row) => `[data-testid="log-entries"] li:nth-child(${row}) button`) },
-    { view: 'settings', each: 'main h2 + nav > button' }
+    { view: 'settings', each: 'main h2 + nav > button' },
+    { view: 'settings', before: openPrompts }
 ];
 
 function parseArgs(argv) {

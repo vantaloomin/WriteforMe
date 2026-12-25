@@ -4,19 +4,14 @@
  * the app comes with, folded until they are opened or searched.
  */
 
-import { useRef, useState } from 'react';
-import { ChevronDown, ChoiceBar, Search, SettingGroup, SettingRow, Switch } from '@/components';
+import { useState } from 'react';
+import { ChoiceBar, FoldRow, SearchField, SettingGroup, SettingRow, Switch } from '@/components';
 import { reviewMode } from '@/domain/checks/checkMode';
-import {
-    DEFAULT_SLOP_CONFIG,
-    buildEffectiveSlopData,
-    ownSlopList,
-    slopListGroups,
-    type SlopListGroup
-} from '@/domain/slop';
+import { DEFAULT_SLOP_CONFIG, buildEffectiveSlopData, ownSlopList, slopListGroups } from '@/domain/slop';
 import { useFeatureOptionsStore } from '@/stores';
 import type { SlopConfig, SlopSeverity } from '@/types';
-import { SLOP_FIELD, SlopListRow, SlopSeverityBar, SlopWords, type SlopListEdits } from './SettingsSlopList';
+import { SettingsFileButtons } from './SettingsFileButtons';
+import { SlopListRow, SlopSeverityBar, SlopWords, type SlopListEdits } from './SettingsSlopList';
 import type { SettingsPipelineTabProps } from './settingsTypes';
 
 const AUDIT = 'Look for wording that AI models overuse';
@@ -32,50 +27,11 @@ const DASH_SEVERITY: Record<DashMode, SlopSeverity> = { off: 'off', density: 'fl
 
 const BUTTON =
     'min-h-11 md:min-h-[2.25rem] px-3 rounded-lg text-xs font-bold transition-colors cursor-pointer';
-const PLAIN = `${BUTTON} bg-surface hover:bg-lift border border-edge-strong text-ink-800`;
 
 const HELP_FIXING =
     'Auto-fix rewrites every find. Flag rewrites only what piles up: two in a paragraph, three in a scene, or one in its last two sentences.';
 const HELP_MARKING =
     'Finds are marked on the scene page. They are rewritten once the Reviewer above is on Auto-fix.';
-
-interface GroupRowProps {
-    group: SlopListGroup;
-    edits: SlopListEdits;
-    /** The search found it, so it starts open. */
-    isFound: boolean;
-}
-
-function GroupRow({ group, edits, isFound }: GroupRowProps) {
-    const [isOpen, setIsOpen] = useState(isFound);
-    return (
-        <div>
-            <button
-                type="button"
-                onClick={() => setIsOpen(!isOpen)}
-                aria-expanded={isOpen}
-                className="w-full min-h-[3.25rem] flex items-center gap-2 text-left text-sm font-semibold text-ink-900 cursor-pointer"
-            >
-                <span className="flex-1">
-                    {group.title}
-                    <span className="ml-2 font-normal tabular-nums text-ink-500">{group.lists.length}</span>
-                </span>
-                <ChevronDown
-                    size={16}
-                    aria-hidden="true"
-                    className={`text-ink-400 transition-transform ${isOpen ? 'rotate-180' : ''}`}
-                />
-            </button>
-            {isOpen && (
-                <div className="pb-3 divide-y divide-edge">
-                    {group.lists.map((list) => (
-                        <SlopListRow key={list.id} list={list} edits={edits} isFound={isFound} />
-                    ))}
-                </div>
-            )}
-        </div>
-    );
-}
 
 type SettingsSlopAuditProps = SlopListEdits &
     Pick<
@@ -93,7 +49,6 @@ type SettingsSlopAuditProps = SlopListEdits &
 export function SettingsSlopAudit(props: SettingsSlopAuditProps) {
     const { slopConfig, setSlopConfig, requestConfirm } = props;
     const [search, setSearch] = useState('');
-    const file = useRef<HTMLInputElement>(null);
     const data = buildEffectiveSlopData(slopConfig, props.bannedPhrases);
     const added = slopConfig?.customItemsByCategory;
     const ownWords = ownSlopList(data, added);
@@ -163,29 +118,34 @@ export function SettingsSlopAudit(props: SettingsSlopAuditProps) {
                 </SettingRow>
             )}
             <div>
-                <div className="relative pt-4 pb-2">
-                    <Search
-                        size={14}
-                        aria-hidden="true"
-                        className="absolute left-3 top-1/2 translate-y-[calc(-50%+0.25rem)] text-ink-500"
-                    />
-                    <input
-                        type="search"
-                        value={search}
-                        onChange={(e) => setSearch(e.target.value)}
-                        placeholder="Find a word"
-                        aria-label="Find a word in the lists"
-                        className={`${SLOP_FIELD} w-full pl-8`}
-                    />
+                <div className="pt-4 pb-2">
+                    <SearchField name="Find a word" value={search} onChange={setSearch} />
                 </div>
                 <div className="divide-y divide-edge">
                     {groups.map((group) => (
-                        <GroupRow
+                        <FoldRow
                             key={`${group.id}-${query ? 'found' : 'all'}`}
-                            group={group}
-                            edits={props}
-                            isFound={Boolean(query)}
-                        />
+                            startsOpen={Boolean(query)}
+                            heading={
+                                <>
+                                    {group.title}{' '}
+                                    <span className="ml-1 font-normal tabular-nums text-ink-500">
+                                        {group.lists.length}
+                                    </span>
+                                </>
+                            }
+                        >
+                            <div className="pb-3 divide-y divide-edge">
+                                {group.lists.map((list) => (
+                                    <SlopListRow
+                                        key={list.id}
+                                        list={list}
+                                        edits={props}
+                                        isFound={Boolean(query)}
+                                    />
+                                ))}
+                            </div>
+                        </FoldRow>
                     ))}
                 </div>
                 {groups.length === 0 && (
@@ -212,23 +172,10 @@ export function SettingsSlopAudit(props: SettingsSlopAuditProps) {
                     Restore the lists
                 </button>
                 {typeof packName === 'string' && <span className="text-xs text-ink-500">{packName}</span>}
-                <button type="button" onClick={() => file.current?.click()} className={PLAIN}>
-                    Import
-                </button>
-                <button type="button" onClick={props.handleExportSlopJson} className={PLAIN}>
-                    Export
-                </button>
-                <input
-                    ref={file}
-                    type="file"
-                    accept=".json,application/json"
-                    hidden
-                    data-testid="slop-import-input"
-                    onChange={(e) => {
-                        const picked = e.target.files?.[0];
-                        if (picked) void props.handleImportSlopJson(picked);
-                        e.target.value = '';
-                    }}
+                <SettingsFileButtons
+                    onImport={(picked) => void props.handleImportSlopJson(picked)}
+                    onExport={props.handleExportSlopJson}
+                    testId="slop-import-input"
                 />
             </div>
         </SettingGroup>

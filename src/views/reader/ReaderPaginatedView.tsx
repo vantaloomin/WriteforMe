@@ -61,7 +61,7 @@ export function ReaderPaginatedView({
         [story?.cast]
     );
 
-    // The column is measured against the page text, which Interface Size does not touch, so its
+    // The column is measured against the page text, which Interface size does not touch, so its
     // width is divided back out of the root size: a larger interface must not lengthen the line.
     const widthClass =
         readerSettings.contentWidth === 'compact'

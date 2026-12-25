@@ -104,8 +104,8 @@ export function SlopListRow({
                             aria-expanded={isOpen}
                             className="min-h-11 md:min-h-0 text-left font-semibold text-ink-800 hover:text-gold-ink cursor-pointer"
                         >
-                            {list.title}
-                            <span className="ml-2 font-normal tabular-nums text-ink-500">
+                            {list.title}{' '}
+                            <span className="ml-1 font-normal tabular-nums text-ink-500">
                                 {list.items.length}
                             </span>
                             <ChevronDown
