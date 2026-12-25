@@ -4,7 +4,7 @@
  * stitching/export planning across sequences and stories.
  */
 
-import { isJoinedAudioCurrent } from './sceneRecordings';
+import { sceneAudioText } from './performanceSheet';
 import type {
     AudioExportSlot,
     AudioStorageRecordLike,
@@ -24,6 +24,17 @@ export function computeSceneProseHash(text: unknown): string {
         hash = Math.imul(hash, 0x01000193);
     }
     return (hash >>> 0).toString(16);
+}
+
+/** Whether the joined audio of a sequence still has the text of every scene in it. */
+export function isJoinedAudioCurrent(
+    story: AudioStoryLike | null | undefined,
+    seqIdx: number,
+    sceneHashes: Record<string, string> | null | undefined
+): boolean {
+    return Object.entries(sceneHashes || {}).every(
+        ([sceneIdx, hash]) => !hash || hash === computeSceneProseHash(sceneAudioText(story, seqIdx, Number(sceneIdx)))
+    );
 }
 
 /** Builds a deduplicated audio stitching plan for one sequence from scene and sequence recordings. */

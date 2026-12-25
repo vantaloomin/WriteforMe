@@ -64,17 +64,6 @@ export function outOfDateRecordings(
         .map(({ seqIdx, sceneIdx }) => `${seqIdx}-${sceneIdx}`);
 }
 
-/** Whether the joined audio of a sequence still has the text of every scene in it. */
-export function isJoinedAudioCurrent(
-    story: AudioStoryLike | null | undefined,
-    seqIdx: number,
-    sceneHashes: Record<string, string> | null | undefined
-): boolean {
-    return Object.entries(sceneHashes || {}).every(
-        ([sceneIdx, hash]) => !hash || hash === computeSceneProseHash(sceneAudioText(story, seqIdx, Number(sceneIdx)))
-    );
-}
-
 /** The scenes ("0-2") that sound different in `after`, where a voice of the cast was changed. */
 export function scenesWithOtherVoices(before: AudioStoryLike, after: AudioStoryLike): string[] {
     // Without an id a story is taken as it is given, not as it is open right now.

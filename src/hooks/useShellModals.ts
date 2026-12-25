@@ -72,9 +72,10 @@ export function useShellModals({ showToast }: UseShellModalsParams): UseShellMod
                 title,
                 value: value || '',
                 onConfirm: (newValue) => {
-                    onConfirm(newValue);
                     setEditingState((prev) => ({ ...prev, isOpen: false }));
-                    showToast(`${title} saved`, 'success');
+                    // First, so that whatever the saving itself has to say is not covered by it.
+                    if (newValue !== (value || '')) showToast(`${title} saved`, 'success');
+                    onConfirm(newValue);
                 }
             });
         },
