@@ -295,32 +295,30 @@ export function parseConceptFoundation(args: {
         genre || styleDesc || statusQuo || startingCast.length > 0
     );
     ctx.logPipelineValidation(
-        'Conceptual Development Gate (Tier 0.1)',
+        'Conceptual Development Result',
         conceptParsedSuccessfully,
         conceptParsedSuccessfully
-            ? `Conceptual foundation established: Genre: ${genre || 'General Fiction'}, Starting Cast: ${startingCast.length} characters.`
-            : 'Failed to parse conceptual foundation or starting cast from output.',
+            ? `A ${genre || 'general fiction'} story with a cast of ${startingCast.length}.`
+            : 'The answer was not in the form the app reads.',
         null,
         {
             tierName: 'Conceptual Development',
-            type: 'structural_gate',
-            actionTaken: conceptParsedSuccessfully
-                ? 'Proceeding to Tier 0.2 Character Interviews'
-                : 'Falling back to legacy defaults'
+            actionTaken: conceptParsedSuccessfully ? undefined : 'It went on with a plain starting point.'
         }
     );
 
     if (seriesReturningCast.length > 0) {
         startingCast = mergeReturningCast(startingCast, seriesReturningCast);
         if (!validateSequelLead(startingCast, seriesReturningCast)) {
+            const lead = findSequelLead(startingCast)?.name || 'The lead';
             ctx.logPipelineValidation(
-                'Series Lead Gate (Tier 0.1)',
+                'Series Lead Check',
                 false,
-                `The lead "${findSequelLead(startingCast)?.name || 'unknown'}" is new to the series. Sequels should be led by a returning character; review the cast.`,
+                `${lead} is not in the earlier books, which a sequel's lead should be.`,
                 null,
-                { tierName: 'Conceptual Development', type: 'structural_gate', actionTaken: 'Proceeding with the generated cast' }
+                { tierName: 'Conceptual Development', actionTaken: 'Kept as it is. Have a look at the cast.' }
             );
-            ctx.showToast('Series: the new book is led by a character the series has not met before.', 'warning');
+            ctx.showToast(`${lead} leads this book but is not in the earlier ones`, 'warning', { goTo: 'cast' });
         }
     }
     return {

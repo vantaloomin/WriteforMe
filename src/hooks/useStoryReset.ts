@@ -221,7 +221,7 @@ export function useStoryReset<TStory extends ResetStory = ResetStory>(
     const handleResetStoryStage = (stage: string, targetStoryObj: TStory | null = null): unknown => {
         const cfg = STORY_RESET_STAGES[stage as StoryResetStageKey];
         if (!cfg) {
-            showToast(`Unknown reset stage: ${stage}`, 'error');
+            showToast('Nothing was reset', 'error');
             return Promise.resolve(false);
         }
         return requestConfirm({
@@ -234,7 +234,7 @@ export function useStoryReset<TStory extends ResetStory = ResetStory>(
                     await resetStage(stage as StoryResetStageKey, targetStoryObj);
                 } catch (err) {
                     console.error('[handleResetStoryStage] Failed:', err);
-                    showToast(`Story reset failed: ${errorMessage(err)}`, 'error');
+                    showToast(`The story was not reset: ${errorMessage(err)}`, 'error');
                 }
             }
         });
@@ -242,10 +242,10 @@ export function useStoryReset<TStory extends ResetStory = ResetStory>(
 
     const handleDeleteStory = async (): Promise<void> => {
         requestConfirm({
-            title: 'Factory Reset: Erase All Stories & Library?',
+            title: 'Erase everything?',
             message:
-                'WARNING: This will permanently delete ALL stories in your library, world lore, cast characters, outlines, generated prose, vector memory index, and custom covers from the entire app!\n\nThis application-wide reset cannot be undone. Are you absolutely sure you want to erase everything?',
-            confirmLabel: 'Erase All Data',
+                'Every story on the Bookshelf is deleted, with its cast, world, outline, text, pictures and audio. This cannot be undone.',
+            confirmLabel: 'Erase everything',
             danger: true,
             onConfirm: async () => {
                 const defaultStory = createDefaultStoryTemplate('story_default');
@@ -272,7 +272,7 @@ export function useStoryReset<TStory extends ResetStory = ResetStory>(
                 params.setLibraryStories([]);
                 params.setLibraryCovers({});
                 params.setView('setup');
-                showToast('All application data and stories erased.', 'success');
+                showToast('Everything is erased', 'success');
             }
         });
     };

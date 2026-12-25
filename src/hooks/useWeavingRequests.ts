@@ -64,13 +64,13 @@ export function useWeavingRequests(params: UseWeavingRequestsParams) {
             if (updated.id) {
                 storyStore.saveStory(updated.id, updated).catch(err => console.warn("Failed saving padded sequences:", err));
             }
-            showToast("Restored all sequences without overwriting existing scenes!", "success");
+            showToast("The missing sequences are back. No scene was changed.", "success");
             return;
         }
         if (story.sequences && story.sequences.length >= storySequenceCount(story)) {
             requestConfirm({
-                title: "Re-weave sequences?",
-                message: "This plans every sequence again and removes all scenes and their prose. This cannot be undone.",
+                title: "Re-weave the sequences?",
+                message: "Every sequence is planned again, and all scenes and their text are deleted. This cannot be undone.",
                 confirmLabel: "Re-weave sequences",
                 danger: true,
                 onConfirm: () => generateSequences()
@@ -98,9 +98,10 @@ export function useWeavingRequests(params: UseWeavingRequestsParams) {
             if (hasLaterContent) {
                 requestConfirm({
                     title: `Re-weave Sequence ${seqNum}?`,
-                    message: `Sequence ${seqNum} and later sequences already have scenes or prose.\n\n• Re-weave Sequence ${seqNum} Only: steps back to the end of Sequence ${Math.max(0, seqNum - 1)} to rebuild Sequence ${seqNum} in place while keeping later sequences.\n• Rewind From Sequence ${seqNum} Onward: deletes Sequence ${seqNum} and all later scenes/prose/memory so Autopilot can regenerate forward from here.`,
-                    confirmLabel: `Re-weave Sequence ${seqNum} Only`,
-                    secondaryLabel: `Rewind From Sequence ${seqNum} Onward`,
+                    message: `Its scenes are planned again, and their text is deleted. Later sequences have scenes too, and may no longer fit.`,
+                    confirmLabel: `Re-weave this one`,
+                    secondaryLabel: `Delete the later ones too`,
+                    isSecondaryDestructive: true,
                     danger: true,
                     onConfirm: () => generateScenes(sIdx),
                     onSecondary: async () => {
@@ -111,7 +112,7 @@ export function useWeavingRequests(params: UseWeavingRequestsParams) {
                                 live.id,
                                 live as Record<string, unknown>,
                                 'before',
-                                `Before rewinding story from Sequence ${seqNum}`
+                                `Before deleting the scenes from Sequence ${seqNum} on`
                             );
                         }
                         const rewound = rollbackStoryFromCoord(
@@ -135,8 +136,8 @@ export function useWeavingRequests(params: UseWeavingRequestsParams) {
                 return;
             }
             requestConfirm({
-                title: `Re-weave scenes for sequence ${seqNum}?`,
-                message: `This plans the scenes of Sequence ${seqNum} again and removes its scenes, beats and prose. This cannot be undone.`,
+                title: `Re-weave the scenes of Sequence ${seqNum}?`,
+                message: `They are planned again, and their text is deleted. This cannot be undone.`,
                 confirmLabel: "Re-weave scenes",
                 danger: true,
                 onConfirm: () => generateScenes(sIdx)

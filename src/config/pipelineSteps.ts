@@ -69,6 +69,22 @@ const TITLES = new Map(
 /** What a step is called, or nothing for a call that belongs to none. */
 export const pipelineStepTitle = (id: unknown): string | undefined => TITLES.get(Number(id));
 
+/** What the steps that are checked and repaired produce, by the name their calls have in the log. */
+const WORK_OF_TIER: Record<string, string> = {
+    'Story Arc Agent': 'the story arc',
+    'Act Agent': 'the acts',
+    'Sequence Agent': 'the sequences',
+    'Scene Agent': 'the scene plan',
+    'Writing Agent': 'the scene',
+    'Bridge Generator Agent': 'the added scene',
+    'Continuity Bridge Agent': 'the check for gaps between scenes',
+    'Character Record Keeper': 'the character record'
+};
+
+/** For a sentence about it: "Kept the acts as written". */
+export const tierWork = (tierName: string): string =>
+    WORK_OF_TIER[tierName] || (/compressor/i.test(tierName) ? 'the summary' : 'the text');
+
 /** By the name of a call in the log. The first that matches wins, so a check comes before what it checks. */
 const STEP_OF_CALL: ReadonlyArray<readonly [number, RegExp]> = [
     [21, /editorial harness/i],
@@ -78,17 +94,17 @@ const STEP_OF_CALL: ReadonlyArray<readonly [number, RegExp]> = [
     [7, /world builder|world primer|^lore /i],
     [1, /conceptual|^series (architect|lead|book)/i],
     [2, /character develop/i],
-    [4, /story arc.*reviewer|surgical editor \(story arc/i],
+    [4, /story arc.*(review|repair)|surgical editor \(story arc/i],
     [3, /story arc/i],
     [23, /story form/i],
-    [6, /act (agent|planner) reviewer|surgical editor \(act /i],
+    [6, /act (agent|planner) (review|repair)|surgical editor \(act /i],
     [5, /act (agent|planner)|bookends destination/i],
-    [10, /sequence agent reviewer|surgical editor \(sequence agent/i],
+    [10, /sequence agent (review|repair)|surgical editor \(sequence agent/i],
     [9, /sequence agent|bookends/i],
-    [12, /scene agent reviewer|surgical editor \(scene agent/i],
+    [12, /scene agent (review|repair)|surgical editor \(scene agent/i],
     [11, /scene agent|scene filler/i],
     [20, /archivist|compressor|record keeper|epistemic/i],
-    [19, /reviewer|auditor|surgical|slop|polish|bridge|secret leak|dead character|stock names|entity name|repeated phrase|value shift/i],
+    [19, /review|repair|auditor|continuity|surgical|slop|polish|bridge|secret leak|dead character|stock names|entity name|repeated phrase|value shift/i],
     [18, /writing agent|character lines|passage rewrite/i]
 ];
 

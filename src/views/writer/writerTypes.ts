@@ -134,7 +134,7 @@ export interface WriterViewProps {
     openEditModal: WriterOpenEditModalFn;
     openFormModal: OpenPlanForm;
     requestConfirm: AskFirst;
-    openCritiqueModal: (title: string, critique: string) => void;
+    openCritiqueModal: (critique: string) => void;
     showToast: WriterShowToastFn;
 }
 

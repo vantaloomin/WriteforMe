@@ -86,9 +86,7 @@ export async function runScale4ProseAction(
                 prose: { ...proseMap, [sId]: prose }
             };
             appliedEditsForAction = report.applied as AppliedSurgicalEdit[];
-            resultMessage =
-                report.summary ||
-                `Applied direct patch to Scene ${sceneIdx + 1} prose.`;
+            resultMessage = report.summary;
         } else {
             const patched = await applySurgicalProsePatch(ctx, {
                 story: story,

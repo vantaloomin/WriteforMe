@@ -26,7 +26,7 @@ export interface AppModalsHostProps {
 
 export function AppModalsHost(props: AppModalsHostProps) {
     const {
-        editingState, setEditingState, interventionState, setInterventionState,
+        editingState, setEditingState, interventionState,
         critiqueState, setCritiqueState, logDetail,
         confirmModalState, formModalState, showToast,
         isModalOpen: isUpdateModalOpen,
@@ -55,22 +55,11 @@ export function AppModalsHost(props: AppModalsHostProps) {
                 onConfirm={handOff(editingState.onConfirm)}
                 onCancel={() => setEditingState(prev => ({ ...prev, isOpen: false }))}
             />
-            {/* INTERVENTION MODAL */}
-            <InterventionModal
-                isOpen={interventionState.isOpen}
-                tierName={interventionState.tierName}
-                deviationReasons={handOff(interventionState.deviationReasons)}
-                rawOutput={interventionState.rawOutput}
-                onResolve={handOff(interventionState.onResolve)}
-                onCancel={() => {
-                    if (interventionState.onResolve) interventionState.onResolve('abort');
-                    setInterventionState(prev => ({ ...prev, isOpen: false }));
-                }}
-            />
-            {/* CRITIQUE MODAL */}
+            {/* A STEP DID NOT PASS ITS CHECKS */}
+            <InterventionModal {...interventionState} />
+            {/* WHAT THE REVIEWER OBJECTS TO */}
             <CritiqueModal
                 isOpen={critiqueState.isOpen}
-                beatNumber={critiqueState.beatNumber}
                 critique={critiqueState.critique}
                 onClose={() => setCritiqueState(prev => ({ ...prev, isOpen: false }))}
             />
@@ -84,6 +73,7 @@ export function AppModalsHost(props: AppModalsHostProps) {
                 confirmLabel={confirmModalState.confirmLabel}
                 cancelLabel={confirmModalState.cancelLabel}
                 secondaryLabel={confirmModalState.secondaryLabel}
+                isSecondaryDestructive={confirmModalState.isSecondaryDestructive}
                 danger={confirmModalState.danger}
                 warning={confirmModalState.warning}
                 onConfirm={handOff(confirmModalState.onConfirm)}

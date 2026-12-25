@@ -67,11 +67,7 @@ export async function runProseAudioAndMetricsPasses(args: {
                 true,
                 `${tagRes.voiced} of ${tagRes.quotes} spoken lines given to a cast voice${tagRes.tagged ? '' : ' from the prose alone (the model gave no answer)'}.`,
                 null,
-                {
-                    tierName: 'Performance Tagger',
-                    type: 'performance_tagger',
-                    actionTaken: 'Stored the performance sheet beside the scene; prose unchanged.'
-                }
+                { tierName: 'Performance Tagger' }
             );
         }
     }
@@ -93,63 +89,22 @@ export async function runProseAudioAndMetricsPasses(args: {
                 s,
                 seq,
                 force: false,
-                onEnhanceStart: (audit) => {
-                    ctx.setLoadingStep('Adding performance notes');
-                    ctx.showToast(
-                        `Audio Drama under-directed (${audit.score}/100) — running Voice Director pass...`,
-                        'info'
-                    );
-                }
+                onEnhanceStart: () => ctx.setLoadingStep('Adding performance notes')
             });
-            if (
-                dirRes &&
-                dirRes.status === 'ENHANCED' &&
-                dirRes.prose &&
-                dirRes.prose !== finalProseText &&
-                dirRes.beforeAudit &&
-                dirRes.afterAudit
-            ) {
-                finalProseText = dirRes.prose;
-                ctx.logPipelineValidation(
-                    `Voice Director Surgical Pass (Sequence ${seq + 1}, Scene ${s + 1})`,
-                    true,
-                    `Enhanced Drama-3 directing (${dirRes.appliedCount} edits): Score ${dirRes.beforeAudit.score} -> ${dirRes.afterAudit.score} | Directed ${Math.round(dirRes.beforeAudit.directedRatio * 100)}% -> ${Math.round(dirRes.afterAudit.directedRatio * 100)}% | Pivots ${dirRes.beforeAudit.midLineShiftCount} -> ${dirRes.afterAudit.midLineShiftCount} | XML ${dirRes.beforeAudit.xmlTagCount} -> ${dirRes.afterAudit.xmlTagCount} | Sounds/Pauses ${dirRes.beforeAudit.soundPauseCount} -> ${dirRes.afterAudit.soundPauseCount}.`,
-                    null,
-                    {
-                        tierName: 'Voice Director Surgical Editor',
-                        type: 'voice_director_pass',
-                        actionTaken: `Applied ${dirRes.appliedCount} inline direction edit(s) via prose model (${dirRes.rejectedCount} rejected by invariance guard).`
-                    }
-                );
-                ctx.showToast(
-                    `Voice Director enhanced ${dirRes.appliedCount} turn(s) (Score ${dirRes.beforeAudit.score} -> ${dirRes.afterAudit.score})`,
-                    'success'
-                );
-            } else if (dirRes && dirRes.status === 'SKIPPED_SUFFICIENT' && dirRes.beforeAudit) {
-                ctx.logPipelineValidation(
-                    `Voice Director Audit Gate (Sequence ${seq + 1}, Scene ${s + 1})`,
-                    true,
-                    `Skipped extra LLM call — writer script passed expressiveness threshold (${dirRes.beforeAudit.summary}).`,
-                    null,
-                    {
-                        tierName: 'Voice Director Surgical Editor',
-                        type: 'voice_director_skip',
-                        actionTaken: 'Expressiveness sufficient; zero extra LLM call needed.'
-                    }
-                );
-            } else {
-                ctx.logPipelineValidation(
-                    `Voice Director Audit Gate (Sequence ${seq + 1}, Scene ${s + 1})`,
-                    true,
-                    `Voice Director completed (${dirRes?.status || 'NO_IMPROVEMENT'}; ${dirRes?.summary || ''}).`,
-                    null,
-                    {
-                        tierName: 'Voice Director Surgical Editor',
-                        type: 'voice_director_gate',
-                        actionTaken: 'Retained validated script.'
-                    }
-                );
-            }
+            const isDirected =
+                dirRes?.status === 'ENHANCED' && Boolean(dirRes.prose) && dirRes.prose !== finalProseText;
+            if (isDirected && dirRes.prose) finalProseText = dirRes.prose;
+            ctx.logPipelineValidation(
+                `Voice Director Check (Sequence ${seq + 1}, Scene ${s + 1})`,
+                true,
+                isDirected
+                    ? (dirRes.summary ?? '')
+                    : dirRes?.status === 'SKIPPED_SUFFICIENT'
+                      ? 'The script had enough performance notes.'
+                      : 'The script is kept as it was.',
+                null,
+                { tierName: 'Voice Director' }
+            );
         } catch (dirErr) {
             console.warn(
                 '[writeSceneProse] Voice Director pass warning, continuing with current script:',

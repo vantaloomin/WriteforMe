@@ -11,6 +11,7 @@ import { stepNameOf } from '@/domain/story/usageSummary';
 import {
     API_TIMEOUT_BOUNDS,
     DEFAULT_API_TIMEOUT_SEC,
+    MODEL_TIMEOUT_LABEL,
     RETRY_LIMITS,
     mapLogNameToStepId
 } from '@/config';
@@ -28,6 +29,7 @@ import {
     type LlmSuccessMetadata
 } from '@/services/llm';
 import { beginCloudActivity } from '@/services/vram';
+import { formatElapsed } from '@/utils/elapsed';
 import {
     CLI_BRIDGE_DEFAULT_URLS,
     isCliBridgeProvider,
@@ -365,31 +367,32 @@ export async function dispatchAI(
                     errMsg.includes('Too Many Requests');
                 const baseMultiplier = isRateLimit ? 7500 : 2500;
                 const delayMs = Math.pow(2, attempt) * baseMultiplier + Math.random() * 1500;
-                const delaySecs = (delayMs / 1000).toFixed(1);
+                const delaySecs = Math.round(delayMs / 1000);
                 console.warn(
                     `[AI Call - "${logName}"] Transient API Issue (${errMsg}). Retrying in ${delaySecs}s... (Attempt ${attempt}/${maxRetries})`
                 );
                 callbacks.showToast?.(
-                    `API issue (${logName}). Retrying in ${delaySecs}s... (${attempt}/${maxRetries})`,
+                    `${isRateLimit ? 'The service is busy' : 'The model did not answer'}. Trying again in ${delaySecs} s`,
                     'warning'
                 );
                 callbacks.logPipelineDelay?.(
                     logName,
                     delayMs,
-                    `API retry backoff (Attempt ${attempt}/${maxRetries})`
+                    `try ${attempt} of ${maxRetries} failed`
                 );
                 await sleepFn(delayMs);
             } else {
                 const durationSec = ((performance.now() - startTime) / 1000).toFixed(2);
                 const durationMs = Math.round(performance.now() - startTime);
                 const resolvedTimeoutMs = options.timeout || 0;
+                const tries = attempt === 1 ? '' : ` in ${attempt} tries`;
                 const finalMsg = isClientTimeout
                     ? resolvedTimeoutMs > 0
-                        ? `API Request timed out after ${Math.round(resolvedTimeoutMs / 1000)}s without response (${logName}, ${attempt} attempt(s)). If this recurs, raise the API Timeout in Settings.`
-                        : `Request aborted (${logName}): ${errMsg}`
+                        ? `The model did not answer within ${formatElapsed(resolvedTimeoutMs)}${tries}. A longer “${MODEL_TIMEOUT_LABEL}” in Settings may help.`
+                        : `The call was cut off: ${errMsg}`
                     : isPermanentError
-                      ? `API Configuration / Account Error (${logName}): ${errMsg}`
-                      : `FAILED after ${attempt} attempt(s): ${errMsg}`;
+                      ? errMsg
+                      : `No answer${tries}: ${errMsg}`;
                 console.error(`[AI Call - "${logName}"] Final Failure: ${finalMsg}`);
                 if (isPermanentError) {
                     callbacks.showToast?.(errMsg, 'error');

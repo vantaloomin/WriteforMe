@@ -168,12 +168,7 @@ export function SettingsPipelineCustomModes({
                     )}
                     <div>
                         <label className="block text-xs font-bold text-ink-500 mb-1">
-                            Mode ID
-                            {editingModeId && (
-                                <span className="normal-case font-normal text-ink-400 ml-1.5">
-                                    (renaming updates active scene assignments)
-                                </span>
-                            )}
+                            Name
                         </label>
                         <input
                             type="text"
@@ -185,7 +180,7 @@ export function SettingsPipelineCustomModes({
                     </div>
                     <div>
                         <label className="block text-xs font-bold text-ink-500 mb-1">
-                            Context / description (for AI weaver selection)
+                            When to use it
                         </label>
                         <input
                             type="text"
@@ -197,7 +192,7 @@ export function SettingsPipelineCustomModes({
                     </div>
                     <div>
                         <label className="block text-xs font-bold text-ink-500 mb-1">
-                            Select mode icon
+                            Icon
                         </label>
                         <button
                             type="button"
@@ -211,7 +206,6 @@ export function SettingsPipelineCustomModes({
                                 <div className="text-xs font-semibold text-ink-800 truncate">
                                     {AVAILABLE_ICONS.find((ico) => ico.value === newModeIcon)?.label || newModeIcon}
                                 </div>
-                                <div className="text-xs text-ink-400 mt-0.5">Click to choose from the icon library</div>
                             </div>
                             <ChevronDown
                                 size={14}
@@ -221,7 +215,7 @@ export function SettingsPipelineCustomModes({
                     </div>
                     <div>
                         <label className="block text-xs font-bold text-ink-500 mb-1">
-                            Prompt injection instructions (for writing agent)
+                            How scenes are written in it
                         </label>
                         <textarea
                             value={newModePrompt}

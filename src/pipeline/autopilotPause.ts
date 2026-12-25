@@ -41,13 +41,9 @@ export function stopAutopilotOnError(
 }
 
 /** Rests between two steps. Answers whether the run goes on, as a step does. */
-export async function coolDown(
-    ctx: PipelineRuntimeContext,
-    ms: number,
-    reason: string
-): Promise<boolean> {
+export async function coolDown(ctx: PipelineRuntimeContext, ms: number): Promise<boolean> {
     if (ctx.getContinuousAutopilotRef?.()?.current !== false) {
-        ctx.logPipelineDelay?.('Autopilot Cooldown', ms, reason);
+        ctx.logPipelineDelay?.('Autopilot', ms, 'before the next step');
         await sleepUnlessStopped(ms);
     }
     ctx.setLoading(false);

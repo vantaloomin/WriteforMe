@@ -177,7 +177,7 @@ export const SettingsAppearanceTab: React.FC<SettingsAppearanceTabProps> = ({
                     <button
                         onClick={() => {
                             if (!newStyleName.trim() || !newStyleDesc.trim()) {
-                                alert('Please enter both style name and description.');
+                                showToast('A style needs a name and a description', 'warning');
                                 return;
                             }
                             const id = `custom_${Date.now()}`;
@@ -186,7 +186,7 @@ export const SettingsAppearanceTab: React.FC<SettingsAppearanceTabProps> = ({
                             setStory((prev) => ({ ...prev, imageStyle: id }));
                             setNewStyleName('');
                             setNewStyleDesc('');
-                            showToast(`Custom image style "${newStyle.name}" added!`);
+                            showToast(`“${newStyle.name}” added`);
                         }}
                         className="w-full bg-btn hover:bg-btn-hover text-btn-ink text-xs py-2 rounded-xl font-bold flex justify-center items-center gap-1 transition-all shadow-sm active:scale-95"
                     >
@@ -213,7 +213,7 @@ export const SettingsAppearanceTab: React.FC<SettingsAppearanceTabProps> = ({
                                                 if (story.imageStyle === s.id) {
                                                     setStory((prev) => ({ ...prev, imageStyle: 'none' }));
                                                 }
-                                                showToast(`Custom image style "${s.name}" deleted.`, 'info');
+                                                showToast(`“${s.name}” deleted`, 'info');
                                             }}
                                             className="text-ink-400 hover:text-blush-600 p-0.5 rounded transition-colors shrink-0"
                                         >

@@ -34,6 +34,7 @@ import {
 import { buildStoryArcGeneratorPrompt, buildStoryArcReviewerPrompt } from './arcAndActs';
 import { runAgentWithEscalation } from './escalation';
 import { retrievePlannerCanon } from './sceneMemoryAssembly';
+import { reportStepDone } from './stepNotices';
 import type { RelationshipEntry } from './initStoryConceptAudit';
 
 /** Runs Tier 1.1 Story Arc Planner and persists arc/threads/vault (preserving series layers). */
@@ -167,11 +168,6 @@ export async function runInitStoryArc(args: {
         console.warn(
             '[initStory] Story Arc Agent failed, but Story Bible was preserved:',
             arcErr
-        );
-        ctx.showToast(
-            'Story Bible initialized, but the Story Arc failed to generate.',
-            'warning',
-            { goTo: 'dashboard' }
         );
     }
     return { storyState: initialStoryState, storyArcGenerated };
@@ -338,18 +334,9 @@ export async function finalizeInitStoryWorld(args: {
         ctx.setWorldPrimer(asString(finalStory.world_primer));
     }
     ctx.refreshLibrary?.().catch(() => {});
-    if (storyArcGenerated) {
-        ctx.showToast(
-            'Story Bible & Arcs initialized! Acts and sequences come next.',
-            'success',
-            isAutopilot ? undefined : { goTo: 'structure' }
-        );
-    } else {
-        ctx.showToast(
-            'Story Bible initialized! The Story Arc comes next.',
-            'info',
-            isAutopilot ? undefined : { goTo: 'dashboard' }
-        );
+    if (!isAutopilot) {
+        if (storyArcGenerated) reportStepDone(ctx, 'Cast, world and story arc are ready', 'dashboard');
+        else ctx.showToast('Cast and world are ready. The story arc was not written', 'warning', { goTo: 'dashboard' });
     }
     return finalStory;
 }

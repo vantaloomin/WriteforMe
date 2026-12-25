@@ -209,7 +209,7 @@ export function createBridgeDispatcher(deps: BridgeDeps): BridgeDispatch {
                 }
 
                 a.showToast(
-                    `API configuration updated: ${provider.toUpperCase()}${model ? ' (' + model + ')' : ''} for ${role.toUpperCase()}`,
+                    `Antigravity set the model${model ? ` to ${model}` : ''}`,
                     'success'
                 );
 
@@ -356,7 +356,7 @@ export function createBridgeDispatcher(deps: BridgeDeps): BridgeDispatch {
                     id: storyId
                 });
                 after.setView('dashboard');
-                after.showToast(`Switched active story to "${targetData.title || storyId}"`, 'success');
+                after.showToast(`Antigravity opened “${targetData.title || storyId}”`, 'success');
 
                 return {
                     success: true,
@@ -438,7 +438,7 @@ export function createBridgeDispatcher(deps: BridgeDeps): BridgeDispatch {
             case 'injectFeedback': {
                 const feedback = params.feedback as string | undefined;
                 if (!feedback) throw new Error("Missing 'feedback' text.");
-                a.showToast(`Directive received from Antigravity: "${feedback.slice(0, 60)}..."`, 'info');
+                a.showToast(`From Antigravity: “${feedback.length > 60 ? `${feedback.slice(0, 60)}…` : feedback}”`, 'info');
                 return { success: true, message: 'Feedback acknowledged by EllipsisProse.' };
             }
 

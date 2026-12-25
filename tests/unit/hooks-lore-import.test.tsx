@@ -45,12 +45,12 @@ describe('imported lore files (pure)', () => {
     });
 
     it('describes an import batch', () => {
-        expect(describeLoreFileImport(1, [])).toEqual({ message: '1 document imported successfully!', variant: 'success' });
-        expect(describeLoreFileImport(3, []).message).toBe('3 documents imported successfully!');
+        expect(describeLoreFileImport(1, [])).toEqual({ message: '1 document added', variant: 'success' });
+        expect(describeLoreFileImport(3, []).message).toBe('3 documents added');
         const partial = describeLoreFileImport(1, ['bad.xyz', 'empty.txt']);
         expect(partial.variant).toBe('error');
-        expect(partial.message).toMatch(/^Added 1 file\. Could not load: bad\.xyz, empty\.txt\. Supported formats:/);
-        expect(describeLoreFileImport(0, ['x']).message).toMatch(/^Added 0 files\./);
+        expect(partial.message).toMatch(/^1 document added\. Not read: bad\.xyz, empty\.txt\. Text, /);
+        expect(describeLoreFileImport(0, ['x']).message).toMatch(/^Not read: x\. /);
     });
 
     it('strips the extension for a document title', () => {
@@ -134,7 +134,7 @@ describe('useLoreImport', () => {
         expect(h.api().importingLore).toBe(false);
         expect(h.steps).toEqual(['parsing a.txt', 'parsing b.md']);
         expect(h.box.primerResets).toBe(1);
-        expect(h.toasts).toEqual([['2 documents imported successfully!', 'success']]);
+        expect(h.toasts).toEqual([['2 documents added', 'success']]);
         expect(JSON.parse(localStorage.getItem(DRAFT_KEY) || '[]')).toHaveLength(2);
     });
 
@@ -144,7 +144,7 @@ describe('useLoreImport', () => {
         await act(() => h.api().handleLoreImport([file('ok.txt'), file('blank.txt'), file('bad.xyz')]));
         expect(h.api().importedLoreFiles.map((f) => f.name)).toEqual(['ok.txt']);
         expect(h.toasts[0][1]).toBe('error');
-        expect(h.toasts[0][0]).toContain('Could not load: blank.txt, bad.xyz');
+        expect(h.toasts[0][0]).toContain('Not read: blank.txt, bad.xyz');
     });
 
     it('does nothing for an empty selection', async () => {

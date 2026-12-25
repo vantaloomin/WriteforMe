@@ -393,11 +393,11 @@ BEGIN DEVELOPING CONCEPTUAL FOUNDATION`;
         );
         if (leadName && !leadKnown) {
             ctx.logPipelineValidation(
-                'Series Lead Gate (Tier 0.1)',
+                'Series Lead Check',
                 false,
-                `The new lead "${leadName}" is not a returning character. Regenerating once.`,
+                `The lead, ${leadName}, is not in the earlier books.`,
                 null,
-                { tierName: 'Conceptual Development', type: 'structural_gate', actionTaken: 'Retrying Tier 0.1' }
+                { tierName: 'Conceptual Development', actionTaken: 'It was asked for again, led by someone who is.' }
             );
             conceptOutput = await ctx.callAI(
                 `${finalPrompt}\n\n=== REVISION REQUESTED ===\nC1 (MAIN_CHARACTER) was "${leadName}", who is not in <returning_cast>. The lead of this book MUST be one of: ${seriesReturningCast.map((r) => r.name).join(', ')}. Use the exact name. New characters may fill other corners.`,

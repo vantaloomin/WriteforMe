@@ -34,7 +34,7 @@ export interface UseStoryImagesParams {
     showToast: (
         message: string,
         variant?: 'success' | 'error' | 'info' | 'warning',
-        options?: { goTo?: string }
+        options?: { goTo?: string; durationMs?: number }
     ) => void;
     requestConfirm: (options: {
         title: string;
@@ -43,7 +43,6 @@ export interface UseStoryImagesParams {
         danger?: boolean;
         onConfirm: () => void | Promise<void>;
     }) => void;
-    notifyAlert?: (message: string) => void;
     imageStoreInstance?: ImageStore;
 }
 
@@ -148,11 +147,10 @@ export interface UseCoverAndPortraitImagesParams {
     imageStore: ImageStore;
     customImageStyles: ImageStylePreset[];
     loadingCover: boolean;
-    raiseAlert: (msg: string) => void;
     showToast: (
         message: string,
         variant?: 'success' | 'error' | 'info' | 'warning',
-        options?: { goTo?: string }
+        options?: { goTo?: string; durationMs?: number }
     ) => void;
     requestConfirm: (options: {
         title: string;
@@ -186,11 +184,10 @@ export interface UseSceneImagesParams {
     ) => Promise<string>;
     imageStore: ImageStore;
     customImageStyles: ImageStylePreset[];
-    raiseAlert: (msg: string) => void;
     showToast: (
         message: string,
         variant?: 'success' | 'error' | 'info' | 'warning',
-        options?: { goTo?: string }
+        options?: { goTo?: string; durationMs?: number }
     ) => void;
     requestConfirm: (options: {
         title: string;

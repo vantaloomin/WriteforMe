@@ -103,13 +103,13 @@ export function useSlopConfig({ showToast }: UseSlopConfigParams): UseSlopConfig
         const val = newBannedPhraseInput.trim();
         if (!val) return;
         if (bannedPhrases.some((p) => p.toLowerCase() === val.toLowerCase())) {
-            showToast(`"${val}" is already in custom phrases.`, 'info');
+            showToast(`“${val}” is already on your list`, 'info');
             return;
         }
         setBannedPhrases((prev) => [...prev, val]);
         setSlopConfig((prev) => addCustomSlopPhrase(prev, val));
         setNewBannedPhraseInput('');
-        showToast(`Added "${val}" to custom phrases.`, 'success');
+        showToast(`“${val}” added to your list`, 'success');
     };
 
     const handleSetSlopCategorySeverity = (categoryId: string, severity: string): void => {
@@ -126,7 +126,7 @@ export function useSlopConfig({ showToast }: UseSlopConfigParams): UseSlopConfig
         }
         setSlopConfig((prev) => addSlopCategoryItem(prev, categoryId, val));
         setNewCategoryItemInputs((prev) => ({ ...prev, [categoryId]: '' }));
-        showToast(`Added "${val}" to ${categoryId.replace(/_/g, ' ')}.`, 'success');
+        showToast(`“${val}” added`, 'success');
     };
 
     const handleRemoveSlopCategoryItem = (categoryId: string, itemText: string): void => {
@@ -141,7 +141,7 @@ export function useSlopConfig({ showToast }: UseSlopConfigParams): UseSlopConfig
     const handleResetSlopConfig = (): void => {
         setSlopConfig(normalizeSlopConfig(null, defaultBannedPhrases()));
         setBannedPhrases(defaultBannedPhrases());
-        showToast('Restored default AI Slop & Naming configuration.', 'info');
+        showToast('Back to the lists the app comes with', 'info');
     };
 
     const handleImportSlopJson = async (file: File | null | undefined): Promise<void> => {
@@ -150,16 +150,16 @@ export function useSlopConfig({ showToast }: UseSlopConfigParams): UseSlopConfig
             const parsed = JSON.parse(await file.text()) as SlopPack;
             const validation = validateImportedSlopJson(parsed);
             if (!validation.valid) {
-                showToast(validation.error || 'Invalid ai-slop JSON file.', 'error');
+                showToast(validation.error || 'That file is not a phrase list', 'error');
                 return;
             }
             setSlopConfig((prev) => withImportedSlopPack(prev, parsed, file.name));
             showToast(
-                `Imported slop dictionary "${parsed.name || file.name}" (${(parsed.categories || []).length} categories).`,
+                `Imported “${parsed.name || file.name}”`,
                 'success'
             );
         } catch (err) {
-            showToast(`Failed to import slop JSON: ${(err as Error).message}`, 'error');
+            showToast(`The file could not be read: ${(err as Error).message}`, 'error');
         }
     };
 
@@ -175,9 +175,9 @@ export function useSlopConfig({ showToast }: UseSlopConfigParams): UseSlopConfig
             a.click();
             a.remove();
             setTimeout(() => URL.revokeObjectURL(url), 1000);
-            showToast('Exported AI Slop dictionary JSON.', 'success');
+            showToast('Phrase lists saved', 'success');
         } catch (err) {
-            showToast(`Export failed: ${(err as Error).message}`, 'error');
+            showToast(`The lists could not be saved: ${(err as Error).message}`, 'error');
         }
     };
 

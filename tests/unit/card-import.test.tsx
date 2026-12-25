@@ -361,13 +361,13 @@ describe('in the app', () => {
         expect(story.cast[1].name).toBe('Ilse Varga');
         expect(uploadCharacterPortrait).toHaveBeenCalledWith(expect.objectContaining({ name: 'Ilse Varga' }), png);
         const said = String(showToast.mock.calls.at(-1)?.[0]);
-        expect(said).toContain('Imported "Ilse Varga" from a Character Card V2 as a supporting character.');
+        expect(said).toContain('“Ilse Varga” added as a supporting character.');
         expect(said).toContain("Not brought over: Scenario, First message, Other greetings, Creator's notes.");
         expect(said).toContain('The card also has a lorebook.');
 
         render();
         await pick(png);
-        await vi.waitFor(() => expect(String(showToast.mock.calls.at(-1)?.[0])).toContain('already has a character named "Ilse Varga"'));
+        await vi.waitFor(() => expect(String(showToast.mock.calls.at(-1)?.[0])).toContain('“Ilse Varga” is in the cast already'));
         expect(story.cast).toHaveLength(2);
     });
 });

@@ -118,7 +118,7 @@ export function useProviderCatalogFetchers({
             const keyToUse = (imageApiKey || apiKey || '').trim();
             if (!keyToUse) {
                 if (showFeedback) {
-                    stableShowToast('Please configure your Gemini API Key first.', 'info');
+                    stableShowToast('Add a Gemini key first', 'info');
                 }
                 return [];
             }
@@ -130,19 +130,19 @@ export function useProviderCatalogFetchers({
                     safeSessionStorageSet(STORAGE_KEYS.geminiImageModelsCache, imgModels);
                     if (showFeedback) {
                         stableShowToast(
-                            `Loaded ${imgModels.length} Gemini image models on the fly!`,
+                            `${imgModels.length} image models found`,
                             'success'
                         );
                     }
                     return imgModels;
                 }
                 if (showFeedback) {
-                    stableShowToast('No dedicated image models found for this API key.', 'info');
+                    stableShowToast('This key has no image models', 'info');
                 }
             } catch (err) {
                 console.error('Error fetching Gemini image models:', err);
                 const msg = err instanceof Error ? err.message : String(err);
-                if (showFeedback) stableShowToast(`Failed to fetch image models: ${msg}`, 'error');
+                if (showFeedback) stableShowToast(`The list of image models could not be loaded: ${msg}`, 'error');
             } finally {
                 setIsFetchingImageModels(false);
             }
@@ -162,20 +162,20 @@ export function useProviderCatalogFetchers({
                     safeSessionStorageSet(STORAGE_KEYS.openRouterImageModelsCache, imgModels);
                     if (showFeedback) {
                         stableShowToast(
-                            `Loaded ${imgModels.length} OpenRouter image models!`,
+                            `${imgModels.length} image models found`,
                             'success'
                         );
                     }
                     return imgModels;
                 }
                 if (showFeedback) {
-                    stableShowToast('No OpenRouter text-to-image models found.', 'info');
+                    stableShowToast('No image models found', 'info');
                 }
             } catch (err) {
                 console.error('Error fetching OpenRouter image models:', err);
                 const msg = err instanceof Error ? err.message : String(err);
                 if (showFeedback) {
-                    stableShowToast(`Failed to fetch OpenRouter image models: ${msg}`, 'error');
+                    stableShowToast(`The list of image models could not be loaded: ${msg}`, 'error');
                 }
             } finally {
                 setIsFetchingImageModels(false);

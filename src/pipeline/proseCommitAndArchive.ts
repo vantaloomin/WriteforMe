@@ -37,6 +37,7 @@ import {
     type PipelineStory
 } from './context';
 import { runPostSceneMemoryUpdate } from './continuityPipeline';
+import { reportStepDone } from './stepNotices';
 import { syncStorySoFarAfterScene } from './storySoFar';
 
 export async function commitAndArchiveSceneProse(args: {
@@ -397,6 +398,6 @@ export async function commitAndArchiveSceneProse(args: {
         }
     }
 
-    ctx.showToast('Full scene prose generated successfully!', 'success');
+    if (!autoP) reportStepDone(ctx, `Scene ${seq + 1}.${s + 1} is written`, 'writer');
     return syncedProseStory;
 }

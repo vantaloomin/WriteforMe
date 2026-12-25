@@ -6,6 +6,7 @@
 import { decodeXmlEntities } from '@/utils';
 import { isAudioDramaScriptText } from '@/domain/audio';
 import {
+    editSummary,
     locateNeedle,
     parseSurgicalEditXmlBlocks,
     type ParsedSurgicalEdit,
@@ -152,7 +153,7 @@ export function applyParsedEdits(
             after
         });
     }
-    report.summary = `Surgical edits: ${report.applied.length} applied, ${report.failed.length} failed.`;
+    report.summary = editSummary(report.applied.length, report.failed.length);
     return report;
 }
 
@@ -287,7 +288,7 @@ export function applyStructuralEdits(
             });
         }
     }
-    report.summary = `Structural edits: ${report.applied.length} applied, ${report.failed.length} failed.`;
+    report.summary = editSummary(report.applied.length, report.failed.length);
     return report;
 }
 

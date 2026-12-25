@@ -5,7 +5,7 @@
  */
 
 import { useRef } from 'react';
-import { AlertTriangle, Check, Edit3, Highlighter } from '@/components';
+import { AlertTriangle, Check, CRITIQUE_TITLE, Edit3, Highlighter } from '@/components';
 import { proseEntryText } from '@/domain/story';
 import { useKeepsPlace } from '@/hooks';
 import { useProseEditor } from '@/hooks/useProseEditor';
@@ -164,10 +164,10 @@ export function WriterSceneText(props: WriterSceneTextProps) {
                         {prose?.failed && (
                             <button
                                 type="button"
-                                onClick={() => props.openCritiqueModal('Scene', String(prose.critique || ''))}
+                                onClick={() => props.openCritiqueModal(String(prose.critique || ''))}
                                 className="self-start min-h-11 md:min-h-0 text-xs bg-blush-tint border border-blush-edge text-blush-700 hover:bg-blush-tint-strong px-3 py-1 rounded-full font-bold transition-colors flex items-center gap-1.5 cursor-pointer"
                             >
-                                <AlertTriangle size={12} aria-hidden="true" /> The reviewer still objects
+                                <AlertTriangle size={12} aria-hidden="true" /> {CRITIQUE_TITLE}
                             </button>
                         )}
                         <SceneIllustration

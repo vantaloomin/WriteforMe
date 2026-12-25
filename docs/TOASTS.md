@@ -38,7 +38,7 @@ Rules the store (`src/stores/useUiStore.ts`) applies:
 ## Which toasts wait
 
 Use `goTo` only when the author must do something on another screen. A result ("Scene saved"),
-progress ("Cooling down...") or a failure with nothing to do elsewhere stays a passing toast.
+or a failure with nothing to do elsewhere stays a passing toast.
 
 | Toast | Opens |
 | --- | --- |
@@ -54,5 +54,24 @@ progress ("Cooling down...") or a failure with nothing to do elsewhere stays a p
 
 Any other end of an Autopilot run has no screen to fix it on, so it is a passing toast with
 `durationMs: 0`: it stays until dismissed or until the next toast.
+
+## Wording
+
+A toast is read while the author is doing something else, so it is one line in the words of the story.
+
+- Say what became of the work, not what the code did: "The story was not copied: the disk is full",
+  not "Failed to duplicate story". "Scene 1.2 is written", not "Prose generated successfully!".
+- Name things as the screens do: scene, text, beat, cast, world, check. No names from the code
+  (tier, gate, agent, prompt, patch), no ids, no file formats the author did not choose.
+- No exclamation mark, no "please". One sentence has no full stop. Names go in “curly quotes”.
+- A question (`requestConfirm`) asks for the act in its title, says in its text what is lost, and
+  repeats the verb on its button. A second button that deletes something takes
+  `isSecondaryDestructive`, which puts it far left. Closing a question changes nothing.
+- A run says one thing, at its end. What runs meanwhile is in the header and in Live Progress, and
+  what a check found is in the Author's Log, so a step raises no toast of its own.
+- `window.alert` and `window.confirm` are not used.
+
+`tests/unit/notice-wording.test.ts` reads every toast, question and running step in `src` and fails
+on a line that breaks these rules.
 
 The imported-book card has its own Read / Listen buttons and is not part of this.

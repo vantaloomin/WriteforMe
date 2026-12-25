@@ -51,7 +51,7 @@ export function StoryArcSection({
         requestConfirm({
             title: 'Plan the arc again?',
             message:
-                'This replaces the story arc, threads, character arcs and secrets. History keeps the ones you have now.',
+                'The arc, threads, character arcs and secrets are written anew. History keeps the ones you have now.',
             confirmLabel: 'Plan again',
             onConfirm: () => void generateStoryArc()
         });

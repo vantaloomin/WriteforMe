@@ -27,6 +27,13 @@ export function groupSlopHits(audit: Partial<SlopAuditReport> | null | undefined
     return { main, minor: hits.filter((hit) => !isMain(hit) && !main.some((other) => isInside(hit, other))) };
 }
 
+/** What a scene is sent back for, one finding per hit: the hits that count and the clusters. */
+export function slopFindings(audit: Partial<SlopAuditReport> | null | undefined): string[] {
+    const { main, minor } = groupSlopHits(audit);
+    const hits = [...main, ...minor.filter((hit) => hit.isClustered)];
+    return [...new Set(hits.map((hit) => `${hit.categoryTitle}: “${hit.match}”`))];
+}
+
 /** The part of a report that holds one group, for the prompt that repairs it. */
 export function reportOfGroup(audit: SlopAuditReport, group: SlopHitGroup): Partial<SlopAuditReport> {
     const chosen = new Set(groupSlopHits(audit)[group].map((hit) => hit.id));

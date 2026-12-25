@@ -140,7 +140,7 @@ export function useCanonEditors<TStory extends WorldStory>({
                     },
                     { compilePrimer: true }
                 );
-                showToast?.(`“${name}” added.`, 'success');
+                showToast?.(`“${name}” added`, 'success');
             }
         });
     };

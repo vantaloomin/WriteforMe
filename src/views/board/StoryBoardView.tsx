@@ -146,8 +146,8 @@ export function StoryBoardView({
         if (mode === 'pov' && card.state === 'written' && cell.laneId && cell.laneId !== card.pov) {
             requestConfirm({
                 title: `Give \u201c${card.title}\u201d to ${cell.laneId}?`,
-                message: `This scene is already written from ${card.pov || 'another'}'s point of view. Its prose stays as it is until you rewrite it.`,
-                confirmLabel: 'Move Scene',
+                message: `This scene is already written from ${card.pov || 'another'}'s point of view. Its text stays as it is until you rewrite it.`,
+                confirmLabel: 'Move it',
                 onConfirm: apply
             });
         } else apply();

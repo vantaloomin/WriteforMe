@@ -35,6 +35,7 @@ export interface ConfirmModalState {
     confirmLabel: string;
     cancelLabel: string;
     secondaryLabel: string | null;
+    isSecondaryDestructive: boolean;
     danger: boolean;
     warning: boolean;
     onConfirm: (() => void) | null;
@@ -48,6 +49,8 @@ export interface RequestConfirmOptions {
     confirmLabel?: string;
     cancelLabel?: string;
     secondaryLabel?: string | null;
+    /** Puts the second button far left, in the colour of a deletion. */
+    isSecondaryDestructive?: boolean;
     danger?: boolean;
     warning?: boolean;
     onConfirm?: () => void;

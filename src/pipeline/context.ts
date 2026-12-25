@@ -49,9 +49,9 @@ export interface InterventionModalPayload {
     tierName: string;
     deviationReasons: string[];
     rawOutput: string;
-    onResolve:
-        | ((action: 'abort' | 'retry' | 'accept', editedText?: string) => void | Promise<void>)
-        | null;
+    /** False when the last version cannot be read, so there is nothing to keep. */
+    canKeep: boolean;
+    onResolve: ((action: 'abort' | 'retry' | 'accept') => void | Promise<void>) | null;
 }
 
 export interface PipelineRuntimeContext {

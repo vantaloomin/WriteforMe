@@ -97,7 +97,7 @@ export async function distillLore(
         } catch (e) {
             if (isModelStop(e)) throw e;
             console.error('[distillLore] Fast-path distillation failed:', e);
-            ctx.showToast('Distillation failed, using raw notes fallback.', 'warning');
+            ctx.showToast('The summary of the world was not written. Your notes stand in its place', 'warning');
             const fallback = `# WORLD PRIMER (Raw Fallback)\n\n${trimmedText.substring(0, RAG_LIMITS.distillRawFallbackChars)}`;
             await applyPrimerToTarget(fallback);
             return fallback;
@@ -166,10 +166,6 @@ export async function distillLore(
                 `[distillLore] Section ${sec.index} distillation failed; applying heuristic extractive fallback:`,
                 secErr
             );
-            ctx.showToast(
-                `Notice: Distillation fallback applied for Section ${sec.index}/${sec.total}.`,
-                'info'
-            );
 
             const lines = sec.text
                 .split('\n')
@@ -201,7 +197,7 @@ export async function distillLore(
     }
 
     if (sectionBriefings.length === 0) {
-        ctx.showToast('Failed to extract lore sections.', 'error');
+        ctx.showToast('Nothing could be read from the notes', 'error');
         return null;
     }
 
@@ -289,10 +285,7 @@ export async function distillLore(
             '[distillLore] Final primer synthesis failed, using consolidated section briefings:',
             reduceErr
         );
-        ctx.showToast(
-            'Final primer synthesis encountered an issue; preserved all extracted section briefings.',
-            'warning'
-        );
+        ctx.showToast('The summary of the world was not written. The parts of it stand in its place', 'warning');
         const fallbackPrimer = `# WORLD PRIMER (Consolidated Sections)\n\n${finalInputText}`;
         await applyPrimerToTarget(fallbackPrimer);
         return fallbackPrimer;

@@ -49,7 +49,6 @@ export function createAgenticLoopSession(params: AgenticLoopParams): AgenticLoop
             : Promise.resolve();
 
     console.log(`[Pipeline - Writing Agent] Starting session with ${effectiveProvider} (${model})...`);
-    if (onProgress) onProgress(`Agentic Loop: Initializing ${effectiveProvider} session...`);
 
     const toolXmlDocumentation = `\n\nAUTHOR'S-DESK TOOLS (OPTIONAL):
 You may call these short-argument tools if you need to check a detail or draw a dramatic spark:

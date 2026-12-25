@@ -110,6 +110,6 @@ describe('hooks', () => {
             void confirms[0].onConfirm();
         });
         expect(box.story.lore).toEqual(['b']);
-        expect(toasts).toEqual([['Fact deleted.', 'info']]);
+        expect(toasts).toEqual([['Fact deleted', 'info']]);
     });
 });

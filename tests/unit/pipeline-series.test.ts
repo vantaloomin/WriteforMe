@@ -129,7 +129,7 @@ describe('series pipeline steps', () => {
             ['S2', 'open', 'model']
         ]);
         expect(threads[0].touches).toEqual([{ book: 1, scene: '1.1', note: 'Nadia now holds the ledger.' }]);
-        expect(toasts).toContain('Series thread opened: The dockmaster knew');
+        expect(toasts).toContain('New series thread: The dockmaster knew');
     });
 
     it('records a contract warning when a scene closes a thread that must stay open', async () => {

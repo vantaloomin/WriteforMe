@@ -102,9 +102,9 @@ export async function runProseQualityPasses(args: {
                     actionTaken: leakCheck.fixed
                         ? 'Rewrote the passages that gave a secret away.'
                         : leakCheck.fixedCount > 0 && leakCheck.remainingLeaks.length > 0
-                          ? `Rewrote ${leakCheck.fixedCount} passage(s); ${leakCheck.remainingLeaks.length} leak(s) still need review.`
+                          ? `Passages rewritten: ${leakCheck.fixedCount}. Still to look at: ${leakCheck.remainingLeaks.length}.`
                           : leakCheck.flagOnly
-                            ? 'Flag only: the scene is kept as written.'
+                            ? 'Checks are set to flag, so it was kept as written.'
                             : 'Could not rewrite them; the scene is kept as written.'
                 }
             );
@@ -122,8 +122,8 @@ export async function runProseQualityPasses(args: {
                           : ' before its reveal';
                 const message =
                     uniqueIds.length === 1
-                        ? `Sequence ${seq + 1}, Scene ${s + 1} may spoil "${firstName}"${whenText}.`
-                        : `Sequence ${seq + 1}, Scene ${s + 1} may spoil ${uniqueIds.length} secrets before their reveal.`;
+                        ? `Scene ${seq + 1}.${s + 1} may give away “${firstName}”${whenText}`
+                        : `Scene ${seq + 1}.${s + 1} may give away ${uniqueIds.length} secrets too early`;
                 ctx.showToast(message, 'warning', { goTo: 'writer' });
             }
         }
@@ -158,15 +158,11 @@ export async function runProseQualityPasses(args: {
 
             if (!needsStylePolish) {
                 ctx.logPipelineValidation(
-                    `Style & Sensory Polish Pass (Sequence ${seq + 1}, Scene ${s + 1})`,
+                    `Style Polish Check (Sequence ${seq + 1}, Scene ${s + 1})`,
                     true,
-                    `Draft already clean (0 actionable slop hits, adverb density ${prePolishMetrics.adverbDensity}%, rhythm variance ${prePolishMetrics.rhythmVariance}); skipped full rewrite.`,
+                    'The text needed no polish.',
                     null,
-                    {
-                        tierName: 'Style & Sensory Polish Agent',
-                        type: 'prose_polish_skip',
-                        actionTaken: 'Kept clean draft directly without rewrite.'
-                    }
+                    { tierName: 'Style & Sensory Polish Agent' }
                 );
             } else {
                 ctx.setLoadingStep('Polishing the style');
@@ -281,26 +277,21 @@ ${
                 ) {
                     finalProseText = extractedPolished.trim();
                     ctx.logPipelineValidation(
-                        `Style & Sensory Polish Pass (Sequence ${seq + 1}, Scene ${s + 1})`,
+                        `Style Polish Check (Sequence ${seq + 1}, Scene ${s + 1})`,
                         true,
-                        `Prose polished successfully (${draftWordCount}w -> ${polishedWordCount}w).`,
+                        `Polished. ${draftWordCount.toLocaleString()} words became ${polishedWordCount.toLocaleString()}.`,
                         null,
-                        {
-                            tierName: 'Style & Sensory Polish Agent',
-                            type: 'prose_polish',
-                            actionTaken: 'Polished prose committed within length envelope.'
-                        }
+                        { tierName: 'Style & Sensory Polish Agent' }
                     );
                 } else {
                     ctx.logPipelineValidation(
-                        `Style & Sensory Polish Pass (Sequence ${seq + 1}, Scene ${s + 1})`,
+                        `Style Polish Check (Sequence ${seq + 1}, Scene ${s + 1})`,
                         false,
-                        `Polish pass bypassed: length (${polishedWordCount}w) violated length clamp vs draft (${draftWordCount}w).`,
+                        `The polished version came back with ${polishedWordCount.toLocaleString()} words in place of ${draftWordCount.toLocaleString()}.`,
                         null,
                         {
                             tierName: 'Style & Sensory Polish Agent',
-                            type: 'length_clamp_reject',
-                            actionTaken: 'Preserved original draft text to prevent bloat.'
+                            actionTaken: 'The scene is kept as it was before.'
                         }
                     );
                 }
@@ -321,12 +312,12 @@ ${
             ctx.logPipelineValidation(
                 `Repeated Phrase Watch (Sequence ${seq + 1}, Scene ${s + 1})`,
                 false,
-                [`Wording the recent scenes keep reusing: ${habits}`],
+                [`The recent scenes keep using: ${habits}`],
                 null,
                 {
                     tierName: 'Repeated Phrase Watch',
                     type: 'phrase_habits',
-                    actionTaken: 'Flag only: the writer was not told to avoid them.'
+                    actionTaken: 'Checks are set to flag, so the writer was not told.'
                 }
             );
         }
@@ -347,21 +338,21 @@ ${
             ctx.logPipelineValidation(
                 deadLabel,
                 !deadCheck.flagOnly,
-                [`Named in ${deadCheck.flagged} paragraph(s): ${deadCheck.named.join(', ')}`],
+                [`${deadCheck.named.join(', ')} ${deadCheck.named.length === 1 ? 'is' : 'are'} dead, and the scene has them in it.`],
                 null,
                 {
                     tierName: 'Dead Character Check',
                     type: 'dead_character',
                     actionTaken: fixedAll
-                        ? `Rewrote ${deadCheck.rewritten} paragraph(s) that had the dead alive.`
+                        ? `Paragraphs rewritten: ${deadCheck.rewritten}.`
                         : deadCheck.flagOnly
-                          ? 'Flag only: the scene is kept as written.'
-                          : 'The paragraphs agree with the record, or could not be rewritten; the scene is kept as written.'
+                          ? 'Checks are set to flag, so it was kept as written.'
+                          : 'The paragraphs agree with that, or could not be rewritten, so the scene is kept as written.'
                 }
             );
             if (deadCheck.flagOnly) {
                 ctx.showToast(
-                    `Sequence ${seq + 1}, Scene ${s + 1} names ${deadCheck.named.join(', ')}, who the story holds dead.`,
+                    `Scene ${seq + 1}.${s + 1} has ${deadCheck.named.join(', ')} in it, dead by then`,
                     'warning',
                     { goTo: 'logs' }
                 );

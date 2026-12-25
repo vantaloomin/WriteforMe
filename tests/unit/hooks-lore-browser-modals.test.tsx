@@ -126,9 +126,9 @@ describe('useShellModals', () => {
         const h = mountHook(() => useShellModals({ showToast: vi.fn() }));
         expect(h().editingState).toEqual({ isOpen: false, title: '', value: '', onConfirm: null });
         expect(h().interventionState).toEqual({
-            isOpen: false, tierName: '', deviationReasons: [], rawOutput: '', onResolve: null
+            isOpen: false, tierName: '', deviationReasons: [], rawOutput: '', canKeep: false, onResolve: null
         });
-        expect(h().critiqueState).toEqual({ isOpen: false, beatNumber: null, critique: '' });
+        expect(h().critiqueState).toEqual({ isOpen: false, critique: '' });
     });
 
     it('the edit dialog confirms, closes and toasts', () => {
@@ -140,14 +140,14 @@ describe('useShellModals', () => {
         act(() => h().editingState.onConfirm?.('New text'));
         expect(onConfirm).toHaveBeenCalledWith('New text');
         expect(h().editingState).toMatchObject({ isOpen: false, title: 'World Primer' });
-        expect(showToast).toHaveBeenCalledWith('World Primer updated!', 'success');
+        expect(showToast).toHaveBeenCalledWith('World Primer saved', 'success');
     });
 
     it('the critique dialog falls back to a placeholder text', () => {
         const h = mountHook(() => useShellModals({ showToast: vi.fn() }));
-        act(() => h().openCritiqueModal(3, 'Too abrupt.'));
-        expect(h().critiqueState).toEqual({ isOpen: true, beatNumber: 3, critique: 'Too abrupt.' });
-        act(() => h().openCritiqueModal(4, ''));
+        act(() => h().openCritiqueModal('Too abrupt.'));
+        expect(h().critiqueState).toEqual({ isOpen: true, critique: 'Too abrupt.' });
+        act(() => h().openCritiqueModal(''));
         expect(h().critiqueState.critique).toBe(NO_CRITIQUE_TEXT);
     });
 });

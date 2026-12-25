@@ -163,7 +163,7 @@ export async function generateActsAndSequences(
             mode: 'novel',
             phase: 2,
             elementType: 'lore',
-            title: 'World Bible Vector Memory',
+            title: 'World notes',
             startedAt: Date.now()
         });
         ctx.setLoadingStep('Filing the world notes');

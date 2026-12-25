@@ -199,12 +199,13 @@ describe('Phase 5A: domain templates/stats, image API, export/import, and RAG re
         });
         const parsedPayload = await parseStoryImportFile(epubFile);
         const imported = await persistImportedStory(parsedPayload, {
-            confirmOverwrite: async () => false,
+            confirmOverwrite: async () => 'copy',
             storyStore,
             imageStore,
             audioStore: mockAudioStore
         });
 
+        if (!imported) throw new Error('The copy was not imported');
         expect(imported.storyId).not.toBe(storyId);
         expect(String(imported.story.title)).toContain('(Imported ');
         expect(imported.importedAudioCount).toBe(1);

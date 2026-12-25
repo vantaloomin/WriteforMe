@@ -39,18 +39,8 @@ export function prefetchScenesForSequence(
     const prefetchPromise = (async (): Promise<PipelineStory | null> => {
         try {
             if (continuousRef && !continuousRef.current) throw new Error('Autopilot stopped');
-            ctx.logPipelineDelay?.(
-                'Pipeline',
-                0,
-                `[Prefetch] Starting scene generation for Sequence ${seqIdx + 1}`
-            );
             const updatedStory = await generateScenes(ctx, seqIdx, currentStory, true, true);
             if (!continuousRef || continuousRef.current) {
-                ctx.logPipelineDelay?.(
-                    'Pipeline',
-                    0,
-                    `[Prefetch] Finished scene generation for Sequence ${seqIdx + 1}`
-                );
                 return updatedStory ? (updatedStory as unknown as PipelineStory) : null;
             }
             throw new Error('Autopilot stopped');
@@ -81,11 +71,6 @@ function consumePrefetch(
 async function takePrefetchedScenes(ctx: PipelineRuntimeContext, seqIdx: number): Promise<boolean> {
     const pending = consumePrefetch(ctx, `scenes:${seqIdx}`);
     if (!pending) return false;
-    ctx.logPipelineDelay?.(
-        'Pipeline',
-        0,
-        `[Prefetch HIT] Awaiting prefetched scenes for Sequence ${seqIdx + 1}`
-    );
     const prefetched = await pending;
     const planned = asArray(asRecord(prefetched?.scenes)[`${seqIdx}`]);
     if (planned.length === 0) return false;
@@ -155,11 +140,10 @@ export async function planSequenceForAutopilotStep(
         }
         console.error('Autopilot scene planning error:', err);
         ctx.logPipelineError(
-            `Autopilot Scene Planner (Sequence ${seqIdx + 1})`,
-            extractErrorMessage(err),
-            err instanceof Error ? err.stack || null : null
+            `Scene Agent (Sequence ${seqIdx + 1})`,
+            extractErrorMessage(err)
         );
         return stopAutopilotOnError(ctx, `while planning Sequence ${seqIdx + 1}`, err);
     }
-    return coolDown(ctx, 3000, `Inter-step delay after planning Sequence ${seqIdx + 1}`);
+    return coolDown(ctx, 3000);
 }

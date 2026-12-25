@@ -98,7 +98,7 @@ export async function handleAutopilot(
     const inputConcept = asString(setupDraft.inputConcept).trim();
     const isFromSetup = Boolean(options?.fromSetup) || (ctx.getView?.() === 'setup' && Boolean(inputConcept));
     if (!(isFromSetup ? inputConcept : asString(ctx.getStory().concept))) {
-        ctx.showToast('Please enter a story concept first', 'warning');
+        ctx.showToast('Write an idea for the story first', 'warning');
         return;
     }
 

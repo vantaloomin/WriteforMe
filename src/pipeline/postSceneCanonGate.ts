@@ -341,7 +341,7 @@ export async function applyCanonConflictGate(args: {
                 const msg = `Rejected contradicting emergent canon against "${match.topic || match.id}": ${statement}`;
                 console.warn(`[postSceneCanonGate] ${msg}`);
                 diagnostics?.push(msg);
-                ctx.showToast?.(`Canon conflict rejected against "${match.topic || 'existing canon'}".`, 'warning');
+                ctx.showToast?.(`Not added to the world, because it contradicts ${match.topic ? `“${match.topic}”` : 'a fact there'}: ${statement}`, 'warning');
                 continue;
             }
             // REFINEMENT: user_canon is strictly inviolable; prose_derived gets superseded cleanly.

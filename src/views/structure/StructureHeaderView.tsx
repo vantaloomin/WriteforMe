@@ -41,8 +41,8 @@ export function StructureHeaderView({
             description: 'Plan the acts and sequences again; removes all scenes and prose.',
             onSelect: () =>
                 requestConfirm({
-                    title: 'Recreate acts?',
-                    message: 'This plans the acts and sequences again and removes all scenes and their prose.',
+                    title: 'Recreate the acts?',
+                    message: 'Acts and sequences are planned again, and all scenes and their text are deleted. This cannot be undone.',
                     confirmLabel: 'Recreate acts',
                     danger: true,
                     onConfirm: () => void generateActsAndSequences()

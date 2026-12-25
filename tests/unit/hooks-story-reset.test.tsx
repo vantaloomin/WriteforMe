@@ -182,7 +182,7 @@ describe('useStoryReset', () => {
     it('rejects an unknown stage without asking', async () => {
         const h = mount();
         await expect(h.api().handleResetStoryStage('everything')).resolves.toBe(false);
-        expect(h.toasts).toEqual([['Unknown reset stage: everything', 'error']]);
+        expect(h.toasts).toEqual([['Nothing was reset', 'error']]);
         expect(h.confirms).toEqual([]);
     });
 
@@ -283,7 +283,7 @@ describe('useStoryReset', () => {
         });
         h.api().handleResetStoryStage('prose');
         await h.confirm();
-        expect(h.toasts).toEqual([['Story reset failed: setReadingProgress is not defined', 'error']]);
+        expect(h.toasts).toEqual([['The story was not reset: setReadingProgress is not defined', 'error']]);
     });
 
     it('factory reset erases everything and returns to setup', async () => {
@@ -291,7 +291,7 @@ describe('useStoryReset', () => {
         localStorage.setItem('ellipsisprose_theme', 'dark');
         const h = mount();
         await h.api().handleDeleteStory();
-        expect(h.confirms[0]).toMatchObject({ title: 'Factory Reset: Erase All Stories & Library?', confirmLabel: 'Erase All Data' });
+        expect(h.confirms[0]).toMatchObject({ title: 'Erase everything?', confirmLabel: 'Erase everything' });
         expect(storage.storyStore.clear).not.toHaveBeenCalled();
         await h.confirm();
 
@@ -314,7 +314,7 @@ describe('useStoryReset', () => {
             'libraryCovers:{}',
             'view:"setup"'
         ]);
-        expect(h.toasts).toEqual([['All application data and stories erased.', 'success']]);
+        expect(h.toasts).toEqual([['Everything is erased', 'success']]);
     });
 
     it('clears failed review critiques and bumps RAG index revision on stage reset and factory reset', async () => {

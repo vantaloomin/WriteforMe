@@ -323,8 +323,8 @@ describe('pipeline core orchestrators (Phase 6A)', () => {
             const labels = callAI.mock.calls.map((call) => String(call[3]));
             expect(labels.filter((label) => label.startsWith('Writing Agent (Attempt'))).toHaveLength(1);
             expect(labels.some((label) => label.startsWith('Surgical Editor'))).toBe(false);
-            expect(validations.some((v) => v.stageName.includes('Review Gate') && !v.isPassed)).toBe(true);
-            expect(toasts.some((t) => t.message.includes('flagged 1 issue'))).toBe(true);
+            expect(validations.some((v) => v.stageName.includes('Review Result') && !v.isPassed)).toBe(true);
+            expect(toasts.map((t) => t.message)).toEqual(['Kept the scene as written. The check had a note']);
         } finally {
             useFeatureOptionsStore.setState({ options: DEFAULT_FEATURE_OPTIONS });
         }

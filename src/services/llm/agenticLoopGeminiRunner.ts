@@ -12,6 +12,7 @@ import {
 } from './agenticLoopDraftHandler';
 import {
     getToolProgressLabel,
+    WRITING_PROGRESS,
     parseToolArgs,
     type AgenticLoopSession
 } from './agenticLoopTypes';
@@ -35,7 +36,7 @@ export async function runGeminiAgenticLoop(session: AgenticLoopSession): Promise
     const contents: GeminiContentItem[] = [{ parts: [{ text: prompt }] }];
 
     while (state.currentTurn <= maxTurns) {
-        if (onProgress) onProgress(`Agentic Loop (Gemini): Turn ${state.currentTurn}/${maxTurns}...`);
+        onProgress?.(WRITING_PROGRESS);
         const turnPromptDisplay =
             state.currentTurn === 1
                 ? prompt
@@ -81,13 +82,7 @@ export async function runGeminiAgenticLoop(session: AgenticLoopSession): Promise
             for (const fc of functionCalls) {
                 const name = fc.name;
                 const args = parseToolArgs(fc.args);
-                const toolLabel = getToolProgressLabel(name, args);
-
-                if (onProgress) {
-                    onProgress(
-                        `Agentic Loop (Gemini) [Turn ${state.currentTurn}/${maxTurns}]: Executing ${toolLabel}...`
-                    );
-                }
+                onProgress?.(getToolProgressLabel(name, args));
                 await waitForToolStep();
 
                 const toolRes = await executeLocalTool(name, args, context);
@@ -137,13 +132,7 @@ export async function runGeminiAgenticLoop(session: AgenticLoopSession): Promise
                 for (const tcMatch of xmlToolMatches) {
                     const toolName = tcMatch[1].trim();
                     const parsedArgs = parseToolArgs(tcMatch[2]);
-                    const toolLabel = getToolProgressLabel(toolName, parsedArgs);
-
-                    if (onProgress) {
-                        onProgress(
-                            `Agentic Loop (Gemini) [Turn ${state.currentTurn}/${maxTurns}]: Executing ${toolLabel}...`
-                        );
-                    }
+                    onProgress?.(getToolProgressLabel(toolName, parsedArgs));
                     await waitForToolStep();
 
                     const res = await executeLocalTool(toolName, parsedArgs, context);

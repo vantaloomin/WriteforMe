@@ -23,7 +23,6 @@ export function useSceneImages({
     callImageAPI,
     imageStore,
     customImageStyles,
-    raiseAlert,
     showToast,
     requestConfirm,
     setLoadedImages,
@@ -163,7 +162,7 @@ BEGIN GENERATING IMAGE PROMPT`;
             } catch (err) {
                 console.error(err);
                 const msg = err instanceof Error ? err.message : String(err);
-                raiseAlert(`The illustration could not be drawn: ${msg}`);
+                showToast(`The illustration could not be drawn: ${msg}`, 'error', { durationMs: 0 });
             } finally {
                 setLoadingImages((prev) => ({ ...prev, [sceneKey]: false }));
             }
@@ -173,7 +172,6 @@ BEGIN GENERATING IMAGE PROMPT`;
             callImageAPI,
             customImageStyles,
             imageStore,
-            raiseAlert,
             showToast,
             story?.cast,
             story?.imageStyle,

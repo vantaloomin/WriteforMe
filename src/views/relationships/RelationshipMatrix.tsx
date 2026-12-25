@@ -48,7 +48,7 @@ export function RelationshipMatrix({
     const saveDiagram = () => {
         const saved = exportRelationshipMermaid(story);
         showToast(
-            saved ? 'Saved the relationships as a Mermaid diagram.' : 'No relationships to draw yet.',
+            saved ? 'Saved the relationships as a Mermaid diagram' : 'No relationships to draw yet',
             saved ? 'success' : 'info'
         );
     };

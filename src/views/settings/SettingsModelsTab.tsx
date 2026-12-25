@@ -5,7 +5,7 @@
  */
 
 import React from 'react';
-import { API_TIMEOUT_BOUNDS, DEFAULT_API_TIMEOUT_SEC } from '@/config';
+import { API_TIMEOUT_BOUNDS, DEFAULT_API_TIMEOUT_SEC, MODEL_TIMEOUT_LABEL } from '@/config';
 import { hasMissingCloudEmbeddingKey } from '@/domain/memory';
 import type { SettingsModelsTabProps } from './settingsTypes';
 import { SettingsModelsImageGen } from './SettingsModelsImageGen';
@@ -72,7 +72,7 @@ export const SettingsModelsTab: React.FC<SettingsModelsTabProps> = (props) => {
             {/* API Request Timeout Setting */}
             <div className="pt-5 border-t border-edge-strong space-y-2">
                 <label className="block text-xs font-bold text-ink-700">
-                    API request timeout
+                    {MODEL_TIMEOUT_LABEL}
                 </label>
                 <p className="text-xs text-ink-500 mb-2">
                     The maximum time to wait for a model response (or idle gap between streamed tokens/thinking) before cleanly terminating a stalled request.
