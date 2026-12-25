@@ -5,6 +5,7 @@
  * holds the whole story so that Import can restore it.
  */
 
+import { recordingsInCurrentVoices, type AudioStoryLike } from '@/domain/audio';
 import { ensureJSZip } from '@/services/documents';
 import {
     audioStore as defaultAudioStore,
@@ -99,8 +100,11 @@ export async function buildStoryEpubBlob(
     const audioMap: Record<string, { rec: SceneAudioRecord; buffer: ArrayBuffer }> = {};
     if (story.id) {
         try {
-            const allAudioRecords = await targetAudioStore.getAllStoryAudioRecords(story.id);
-            for (const rec of allAudioRecords || []) {
+            const recordings = recordingsInCurrentVoices(
+                await targetAudioStore.getAllStoryAudioRecords(story.id),
+                story as AudioStoryLike
+            );
+            for (const rec of recordings) {
                 if (rec && rec.blob) {
                     const buffer =
                         typeof rec.blob.arrayBuffer === 'function'

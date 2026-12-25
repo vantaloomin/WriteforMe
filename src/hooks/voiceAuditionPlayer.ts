@@ -56,11 +56,6 @@ export interface UseVoiceTestAuditionParams {
     getLlmKeysRef: MutableRefObject<() => { apiKey: string; openRouterKey: string }>;
     audioDramaSettingsRef: MutableRefObject<AudioDramaSettings>;
     stopAllAudioPlayback: () => void;
-    invalidateSpeakerVoiceCache: (
-        speakerName: VoiceCastMember | string,
-        storyObj?: AudioStoryRecord | null,
-        opts?: { clearBridgeWav?: boolean; clearVoiceIdb?: boolean }
-    ) => Promise<void>;
 }
 
 /** Auditions a character's Master Voice across all backends; deps verbatim. */
@@ -83,8 +78,7 @@ export function useVoiceTestAudition({
     showToastRef,
     getLlmKeysRef,
     audioDramaSettingsRef,
-    stopAllAudioPlayback,
-    invalidateSpeakerVoiceCache
+    stopAllAudioPlayback
 }: UseVoiceTestAuditionParams) {
     const testAuditionCharacterVoice = useCallback(
         async (
@@ -267,17 +261,6 @@ export function useVoiceTestAudition({
                     }
 
                     const masterVoice = masterRec as MasterVoiceRecord | null;
-                    if (masterVoice?._freshAudioBlob) {
-                        void invalidateSpeakerVoiceCache(
-                            charName,
-                            storyRef.current || activeStory,
-                            {
-                                clearBridgeWav: false,
-                                clearVoiceIdb: false
-                            }
-                        );
-                    }
-
                     let masterBlob: Blob | null =
                         masterVoice?._freshAudioBlob && masterVoice._freshAudioBlob.size > 44
                             ? masterVoice._freshAudioBlob
@@ -398,8 +381,7 @@ export function useVoiceTestAudition({
             isTtsBusyOrPlayingRef,
             getOrCreateTtsWorkerRef,
             initTtsEngineRef,
-            stopAllAudioPlayback,
-            invalidateSpeakerVoiceCache
+            stopAllAudioPlayback
         ]
     );
 

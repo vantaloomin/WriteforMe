@@ -7,7 +7,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { AudioDramaSettings } from '@/config';
+import { checkSceneRecording, sceneAudioText } from '@/domain/audio';
 import { audioStore, type SceneAudioMeta, type SequenceAudioMeta } from '@/services/storage';
 import { countWords } from '@/utils';
 import { useAudioAutopilotLoop } from './audioAutopilotLoop';
@@ -19,7 +19,6 @@ import type {
     UseAudioProductionParams,
     UseAudioProductionResult
 } from './audioProductionTypes';
-import { checkStoredSceneAudioFreshness, extractSceneProseText } from './sceneAudioFreshness';
 import { useSceneAudioActions } from './sceneAudioActions';
 import { useSceneAudioGeneration } from './sceneAudioGeneration';
 import { useSequenceStoryAudioExport } from './sequenceStoryAudioExport';
@@ -28,13 +27,11 @@ import { useStoryAudioActions } from './storyAudioActions';
 export type {
     DeferredGenerateSceneAudioResult,
     GenerateAndStoreSceneAudioOptions,
-    SceneAudioFreshnessResult,
     SceneAudioStatusInfo,
     StoryAudioSummaryInfo,
     UseAudioProductionParams,
     UseAudioProductionResult
 } from './audioProductionTypes';
-export { checkStoredSceneAudioFreshness, extractSceneProseText } from './sceneAudioFreshness';
 
 export function useAudioProduction(params: UseAudioProductionParams): UseAudioProductionResult {
     const {
@@ -142,21 +139,8 @@ export function useAudioProduction(params: UseAudioProductionParams): UseAudioPr
 
     const getSceneProseText = useCallback(
         (storyObj: AudioStoryRecord | null | undefined, seqIdx: number, sceneIdx: number) =>
-            extractSceneProseText(storyObj || storyRef.current || story, seqIdx, sceneIdx),
+            sceneAudioText(storyObj || storyRef.current || story, seqIdx, sceneIdx),
         [story, storyRef]
-    );
-
-    const isStoredSceneAudioFresh = useCallback(
-        (
-            metaOrRecord:
-                | { textHash?: string; voiceSigHash?: string; updatedAt?: number }
-                | null
-                | undefined,
-            proseText: string,
-            storyObj: AudioStoryRecord | null = story || null,
-            settingsObj: AudioDramaSettings = audioDramaSettings
-        ) => checkStoredSceneAudioFreshness(metaOrRecord, proseText, storyObj, settingsObj),
-        [story, audioDramaSettings]
     );
 
     const getSceneAudioStatus = useCallback(
@@ -165,19 +149,13 @@ export function useAudioProduction(params: UseAudioProductionParams): UseAudioPr
             const meta = availableSceneAudioMap?.[sId];
             if (!meta) return { status: 'none', meta: null };
             const proseText = getSceneProseText(story, seqIdx, sceneIdx);
-            const check = isStoredSceneAudioFresh(meta, proseText, story, audioDramaSettings);
+            const check = checkSceneRecording(meta, proseText, story);
             if (!check.fresh) {
                 return { status: 'stale', meta, reason: check.reason };
             }
             return { status: 'ready', meta };
         },
-        [
-            availableSceneAudioMap,
-            story,
-            getSceneProseText,
-            audioDramaSettings,
-            isStoredSceneAudioFresh
-        ]
+        [availableSceneAudioMap, story, getSceneProseText]
     );
 
     const storyAudioSummary = useMemo((): StoryAudioSummaryInfo => {
@@ -232,9 +210,7 @@ export function useAudioProduction(params: UseAudioProductionParams): UseAudioPr
         isRegeneratingSceneAudio,
         story,
         storyRef,
-        audioDramaSettings,
         audioDramaSettingsRef,
-        isStoredSceneAudioFresh,
         generateAndStoreSceneAudio,
         showToastRef,
         setIsExportingSceneAudio,
@@ -288,7 +264,6 @@ export function useAudioProduction(params: UseAudioProductionParams): UseAudioPr
 
     useAudioAutopilotLoop({
         generateAndStoreSceneAudio,
-        isStoredSceneAudioFresh,
         setIsAudioAutopilotRunning,
         setLoading,
         setLoadingStep,
@@ -309,7 +284,6 @@ export function useAudioProduction(params: UseAudioProductionParams): UseAudioPr
         setAvailableSequenceAudioMap,
         refreshAvailableSceneAudio,
         getSceneProseText,
-        isStoredSceneAudioFresh,
         getSceneAudioStatus,
         storyAudioSummary,
         isExportingSceneAudio,

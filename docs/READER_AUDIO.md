@@ -44,3 +44,19 @@ makes its words. When the chosen voices are not there at all, others read and on
 ## Speed
 
 The speed button steps through `TTS_SPEED_STEPS`: 1, 1.1, 1.25, 1.5, 0.8.
+
+## When a voice changes
+
+A voice is its description, its seed and the text of its sample (`resolveSpeakerVoiceIdentity`). Every change
+goes through `commitVoiceEditUpdate` (`src/hooks/voiceCacheInvalidation.ts`).
+
+- **Recorded scenes are never deleted by it.** A recording keeps the signature of the voices it was made with,
+  and counts as old while they differ from the voices the scene has now (`checkSceneRecording`). With the old
+  voice back it is up to date again. A notice says how many recorded scenes have the old voice.
+- Only the scenes the character speaks in are old, not the ones that name the character.
+- A recording from before signatures were kept is old when any voice changed after it was made.
+- Joined MP3s, and the EPUB, leave out recordings in an old voice (`recordingsInCurrentVoices`). A sequence or
+  story download asks about them as it does about scenes without audio.
+- The sample, the joined sequences and the lines waiting to be played are dropped: they are made again when
+  they are needed.
+- Listening to a voice changes nothing. The same seed makes the same voice.

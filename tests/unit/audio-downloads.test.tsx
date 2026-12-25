@@ -119,7 +119,6 @@ describe('audio downloads', () => {
             actions = {
                 ...useSceneAudioActions({
                     ...shared,
-                    isStoredSceneAudioFresh: (meta) => ({ fresh: Boolean(meta) }) as never,
                     setIsExportingSceneAudio: vi.fn(),
                     setIsRegeneratingSceneAudio: vi.fn()
                 }),

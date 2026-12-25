@@ -22,11 +22,6 @@ import type {
     ToastOptionsLike
 } from './useVoiceManagement';
 
-export interface SceneAudioFreshnessResult {
-    fresh: boolean;
-    reason: string | null;
-}
-
 export interface SceneAudioStatusInfo {
     status: 'none' | 'stale' | 'ready';
     meta: SceneAudioMeta | null;
@@ -97,12 +92,6 @@ export interface UseAudioProductionResult {
         seqIdx: number,
         sceneIdx: number
     ) => string;
-    isStoredSceneAudioFresh: (
-        metaOrRecord: { textHash?: string; voiceSigHash?: string; updatedAt?: number } | null | undefined,
-        proseText: string,
-        storyObj?: AudioStoryRecord | null,
-        settingsObj?: AudioDramaSettings
-    ) => SceneAudioFreshnessResult;
     getSceneAudioStatus: (seqIdx: number, sceneIdx: number) => SceneAudioStatusInfo;
     storyAudioSummary: StoryAudioSummaryInfo;
     isExportingSceneAudio: boolean;

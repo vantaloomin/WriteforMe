@@ -15,7 +15,6 @@ import {
 } from '@/domain/audio';
 import { type KokoroWorkerHandle } from '@/services/audio';
 import { type AudioStore, type SceneAudioMeta } from '@/services/storage';
-import type { SceneAudioFreshnessResult } from './useAudioProduction';
 import type { FlatReaderSceneItem } from './useReaderController';
 import type {
     AudioStoryRecord,
@@ -101,15 +100,6 @@ export interface UseTtsPlaybackParams {
         seqIdx: number,
         sceneIdx: number
     ) => string;
-    isStoredSceneAudioFresh: (
-        metaOrRecord:
-            | { textHash?: string; voiceSigHash?: string; updatedAt?: number }
-            | null
-            | undefined,
-        proseText: string,
-        storyObj?: AudioStoryRecord | null,
-        settingsObj?: AudioDramaSettings
-    ) => SceneAudioFreshnessResult;
     ttsStatusRef: MutableRefObject<string>;
     ttsPlayingSceneRef: MutableRefObject<TtsPlayingSceneLocation | null>;
     setIsFollowingAudio: Dispatch<SetStateAction<boolean>>;
@@ -268,7 +258,6 @@ export type TtsPlaybackSharedState = Pick<
     | 'getSceneProseText'
     | 'isAuditioningVoice'
     | 'isFollowingAudioRef'
-    | 'isStoredSceneAudioFresh'
     | 'jumpToReaderScene'
     | 'readerSettingsRef'
     | 'selectedScene'

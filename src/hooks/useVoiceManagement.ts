@@ -149,14 +149,14 @@ export function useVoiceManagement(
         stopAllAudioPlayback
     } = useVoiceAuditionState({ stopTtsPlaybackRef });
 
-    const { invalidateSpeakerVoiceCache, commitVoiceEditUpdate } = useVoiceCacheInvalidation({
+    const { commitVoiceEditUpdate } = useVoiceCacheInvalidation({
         story,
         storyRef,
         setStory,
+        showToastRef,
         ttsQueueRef,
         setTtsQueueAndRefRef,
         availableSceneAudioMapRef,
-        setAvailableSceneAudioMapRef,
         refreshAvailableSceneAudioRef,
         audioDramaSettingsRef,
         voiceInvalidationPromiseRef
@@ -181,8 +181,7 @@ export function useVoiceManagement(
         showToastRef,
         getLlmKeysRef,
         audioDramaSettingsRef,
-        stopAllAudioPlayback,
-        invalidateSpeakerVoiceCache
+        stopAllAudioPlayback
     });
 
     const {
@@ -295,7 +294,6 @@ export function useVoiceManagement(
         auditioningTarget,
         setAuditioningTarget,
         collectSpeakerAliases,
-        invalidateSpeakerVoiceCache,
         commitVoiceEditUpdate,
         stopAuditionPlayback,
         stopAllAudioPlayback,

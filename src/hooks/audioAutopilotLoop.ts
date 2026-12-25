@@ -10,7 +10,12 @@
 import { useEffect, useRef } from 'react';
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
 import type { AudioDramaSettings } from '@/config';
-import { computeSceneProseHash, recordingProblem, sceneAudioText } from '@/domain/audio';
+import {
+    checkSceneRecording,
+    computeSceneProseHash,
+    recordingProblem,
+    sceneAudioText
+} from '@/domain/audio';
 import type { AudioRun } from '@/domain/story';
 import { removeSilentSequenceAudio, storedAudioHasVoice, type ExportedSceneAudioResult } from '@/services/audio';
 import { audioStore } from '@/services/storage';
@@ -27,7 +32,6 @@ import type { AudioStoryRecord } from './useVoiceManagement';
 
 export interface UseAudioAutopilotLoopParams {
     generateAndStoreSceneAudio: UseAudioProductionResult['generateAndStoreSceneAudio'];
-    isStoredSceneAudioFresh: UseAudioProductionResult['isStoredSceneAudioFresh'];
     setIsAudioAutopilotRunning: Dispatch<SetStateAction<boolean>>;
     setLoading: Dispatch<SetStateAction<boolean>>;
     setLoadingStep: Dispatch<SetStateAction<string>>;
@@ -43,7 +47,6 @@ export interface UseAudioAutopilotLoopParams {
 /** Owns the autopilot loop refs + production-loop effect; deps verbatim. */
 export function useAudioAutopilotLoop({
     generateAndStoreSceneAudio,
-    isStoredSceneAudioFresh,
     setIsAudioAutopilotRunning,
     setLoading,
     setLoadingStep,
@@ -57,8 +60,6 @@ export function useAudioAutopilotLoop({
 }: UseAudioAutopilotLoopParams) {
     const generateAndStoreSceneAudioRef = useRef(generateAndStoreSceneAudio);
     generateAndStoreSceneAudioRef.current = generateAndStoreSceneAudio;
-    const isStoredSceneAudioFreshRef = useRef(isStoredSceneAudioFresh);
-    isStoredSceneAudioFreshRef.current = isStoredSceneAudioFresh;
     const setLoadingRef = useRef(setLoading);
     setLoadingRef.current = setLoading;
     const setLoadingStepRef = useRef(setLoadingStep);
@@ -180,12 +181,7 @@ export function useAudioAutopilotLoop({
                         }
 
                         const postCheckStory = getFreshStory();
-                        const apFreshness = isStoredSceneAudioFreshRef.current(
-                            existingMeta,
-                            proseText,
-                            postCheckStory,
-                            audioDramaSettingsRef.current
-                        );
+                        const apFreshness = checkSceneRecording(existingMeta, proseText, postCheckStory);
                         if (
                             existingMeta &&
                             existingMeta.textHash === currentProseHash &&

@@ -149,11 +149,6 @@ export interface UseVoiceManagementResult {
         speakerName: VoiceCastMember | string | null | undefined,
         activeStory: AudioStoryRecord | null | undefined
     ) => CollectSpeakerAliasesResult;
-    invalidateSpeakerVoiceCache: (
-        speakerName: VoiceCastMember | string,
-        storyObj?: AudioStoryRecord | null,
-        opts?: { clearBridgeWav?: boolean; clearVoiceIdb?: boolean }
-    ) => Promise<void>;
     commitVoiceEditUpdate: (
         speakerName: VoiceCastMember | string,
         updaterFn: (prev: AudioStoryRecord) => AudioStoryRecord | null | undefined

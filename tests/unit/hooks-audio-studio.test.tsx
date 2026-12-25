@@ -2,15 +2,12 @@ import { act, useEffect, type MutableRefObject } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-    checkStoredSceneAudioFreshness,
     collectSpeakerAliases,
-    extractSceneProseText,
     useAudioProduction,
     useVoiceManagement,
     type AudioStoryRecord,
     type SharedTtsQueueItem
 } from '@/hooks';
-import { computeSceneProseHash } from '@/domain/audio';
 
 interface MountedHook<T> {
     current: T;
@@ -87,31 +84,6 @@ describe('hooks Phase 6E-2 (useVoiceManagement, useAudioProduction)', () => {
         expect(doctor.aliases).toEqual(
             expect.arrayContaining(['Dr. Elena Voss', 'The Doctor', 'Elena Voss', 'Elena', 'Voss'])
         );
-    });
-
-    it('extracts scene prose and evaluates stored audio freshness', () => {
-        expect(extractSceneProseText(castStory, 0, 0)).toBe('Elena opened the door.');
-        expect(extractSceneProseText(castStory, 0, 1)).toBe('Plain string prose');
-        expect(extractSceneProseText(castStory, 5, 5)).toBe('');
-
-        expect(checkStoredSceneAudioFreshness(null, 'x')).toEqual({
-            fresh: false,
-            reason: 'missing'
-        });
-        const prose = 'Elena opened the door.';
-        const hash = computeSceneProseHash(prose);
-        expect(checkStoredSceneAudioFreshness({ textHash: hash }, prose).fresh).toBe(true);
-        expect(checkStoredSceneAudioFreshness({ textHash: 'deadbeef' }, prose)).toEqual({
-            fresh: false,
-            reason: 'prose_changed'
-        });
-        expect(
-            checkStoredSceneAudioFreshness(
-                { textHash: hash, updatedAt: 100 },
-                prose,
-                { ...castStory, audio_cast_updated_at: 200 }
-            )
-        ).toEqual({ fresh: false, reason: 'voice_changed' });
     });
 
     it('persists Audio Drama settings and tier mapping via useVoiceManagement', () => {

@@ -9,6 +9,7 @@ import {
     askAboutSequenceGaps,
     scenesInWords,
     computeSceneProseHash,
+    recordingsInCurrentVoices,
     resolveSequenceAudioPlan,
     type AudioStorageRecordLike
 } from '@/domain/audio';
@@ -66,9 +67,10 @@ export function useSequenceStoryAudioExport({
         let sequence: AudioStorageRecordLike | null = null;
         if (activeAudioStore && currentStory?.id) {
             try {
-                scenes = (await activeAudioStore.getAllStoryAudioRecords(
-                    currentStory.id
-                )) as unknown as AudioStorageRecordLike[];
+                scenes = recordingsInCurrentVoices(
+                    await activeAudioStore.getAllStoryAudioRecords(currentStory.id),
+                    currentStory
+                ) as unknown as AudioStorageRecordLike[];
                 sequence = (await activeAudioStore.getSequenceAudio?.(
                     currentStory.id,
                     targetSeq

@@ -5,7 +5,7 @@
  */
 
 import { SILENT_WAV_DATA_URI } from '@/config';
-import { buildEstimatedCueTimeline } from '@/domain/audio';
+import { buildEstimatedCueTimeline, checkSceneRecording } from '@/domain/audio';
 import { audioStore } from '@/services/storage';
 import {
     getTtsWindow,
@@ -29,9 +29,9 @@ export const createPlaySceneAudio = (
     }
 ): PlaySceneAudioFn => {
     const {
-        abortPendingTtsRequests, audioDramaSettings, audioDramaSettingsRef, clearTtsWatchdog,
+        abortPendingTtsRequests, clearTtsWatchdog,
         currentMasterAudioBlobUrlRef, getSceneProseText, isFollowingAudioRef, isPlayingMasterSceneMp3Ref,
-        isStoredSceneAudioFresh, jumpToReaderScene, readerSettingsRef, selectedScene,
+        jumpToReaderScene, readerSettingsRef, selectedScene,
         selectedSequence, setAudioDramaActiveEmotion, setAudioDramaActiveSpeaker, setIsAudioDramaModeActiveAndRef,
         setIsFollowingAudio, setIsPlayingMasterSceneMp3, setTtsCurrentChunkIndexAndRef, setTtsCurrentTime,
         setTtsDuration, setTtsError, setTtsIsMiniPlayerVisible, setTtsPlayingScene,
@@ -93,12 +93,7 @@ export const createPlaySceneAudio = (
                     sSc
                 );
                 if (candidateRecord && candidateRecord.blob) {
-                    const freshness = isStoredSceneAudioFresh(
-                        candidateRecord,
-                        liveProseForCheck,
-                        currentStory,
-                        audioDramaSettingsRef.current || audioDramaSettings
-                    );
+                    const freshness = checkSceneRecording(candidateRecord, liveProseForCheck, currentStory);
                     if (freshness.fresh) {
                         storedRecord = candidateRecord;
                     } else {

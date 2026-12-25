@@ -11,6 +11,7 @@ import {
     askAboutStoryGaps,
     buildStoryAudioExportPlan,
     describeAudioRun,
+    recordingsInCurrentVoices,
     type AudioStorageRecordLike
 } from '@/domain/audio';
 import {
@@ -98,9 +99,10 @@ export function useStoryAudioActions({
         let scenes: AudioStorageRecordLike[];
         let sequences: AudioStorageRecordLike[];
         try {
-            scenes = (await activeAudioStore.getAllStoryAudioRecords(
-                currentStory.id
-            )) as unknown as AudioStorageRecordLike[];
+            scenes = recordingsInCurrentVoices(
+                await activeAudioStore.getAllStoryAudioRecords(currentStory.id),
+                currentStory
+            ) as unknown as AudioStorageRecordLike[];
             sequences = ((await activeAudioStore.getAllStorySequenceAudioRecords?.(currentStory.id)) ||
                 []) as unknown as AudioStorageRecordLike[];
         } catch (err) {
