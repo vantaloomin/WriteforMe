@@ -16,9 +16,19 @@ import type { SettingsModelsTabProps } from './settingsTypes';
 const CODE = 'text-ink-700 font-semibold font-mono';
 const LONGEST_ANSWERS = [32768, 65536, 98304, 131072];
 
+type LocalStatus = SettingsModelsTabProps['codexStatus'];
+
+/** A browser tells of a server that is not there in words like "Failed to fetch". */
+const problemOf = ({ error }: LocalStatus): string =>
+    !error
+        ? 'Checking…'
+        : /failed to fetch|networkerror|load failed/i.test(error)
+          ? 'Nothing answers at this address'
+          : error;
+
 /** "Online" and the model, or what is wrong. */
-const answerOf = (status: SettingsModelsTabProps['codexStatus']): string =>
-    status.online ? ['Online', status.model].filter(Boolean).join(', ') : status.error || 'Checking…';
+const answerOf = (status: LocalStatus): string =>
+    status.online ? ['Online', status.model].filter(Boolean).join(', ') : problemOf(status);
 
 export interface SettingsServiceAccessProps extends SettingsModelsTabProps {
     service: string;
@@ -134,11 +144,7 @@ export function SettingsServiceAccess({
                 setUrl={props.setClaudeUrl}
                 defaultUrl={CLI_BRIDGE_DEFAULT_URLS.claude}
                 status={
-                    isIdle
-                        ? undefined
-                        : claudeStatus.online
-                          ? 'Online, signed in'
-                          : claudeStatus.error || 'Checking…'
+                    isIdle ? undefined : claudeStatus.online ? 'Online, signed in' : problemOf(claudeStatus)
                 }
                 onRefresh={isIdle ? undefined : props.refreshClaudeModels}
             >

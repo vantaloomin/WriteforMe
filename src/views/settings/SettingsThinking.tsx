@@ -14,6 +14,7 @@ import {
     type ThinkingPreset,
     type ThinkingStep
 } from '@/config';
+import { useUiStore } from '@/stores';
 import type { SettingsReasoningProps } from './settingsTypes';
 
 const THINKING = 'Thinking before an answer';
@@ -34,6 +35,10 @@ export function SettingsThinking(props: SettingsReasoningProps) {
     };
     const preset = thinkingPresetOf(budgets);
     const [isByStep, setIsByStep] = useState(preset === null);
+    const ownLevels = useUiStore((s) => s.thinkingByStep);
+    const setOwnLevels = useUiStore((s) => s.setThinkingByStep);
+
+    const showsSteps = isByStep || preset === null;
 
     // A budget of 0 is off by itself. The switches stay on: the acts and the arc share one.
     const change = (next: ThinkingBudgets) => {
@@ -47,14 +52,17 @@ export function SettingsThinking(props: SettingsReasoningProps) {
     };
     const pick = (value: ThinkingPreset | 'steps') => {
         setIsByStep(value === 'steps');
-        if (value !== 'steps') change(budgetsOfPreset(value));
+        // The levels per step are kept, so a look at a preset does not lose them.
+        if (value !== 'steps') {
+            if (showsSteps) setOwnLevels(budgets);
+            change(budgetsOfPreset(value));
+        } else if (ownLevels) change(ownLevels);
     };
 
-    const showsSteps = isByStep || preset === null;
     return (
         <SettingRow
             title={THINKING}
-            help="Longer makes every step slower and costs more."
+            help="Longer is slower and costs more."
             below={
                 showsSteps && (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">

@@ -31,9 +31,13 @@ What most authors change comes first, and what one in a hundred needs comes last
 - **Thinking** is one choice for all steps: Off, Short, Medium or Long (`src/config/thinkingLevels.ts`). "By step"
   shows a menu per step. New authors start on Medium; what an author had is kept and shown as the choice it matches.
   Anthropic, OpenRouter and Gemini take three levels, so nothing above Long would think longer there.
-- **"Same as above"** is a step without a model of its own. Picking a service clears the model, because the id
-  means nothing to another service. The scenes model also writes characters and interviews (role `prose`); the
+- **"Same as AI service"** is a step without a model of its own. Picking a service clears the model, because the id
+  means nothing to another service. The text model also writes characters and interviews (role `prose`); the
   checks model reviews, repairs and keeps the memory (role `review`).
+
+- **The search by meaning** cannot compare the vectors of two services, so the facts of the open story are read
+  again once the new service accepts its key (`src/hooks/useSearchReindex.ts`).
+- "By step" keeps its levels while one level for all steps is tried (`thinkingByStep` in the UI store).
 
 ## Pictures
 
@@ -51,6 +55,7 @@ control on the right.
   says it all. For a check it says what the chosen state does, and Off has none.
 - The help line is read out with a `Switch` or `ChoiceBar` in the row (`useSettingHelp`). Another control
   takes it with `aria-describedby={useSettingHelp()}`.
+- A number with bounds is a `NumberField`: what is typed counts once it is within them.
 - A menu is a `SettingMenu`, or a `ProviderSelect` for a service, so all of them look and measure the same.
 - A setting works by itself. If another one decides whether it does anything, the help line says so, as the
   slop audit does when the Reviewer is not on Auto-fix.

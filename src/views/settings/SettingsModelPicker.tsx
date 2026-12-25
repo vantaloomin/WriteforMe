@@ -47,7 +47,7 @@ export interface SettingsModelPickerProps {
     isNested?: boolean;
     /** The chosen model. */
     model: string;
-    /** What a bridge is asked for while nothing is chosen. */
+    /** What is called while nothing is chosen. */
     modelWhenEmpty: string;
     onSelect: (model: string) => void;
     search: ModelSearchState;
@@ -65,9 +65,7 @@ export function SettingsModelPicker(picker: SettingsModelPickerProps) {
             >
                 Model
                 <SettingMenu name={name} value={model} onChange={onSelect}>
-                    <option value="">
-                        {modelWhenEmpty ? `Its own choice (${modelWhenEmpty})` : 'Its own choice'}
-                    </option>
+                    <option value="">{`Default (${modelWhenEmpty})`}</option>
                     {model && !bridge.models.some((m) => m.id === model) && (
                         <option value={model}>{model}</option>
                     )}

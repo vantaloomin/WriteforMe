@@ -4,12 +4,9 @@
  * their words alone.
  */
 
-import { useState } from 'react';
 import { ProviderSelect, SettingRow } from '@/components';
-import { VIEW_LABELS } from '@/config';
 import { hasMissingCloudEmbeddingKey } from '@/domain/memory';
 import { useLocalEmbeddingAvailable } from '@/hooks';
-import { useUiStore } from '@/stores';
 import { SettingsLocalEmbedding } from './SettingsLocalEmbedding';
 import { SettingsServiceAccess } from './SettingsServiceAccess';
 import { BUILT_IN_EMBEDDING_TAB, EMBEDDING_PROVIDER_TABS } from './settingsModelHelpers';
@@ -27,8 +24,6 @@ interface SettingsStorySearchProps {
 export function SettingsStorySearch({ settings, asksForAccess }: SettingsStorySearchProps) {
     const { embeddingProvider: service, setEmbeddingProvider } = settings;
     const hasBuiltIn = useLocalEmbeddingAvailable();
-    const setView = useUiStore((state) => state.setView);
-    const [serviceAtFirst] = useState(service);
     const isBuiltIn = hasBuiltIn && service === BUILT_IN_EMBEDDING_TAB.id;
     const isMissingKey = hasMissingCloudEmbeddingKey(service, settings);
 
@@ -54,14 +49,6 @@ export function SettingsStorySearch({ settings, asksForAccess }: SettingsStorySe
                         >
                             Use the built-in one, without a key
                         </button>
-                    )}
-                    {!isBuiltIn && !isMissingKey && service !== serviceAtFirst && (
-                        <p className="text-xs text-ink-700">
-                            Facts you have are found this way after{' '}
-                            <button type="button" onClick={() => setView('inspector')} className={LINK}>
-                                {`“Rebuild the search” on ${VIEW_LABELS.inspector}`}
-                            </button>
-                        </p>
                     )}
                 </div>
             }

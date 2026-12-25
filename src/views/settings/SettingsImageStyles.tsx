@@ -5,8 +5,10 @@
  * when the tab is left.
  */
 
+import { useEffect, useRef } from 'react';
 import { CollapsibleProse, Edit3, Plus, SettingGroup, SettingMenu, SettingRow } from '@/components';
 import { DEFAULT_IMAGE_STYLES, IMAGE_STYLE_CATEGORIES } from '@/config';
+import { hasStoryStarted } from '@/domain/lifecycle';
 import { parseMarkdown } from '@/utils';
 import type { SettingsCustomImageStyle, SettingsPicturesTabProps } from './settingsTypes';
 
@@ -15,6 +17,9 @@ const FIELD =
 const BUTTON =
     'min-h-11 md:min-h-[2.375rem] px-4 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer';
 const PLAIN = `${BUTTON} bg-surface hover:bg-lift border border-edge-strong text-ink-800`;
+
+/** Marks the button that opens the form for a style that is not there yet. */
+const NEW = 'new';
 
 type SettingsImageStylesProps = Pick<
     SettingsPicturesTabProps,
@@ -31,6 +36,7 @@ type SettingsImageStylesProps = Pick<
 function StyleForm(props: SettingsImageStylesProps & { draft: SettingsCustomImageStyle }) {
     const { draft, setImageStyleDraft, customImageStyles, setCustomImageStyles, setStory, showToast } = props;
     const isNew = !draft.id;
+    const hasStory = hasStoryStarted(props.story);
     const close = () => setImageStyleDraft(null);
     const save = () => {
         const name = draft.name.trim();
@@ -43,11 +49,18 @@ function StyleForm(props: SettingsImageStylesProps & { draft: SettingsCustomImag
         if (isNew) {
             setCustomImageStyles([...customImageStyles, style]);
             // A style is made to be used, so the open story takes it.
-            setStory((prev) => ({ ...prev, imageStyle: style.id }));
+            if (hasStory) setStory((prev) => ({ ...prev, imageStyle: style.id }));
         } else {
             setCustomImageStyles(customImageStyles.map((s) => (s.id === style.id ? style : s)));
         }
-        showToast(isNew ? `“${name}” added, and used in this story` : `“${name}” saved`, 'success');
+        showToast(
+            !isNew
+                ? `“${name}” saved`
+                : hasStory
+                  ? `“${name}” added, and used in this story`
+                  : `“${name}” added`,
+            'success'
+        );
         close();
     };
     const remove = () =>
@@ -131,91 +144,109 @@ export function SettingsImageStyles(props: SettingsImageStylesProps) {
         });
     };
 
+    // The form took the place of its row or of "New style". Closed, it hands the focus back.
+    const card = useRef<HTMLDivElement>(null);
+    const openId = draft ? draft.id || NEW : null;
+    const lastOpenId = useRef(openId);
+    useEffect(() => {
+        const closedId = openId === null ? lastOpenId.current : null;
+        lastOpenId.current = openId;
+        if (closedId === null) return;
+        const openers = [...(card.current?.querySelectorAll<HTMLButtonElement>('button[data-opens]') ?? [])];
+        (openers.find((b) => b.dataset.opens === closedId) ?? openers.at(-1))?.focus();
+    }, [openId]);
+
     return (
-        <SettingGroup>
-            <SettingRow
-                title={title}
-                below={
-                    // An own style says it in its row.
-                    !customImageStyles.some(({ id }) => id === chosen.id) &&
-                    chosen.description && (
-                        <CollapsibleProse
-                            key={chosen.id}
-                            html={parseMarkdown(chosen.description)}
-                            className="text-[0.8125rem] leading-relaxed text-ink-600"
-                        />
-                    )
-                }
-            >
-                <SettingMenu
-                    name={title}
-                    value={chosen.id}
-                    onChange={(imageStyle) => setStory((prev) => ({ ...prev, imageStyle }))}
-                >
-                    {DEFAULT_IMAGE_STYLES.filter(({ category }) => !category).map(({ id, name }) => (
-                        <option key={id} value={id}>
-                            {name}
-                        </option>
-                    ))}
-                    {customImageStyles.length > 0 && (
-                        <optgroup label="Your own">
-                            {customImageStyles.map(({ id, name }) => (
+        <div ref={card}>
+            <SettingGroup>
+                {hasStoryStarted(story) && (
+                    <SettingRow
+                        title={title}
+                        below={
+                            // An own style says it in its row.
+                            !customImageStyles.some(({ id }) => id === chosen.id) &&
+                            chosen.description && (
+                                <CollapsibleProse
+                                    key={chosen.id}
+                                    html={parseMarkdown(chosen.description)}
+                                    className="text-[0.8125rem] leading-relaxed text-ink-600"
+                                />
+                            )
+                        }
+                    >
+                        <SettingMenu
+                            name={title}
+                            value={chosen.id}
+                            onChange={(imageStyle) => setStory((prev) => ({ ...prev, imageStyle }))}
+                        >
+                            {DEFAULT_IMAGE_STYLES.filter(({ category }) => !category).map(({ id, name }) => (
                                 <option key={id} value={id}>
                                     {name}
                                 </option>
                             ))}
-                        </optgroup>
-                    )}
-                    {IMAGE_STYLE_CATEGORIES.map((category) => (
-                        <optgroup key={category} label={category}>
-                            {DEFAULT_IMAGE_STYLES.filter((style) => style.category === category).map(
-                                ({ id, name }) => (
-                                    <option key={id} value={id}>
-                                        {name}
-                                    </option>
-                                )
+                            {customImageStyles.length > 0 && (
+                                <optgroup label="Your own">
+                                    {customImageStyles.map(({ id, name }) => (
+                                        <option key={id} value={id}>
+                                            {name}
+                                        </option>
+                                    ))}
+                                </optgroup>
                             )}
-                        </optgroup>
-                    ))}
-                </SettingMenu>
-            </SettingRow>
-            {customImageStyles.map((style) =>
-                draft?.id === style.id ? (
-                    <StyleForm key={style.id} {...props} draft={draft} />
-                ) : (
-                    <button
-                        key={style.id}
-                        type="button"
-                        onClick={() => edit(style)}
-                        title={`Edit ${style.name}`}
-                        className="group w-full py-4 text-left flex items-start gap-3 cursor-pointer"
-                    >
-                        <span className="flex-1 min-w-0">
-                            <span className="block text-sm font-semibold text-ink-900">{style.name}</span>
-                            <span className="block text-[0.8125rem] text-ink-500 line-clamp-2">
-                                {style.description}
+                            {IMAGE_STYLE_CATEGORIES.map((category) => (
+                                <optgroup key={category} label={category}>
+                                    {DEFAULT_IMAGE_STYLES.filter((style) => style.category === category).map(
+                                        ({ id, name }) => (
+                                            <option key={id} value={id}>
+                                                {name}
+                                            </option>
+                                        )
+                                    )}
+                                </optgroup>
+                            ))}
+                        </SettingMenu>
+                    </SettingRow>
+                )}
+                {customImageStyles.map((style) =>
+                    draft?.id === style.id ? (
+                        <StyleForm key={style.id} {...props} draft={draft} />
+                    ) : (
+                        <button
+                            key={style.id}
+                            type="button"
+                            data-opens={style.id}
+                            onClick={() => edit(style)}
+                            title={`Edit ${style.name}`}
+                            className="group w-full py-4 text-left flex items-start gap-3 cursor-pointer"
+                        >
+                            <span className="flex-1 min-w-0">
+                                <span className="block text-sm font-semibold text-ink-900">{style.name}</span>
+                                <span className="block text-[0.8125rem] text-ink-500 line-clamp-2">
+                                    {style.description}
+                                </span>
                             </span>
-                        </span>
-                        <Edit3
-                            size={14}
-                            aria-hidden="true"
-                            className="mt-1 shrink-0 text-ink-400 group-hover:text-gold-ink"
-                        />
-                    </button>
-                )
-            )}
-            {draft && !draft.id && <StyleForm {...props} draft={draft} />}
-            {!draft && (
-                <div className="py-3">
-                    <button
-                        type="button"
-                        onClick={() => setImageStyleDraft({ id: '', name: '', description: '' })}
-                        className={PLAIN}
-                    >
-                        <Plus size={14} aria-hidden="true" /> New style
-                    </button>
-                </div>
-            )}
-        </SettingGroup>
+                            <Edit3
+                                size={14}
+                                aria-hidden="true"
+                                className="mt-1 shrink-0 text-ink-400 group-hover:text-gold-ink"
+                            />
+                        </button>
+                    )
+                )}
+                {draft && !draft.id && <StyleForm {...props} draft={draft} />}
+                {!draft && (
+                    <div className="py-3">
+                        <button
+                            type="button"
+                            data-opens={NEW}
+                            onClick={() => setImageStyleDraft({ id: '', name: '', description: '' })}
+                            className={PLAIN}
+                        >
+                            <Plus size={14} aria-hidden="true" /> New style
+                        </button>
+                    </div>
+                )}
+            </SettingGroup>
+        </div>
     );
 }

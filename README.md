@@ -39,7 +39,7 @@ EllipsisProse now runs best as a **local application**. If you want to use local
 ## Getting Started
 
 1. **Configure your backends in Settings:**
-   - **Text Generation:** Supports **Gemini**, **OpenRouter**, **NanoGPT**, **Anthropic** (direct API key), **Claude Code** (see [ClaudeCodeUse.md](ClaudeCodeUse.md)), **Codex** (see [CodexUse.md](CodexUse.md)), or a local **KoboldCPP** instance. You can also give scenes and characters, or checks and memory, a model of their own, and choose how long the model thinks before it answers.
+   - **Text Generation:** Supports **Gemini**, **OpenRouter**, **NanoGPT**, **Anthropic** (direct API key), **Claude Code** (see [ClaudeCodeUse.md](ClaudeCodeUse.md)), **Codex** (see [CodexUse.md](CodexUse.md)), or a local **KoboldCPP** instance. You can also give text and characters, or checks and memory, a model of their own, and choose how long the model thinks before it answers.
    - **Pictures (Covers & Scene Art):** Supports **Gemini**, **OpenRouter**, **OpenAI GPT Image**, or a local **ComfyUI** instance (with a curated 14-style prompt library and optional character portrait references).
    - **Audio & Voices:** Uses **Audio.cpp** locally for multi-voice narration, **Drama-3** per-line audio drama synthesis, and optional **ACE-Step** background music under exported MP3s.
    - **Search by meaning:** Uses built-in CPU embeddings (llama.cpp) or KoboldCPP when available.

@@ -147,6 +147,12 @@ export function UniversalModelSearch({
         setIsDropdownOpen(false);
     };
     const typed = searchQuery.trim();
+    const found = searchResults
+        .slice(0, 50)
+        .map((result) => ({ id: result.id || result.name || '', result }));
+    const isListed = found.some(({ id }) => id === typed);
+    // What Enter takes: the model with this very id, or the first one in the list.
+    const firstMatch = typed ? (isListed ? typed : found[0]?.id) : undefined;
 
     const saveButton = (model: string) => {
         const entry = savedEntry(model);
@@ -175,6 +181,9 @@ export function UniversalModelSearch({
             ref={dropdownRef}
             onKeyDown={(e) => {
                 if (e.key === 'Escape') setIsDropdownOpen(false);
+            }}
+            onBlur={(e) => {
+                if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setIsDropdownOpen(false);
             }}
         >
             <div className="max-md:-my-2 flex items-center justify-between gap-3">
@@ -218,7 +227,7 @@ export function UniversalModelSearch({
                     }}
                     onFocus={() => setIsDropdownOpen(true)}
                     onKeyDown={(e) => {
-                        if (e.key === 'Enter' && typed) pick(typed);
+                        if (e.key === 'Enter' && typed) pick(firstMatch ?? typed);
                     }}
                     aria-label={`${label}: search`}
                     aria-expanded={isDropdownOpen}
@@ -228,13 +237,12 @@ export function UniversalModelSearch({
 
                 {isDropdownOpen && (
                     <ul className="absolute z-50 left-0 right-0 mt-1.5 py-1 bg-surface border border-edge-strong rounded-xl shadow-xl max-h-64 overflow-y-auto custom-scrollbar divide-y divide-edge-soft">
-                        {searchResults.slice(0, 50).map((found) => {
-                            const id = found.id || found.name || '';
+                        {found.map(({ id, result }) => {
                             const isActive = activeModel === id;
                             return (
                                 <li
                                     key={id}
-                                    className={`flex items-center gap-1 pr-1 ${isActive ? 'bg-gold-tint' : 'hover:bg-lift'}`}
+                                    className={`flex items-center gap-1 pr-1 ${isActive ? 'bg-gold-tint' : id === firstMatch ? 'bg-lift' : 'hover:bg-lift'}`}
                                 >
                                     <button
                                         type="button"
@@ -243,15 +251,15 @@ export function UniversalModelSearch({
                                         className="flex-1 min-w-0 px-3 py-2.5 text-left text-xs text-ink-900 cursor-pointer"
                                     >
                                         <span className="block font-mono font-medium truncate">{id}</span>
-                                        {found.name && found.name !== id && (
-                                            <span className="block text-ink-600 truncate">{found.name}</span>
+                                        {result.name && result.name !== id && (
+                                            <span className="block text-ink-600 truncate">{result.name}</span>
                                         )}
                                     </button>
                                     {saveButton(id)}
                                 </li>
                             );
                         })}
-                        {typed && !searchResults.some((found) => found.id === typed) && (
+                        {typed && !isListed && (
                             <li>
                                 <button
                                     type="button"

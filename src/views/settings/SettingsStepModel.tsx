@@ -1,16 +1,16 @@
 /**
  * @module views/settings/SettingsStepModel
- * A model of its own for one kind of step. The row is a menu that says "Same as above" until a
+ * A model of its own for one kind of step. The row is a menu that says "Same as AI service" until a
  * service is picked; then the service's key and the model stand under it.
  */
 
 import { PROVIDER_TABS, ProviderSelect, SettingRow } from '@/components';
-import { getKoboldLoadedModelName } from '@/services/llm';
+import { getDefaultModelForProvider, getKoboldLoadedModelName } from '@/services/llm';
 import { SettingsModelPicker, type ModelSearchState } from './SettingsModelPicker';
 import { SettingsServiceAccess } from './SettingsServiceAccess';
 import type { SettingsModelsTabProps } from './settingsTypes';
 
-const SAME = { id: '', label: 'Same as above' };
+const SAME = { id: '', label: 'Same as AI service' };
 
 export interface SettingsStepModelProps {
     settings: SettingsModelsTabProps;
@@ -21,8 +21,8 @@ export interface SettingsStepModelProps {
     setService: (service: string) => void;
     model: string;
     setModel: (model: string) => void;
-    /** The model the step calls as it stands. */
-    modelInUse: string;
+    /** What does not work while its service has no key. */
+    whenNoKey: string;
     /** No row above this one asks for what the service needs. */
     asksForAccess: boolean;
     search: ModelSearchState;
@@ -58,7 +58,7 @@ export function SettingsStepModel(row: SettingsStepModelProps) {
                             <SettingsServiceAccess
                                 {...settings}
                                 service={service}
-                                whenEmpty="These steps do not run until it has a key"
+                                whenEmpty={row.whenNoKey}
                             />
                         )}
                         <SettingsModelPicker
@@ -67,7 +67,7 @@ export function SettingsStepModel(row: SettingsStepModelProps) {
                             name={title}
                             isNested
                             model={model}
-                            modelWhenEmpty={row.modelInUse}
+                            modelWhenEmpty={getDefaultModelForProvider(service, settings)}
                             onSelect={setModel}
                             search={row.search}
                         />

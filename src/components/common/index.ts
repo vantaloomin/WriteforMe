@@ -23,5 +23,6 @@ export * from './ProviderSelect';
 export * from './ServiceKeyField';
 export * from './MenuField';
 export * from './SettingMenu';
+export * from './NumberField';
 export * from './WorkingMark';
 export * from './Redline';

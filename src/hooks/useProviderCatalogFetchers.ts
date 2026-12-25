@@ -308,7 +308,7 @@ export function useProviderCatalogFetchers({
             online: false,
             version: '',
             device: '',
-            error: 'Checking ComfyUI...'
+            error: 'Checking…'
         });
         setComfyOptions({ unet: [], clip: [], vae: [], lora: [], sampler: [], scheduler: [] });
         const result = await fetchComfyInfoCatalog(comfyUrl, opts);

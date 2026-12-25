@@ -89,7 +89,11 @@ export function SettingsImageModel({ settings, provider }: SettingsImageModelPro
                             type="text"
                             aria-label="Id of the picture model"
                             value={imageModel}
-                            onChange={(e) => setImageModel(e.target.value)}
+                            onChange={(e) => {
+                                // An id that is also in the list keeps the field while it is typed.
+                                setIsOther(true);
+                                setImageModel(e.target.value);
+                            }}
                             placeholder={DEFAULT_IMAGE_MODELS[provider]}
                             className="w-full min-h-11 md:min-h-[2.25rem] bg-surface border border-edge-strong rounded-lg px-3 text-xs max-md:text-base font-mono text-ink-900 focus:border-gold outline-none"
                         />

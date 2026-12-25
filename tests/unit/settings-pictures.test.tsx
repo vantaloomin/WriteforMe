@@ -72,6 +72,9 @@ describe('the Pictures tab', () => {
         const id = tab.labelled<HTMLInputElement>('Id of the picture model')!;
         // The chosen model stays until another id is typed.
         expect(id.value).toBe(DEFAULT_IMAGE_MODELS.openai);
+        // Typing past an id that is in the list keeps the field.
+        tab.type(id, OPENAI_IMAGE_MODELS[0].id);
+        expect(tab.labelled('Id of the picture model')).toBe(id);
         tab.type(id, 'gpt-image-9');
         expect(tab.values().imageModel).toBe('gpt-image-9');
         tab.pick('Picture model', OPENAI_IMAGE_MODELS[0].id);
@@ -89,6 +92,7 @@ describe('the Pictures tab', () => {
         const added = (tab.values().customImageStyles as Array<typeof NEON>)[2];
         expect(added).toMatchObject({ name: 'Folk', description: 'Woodcut, two colours' });
         expect(style()).toBe(added.id);
+        expect(document.activeElement).toBe(tab.button('New style'));
         // Said once, in the row of the style.
         expect(tab.host.textContent!.split('Woodcut, two colours')).toHaveLength(2);
 
@@ -109,5 +113,17 @@ describe('the Pictures tab', () => {
         expect(tab.values().customImageStyles).toEqual([NEON, INK]);
         expect(style()).toBe('none');
         expect(tab.values().imageStyleDraft).toBeNull();
+        expect(document.activeElement).toBe(tab.button('New style'));
+    });
+
+    it('asks for no style of a story while there is none, and still takes a new one', () => {
+        mount({ story: { id: 'story_default', title: '' }, customImageStyles: [] });
+        expect(tab.host.textContent).not.toContain('Style in');
+        act(() => tab.button('New style').click());
+        tab.type(field(0), 'Folk');
+        tab.type(field(1), 'Woodcut, two colours');
+        act(() => tab.button('Add style').click());
+        expect(showToast).toHaveBeenLastCalledWith('“Folk” added', 'success');
+        expect(style()).toBeUndefined();
     });
 });

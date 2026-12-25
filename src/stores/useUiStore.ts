@@ -156,6 +156,7 @@ export const useUiStore = create<UiStore>((set, get) => ({
     ...readInitialUiStorageSlice(),
     isSidebarOpen: false,
     librarySearchQuery: '',
+    thinkingByStep: null,
     toast: null,
     actionToasts: [],
     confirmModalState: DEFAULT_CONFIRM_MODAL_STATE,
@@ -240,6 +241,8 @@ export const useUiStore = create<UiStore>((set, get) => ({
         set({ settingsTab: tab });
         writeStorageValue(STORAGE_KEYS.settingsTab, tab);
     },
+
+    setThinkingByStep: (thinkingByStep) => set({ thinkingByStep }),
 
     openModelSettings: () => {
         get().setSettingsTab('models');

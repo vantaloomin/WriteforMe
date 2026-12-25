@@ -4,9 +4,9 @@
  * draws covers, portraits and scenes.
  */
 
-import React from 'react';
-import { ProviderSelect, SettingGroup, SettingRow } from '@/components';
-import { DEFAULT_IMAGE_MODELS } from '@/config';
+import React, { useId } from 'react';
+import { ArrowUpRight, ProviderSelect, SettingGroup, SettingRow } from '@/components';
+import { CLOUD_API_URLS, DEFAULT_IMAGE_MODELS } from '@/config';
 import { SettingsComfy } from './SettingsComfy';
 import { SettingsImageModel, type CloudImageProvider } from './SettingsImageModel';
 import { SettingsImageStyles } from './SettingsImageStyles';
@@ -20,6 +20,12 @@ const SERVICES = [
     { id: 'comfyui', label: 'ComfyUI, on this computer' }
 ];
 
+const KEY_PAGES: Record<CloudImageProvider, string> = {
+    gemini: CLOUD_API_URLS.geminiApiKeysPage,
+    openrouter: CLOUD_API_URLS.openRouterKeysPage,
+    openai: CLOUD_API_URLS.openAiKeysPage
+};
+
 function PictureKey({
     settings,
     provider
@@ -32,21 +38,41 @@ function PictureKey({
     const shared =
         provider === 'gemini' ? settings.apiKey : provider === 'openrouter' ? settings.openRouterKey : '';
     const hasShared = Boolean(shared.trim());
+    const isMissing = !hasShared && !imageApiKey.trim();
+    const id = useId();
     return (
-        <label className="block space-y-1.5 text-xs font-bold text-ink-700">
-            <span className="block">{name} API key</span>
+        <div className="space-y-1.5 text-xs">
+            <div className="flex items-center justify-between gap-3">
+                <label htmlFor={id} className="font-bold text-ink-700">
+                    {name} API key
+                </label>
+                {isMissing && (
+                    <a
+                        href={KEY_PAGES[provider]}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="max-md:py-3.5 max-md:-my-3.5 flex items-center gap-1 font-semibold text-gold-ink hover:underline"
+                    >
+                        Get a key <ArrowUpRight size={13} aria-hidden="true" />
+                    </a>
+                )}
+            </div>
             <input
+                id={id}
                 type="password"
                 autoComplete="off"
                 value={imageApiKey}
                 onChange={(e) => setImageApiKey(e.target.value)}
+                aria-describedby={isMissing ? `${id}-note` : undefined}
                 placeholder={hasShared ? 'Same as in Models' : ''}
-                className="w-full min-h-11 md:min-h-[2.25rem] bg-surface border border-edge-strong rounded-lg px-3 text-xs max-md:text-base font-normal font-mono text-ink-900 focus:border-gold outline-none placeholder:font-sans"
+                className="w-full min-h-11 md:min-h-[2.25rem] bg-surface border border-edge-strong rounded-lg px-3 text-xs max-md:text-base font-mono text-ink-900 focus:border-gold outline-none placeholder:font-sans"
             />
-            {!hasShared && !imageApiKey.trim() && (
-                <span className="block font-normal text-ink-500">No pictures can be made without one</span>
+            {isMissing && (
+                <p id={`${id}-note`} className="text-ink-700">
+                    No pictures can be made without one
+                </p>
             )}
-        </label>
+        </div>
     );
 }
 

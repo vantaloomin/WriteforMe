@@ -3,7 +3,7 @@
  * What ComfyUI needs to make a picture: its address, the files of the workflow and the numbers.
  */
 
-import { SettingMenu, SettingRow } from '@/components';
+import { NumberField, SettingMenu, SettingRow } from '@/components';
 import { DEFAULT_SERVICE_URLS } from '@/config';
 import { ComfyConnection } from './ComfyConnection';
 import type { SettingsPicturesTabProps } from './settingsTypes';
@@ -88,14 +88,7 @@ export function SettingsComfy(props: SettingsPicturesTabProps) {
                 {numbers.map(({ label, value, set, min, step }) => (
                     <label key={label} className={LABEL}>
                         <span className="block">{label}</span>
-                        <input
-                            type="number"
-                            value={value}
-                            min={min}
-                            step={step}
-                            onChange={(e) => set(Number(e.target.value))}
-                            className={`${FIELD} tabular-nums`}
-                        />
+                        <NumberField value={value} onChange={set} min={min} step={step} />
                     </label>
                 ))}
             </div>

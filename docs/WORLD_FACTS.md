@@ -31,4 +31,4 @@ A fact whose name or text a person changed becomes the writer's own (`authority:
 
 ## Searching
 
-The Memory page asks with the same search the writer uses while drafting (`LORE_SEARCH.md`). What it finds can be changed right there, with the same form. Scores are shown in inspector mode only. **Rebuild the search** reads every fact again; it is needed after a change of embedding model.
+The Memory page asks with the same search the writer uses while drafting (`LORE_SEARCH.md`). What it finds can be changed right there, with the same form. Scores are shown in inspector mode only. **Rebuild the search** reads every fact again. A change of the service in Settings, Models does that by itself for the open story (`useSearchReindex`), and other stories catch up when they are opened.

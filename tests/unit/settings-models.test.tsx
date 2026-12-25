@@ -1,6 +1,6 @@
 import { act } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { DEFAULT_THINKING_BUDGETS, budgetsOfPreset, thinkingPresetOf } from '@/config';
+import { API_TIMEOUT_BOUNDS, DEFAULT_THINKING_BUDGETS, budgetsOfPreset, thinkingPresetOf } from '@/config';
 import { getEffectiveModelConfig } from '@/services/llm';
 import { useUiStore } from '@/stores';
 import { SettingsModelsTab } from '@/views/settings/SettingsModelsTab';
@@ -41,7 +41,7 @@ const START: SettingsValues = {
     reviewProvider: '',
     reviewModel: '',
     reviewModelSearchQuery: '',
-    reviewSearchResults: [],
+    reviewSearchResults: [{ id: 'gemini-flash-latest' }],
     isReviewModelDropdownOpen: false,
     proseProvider: '',
     proseModel: '',
@@ -93,6 +93,7 @@ describe('the Models tab', () => {
         ];
     };
 
+    beforeEach(() => useUiStore.setState({ thinkingByStep: null }));
     beforeEach(() =>
         vi.stubGlobal(
             'fetch',
@@ -122,6 +123,29 @@ describe('the Models tab', () => {
         expect(budgets()).toEqual([2048, 0, 2048, 2048]);
         expect(tab.values().enableThinkingAct).toBe(true);
         expect(thinking('By step').checked).toBe(true);
+
+        // Looking at one level for all steps does not lose the levels per step.
+        act(() => thinking('Medium').click());
+        expect(budgets()).toEqual([4096, 4096, 4096, 4096]);
+        act(() => thinking('By step').click());
+        expect(budgets()).toEqual([2048, 0, 2048, 2048]);
+    });
+
+    it('takes a time limit as it is typed, and brings it within its bounds after', () => {
+        mount();
+        const limit = tab.host.querySelector<HTMLInputElement>('input[type="number"]')!;
+        const leave = () => act(() => limit.dispatchEvent(new FocusEvent('focusout', { bubbles: true })));
+        tab.type(limit, '1');
+        expect(tab.values().apiTimeout).toBe(300);
+        tab.type(limit, '120');
+        expect(tab.values().apiTimeout).toBe(120);
+        tab.type(limit, '');
+        leave();
+        expect(limit.value).toBe('120');
+        tab.type(limit, '999999');
+        leave();
+        expect(tab.values().apiTimeout).toBe(API_TIMEOUT_BOUNDS.max);
+        expect(limit.getAttribute('aria-describedby')).toBeTruthy();
     });
 
     it('shows steps that were switched off as off, and starts new authors on medium', () => {
@@ -141,7 +165,7 @@ describe('the Models tab', () => {
         expect(tab.host.textContent).not.toContain('Longest answer');
         tab.pick(CHECKS, 'openrouter');
         expect(keyFields()).toEqual(['Gemini', 'OpenRouter']);
-        expect(tab.host.textContent).toContain('These steps do not run until it has a key');
+        expect(tab.host.textContent).toContain('Autopilot does not start until it has a key');
         expect(tab.host.textContent).toContain('Longest answer');
 
         act(() => tab.button('Keys and addresses of other services').click());
@@ -155,15 +179,22 @@ describe('the Models tab', () => {
         tab.pick(CHECKS, 'gemini');
         const search = tab.labelled<HTMLInputElement>(`${CHECKS}: search`)!;
         tab.type(search, 'gemini-small');
-        act(() => search.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })));
+        act(() => tab.button('Use “gemini-small”').click());
         expect(tab.values()).toMatchObject({ reviewProvider: 'gemini', reviewModel: 'gemini-small' });
 
         tab.pick(CHECKS, 'anthropic');
         expect(tab.values()).toMatchObject({ reviewProvider: 'anthropic', reviewModel: '' });
         expect(tab.host.textContent).toContain('claude-sonnet-5-6');
         tab.pick(CHECKS, 'claude');
+        expect(tab.host.textContent).toContain('Default (sonnet)');
         tab.pick(CHECKS, '');
         expect(tab.values()).toMatchObject({ reviewProvider: '', reviewModel: '' });
+    });
+
+    it('says that a server is not there in words of its own', () => {
+        mount({ devProvider: 'claude', claudeStatus: { online: false, error: 'Failed to fetch' } });
+        expect(tab.host.textContent).toContain('Nothing answers at this address');
+        expect(tab.host.textContent).not.toContain('Failed to fetch');
     });
 
     it('keeps the last model of each service', () => {
@@ -179,16 +210,15 @@ describe('the Models tab', () => {
             geminiModel: 'gemini-flash-latest'
         });
         expect(tab.host.querySelector('li')).toBeNull();
+        // Enter takes the first model that fits what is typed, and not the half word itself.
+        tab.type(search, 'flash');
+        act(() => search.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })));
+        expect(tab.values().devModel).toBe('gemini-flash-latest');
     });
 
-    it('says what a missing key does to the search, and where to rebuild it after a change', () => {
+    it('says what a missing key does to the search', () => {
         mount({ devProvider: 'anthropic', anthropicKey: 'key', apiKey: '' });
         expect(tab.host.textContent).toContain('Until it has a key, facts are found by their words alone');
         expect(tab.host.querySelector('[role="alert"]')).toBeNull();
-        tab.pick(SEARCH, 'basalt');
-        const setView = vi.spyOn(useUiStore.getState(), 'setView');
-        act(() => tab.button('“Rebuild the search” on Memory').click());
-        expect(useUiStore.getState().view).toBe('inspector');
-        setView.mockRestore();
     });
 });

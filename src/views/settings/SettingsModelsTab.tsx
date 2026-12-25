@@ -5,12 +5,20 @@
  */
 
 import React, { useState } from 'react';
-import { ChevronDown, PROVIDER_TABS, ProviderSelect, SettingGroup, SettingRow } from '@/components';
-import { API_TIMEOUT_BOUNDS, DEFAULT_API_TIMEOUT_SEC, MODEL_TIMEOUT_LABEL } from '@/config';
+import {
+    ChevronDown,
+    NumberField,
+    PROVIDER_TABS,
+    ProviderSelect,
+    SettingGroup,
+    SettingRow
+} from '@/components';
+import { API_TIMEOUT_BOUNDS, DEFAULT_LLM_MODELS, MODEL_TIMEOUT_LABEL } from '@/config';
 import { pickMainService } from '@/hooks';
 import { getDefaultModelForProvider } from '@/services/llm';
+import { useSettingsStore } from '@/stores';
 import { isLocalProvider, type ProviderId } from '@/types';
-import { SettingsModelPicker } from './SettingsModelPicker';
+import { SettingsModelPicker, cliBridgeOf } from './SettingsModelPicker';
 import { SettingsServiceAccess } from './SettingsServiceAccess';
 import { SettingsStepModel } from './SettingsStepModel';
 import { SettingsStorySearch } from './SettingsStorySearch';
@@ -18,6 +26,8 @@ import { SettingsThinking } from './SettingsThinking';
 import type { SettingsModelsTabProps } from './settingsTypes';
 
 const SERVICE = 'AI service';
+/** See `servicesMissingKey` in `pipeline/modelAccess`. */
+const NO_AUTOPILOT = 'Autopilot does not start until it has a key';
 
 /** Each service keeps the model it was last on, so coming back to it finds it again. */
 function rememberModel(props: SettingsModelsTabProps, service: ProviderId, model: string): void {
@@ -64,6 +74,7 @@ function OtherServices({ settings, used }: { settings: SettingsModelsTabProps; u
 
 export const SettingsModelsTab: React.FC<SettingsModelsTabProps> = (props) => {
     const { devProvider, devModel, apiTimeout, setApiTimeout } = props;
+    const isReviewing = useSettingsStore((s) => s.enableReview);
     // Every service is asked for its key once, under the first row that uses it.
     const services = [
         devProvider,
@@ -71,9 +82,11 @@ export const SettingsModelsTab: React.FC<SettingsModelsTabProps> = (props) => {
         props.reviewProvider || devProvider,
         props.embeddingProvider
     ];
+    // A bridge has a "Default" to go back to, so that one is named and not the model it was last on.
+    const mainDefault = cliBridgeOf(props, devProvider)
+        ? DEFAULT_LLM_MODELS[devProvider as ProviderId]
+        : getDefaultModelForProvider(devProvider, props);
     const isFirstUse = (row: number) => services.indexOf(services[row]) === row;
-    const mainModel =
-        devModel || getDefaultModelForProvider(devProvider, { ...props, apiProvider: devProvider });
 
     return (
         <div className="space-y-8 animate-fade-in">
@@ -95,7 +108,7 @@ export const SettingsModelsTab: React.FC<SettingsModelsTabProps> = (props) => {
                         service={devProvider}
                         name="Model"
                         model={devModel}
-                        modelWhenEmpty={mainModel}
+                        modelWhenEmpty={mainDefault}
                         onSelect={(model) => {
                             props.setDevModel(model);
                             rememberModel(props, devProvider as ProviderId, model);
@@ -120,24 +133,13 @@ export const SettingsModelsTab: React.FC<SettingsModelsTabProps> = (props) => {
                     }
                 >
                     <label className="flex items-center gap-2 text-xs text-ink-700">
-                        <input
-                            type="number"
-                            aria-label={`${MODEL_TIMEOUT_LABEL}, in seconds`}
+                        <NumberField
+                            name={`${MODEL_TIMEOUT_LABEL}, in seconds`}
                             value={apiTimeout}
+                            onChange={setApiTimeout}
                             min={API_TIMEOUT_BOUNDS.min}
                             max={API_TIMEOUT_BOUNDS.max}
-                            onChange={(e) =>
-                                setApiTimeout(
-                                    Math.max(
-                                        API_TIMEOUT_BOUNDS.min,
-                                        Math.min(
-                                            API_TIMEOUT_BOUNDS.max,
-                                            parseInt(e.target.value, 10) || DEFAULT_API_TIMEOUT_SEC
-                                        )
-                                    )
-                                )
-                            }
-                            className="w-20 min-h-11 md:min-h-[2.25rem] bg-surface border border-edge-strong rounded-lg text-center text-xs tabular-nums text-ink-900 focus:border-gold outline-none"
+                            className="w-20 text-center"
                         />
                         seconds
                     </label>
@@ -147,12 +149,12 @@ export const SettingsModelsTab: React.FC<SettingsModelsTabProps> = (props) => {
             <SettingGroup>
                 <SettingsStepModel
                     settings={props}
-                    title="Model for scenes and characters"
+                    title="Model for text and characters"
                     service={props.proseProvider}
                     setService={props.setProseProvider}
                     model={props.proseModel}
                     setModel={props.setProseModel}
-                    modelInUse={props.getEffectiveModelConfig('prose').model}
+                    whenNoKey={NO_AUTOPILOT}
                     asksForAccess={isFirstUse(1)}
                     search={{
                         query: props.proseModelSearchQuery,
@@ -171,7 +173,7 @@ export const SettingsModelsTab: React.FC<SettingsModelsTabProps> = (props) => {
                     setService={props.setReviewProvider}
                     model={props.reviewModel}
                     setModel={props.setReviewModel}
-                    modelInUse={props.getEffectiveModelConfig('review').model}
+                    whenNoKey={isReviewing ? NO_AUTOPILOT : 'These steps fail until it has a key'}
                     asksForAccess={isFirstUse(2)}
                     search={{
                         query: props.reviewModelSearchQuery,

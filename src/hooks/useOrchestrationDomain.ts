@@ -43,6 +43,7 @@ import type { UseAudioDomainResult } from './useAudioDomain';
 import { useAutopilotLoop } from './useContinuousAutopilot';
 import type { UseGenerationStatusResult } from './useGenerationStatus';
 import { useLocalEmbeddingReindex } from './useLocalEmbedding';
+import { useSearchReindex } from './useSearchReindex';
 import type { UsePipelineDomainResult } from './usePipelineDomain';
 import type { UseReaderDomainResult } from './useReaderDomain';
 import type { UseShellDomainResult } from './useShellDomain';
@@ -347,6 +348,7 @@ export function useOrchestrationDomain(params: UseOrchestrationDomainParams) {
         }
     };
     useLocalEmbeddingReindex(() => void syncStoryCanon(storyRef.current || story), embeddingProvider === 'llamacpp');
+    useSearchReindex(() => syncStoryCanon(storyRef.current || story));
 
     // Clear per-story ephemeral review/feedback/prefetch caches whenever switching active stories.
     useEffect(() => {
