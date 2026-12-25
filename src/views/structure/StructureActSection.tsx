@@ -4,15 +4,15 @@
  */
 
 import type React from 'react';
-import { ChevronDown, EditButton, InlineChoiceField, OutlinePlan, PLAN_TOUCH } from '@/components';
-import { ACT_PLAN, readablePlan } from '@/domain/story';
+import { ChevronDown, EditButton, OutlinePlan, PLAN_TOUCH } from '@/components';
+import { ACT_PLAN, actText, readablePlan } from '@/domain/story';
 import type { OutlineEditing } from '@/hooks';
 import { parseMarkdown } from '@/utils';
 import type { StructureActItem, StructureViewProps } from './structureViewTypes';
 
 type StructureActSectionProps = Pick<
     StructureViewProps,
-    'toggleAllSequencesInAct' | 'openEditModal' | 'openFormModal'
+    'toggleAllSequencesInAct' | 'openEditModal' | 'openFormModal' | 'requestConfirm'
 > & {
     act: StructureActItem;
     idx: number;
@@ -28,6 +28,7 @@ export function StructureActSection({
     toggleAllSequencesInAct,
     openEditModal,
     openFormModal,
+    requestConfirm,
     act,
     idx,
     actNum,
@@ -36,36 +37,27 @@ export function StructureActSection({
     editing,
     children
 }: StructureActSectionProps) {
-    const text = readablePlan(act.description || act.act_mandate, editing.names.threads);
-    const editText = () =>
-        openEditModal(`Act ${actNum}`, text, (value) =>
-            editing.changeAct(idx, () => ({ description: value, act_mandate: value }))
-        );
+    const text = readablePlan(actText(act), editing.names.threads);
 
     return (
         <div className="bg-surface rounded-2xl border border-edge shadow-sm overflow-hidden animate-fade-in">
             <div className="p-5 sm:p-7 pb-2 sm:pb-3 border-b border-edge bg-inset">
-                <h3 className="text-2xl font-bold font-serif text-ink-900 break-words">
-                    <InlineChoiceField
-                        label="Act title"
-                        value={act.title || ''}
-                        placeholder={`Act ${actNum}`}
-                        onCommit={(title) => editing.changeAct(idx, () => ({ title }))}
-                    />
-                </h3>
-                <div className="mt-3 flex items-start gap-3">
-                    <div
-                        className="prose max-w-none flex-1 min-w-0 text-ink-800 font-serif break-words [&_li]:leading-relaxed [&>:last-child]:mb-0"
-                        dangerouslySetInnerHTML={{ __html: parseMarkdown(text) }}
-                    />
+                <h3 className="text-2xl font-bold font-serif text-ink-900 flex items-center gap-2">
+                    <span className="min-w-0 break-words">{act.title || `Act ${actNum}`}</span>
                     <EditButton
                         title="act"
                         about={`Act ${actNum}`}
-                        onSave={editText}
+                        onSave={() => editing.editAct(idx)}
                         className={PLAN_TOUCH}
                     />
-                </div>
-                <div className="mt-4 border-t border-edge-soft">
+                </h3>
+                {text && (
+                    <div
+                        className="mt-3 prose max-w-none text-ink-800 font-serif break-words [&_li]:leading-relaxed [&>:last-child]:mb-0"
+                        dangerouslySetInnerHTML={{ __html: parseMarkdown(text) }}
+                    />
+                )}
+                <div className="mt-4 border-t border-edge-soft empty:hidden">
                     <OutlinePlan
                         parts={ACT_PLAN}
                         plan={act}
@@ -74,6 +66,7 @@ export function StructureActSection({
                         onChange={(change) => editing.changeAct(idx, change)}
                         openEditModal={openEditModal}
                         openForm={openFormModal}
+                        askFirst={requestConfirm}
                     />
                 </div>
             </div>

@@ -34,7 +34,7 @@ import { SceneList } from './SceneList';
 import type { StructureSequenceItem, StructureViewProps } from './structureViewTypes';
 
 const BUTTON =
-    'min-h-11 md:min-h-[2.375rem] px-4 rounded-xl font-bold text-xs flex items-center gap-1.5 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer';
+    'min-h-11 md:min-h-[2.375rem] px-3 md:px-4 rounded-xl font-bold text-xs flex items-center gap-1.5 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer';
 const PLAIN = `${BUTTON} bg-surface hover:bg-lift text-ink-800 border border-edge-strong shadow-2xs`;
 const MAIN = `${BUTTON} bg-btn hover:bg-btn-hover text-btn-ink shadow-sm`;
 
@@ -80,15 +80,37 @@ export function SequencePage(props: SequencePageProps) {
                 selectedScene={props.selectedScene}
             />
             <div className="bg-surface p-5 sm:p-8 pb-2 sm:pb-3 rounded-2xl border border-edge shadow-sm flex flex-col">
-                {/* On a phone the buttons come after the text they are about. */}
-                <div className="contents md:flex md:flex-wrap md:items-center md:justify-between md:gap-x-4 md:gap-y-3 md:mb-5">
-                    <button
-                        onClick={() => setView('structure')}
-                        className="self-start min-h-11 md:min-h-0 md:self-auto text-xs text-ink-500 flex items-center gap-1.5 hover:text-ink-900 transition-colors font-medium cursor-pointer"
-                    >
-                        <ArrowLeft size={13} /> {VIEW_LABELS.structure}
-                    </button>
-                    <div className="flex items-center gap-2 flex-wrap max-md:order-last max-md:justify-end max-md:py-4 max-md:border-t max-md:border-edge-soft">
+                <button
+                    onClick={() => setView('structure')}
+                    className="self-start min-h-11 md:min-h-0 max-md:-mt-3 text-xs text-ink-500 flex items-center gap-1.5 hover:text-ink-900 transition-colors font-medium cursor-pointer"
+                >
+                    <ArrowLeft size={13} /> {VIEW_LABELS.structure}
+                </button>
+                <div className="md:mt-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+                    <div className="min-w-0 flex-1 basis-80">
+                        <p className="text-xs text-ink-500 break-words">
+                            {[`Act ${act}`, `Sequence ${number}`, sequence.sequence_function]
+                                .filter(Boolean)
+                                .join(' · ')}
+                        </p>
+                        <h2 className="mt-1 text-2xl sm:text-3xl font-serif font-bold text-ink-900 flex items-center gap-2 tracking-tight">
+                            <span className="min-w-0 break-words">
+                                {sequence.title || `Sequence ${number}`}
+                            </span>
+                            <EditButton
+                                title="sequence"
+                                about={sequence.title || `Sequence ${number}`}
+                                onSave={() => editing.editSequence(seqIdx)}
+                                className={PLAN_TOUCH}
+                            />
+                        </h2>
+                        {question && (
+                            <p className="mt-2 font-serif italic text-base text-ink-800 break-words">
+                                {question}
+                            </p>
+                        )}
+                    </div>
+                    <div className="flex items-center gap-2 flex-wrap">
                         <button
                             type="button"
                             onClick={() => props.requestSceneWeaving(seqIdx)}
@@ -96,7 +118,7 @@ export function SequencePage(props: SequencePageProps) {
                             className={scenes.length > 0 ? PLAIN : MAIN}
                         >
                             {scenes.length > 0 ? (
-                                <RefreshCw size={13} className="text-gold-ink" />
+                                <RefreshCw size={13} className="text-gold-ink max-md:hidden" />
                             ) : (
                                 <Feather size={13} className="text-btn-accent" />
                             )}
@@ -112,7 +134,7 @@ export function SequencePage(props: SequencePageProps) {
                                     props.isExportingStoryAudio
                                 }
                                 title="Save the sequence as an MP3"
-                                className={PLAIN}
+                                className={`${PLAIN} max-md:hidden`}
                             >
                                 {props.isExportingSequenceAudio ? (
                                     <Loader2 size={13} className="animate-spin text-gold-ink" />
@@ -143,30 +165,13 @@ export function SequencePage(props: SequencePageProps) {
                         )}
                     </div>
                 </div>
-                <p className="text-xs text-ink-500 break-words">
-                    {[`Act ${act}`, `Sequence ${number}`, sequence.sequence_function]
-                        .filter(Boolean)
-                        .join(' · ')}
-                </p>
-                <h2 className="mt-1 text-2xl sm:text-3xl font-serif font-bold text-ink-900 flex items-center gap-2 tracking-tight">
-                    <span className="min-w-0 break-words">{sequence.title || `Sequence ${number}`}</span>
-                    <EditButton
-                        title="sequence"
-                        about={sequence.title || `Sequence ${number}`}
-                        onSave={() => editing.editSequence(seqIdx)}
-                        className={PLAN_TOUCH}
-                    />
-                </h2>
-                {question && (
-                    <p className="mt-2 font-serif italic text-base text-ink-800 break-words">{question}</p>
-                )}
                 {text && (
                     <div
                         className="mt-4 prose dark:prose-invert max-w-none xl:columns-2 xl:gap-x-10 text-ink-800 font-serif break-words [&>:first-child]:mt-0 [&>:last-child]:mb-0 [&_ul_ul]:pl-0 [&_ul_ul]:-ml-[0.125em] [&_li:not(:has(ul))]:break-inside-avoid [&_p]:break-inside-avoid [&_p]:leading-[1.7]"
                         dangerouslySetInnerHTML={{ __html: parseMarkdown(text) }}
                     />
                 )}
-                <div className="mt-5 border-t border-edge-soft">
+                <div className="mt-5 border-t border-edge-soft empty:hidden">
                     <OutlinePlan
                         parts={SEQUENCE_PLAN}
                         plan={sequence}
@@ -175,6 +180,7 @@ export function SequencePage(props: SequencePageProps) {
                         onChange={(change) => editing.changeSequence(seqIdx, change)}
                         openEditModal={props.openEditModal}
                         openForm={props.openFormModal}
+                        askFirst={props.requestConfirm}
                     />
                 </div>
             </div>

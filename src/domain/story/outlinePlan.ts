@@ -8,7 +8,7 @@
 
 import { OUTLINE_LABELS, THREAD_COST_LABEL } from '@/config/storyFieldLabels';
 import type { Act, ActRelationshipShift, ActSetupPayoffItem, Sequence } from '@/types';
-import { namedThreads, readablePlan, threadChoices, threadIdsIn, type NamedThread } from './planText';
+import { namedThreads, readablePlan, threadChoices, threadRefs, type NamedThread } from './planText';
 
 export interface PlanNames {
     threads: NamedThread[];
@@ -100,19 +100,38 @@ const str = (value: unknown): string => (typeof value === 'string' ? value.trim(
 
 const note = (label: string, value: unknown) => (str(value) ? [{ label, text: str(value) }] : []);
 
-/** The choices, with the stored value among them when nothing on the list matches it. */
-const including = (choices: Choice[], value: string): Choice[] =>
-    !value || choices.some((choice) => choice.value === value)
-        ? choices
-        : [...choices, { value, label: value }];
-
-const select = (key: string, label: string, choices: Choice[], value: string): PlanFormField => ({
+/**
+ * A menu that opens on the stored value and offers it also when it is on no list any more, so that
+ * saving a form changes only what was changed in it. `gone` is what such a value is called.
+ */
+const select = (
+    key: string,
+    label: string,
+    choices: Choice[],
+    value: string,
+    gone = value
+): PlanFormField => ({
     key,
     label,
     type: 'select',
-    options: including(choices, value),
+    options: choices.some((choice) => choice.value === value)
+        ? choices
+        : [{ value, label: gone || 'Not set' }, ...choices],
     defaultValue: value
 });
+
+/** A menu of the story's threads. A new entry starts on the first one. */
+const selectThread = (
+    key: string,
+    label: string,
+    stored: string,
+    names: PlanNames,
+    isNew: boolean
+): PlanFormField => {
+    const { threads } = names;
+    const value = stored || (isNew && threads[0]?.id) || '';
+    return select(key, label, threadChoices(threads), value, namedThreads(value, threads));
+};
 
 const long = (key: string, label: string, value: unknown, required = false): PlanFormField => ({
     key,
@@ -130,7 +149,7 @@ function listPart<P, T>(part: {
     get: (plan: P) => T[] | undefined;
     set: (plan: P, items: T[]) => Partial<P>;
     show: (item: T, names: PlanNames) => PlanEntry;
-    fields: (item: Partial<T>, names: PlanNames) => PlanFormField[];
+    fields: (item: Partial<T>, names: PlanNames, isNew: boolean) => PlanFormField[];
     save: (values: Values, item: Partial<T>) => T;
 }): PlanListPart<P> {
     const items = (plan: P): T[] => {
@@ -144,7 +163,7 @@ function listPart<P, T>(part: {
         read: (plan, names) =>
             Array.isArray(part.get(plan)) ? items(plan).map((item) => part.show(item, names)) : undefined,
         fields: (plan, names, index) =>
-            part.fields(index === undefined ? {} : (items(plan)[index] ?? {}), names),
+            part.fields(index === undefined ? {} : (items(plan)[index] ?? {}), names, index === undefined),
         change: (plan, values, index) => {
             const next = [...items(plan)];
             const at = index ?? next.length;
@@ -189,7 +208,7 @@ const setups = <P extends { setups_and_payoffs?: ActSetupPayoffItem[] }>(): Plan
                 heading: subject ? `${kind}: ${subject}` : kind,
                 text: str(item.detail),
                 notes: [
-                    ...note('What people believe', item.benign_cover),
+                    ...note('What it looks like', item.benign_cover),
                     ...note('The surprise', item.expectation_vs_reality)
                 ]
             };
@@ -208,14 +227,15 @@ const setups = <P extends { setups_and_payoffs?: ActSetupPayoffItem[] }>(): Plan
                 'target_id',
                 'About',
                 [
-                    { value: '', label: 'Nothing else in the plan' },
+                    { value: '', label: 'Nothing in particular' },
                     ...names.secrets.map(({ id, title }) => ({ value: id, label: title })),
                     ...threadChoices(names.threads)
                 ],
-                str(item.target_id)
+                str(item.target_id),
+                'No longer in the story'
             ),
             long('detail', 'What happens', item.detail, true),
-            long('benign_cover', 'What people believe', item.benign_cover),
+            long('benign_cover', 'What it looks like', item.benign_cover),
             long('expectation_vs_reality', 'The surprise', item.expectation_vs_reality)
         ],
         save: (values, item) => ({
@@ -243,11 +263,13 @@ const relationships = <P extends { relationship_shifts?: ActRelationshipShift[] 
             text: str(item.target_dynamic),
             notes: note('What changes it', item.catalyst)
         }),
-        fields: (item, names) => {
+        fields: (item, names, isNew) => {
             const people = names.people.map(({ name }) => ({ value: name, label: name }));
+            const who = (stored: unknown, at: number) =>
+                personName(stored, names) || (isNew && people[at]?.value) || '';
             return [
-                select('from', 'Who', people, personName(item.from, names) || people[0]?.value || ''),
-                select('to', 'With', people, personName(item.to, names) || people[1]?.value || ''),
+                select('from', 'Who', people, who(item.from, 0)),
+                select('to', 'With', people, who(item.to, 1)),
                 long('target_dynamic', 'Where it stands after', item.target_dynamic, true),
                 long('catalyst', 'What changes it', item.catalyst)
             ];
@@ -274,16 +296,16 @@ export const ACT_PLAN: ReadonlyArray<PlanPart<PlannedAct>> = [
             text: str(knot.collision) || str(knot.description),
             notes: note('What it costs', str(knot.irreversible_cost) || knot.interaction)
         }),
-        fields: (knot, names) => {
-            const [first = '', second = ''] = threadIdsIn(knot.threads_involved, names.threads);
-            const threads = threadChoices(names.threads);
+        fields: (knot, names, isNew) => {
+            const [first = '', second = ''] = threadRefs(knot.threads_involved, names.threads);
             return [
-                select('first', 'Thread', threads, first || threads[0]?.value || ''),
+                selectThread('first', 'Thread', first, names, isNew),
                 select(
                     'second',
                     'Collides with',
-                    [{ value: '', label: 'No other thread' }, ...threads],
-                    second
+                    [{ value: '', label: 'No other thread' }, ...threadChoices(names.threads)],
+                    second,
+                    namedThreads(second, names.threads)
                 ),
                 long('collision', 'What happens', str(knot.collision) || knot.description, true),
                 long('irreversible_cost', 'What it costs', str(knot.irreversible_cost) || knot.interaction)
@@ -292,11 +314,7 @@ export const ACT_PLAN: ReadonlyArray<PlanPart<PlannedAct>> = [
         // A form names two threads; a collision of three keeps its third.
         save: (values, knot) => ({
             threads_involved: [
-                ...new Set([
-                    values.first,
-                    values.second,
-                    ...(str(knot.threads_involved).match(/\bT\d+\b/g) || []).slice(2)
-                ])
+                ...new Set([values.first, values.second, ...threadRefs(knot.threads_involved, []).slice(2)])
             ]
                 .filter(Boolean)
                 .join(', '),
@@ -333,13 +351,8 @@ export const ACT_PLAN: ReadonlyArray<PlanPart<PlannedAct>> = [
             text: str(position.state),
             notes: []
         }),
-        fields: (position, names) => [
-            select(
-                'thread_id',
-                'Thread',
-                threadChoices(names.threads),
-                str(position.thread_id) || names.threads[0]?.id || ''
-            ),
+        fields: (position, names, isNew) => [
+            selectThread('thread_id', 'Thread', str(position.thread_id), names, isNew),
             long('state', 'Where it ends up', position.state, true)
         ],
         save: (values) => ({ thread_id: values.thread_id, state: values.state })
@@ -369,13 +382,8 @@ export const SEQUENCE_PLAN: ReadonlyArray<PlanPart<PlannedSequence>> = [
             text: str(storyline.storyline_advancement),
             notes: note(THREAD_COST_LABEL, storyline.weaving_interaction)
         }),
-        fields: (storyline, names) => [
-            select(
-                'thread_id',
-                'Thread',
-                threadChoices(names.threads),
-                str(storyline.thread_id) || names.threads[0]?.id || ''
-            ),
+        fields: (storyline, names, isNew) => [
+            selectThread('thread_id', 'Thread', str(storyline.thread_id), names, isNew),
             long('storyline_advancement', 'What happens', storyline.storyline_advancement, true),
             long('weaving_interaction', THREAD_COST_LABEL, storyline.weaving_interaction)
         ],
@@ -389,6 +397,25 @@ export const SEQUENCE_PLAN: ReadonlyArray<PlanPart<PlannedSequence>> = [
     relationships()
 ];
 
+const editedText = (text: string, names: PlanNames): PlanFormField => ({
+    ...long('description', OUTLINE_LABELS.description, readablePlan(text, names.threads)),
+    rows: 10
+});
+
+/** The form behind an act's one pencil: its title and its text. */
+export const actFields = (act: PlannedAct, names: PlanNames): PlanFormField[] => [
+    { key: 'title', label: OUTLINE_LABELS.title, required: true, defaultValue: str(act.title) },
+    editedText(actText(act), names)
+];
+
+export const actChange = (values: Values): PlannedAct => ({
+    title: str(values.title),
+    description: str(values.description),
+    act_mandate: str(values.description)
+});
+
+export const actText = (act: PlannedAct): string => str(act.description) || str(act.act_mandate);
+
 /** The form behind a sequence's one pencil: what the card itself shows. */
 export function sequenceFields(sequence: PlannedSequence, names: PlanNames): PlanFormField[] {
     return [
@@ -399,14 +426,7 @@ export function sequenceFields(sequence: PlannedSequence, names: PlanNames): Pla
             defaultValue: str(sequence.title)
         },
         long('question', OUTLINE_LABELS.question, sequenceQuestion(sequence)),
-        {
-            ...long(
-                'description',
-                OUTLINE_LABELS.description,
-                readablePlan(sequenceText(sequence), names.threads)
-            ),
-            rows: 10
-        }
+        editedText(sequenceText(sequence), names)
     ];
 }
 

@@ -28,6 +28,7 @@ export type SequenceCardProps = SceneListProps &
         | 'handleDownloadSequenceAudio'
         | 'requestSceneWeaving'
         | 'openFormModal'
+        | 'requestConfirm'
     > & { editing: OutlineEditing };
 
 export function SequenceCard(props: SequenceCardProps) {
@@ -54,7 +55,8 @@ export function SequenceCard(props: SequenceCardProps) {
     return (
         <div className={`border-l-4 ${isOpen ? 'bg-surface border-gold' : 'bg-inset border-transparent'}`}>
             <div
-                onClick={toggle}
+                // The click that ends a selection of the text is not a request to fold it.
+                onClick={() => !window.getSelection()?.toString() && toggle()}
                 className={`p-4 sm:p-5 cursor-pointer flex flex-col xl:flex-row xl:justify-between xl:items-start gap-3 ${isOpen ? '' : 'hover:bg-lift transition-colors'}`}
             >
                 <div className="flex items-start gap-2 sm:gap-3 flex-1 min-w-0">
@@ -157,6 +159,7 @@ export function SequenceCard(props: SequenceCardProps) {
                             onChange={(change) => editing.changeSequence(seqIdx, change)}
                             openEditModal={props.openEditModal}
                             openForm={props.openFormModal}
+                            askFirst={props.requestConfirm}
                         />
                     </div>
                     <div className="border-t border-edge">

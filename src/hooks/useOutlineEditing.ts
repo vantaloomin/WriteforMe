@@ -5,6 +5,8 @@
 
 import { useMemo } from 'react';
 import {
+    actChange,
+    actFields,
     planNamesOf,
     sequenceChange,
     sequenceFields,
@@ -34,6 +36,8 @@ export interface OutlineEditing {
     names: PlanNames;
     changeAct: (index: number, change: (act: PlannedAct) => PlannedAct) => void;
     changeSequence: (index: number, change: (sequence: PlannedSequence) => PlannedSequence) => void;
+    /** Opens the form with the act's title and text. */
+    editAct: (index: number) => void;
     /** Opens the form with the sequence's title, question and text. */
     editSequence: (index: number) => void;
 }
@@ -64,6 +68,16 @@ export function useOutlineEditing<TStory extends OutlineStory>({
     const changeSequence: OutlineEditing['changeSequence'] = (index, change) =>
         setStory((prev) => ({ ...prev, sequences: changed(prev.sequences || [], index, change) }));
 
+    const editAct = (index: number): void => {
+        const act = shownActs[index];
+        if (!act) return;
+        openForm({
+            title: `Edit act ${act.number || index + 1}`,
+            fields: actFields(act, names),
+            onSubmit: (values) => changeAct(index, () => actChange(values))
+        });
+    };
+
     const editSequence = (index: number): void => {
         const sequence = story.sequences?.[index];
         if (!sequence) return;
@@ -74,5 +88,5 @@ export function useOutlineEditing<TStory extends OutlineStory>({
         });
     };
 
-    return { names, changeAct, changeSequence, editSequence };
+    return { names, changeAct, changeSequence, editAct, editSequence };
 }

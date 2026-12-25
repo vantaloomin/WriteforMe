@@ -24,10 +24,11 @@ On a character card (`CharacterCard`, through `onEditInline`):
 
 On a scene:
 
-- **Act title** on the Outline.
 - **Scene title** on the scene's page, and on scene rows through the pencil (clicking the title there opens the scene reader).
 - **Point of view** on scene rows and on the scene's page: free text, with the scene's characters (rows) or the cast (scene's page) as suggestions. It can be cleared.
 - **Setting** in the same places: plain text. It can be cleared.
+
+A scene row leaves out a point of view or setting that is not set, and on a phone the two are plain text: a tap there opens the scene reader, which edits both at a size a thumb can hit.
 
 Longer fields (backstory, goals, objective, voice profile) still open the full editor.
 

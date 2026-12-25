@@ -100,6 +100,7 @@ export function OutlinePage(props: StructureViewProps) {
                     toggleAllSequencesInAct={props.toggleAllSequencesInAct}
                     openEditModal={props.openEditModal}
                     openFormModal={props.openFormModal}
+                    requestConfirm={props.requestConfirm}
                 >
                     {inAct.map((index) => (
                         <SequenceCard

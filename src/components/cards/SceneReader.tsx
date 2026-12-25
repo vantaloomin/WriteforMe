@@ -5,7 +5,6 @@
  */
 
 import { useEffect, useRef } from 'react';
-import { Edit3 } from '@/components/icons';
 import { SCENE_LABELS } from '@/config/storyFieldLabels';
 import { parseValueShiftInput } from '@/domain/story';
 import { parseMarkdown } from '@/utils';
@@ -38,7 +37,7 @@ export interface SceneReaderProps {
     onPatch: (patch: Record<string, unknown>) => void;
     /** Opens the full-screen editor for a long text. Without it the reader is read-only. */
     openEditModal?: (title: string, initialValue: string, onSave: (val: string) => void) => void;
-    /** Opens the scene in the Writer. */
+    /** Opens the scene's own page, where it is written. */
     onWrite?: () => void;
     /** The scene was just added: it opens with its title selected. */
     isNew?: boolean;
@@ -165,16 +164,10 @@ export function SceneReader({
                 </>
             )}
             {cast.length > 0 && (
-                <dd className="col-span-2 flex flex-wrap gap-1.5 pt-3">
-                    {cast.map((name, i) => (
-                        <span
-                            key={i}
-                            className="text-xs bg-mist-100 border border-edge-strong text-ink-600 px-2 py-0.5 rounded-full font-medium"
-                        >
-                            {name}
-                        </span>
-                    ))}
-                </dd>
+                <>
+                    <dt className={FACT_LABEL}>{SCENE_LABELS.characters_present}</dt>
+                    <dd className={`${FACT_VALUE} py-3 lg:py-1.5 break-words`}>{cast.join(', ')}</dd>
+                </>
             )}
         </dl>
     );
@@ -218,7 +211,7 @@ export function SceneReader({
                             }}
                             className="bg-surface hover:bg-lift border border-edge-strong text-ink-800 px-4 h-10 rounded-xl text-sm font-bold flex items-center gap-2 cursor-pointer transition-colors"
                         >
-                            <Edit3 size={14} className="text-gold-ink" /> Write
+                            Open scene
                         </button>
                     </footer>
                 )

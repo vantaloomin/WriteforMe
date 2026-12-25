@@ -28,7 +28,6 @@ export interface SceneRowData {
     transition_jump?: string;
     dominant_narrative_mode?: string;
     user_edited?: boolean;
-    is_bridge_scene?: boolean;
     characters_present?: unknown;
     causality?: {
         interaction_type?: string;
@@ -112,18 +111,38 @@ export function SceneRow(props: SceneRowProps) {
     };
 
     const short = (field: 'pov_character' | 'setting', options?: string[]) =>
-        canEdit ? (
-            <InlineChoiceField
-                label={SCENE_LABELS[field]}
-                value={scene[field] || ''}
-                placeholder={SCENE_LABELS[field]}
-                allowEmpty
-                options={options?.map((name) => ({ value: name, label: name }))}
-                onCommit={(value) => patchScene(sceneIdx, { [field]: value })}
-            />
+        scene[field] &&
+        (canEdit ? (
+            // Too small a target for a thumb: on a phone a tap here opens the reader, which has both.
+            <span className="min-w-0 max-md:pointer-events-none max-md:[&_svg]:hidden">
+                <InlineChoiceField
+                    label={SCENE_LABELS[field]}
+                    value={scene[field] || ''}
+                    allowEmpty
+                    options={options?.map((name) => ({ value: name, label: name }))}
+                    onCommit={(value) => patchScene(sceneIdx, { [field]: value })}
+                />
+            </span>
         ) : (
-            scene[field] && <span>{scene[field]}</span>
-        );
+            <span>{scene[field]}</span>
+        ));
+    const who = (scene.pov_character || others.length > 0) && (
+        <span className="flex flex-wrap items-center gap-x-1.5 min-w-0">
+            {short('pov_character', sceneCastNames(scene))}
+            {others.length > 0 && (
+                <span className="min-w-0 break-words">
+                    {scene.pov_character && 'with '}
+                    {others.join(', ')}
+                </span>
+            )}
+        </span>
+    );
+    // On a phone who and where are a line each.
+    const dot = (
+        <span aria-hidden="true" className="max-md:hidden">
+            ·
+        </span>
+    );
 
     return (
         <div
@@ -180,29 +199,25 @@ export function SceneRow(props: SceneRowProps) {
                             </span>
                         )}
                     </div>
-                    <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-600">
-                        {short('pov_character', sceneCastNames(scene))}
-                        {others.length > 0 && (
-                            <span className="break-words">
-                                {scene.pov_character && 'with '}
-                                {others.join(', ')}
-                            </span>
-                        )}
-                        {(canEdit || scene.setting) && <span aria-hidden="true">·</span>}
-                        {short('setting')}
-                        {hasLens && (
-                            <>
-                                <span aria-hidden="true">·</span>
-                                <span className="inline-flex items-center gap-1">
-                                    <Icon
-                                        name={narrativeModeIcon(lens, props.allNarrativeModes)}
-                                        className="w-3.5 h-3.5 shrink-0 text-gold-ink"
-                                    />
-                                    {lensLabel(lens)}
-                                </span>
-                            </>
-                        )}
-                    </p>
+                    {(who || scene.setting || hasLens) && (
+                        <div className="flex max-md:flex-col md:flex-wrap md:items-center gap-x-2 gap-y-0.5 text-xs text-ink-600">
+                            {who}
+                            {who && scene.setting && dot}
+                            {short('setting')}
+                            {hasLens && (
+                                <>
+                                    {(who || scene.setting) && dot}
+                                    <span className="inline-flex items-center gap-1">
+                                        <Icon
+                                            name={narrativeModeIcon(lens, props.allNarrativeModes)}
+                                            className="w-3.5 h-3.5 shrink-0 text-gold-ink"
+                                        />
+                                        {lensLabel(lens)}
+                                    </span>
+                                </>
+                            )}
+                        </div>
+                    )}
                     {text && (
                         <p className="text-sm text-ink-700 leading-relaxed line-clamp-3 font-serif break-words">
                             {text}

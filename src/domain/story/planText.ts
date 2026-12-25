@@ -29,14 +29,21 @@ export function threadIdsIn(text: unknown, threads: NamedThread[]): string[] {
     return found.map(({ id }) => id);
 }
 
-/** The text with every thread's code replaced by its name. */
+/** What a stored list of threads names, in order, with the codes of threads that were deleted. */
+export function threadRefs(stored: unknown, threads: NamedThread[]): string[] {
+    const text = typeof stored === 'string' ? stored.trim() : '';
+    if (ONLY_CODES.test(text)) return [...new Set(text.match(/[A-Za-z][\w-]*\d/g))];
+    const known = threadIdsIn(text, threads);
+    return known.length || !text ? known : [text];
+}
+
+/** The text with every thread's code replaced by its name. A text of codes alone also names the deleted ones. */
 export function namedThreads(text: string, threads: NamedThread[], joiner = ', '): string {
     if (!text) return '';
     if (ONLY_CODES.test(text)) {
-        const names = threadIdsIn(text, threads).map(
-            (id) => threads.find((thread) => thread.id === id)!.name
-        );
-        if (names.length) return names.join(joiner);
+        const nameOf = (code: string) => threads.find(({ id }) => id === code)?.name || 'a deleted thread';
+        const names = threadRefs(text, threads).map(nameOf).join(joiner);
+        return names.charAt(0).toUpperCase() + names.slice(1);
     }
     return threads.reduce((line, { id, name }) => {
         const code = `(?<![\\w-])\\[?${escaped(id)}\\]?(?![\\w-])`;

@@ -152,7 +152,7 @@ describe('SceneRow reader', () => {
         );
         click(reactive);
         expect(onUpdateField).toHaveBeenCalledWith(2, 0, { scene_type: 'REACTIVE' });
-        expect(inReader('[aria-label^="Edit What changes"]')?.textContent).toBe('Calm → Panic');
+        expect(inReader('[aria-label^="Edit Before and after"]')?.textContent).toBe('Calm → Panic');
     });
 
     it('stays open while its own controls are used, and edits the scene it shows', () => {

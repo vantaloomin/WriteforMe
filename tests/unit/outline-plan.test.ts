@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
     ACT_PLAN,
+    actChange,
+    actFields,
     SEQUENCE_PLAN,
     namedThreads,
     planNamesOf,
@@ -155,6 +157,28 @@ describe('the plan of an act', () => {
         });
     });
 
+    it('changes no thread of a collision by itself, also when one was deleted', () => {
+        const collisions = listOf(ACT_PLAN, 'Where threads collide');
+        const act: PlannedAct = {
+            knots: [{ threads_involved: 'T9, T1', collision: 'x', irreversible_cost: '' }]
+        };
+        expect(collisions.read(act, NAMES)![0].heading).toMatch(/^A deleted thread and [A-Z]/);
+        const fields = collisions.fields(act, NAMES, 0);
+        const values = Object.fromEntries(fields.map((field) => [field.key, field.defaultValue!]));
+        expect(collisions.change(act, values, 0)).toEqual(act);
+    });
+
+    it('edits the title and the text in one form, saved under both names the planners read', () => {
+        expect(
+            actFields({ title: 'Low Water', act_mandate: 'T1 opens.' }, NAMES).map((f) => f.defaultValue)
+        ).toEqual(['Low Water', 'The missing page opens.']);
+        expect(actChange({ title: 'High Water', description: ' It closes. ' })).toEqual({
+            title: 'High Water',
+            description: 'It closes.',
+            act_mandate: 'It closes.'
+        });
+    });
+
     it('keeps a third thread that a form cannot show', () => {
         const collisions = listOf(ACT_PLAN, 'Where threads collide');
         const act: PlannedAct = {
@@ -198,6 +222,17 @@ describe('the plan of a sequence', () => {
             0
         );
         expect(thread.defaultValue).toBe('T9');
-        expect(thread.options!.at(-1)).toEqual({ value: 'T9', label: 'T9' });
+        expect(thread.options![0]).toEqual({ value: 'T9', label: 'A deleted thread' });
+    });
+
+    it('starts a new entry on the first thread, and leaves a stored one without any as it is', () => {
+        const threads = listOf(SEQUENCE_PLAN, 'Threads');
+        expect(threads.fields({ thread_storylines: [] }, NAMES)[0].defaultValue).toBe('T1');
+        const [bare] = threads.fields(
+            { thread_storylines: [{ thread_id: '', storyline_advancement: 'x', weaving_interaction: '' }] },
+            NAMES,
+            0
+        );
+        expect([bare.defaultValue, bare.options![0].label]).toEqual(['', 'Not set']);
     });
 });

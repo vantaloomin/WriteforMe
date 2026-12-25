@@ -14,7 +14,7 @@ reading size. It is the scene counterpart of the character reader on the Cast pa
   fields are edited in place (see `INLINE_FIELDS.md`). What changes is typed as one line,
   `Calm -> Panic`.
 - **Moving:** the arrows and the left/right keys step through the scenes of the same sequence.
-  Write opens the scene being read in the Writer.
+  Open scene goes to the page of the scene being read, where it is written.
 - **What does not open it:** a click on any button, field or menu on the card, the click that ends
   an inline edit, and a drag that selects text.
 

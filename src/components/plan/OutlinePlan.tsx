@@ -15,6 +15,15 @@ import {
 import { PLAN_GRID, PlanField, type OpenTextEditor } from './PlanField';
 import { PlanList } from './PlanList';
 
+/** Asks before something is deleted. */
+export type AskFirst = (question: {
+    title: string;
+    message: string;
+    confirmLabel?: string;
+    danger?: boolean;
+    onConfirm?: () => void;
+}) => unknown;
+
 /** Opens the small form dialog. */
 export type OpenPlanForm = (form: {
     title: string;
@@ -35,16 +44,27 @@ export interface OutlinePlanProps<P> {
     onChange: (change: (plan: P) => Partial<P>) => void;
     openEditModal: OpenTextEditor;
     openForm: OpenPlanForm;
+    askFirst: AskFirst;
 }
 
 const trimmed = (values: Record<string, string>): Record<string, string> =>
     Object.fromEntries(Object.entries(values).map(([key, value]) => [key, (value || '').trim()]));
 
 export function OutlinePlan<P>(props: OutlinePlanProps<P>) {
-    const { parts, plan, about, names, onChange, openEditModal, openForm } = props;
+    const { parts, plan, about, names, onChange, openEditModal, openForm, askFirst } = props;
     // A part that was emptied stays, so it can be filled again.
     if (parts.every((part) => part.read(plan, names) === undefined)) return null;
 
+    const askToDelete = (part: PlanListPart<P>, index: number) => {
+        const entry = part.read(plan, names)?.[index];
+        askFirst({
+            title: `Delete this ${part.noun}?`,
+            message: `“${entry?.heading || entry?.text || ''}” goes from the plan of ${about}.`,
+            confirmLabel: 'Delete',
+            danger: true,
+            onConfirm: () => onChange((latest) => part.remove(latest, index))
+        });
+    };
     const openEntry = (part: PlanListPart<P>, index?: number) =>
         openForm({
             title: `${index === undefined ? 'Add' : 'Edit'} ${part.noun}`,
@@ -53,7 +73,7 @@ export function OutlinePlan<P>(props: OutlinePlanProps<P>) {
             onSubmit: (values) => onChange((latest) => part.change(latest, trimmed(values), index)),
             ...(index === undefined
                 ? {}
-                : { removeLabel: 'Delete', onRemove: () => onChange((latest) => part.remove(latest, index)) })
+                : { removeLabel: 'Delete', onRemove: () => askToDelete(part, index) })
         });
 
     return (

@@ -4,9 +4,9 @@ The **Outline** shows one act at a time with its sequences. **Scenes** shows one
 
 ## What is on the page
 
-- **An act** has its title (click it to change it), its text, and a folded **Details** row that names what is inside.
+- **An act** has its title, its text, and a folded **Details** row that names what is inside. Its one pencil opens one form with the title and the text.
 - **A sequence** closed is its number and role, title, the question it asks, and the first lines of what happens. Open, it adds the whole text, its Details and its scenes. Its one pencil opens one form with the title, the question and the text.
-- **A scene** is its title, who is in it and where, its lens when it has one, and what happens. A click opens the [scene reader](SCENE_READER.md), which has the rest of the plan. Badges show only what is unusual: text that is out of date, a plan edited by the writer.
+- **A scene** is its title, who is in it and where, its lens when it has one, and what happens. A click opens the [scene reader](SCENE_READER.md), which has the rest of the plan. **Open** goes to the scene's own page, from the row and from the reader. Badges show only what is unusual: text that is out of date, a plan edited by the writer.
 
 ## No codes, no planner's headings
 
@@ -22,9 +22,11 @@ Stored plans name threads and secrets by code (`T1`, `sec_1`) and head every act
 | Kind | Edited in |
 | --- | --- |
 | `text` | The text editor. `draft` gives the editor other words than the page, such as places one to a line. |
-| `list` | A small form for one entry, with Delete. The plus adds one. |
+| `list` | A small form for one entry, with Delete, which asks first. The plus adds one. |
 
 To show a new planned field, add an entry there; `OutlinePlan` (`src/components/plan`) draws it. A part the plan never had is not drawn. One that was emptied stays, so it can be filled again.
+
+A form changes only what was changed in it. A thread or secret that was deleted keeps its place in the plan: it reads “A deleted thread”, and the menu offers it beside the ones that exist.
 
 Forms save through `changeAct` and `changeSequence` in `src/hooks/useOutlineEditing.ts`, which apply the change to the stored story at that moment, not to the one the form was opened on.
 

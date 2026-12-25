@@ -44,6 +44,7 @@ let latest: StructureStory;
 const calls = {
     openEditModal: vi.fn(),
     openFormModal: vi.fn(),
+    requestConfirm: vi.fn(),
     toggleSequence: vi.fn(),
     toggleAllSequencesInAct: vi.fn(),
     requestSceneWeaving: vi.fn(),
@@ -73,7 +74,6 @@ function Page(props: Partial<StructureViewProps> & { start: StructureStory }) {
                 setSelectedScene: noop,
                 handleDeleteScene: noop,
                 handleResetStoryStage: noop,
-                requestConfirm: noop,
                 ...calls,
                 ...props
             } as unknown as StructureViewProps)}
@@ -142,23 +142,27 @@ describe('the Outline', () => {
         expect(latest.sequences![0].thread_storylines![0].storyline_advancement).toBe('She hides it.');
         expect(latest.sequences![1]).toEqual(STORY.sequences![1]);
         act(() => form.onRemove());
+        const question = calls.requestConfirm.mock.calls[0][0];
+        expect(question.message).toBe('“The missing page” goes from the plan of Sequence 1.');
+        expect(host.textContent).not.toContain('Nothing yet');
+        act(() => question.onConfirm());
         expect(host.textContent).toContain('Nothing yet');
     });
 
-    it('saves the act’s text under both names the planners read', () => {
+    it('edits the act in one form', () => {
         show();
         press(host.querySelector('[aria-label="Edit act: Act 1"]'));
-        const [title, draft, save] = calls.openEditModal.mock.calls[0];
-        expect([title, draft]).toEqual(['Act 1', '- **Threads:** The missing page opens the story.']);
-        act(() => save('Rewritten.'));
-        expect(latest.acts![0]).toMatchObject({ description: 'Rewritten.', act_mandate: 'Rewritten.' });
+        const form = calls.openFormModal.mock.calls[0][0];
+        expect(form.title).toBe('Edit act 1');
+        act(() => form.onSubmit({ title: 'High Water', description: 'Rewritten.' }));
+        expect(latest.acts![0]).toMatchObject({ title: 'High Water', act_mandate: 'Rewritten.' });
     });
 
     it('gives an older story without acts the acts of its form, and stores them when one is named', () => {
         show({}, { ...STORY, acts: undefined });
         expect(host.querySelector('.act-node-btn')?.getAttribute('aria-label')).toBe('Act 1');
         press(host.querySelector('[aria-label="Edit act: Act 1"]'));
-        act(() => calls.openEditModal.mock.calls[0][2]('Rewritten.'));
+        act(() => calls.openFormModal.mock.calls[0][0].onSubmit({ title: 'One', description: 'Rewritten.' }));
         expect(latest.acts![0]).toMatchObject({ number: 1, description: 'Rewritten.' });
         expect(latest.acts!.length).toBeGreaterThan(1);
     });

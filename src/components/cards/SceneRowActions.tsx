@@ -114,7 +114,12 @@ export function SceneRowActions(props: SceneRowActionsProps) {
                     <span className="max-sm:hidden">{isAnyAudioPlaying ? 'Pause' : 'Listen'}</span>
                 </button>
             )}
-            <button type="button" onClick={() => props.openWriter(sceneIdx)} className={PLAIN}>
+            <button
+                type="button"
+                onClick={() => props.openWriter(sceneIdx)}
+                className={PLAIN}
+                aria-label={`Open scene: ${name}`}
+            >
                 Open
             </button>
         </div>
