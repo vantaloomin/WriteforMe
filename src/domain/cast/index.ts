@@ -5,6 +5,7 @@
 
 export * from './board';
 export * from './castAliasDiscovery';
+export * from './castRecords';
 export * from './castFieldLocks';
 export * from './castText';
 export * from './desires';

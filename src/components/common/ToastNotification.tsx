@@ -141,28 +141,37 @@ export function ToastNotification({
     const bottom = toast?.bookCard
         ? 'calc(var(--bottom-bar) + max(1.25rem, calc(1rem + env(safe-area-inset-bottom, 0px))))'
         : 'calc(var(--bottom-bar) + max(1.5rem, calc(1rem + env(safe-area-inset-bottom, 0px))))';
+    const isOnTop = position === 'top' && !toast?.bookCard;
+    const place = {
+        ...(isOnTop ? { top: 'max(4.5rem, calc(3.75rem + env(safe-area-inset-top, 0px)))' } : { bottom }),
+        right: 'max(1rem, calc(1rem + env(safe-area-inset-right, 0px)))',
+        left: 'max(1rem, calc(1rem + env(safe-area-inset-left, 0px)))'
+    };
+    const stack = `fixed flex ${isOnTop ? 'flex-col-reverse' : 'flex-col'} items-center gap-2 pointer-events-none`;
+    const passing = toast && <PassingToast toast={toast} onDismiss={onDismiss} theme={theme} />;
     return (
-        <section
-            aria-label="Notifications"
-            className="fixed z-50 flex flex-col items-center gap-2 pointer-events-none"
-            style={{
-                ...(position === 'top' && !toast?.bookCard
-                    ? { top: 'max(4.5rem, calc(3.75rem + env(safe-area-inset-top, 0px)))' }
-                    : { bottom }),
-                right: 'max(1rem, calc(1rem + env(safe-area-inset-right, 0px)))',
-                left: 'max(1rem, calc(1rem + env(safe-area-inset-left, 0px)))'
-            }}
-        >
-            {actionToasts.map((waiting) => (
-                <ActionToast
-                    key={waiting.goTo}
-                    toast={waiting}
-                    onOpen={() => waiting.goTo && onOpenAction?.(waiting.goTo)}
-                    onDismiss={() => waiting.goTo && onDismissAction?.(waiting.goTo)}
-                />
-            ))}
-            {toast && <PassingToast toast={toast} onDismiss={onDismiss} theme={theme} />}
-        </section>
+        <>
+            {actionToasts.length > 0 && (
+                <section aria-label="Notifications" className={`${stack} z-50`} style={place}>
+                    {actionToasts.map((waiting) => (
+                        <ActionToast
+                            key={waiting.goTo}
+                            toast={waiting}
+                            onOpen={() => waiting.goTo && onOpenAction?.(waiting.goTo)}
+                            onDismiss={() => waiting.goTo && onDismissAction?.(waiting.goTo)}
+                        />
+                    ))}
+                    {/* Keeps the room of the passing one, which is drawn over them. */}
+                    {passing && <div className="invisible w-full flex justify-center">{passing}</div>}
+                </section>
+            )}
+            {passing && (
+                // Over a reader that is open: what it says may be about what was just done in it.
+                <section aria-label="Notification" className={`${stack} z-[90]`} style={place}>
+                    {passing}
+                </section>
+            )}
+        </>
     );
 }
 

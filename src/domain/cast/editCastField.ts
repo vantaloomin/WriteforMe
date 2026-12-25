@@ -6,6 +6,7 @@
 
 import type { CastMember } from '@/types';
 import { lockCastField } from './castFieldLocks';
+import { renameCastMember } from './castRecords';
 import { castTextToStore } from './castText';
 import { withShortRole } from './role';
 
@@ -45,6 +46,7 @@ function withDetail(details: Record<string, unknown>, field: string, value: stri
 export function editCastField<S extends CastStory>(story: S, index: number, field: string, value: string): S {
     const cast = [...(story.cast || [])];
     if (!cast[index]) return story;
+    if (field === 'name') return renameCastMember(story, index, value);
     let member: Record<string, unknown> = { ...cast[index] };
     let locks = story.user_edited;
     // Going back to the start of the story also brings back what the author said before it began.

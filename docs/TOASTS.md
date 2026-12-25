@@ -32,6 +32,7 @@ Rules the store (`src/stores/useUiStore.ts`) applies:
   an Autopilot run is over.
 - `settings` opens on the model service and its key, whichever tab was open last.
 - They are not shown in the Reading Room, except those with `isRunEnd`.
+- A passing toast is shown over a reader that is open; waiting ones stay under it.
 - Waiting toasts stack above the passing toast and do not take its slot, so progress messages
   during a long run do not push them away.
 

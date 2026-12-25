@@ -14,7 +14,7 @@ import {
     type AudioStoryLike,
     type VoiceCastMember
 } from '@/domain/audio';
-import { splitCharacterRole, withShortRole } from '@/domain/cast';
+import { removeCastMember, renameCastMember, splitCharacterRole, withShortRole } from '@/domain/cast';
 import type { CastMember } from '@/types';
 import { asArray, asOptionalRecord, asRecord, asString, type PipelineStory } from './context';
 import { repairBannedEntitiesWithAI } from './continuityPipeline';
@@ -203,7 +203,7 @@ export async function runScale0StoryAction(
         ];
         ctx.setStory(story);
     } else if (action.action_type === 'MODIFY_CHARACTER') {
-        const castList = [...asArray<Record<string, unknown>>(story.cast)];
+        let castList = [...asArray<Record<string, unknown>>(story.cast)];
         let charIdx = castList.findIndex(
             (c) => c.id === action.target_character_id
         );
@@ -215,12 +215,13 @@ export async function runScale0StoryAction(
         }
 
         if (charIdx > -1) {
+            story = renameCastMember(story, charIdx, asString(details.name));
+            castList = [...asArray<Record<string, unknown>>(story.cast)];
             const charRec: Record<string, unknown> = {
                 ...castList[charIdx],
                 details: { ...asRecord(castList[charIdx].details) }
             };
             const charDetails = asRecord(charRec.details);
-            if (details.name) charRec.name = details.name;
             if (details.role) Object.assign(charRec, withShortRole({ ...charRec, role: details.role }));
             if (details.corner_role) charRec.corner_role = details.corner_role;
             [
@@ -313,8 +314,7 @@ export async function runScale0StoryAction(
         }
 
         if (charIdx > -1) {
-            castList.splice(charIdx, 1);
-            story = { ...story, cast: castList };
+            story = removeCastMember(story, charIdx);
             ctx.setStory(story);
         } else {
             throw new Error(

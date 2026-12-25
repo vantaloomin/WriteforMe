@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
+import { act } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { StudioFormField } from '@/components';
+import { useUiStore } from '@/stores';
 import type { CastStory, CastViewProps } from '@/views';
 import { castAudio, mountCastPage } from './helpers/castPage';
 
@@ -199,6 +201,55 @@ describe('the Cast page', () => {
         page.click(page.host.querySelector('[data-testid="cast-check-count"]')!.textContent!);
         expect(board.open).toBe(true);
         expect(document.activeElement).toBe(board.querySelector('summary'));
+    });
+
+    /** Types another name in the title and leaves it. */
+    const rename = (name: string) => {
+        const title = page.reader()!.querySelector('textarea')!;
+        const set = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!;
+        page.act(() => {
+            set.call(title, name);
+            title.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+        page.act(() => title.dispatchEvent(new FocusEvent('focusout', { bubbles: true })));
+        return page.reader()!.querySelector('textarea')!.value;
+    };
+
+    it('keeps what happened to someone who gets another name', () => {
+        open();
+        page.click('Open Ned Garrity');
+        expect(rename('Tom Garrity')).toBe('Tom Garrity');
+        page.click('In the story');
+        expect(panel()).toContain('The quay');
+        expect(panel()).toContain('Grieved');
+    });
+
+    it('does not take the name of someone else', () => {
+        open();
+        page.click('Open Ned Garrity');
+        expect(rename('Violet Morgan')).toBe('Violet Morgan');
+        expect(page.reader()!.querySelector('[role="alert"]')!.textContent).toBe('Already in the cast');
+        expect(page.story().cast).toBe(STORY.cast);
+        expect(rename('Tom Garrity')).toBe('Tom Garrity');
+        expect(page.reader()!.querySelector('[role="alert"]')).toBeNull();
+    });
+
+    it('removes a character after asking, and puts them back', async () => {
+        const showToast = vi.fn();
+        open({ showToast });
+        page.click('Open Ned Garrity');
+        page.click('Remove from the cast');
+        const asked = useUiStore.getState().confirmModalState;
+        expect(asked?.title).toBe('Remove Ned Garrity from the cast?');
+        expect(page.story().cast).toHaveLength(2);
+        await act(async () => asked?.onConfirm?.());
+        await vi.waitFor(() => expect(page.story().cast).toEqual([VIOLET]));
+        expect(page.story().relationships).toEqual({});
+        expect(page.reader()).toBeNull();
+        const [, , undo] = showToast.mock.lastCall!;
+        page.act(() => undo.onAction());
+        expect(page.story().cast).toEqual(STORY.cast);
+        expect(page.story().relationships).toEqual(STORY.relationships);
     });
 
     it('adds a character from a name alone', () => {

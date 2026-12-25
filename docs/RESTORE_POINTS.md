@@ -11,7 +11,7 @@ A restore point is a whole copy of the story.
 
 - **Undo points** are taken just before something rewrites the story:
   rewriting a scene that already has prose, patching a scene's prose, planning the arc, the acts, the
-  sequences or the scenes of a sequence again, replacing the story with an import, an editorial pass, applying or reverting a requested change, a manual slop clean, deleting a
+  sequences or the scenes of a sequence again, replacing the story with an import, an editorial pass, applying or reverting a requested change, a manual slop clean, removing a character, deleting a
   part under Reset story, and restoring an earlier version. The newest 10 are kept.
 - **Daily backups.** The first save of each day keeps the story as it stood before that save.
   One a day is kept for the last seven days that have one, then one a week for the four weeks

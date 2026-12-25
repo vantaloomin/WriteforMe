@@ -40,6 +40,9 @@ A portrait sits in a column beside the text on a wide screen, and is a thumbnail
 narrower one. A press on either shows the whole picture; Escape closes that before it closes the
 reader.
 
+**Remove from the cast** is at the foot of Profile. It asks first, saying how many scenes have them, keeps
+the story as it was in History, and offers Undo.
+
 What another page edits is only shown here, with a link to that page: the arc (Overview) and how
 they see the others (Dynamics).
 
@@ -55,10 +58,29 @@ then part of the author's own text, and the next scene adds below it.
 what they want and for their flaw is locked, so no later step writes over it. A new interview also
 gives the voice a new sample to read, unless the author wrote that sample.
 
+## A new name, and leaving the cast
+
+Most of a story knows a character by name: states, relationships, the arc, who is in a scene, who
+knows a secret. `castRecords.ts` (`src/domain/cast`) keeps those right, for the page and for a
+requested change alike.
+
+- `renameCastMember` carries a new name through all of it. Texts are left as they are. When one
+  still uses the old name, that name goes under "Also called", so that everything that reads the
+  story knows who is meant, and the author is told when it is a written scene. A name that someone
+  else in the cast goes by is refused, under the field.
+- `removeCastMember` takes the state, relationships, arc, beliefs and locks away with the character.
+  The scenes keep them: a scene that is written has them in it, and one that is planned is built
+  around who is there. Their portrait is kept too, for when History brings them back.
+
+A new field in the story that names a character goes in `NAMES_SOMEONE` (or `KEYED_BY_NAME`) in that
+file, and removing has to be told about it.
+
 ## Where the code is
 
 - `src/views/cast/`: the page, the cards with the open reader (`CastCards.tsx`), the Voice tab, the board.
 - `src/components/cards/`: the card, the reader and its parts.
-- `src/domain/cast/`: `castText.ts`, `characterInStory.ts`, `editCastField.ts`, `newCastMember.ts`.
+- `src/domain/cast/`: `castText.ts`, `characterInStory.ts`, `editCastField.ts`, `newCastMember.ts`,
+  `castRecords.ts`.
+- `src/hooks/useRemoveCharacter.ts`: the question before a character is removed.
 - `src/hooks/useSpeakerVoice.ts`: hearing and changing one voice, also used in Settings.
-- `tests/unit/cast-page.test.tsx`, `cast-text.test.ts`, `components-character-reader.test.tsx`.
+- `tests/unit/cast-page.test.tsx`, `cast-text.test.ts`, `cast-records.test.ts`, `components-character-reader.test.tsx`.
