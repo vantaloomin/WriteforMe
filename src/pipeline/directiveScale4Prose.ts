@@ -12,12 +12,12 @@ import {
     type AppliedSurgicalEdit
 } from '@/domain/editing';
 import { isModelStop } from '@/services/llm';
+import { problemInWords } from '@/utils';
 import {
     asArray,
     asOptionalRecord,
     asRecord,
     asString,
-    extractErrorMessage,
     type PipelineRuntimeContext,
     type PipelineStory
 } from './context';
@@ -254,8 +254,7 @@ export async function applySceneCascadeToProse(args: {
                 };
             } catch (err) {
                 if (isModelStop(err)) throw err;
-                const message = extractErrorMessage(err);
-                cascadeResult = { status: 'failed', message, appliedEdits: [] };
+                cascadeResult = { status: 'failed', message: problemInWords(err), appliedEdits: [] };
             }
         } else {
             cascadeResult = {

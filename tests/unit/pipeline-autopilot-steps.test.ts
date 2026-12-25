@@ -314,9 +314,9 @@ describe('runContinuousAutopilotStep: what comes next', () => {
 describe('runContinuousAutopilotStep: failures and stops', () => {
     it('pauses with the scene named when drafting throws', async () => {
         const h = makeCtx(structuredStory({ scenes: { '0': THREE_SCENES } }));
-        vi.mocked(writeSceneProse).mockRejectedValue(new Error('rate limited'));
+        vi.mocked(writeSceneProse).mockRejectedValue(new Error('OpenRouter API failed: 429 - rate limited'));
         expect(await step(h.ctx)).toBe(false);
-        expect(h.toasts[0]).toBe('Autopilot stopped at Sequence 1, Scene 1: rate limited');
+        expect(h.toasts[0]).toBe('Autopilot stopped at Sequence 1, Scene 1: OpenRouter is getting too many requests, so try again in a minute');
         expect(h.running.current).toBe(false);
     });
 
@@ -348,7 +348,7 @@ describe('runContinuousAutopilotStep: failures and stops', () => {
         vi.mocked(initStory).mockRejectedValue(new Error('Gemini Authorization Failed (401). {"raw":"json"}'));
         expect(await step(h.ctx)).toBe(false);
         expect(h.running.current).toBe(false);
-        expect(h.toasts).toEqual(['Autopilot stopped: the API key was not accepted']);
+        expect(h.toasts).toEqual(['Autopilot stopped: Gemini refused the key']);
         expect(h.toastOptions).toMatchObject([{ goTo: 'settings', isRunEnd: true }]);
 
         vi.mocked(initStory).mockResolvedValue(undefined);

@@ -19,6 +19,7 @@ import {
     resumeModelCalls,
     stopModelCalls
 } from '@/services/llm';
+import { problemInWords } from '@/utils';
 
 type Setter<T> = Dispatch<SetStateAction<T>>;
 
@@ -175,7 +176,7 @@ export function useAutopilotLoop({
                     // After a Stop press the header already shows that nothing runs.
                     if (!isModelStop(err)) {
                         console.error('Continuous Autopilot error:', err);
-                        showToast(`Autopilot stopped: ${(err as Error).message}`, 'error', { durationMs: 0 });
+                        showToast(`Autopilot stopped: ${problemInWords(err)}`, 'error', { durationMs: 0 });
                     }
                     setContinuousAutopilot(false);
                     continuousAutopilotRef.current = false;

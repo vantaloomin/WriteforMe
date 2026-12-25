@@ -1,0 +1,314 @@
+import { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { DEFAULT_AUDIO_DRAMA_SETTINGS } from '@/config';
+import { askAboutStoryGaps, computeSceneProseHash, sceneAudioText, type StoryAudioExportPlan } from '@/domain/audio';
+import { runAudioJob, type AudioJobHandle } from '@/hooks/audioJob';
+import type { UseAudioProductionResult } from '@/hooks/audioProductionTypes';
+import { useSceneAudioActions } from '@/hooks/sceneAudioActions';
+import { useSequenceStoryAudioExport } from '@/hooks/sequenceStoryAudioExport';
+import { useStoryAudioActions } from '@/hooks/storyAudioActions';
+import type { AudioStoryRecord } from '@/hooks/useVoiceManagement';
+import { stitchAudioBlobsToMp3, stitchExportMp3 } from '@/services/audio';
+import { downloadBlob } from '@/services/browser';
+import { useAudioStore } from '@/stores/useAudioStore';
+
+vi.mock('@/services/audio', async (load) => ({
+    ...(await load<typeof import('@/services/audio')>()),
+    stitchExportMp3: vi.fn(),
+    stitchAudioBlobsToMp3: vi.fn()
+}));
+vi.mock('@/services/browser', async (load) => ({
+    ...(await load<typeof import('@/services/browser')>()),
+    downloadBlob: vi.fn()
+}));
+
+const header = () => useAudioStore.getState().audioJob;
+const mp3 = (text = 'mp3') => new Blob([text], { type: 'audio/mpeg' });
+
+const STORY: AudioStoryRecord = {
+    id: 'story-1',
+    title: 'The Marrow',
+    prose: { '0-0': { final: 'Elena opened the door.' }, '0-1': { final: 'Marcus waited.' } },
+    sequences: [{ number: 1, title: 'One' }],
+    scenes: { 0: [{ title: 'A' }, { title: 'B' }, { title: 'C' }] }
+};
+
+interface SavedAudio {
+    storyId: string;
+    seqIdx: number;
+    sceneIdx: number;
+    blob: Blob;
+    textHash: string;
+    durationSec: number;
+}
+
+let saved: SavedAudio[];
+const saveSequenceAudio = vi.fn<(record: Record<string, unknown>) => Promise<void>>(async () => {});
+const toasts: Array<[string, string | undefined]> = [];
+const save = (sceneIdx: number) => {
+    const textHash = computeSceneProseHash(sceneAudioText(STORY, 0, sceneIdx));
+    saved.push({
+        storyId: 'story-1',
+        seqIdx: 0,
+        sceneIdx,
+        blob: mp3(`saved ${sceneIdx}`),
+        textHash,
+        durationSec: 10
+    });
+};
+
+/** Records a scene the way the real one does: says each line, then keeps the file. */
+const record = vi.fn(async (_seqIdx: number, sceneIdx: number, options: { onProgress?: unknown }) => {
+    const onProgress = options.onProgress as ((progress: Record<string, unknown>) => void) | undefined;
+    onProgress?.({ stage: 'synthesizing', current: 2, total: 9 });
+    spokenWhileRecording.push(header()?.detail ?? 'nothing');
+    save(sceneIdx);
+    return { mp3Blob: mp3(`recorded ${sceneIdx}`) };
+});
+let spokenWhileRecording: string[];
+
+type Actions = ReturnType<typeof useSceneAudioActions> &
+    ReturnType<typeof useSequenceStoryAudioExport> &
+    Pick<ReturnType<typeof useStoryAudioActions>, 'handleDownloadStoryAudio'>;
+
+describe('audio downloads', () => {
+    let root: Root;
+    let actions: Actions;
+    const requestConfirm = vi.fn();
+    const ref = <T,>(current: T) => ({ current });
+
+    beforeEach(() => {
+        saved = [];
+        spokenWhileRecording = [];
+        toasts.length = 0;
+        vi.clearAllMocks();
+        vi.mocked(stitchExportMp3).mockResolvedValue(mp3());
+        vi.mocked(stitchAudioBlobsToMp3).mockResolvedValue(mp3('voice only'));
+        (window as unknown as { audioStore?: unknown }).audioStore = {
+            getSceneAudio: async (_id: string, seqIdx: number, sceneIdx: number) =>
+                saved.find((r) => r.seqIdx === seqIdx && r.sceneIdx === sceneIdx) || null,
+            getAllStoryAudioRecords: async () => [...saved],
+            getAllStorySequenceAudioRecords: async () => [],
+            getSequenceAudio: async () => null,
+            saveSequenceAudio
+        };
+        const settings = { ...DEFAULT_AUDIO_DRAMA_SETTINGS, backgroundMusic: false };
+        const shared = {
+            story: STORY,
+            storyRef: ref<AudioStoryRecord | null>(STORY),
+            selectedSequence: 0,
+            selectedScene: 0,
+            audioDramaSettings: settings,
+            audioDramaSettingsRef: ref(settings),
+            requestConfirm,
+            isExportingSceneAudio: false,
+            isExportingSequenceAudio: false,
+            isExportingStoryAudio: false,
+            isRegeneratingSceneAudio: false,
+            showToastRef: ref((message: string, variant?: string) => void toasts.push([message, variant])),
+            generateAndStoreSceneAudio:
+                record as unknown as UseAudioProductionResult['generateAndStoreSceneAudio']
+        };
+        const Host = () => {
+            actions = {
+                ...useSceneAudioActions({
+                    ...shared,
+                    isStoredSceneAudioFresh: (meta) => ({ fresh: Boolean(meta) }) as never,
+                    setIsExportingSceneAudio: vi.fn(),
+                    setIsRegeneratingSceneAudio: vi.fn()
+                }),
+                ...useSequenceStoryAudioExport({
+                    ...shared,
+                    getSceneProseText: sceneAudioText as UseAudioProductionResult['getSceneProseText'],
+                    setIsExportingSequenceAudio: vi.fn(),
+                    refreshAvailableSceneAudioRef: ref(async () => {})
+                }),
+                ...useStoryAudioActions({
+                    ...shared,
+                    storyAudioSummary: {} as never,
+                    isAudioAutopilotRunning: false,
+                    setIsAudioAutopilotRunning: vi.fn(),
+                    isAudioAutopilotRunningRef: ref(false),
+                    setIsAudioAutopilotQueued: vi.fn(),
+                    isAudioAutopilotQueuedRef: ref(false),
+                    audioAutopilotAbortRef: ref(null),
+                    continuousAutopilotRef: ref(false),
+                    stopTtsPlaybackRef: ref(() => {}),
+                    setAudioAutopilotProgress: vi.fn(),
+                    availableSceneAudioMapRef: ref({}),
+                    setIsExportingStoryAudio: vi.fn(),
+                    setAvailableSceneAudioMap: vi.fn(),
+                    setAvailableSequenceAudioMap: vi.fn()
+                })
+            };
+            return null;
+        };
+        root = createRoot(document.createElement('div'));
+        act(() => root.render(<Host />));
+    });
+    afterEach(() => {
+        act(() => root.unmount());
+        delete (window as unknown as { audioStore?: unknown }).audioStore;
+        useAudioStore.getState().setAudioJob(null);
+    });
+
+    it('downloads the saved audio of a scene, and says so once', async () => {
+        save(0);
+        await actions.handleDownloadSceneAudio(0, 0);
+        expect(record).not.toHaveBeenCalled();
+        expect(vi.mocked(stitchExportMp3).mock.calls[0][1]).toEqual([
+            { blob: saved[0].blob, label: 'Scene 1.1', seqIdx: 0, sceneIdx: 0 }
+        ]);
+        expect(downloadBlob).toHaveBeenCalledTimes(1);
+        expect(toasts).toEqual([['Scene 1.1 is downloaded', 'success']]);
+        expect(header()).toBeNull();
+    });
+
+    it('records a scene without saved audio first, with the line in the header', async () => {
+        await actions.handleDownloadSceneAudio(0, 1);
+        expect(spokenWhileRecording).toEqual(['Line 2 of 9']);
+        expect(toasts).toEqual([['Scene 1.2 is downloaded', 'success']]);
+    });
+
+    it('names the scene that was not recorded, and why', async () => {
+        record.mockRejectedValueOnce(new Error('OpenRouter Authorization Failed (401): Details: No auth'));
+        await actions.handleRegenerateSceneAudio(0, 0);
+        expect(toasts).toEqual([['Scene 1.1 was not recorded: OpenRouter refused the key', 'error']]);
+        await actions.handleRegenerateSceneAudio(0, 2);
+        expect(toasts[1]).toEqual(['Scene 1.3 has no text to record yet', 'warning']);
+    });
+
+    it('says nothing after Stop, and the header is free at once', async () => {
+        record.mockImplementationOnce(async () => {
+            header()?.stop();
+            expect(header()).toBeNull();
+            throw new Error('Aborted');
+        });
+        await actions.handleRegenerateSceneAudio(0, 0);
+        expect(toasts).toEqual([]);
+        expect(downloadBlob).not.toHaveBeenCalled();
+    });
+
+    it('says when an MP3 has no music although it was asked for', async () => {
+        save(0);
+        vi.mocked(stitchExportMp3).mockImplementationOnce(async (_story, _clips, options) => {
+            options?.onUnavailable?.('the music model did not start');
+            return mp3();
+        });
+        await actions.handleDownloadSceneAudio(0, 0);
+        expect(toasts).toEqual([
+            ['Scene 1.1 is downloaded without music: the music model did not start', 'warning']
+        ]);
+    });
+
+    it('records a whole sequence that has no audio without asking, and keeps the joined file', async () => {
+        await actions.handleDownloadSequenceAudio(0);
+        expect(requestConfirm).not.toHaveBeenCalled();
+        expect(spokenWhileRecording).toEqual(['Scene 1.1, line 2 of 9', 'Scene 1.2, line 2 of 9']);
+        expect(toasts).toEqual([['Sequence 1 is downloaded', 'success']]);
+        expect(saveSequenceAudio.mock.calls[0][0]).toMatchObject({
+            seqIdx: 0,
+            includedSceneIndices: [0, 1],
+            totalScenesInStructure: 3,
+            durationSec: 20
+        });
+    });
+
+    it('asks about the scenes a sequence is missing, and does as told', async () => {
+        save(0);
+        requestConfirm.mockResolvedValueOnce(false);
+        await actions.handleDownloadSequenceAudio(0);
+        expect(requestConfirm.mock.calls[0][0]).toEqual({
+            title: 'Record the missing scene first?',
+            message: 'Sequence 1 has audio for 1 of 3 scenes. Missing: 1.2. Scene 1.3 has no text yet.',
+            confirmLabel: 'Record and download',
+            secondaryLabel: 'Download without it'
+        });
+        expect(downloadBlob).not.toHaveBeenCalled();
+
+        requestConfirm.mockResolvedValueOnce('secondary');
+        await actions.handleDownloadSequenceAudio(0);
+        expect(record).not.toHaveBeenCalled();
+        expect(vi.mocked(stitchExportMp3).mock.calls[0][1]).toHaveLength(1);
+
+        requestConfirm.mockResolvedValueOnce(true);
+        await actions.handleDownloadSequenceAudio(0);
+        expect(record).toHaveBeenCalledTimes(1);
+        expect(vi.mocked(stitchExportMp3).mock.calls[1][1]).toHaveLength(2);
+        // Joined from files of different ages, so it is not kept as the audio of the sequence.
+        expect(saveSequenceAudio).not.toHaveBeenCalled();
+    });
+
+    it('asks once when nothing that is missing can be recorded', async () => {
+        save(0);
+        save(1);
+        requestConfirm.mockResolvedValueOnce(true);
+        await actions.handleDownloadSequenceAudio(0);
+        expect(requestConfirm.mock.calls[0][0]).toEqual({
+            title: 'Download sequence 1 with scenes missing?',
+            message: 'Sequence 1 has audio for 2 of 3 scenes. Scene 1.3 has no text yet.',
+            confirmLabel: 'Download'
+        });
+        expect(toasts).toEqual([['Sequence 1 is downloaded', 'success']]);
+    });
+
+    it('downloads the story, after asking about what is missing', async () => {
+        await actions.handleDownloadStoryAudio();
+        expect(toasts).toEqual([['No scene has audio yet. Audio Autopilot records them all', 'warning']]);
+
+        save(0);
+        requestConfirm.mockResolvedValueOnce(true);
+        await actions.handleDownloadStoryAudio();
+        expect(requestConfirm.mock.calls[0][0].title).toBe('Download the story with scenes missing?');
+        expect(requestConfirm.mock.calls[0][0].message).toBe('1 of 3 scenes have audio. Missing: scenes 1.2 and 1.3.');
+        expect(toasts[1]).toEqual(['The story is downloaded', 'success']);
+    });
+});
+
+describe('an audio job', () => {
+    it('is in the header while it runs, and only its own line is taken away', async () => {
+        let first: AudioJobHandle | null = null;
+        let letGo = () => {};
+        const running = runAudioJob('Recording scene 1.1', async (job) => {
+            first = job;
+            await new Promise<void>((resolve) => (letGo = resolve));
+        });
+        expect(header()).toMatchObject({ title: 'Recording scene 1.1', detail: '' });
+        header()?.stop();
+        await runAudioJob('Making the voice of Mara', async (job) => {
+            first?.say('Line 3 of 9');
+            expect(header()).toMatchObject({ title: 'Making the voice of Mara', detail: '' });
+            job.say('Line 1 of 2');
+            letGo();
+            expect(await running).toBe(false);
+            expect(header()).toMatchObject({ title: 'Making the voice of Mara', detail: 'Line 1 of 2' });
+        });
+        expect(header()).toBeNull();
+    });
+
+    it('hands on what went wrong, unless it was stopped', async () => {
+        await expect(
+            runAudioJob('Recording scene 1.1', async () => {
+                throw new Error('no voice');
+            })
+        ).rejects.toThrow('no voice');
+        expect(header()).toBeNull();
+    });
+});
+
+it('names whole sequences without audio by their numbers', () => {
+    const plan = (seqNum: number, covered: number[], totalScenes: number) => ({
+        seqNum,
+        totalScenes,
+        items: covered.map(() => ({})),
+        missingIndices: [...Array(totalScenes).keys()].filter((sceneIdx) => !covered.includes(sceneIdx))
+    });
+    const seqPlans = [plan(1, [0], 2), plan(2, [], 1), plan(3, [0], 1), ...[4, 5, 6, 7, 8].map((n) => plan(n, [], 0))];
+    const { message } = askAboutStoryGaps({
+        seqPlans,
+        coveredSceneCount: 2,
+        totalOutlinedScenes: 4
+    } as unknown as StoryAudioExportPlan);
+    expect(message).toBe('2 of 4 scenes have audio. Missing: scene 1.2, sequences 2 and 4 to 8.');
+});

@@ -5,6 +5,7 @@
  */
 
 import { useRef, useState } from 'react';
+import { voicesName } from '@/config';
 import { READER_AUDIO_KEY_LABELS } from '@/domain/audio';
 import { useReaderAudioClearance } from '@/hooks/useReaderAudioClearance';
 import { useReaderAudioHotkeys } from '@/hooks/useReaderAudioHotkeys';
@@ -26,7 +27,6 @@ export function ReaderAudioPlayer({
     playbackSpeed,
     ttsStatus,
     ttsProgress,
-    ttsStatusMessage,
     ttsError,
     setTtsError,
     ttsQueue,
@@ -86,17 +86,7 @@ export function ReaderAudioPlayer({
         ttsStatus === 'generating';
     const isStoredAudio = isPlayingMasterSceneMp3 || ttsResolvedSource?.mode === 'stored';
     const tierIdx = ttsResolvedSource?.tier ?? (audioDramaSettings?.pipelineTier ?? 4);
-    const defaultTierLabel =
-        tierIdx === 4
-            ? 'Drama-3'
-            : tierIdx === 3
-              ? 'Drama-3 Per-Line'
-              : tierIdx === 2
-                ? 'Breeze 2'
-                : tierIdx === 1
-                  ? 'Kokoro'
-                  : 'Device Voice';
-    const engineLabel = ttsResolvedSource?.engineLabel || defaultTierLabel;
+    const engineLabel = ttsResolvedSource?.engineLabel || voicesName(tierIdx);
     const activeSpeaker =
         activeQueueItem?.speaker ||
         (audioDramaActiveSpeaker && audioDramaActiveSpeaker !== 'Narrator'
@@ -105,11 +95,11 @@ export function ReaderAudioPlayer({
 
     const statusSubtitle =
         ttsStatus === 'loading-library' || ttsStatus === 'loading-model'
-            ? ttsStatusMessage || `Loading voice model · ${ttsProgress}%`
+            ? `Loading the voices · ${ttsProgress}%`
             : ttsStatus === 'generating'
-              ? `Generating audio${ttsGeneratingElapsedSec > 0 ? ` · ${ttsGeneratingElapsedSec}s` : '...'}`
+              ? `Preparing the voice${ttsGeneratingElapsedSec > 0 ? ` · ${ttsGeneratingElapsedSec}s` : ''}`
               : isStoredAudio
-                ? `Saved Audio · ${formatPlaybackTime(ttsCurrentTime)} / ${formatPlaybackTime(ttsDuration)}`
+                ? `Saved audio · ${formatPlaybackTime(ttsCurrentTime)} / ${formatPlaybackTime(ttsDuration)}`
                 : `Live · ${engineLabel}${activeSpeaker ? ` · ${activeSpeaker}` : ''}${
                       ttsDuration > 0
                           ? ` · ${formatPlaybackTime(ttsCurrentTime)} / ${formatPlaybackTime(ttsDuration)}`
@@ -297,7 +287,6 @@ export function ReaderAudioPlayer({
                     ttsCurrentChunkIndex={ttsCurrentChunkIndex}
                     skipTtsChunk={skipTtsChunk}
                     showToast={showToast}
-                    audioDramaSettings={audioDramaSettings}
                     updateAudioDramaSetting={updateAudioDramaSetting}
                     requestChunkAudio={requestChunkAudio}
                     setView={setView}

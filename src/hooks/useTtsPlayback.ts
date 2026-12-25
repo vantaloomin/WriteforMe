@@ -5,7 +5,7 @@
  * buffering, automatic tier fallback, and scene-to-scene continuous playback.
  */
 
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import {
     getTtsWindow,
     type PlaySceneAudioOptions,
@@ -94,11 +94,9 @@ export function useTtsPlayback(params: UseTtsPlaybackParams): UseTtsPlaybackResu
         setTtsError,
         setTtsIsMiniPlayerVisible,
         setTtsProgress,
-        setTtsStatusMessage,
         ttsAutoPlayNextRef,
         ttsStatus,
         ttsProgress,
-        ttsStatusMessage,
         ttsActiveDevice,
         ttsError,
         setTtsCurrentTime,
@@ -119,6 +117,11 @@ export function useTtsPlayback(params: UseTtsPlaybackParams): UseTtsPlaybackResu
         isTtsBusyOrPlaying,
         isAnyAudioPlaying,
     } = state;
+
+    // The Reading Room shows it on the player; anywhere else there is no player to show it on.
+    useEffect(() => {
+        if (ttsError && viewRef.current !== 'reader') state.showToastRef.current(ttsError.title, 'warning');
+    }, [ttsError, viewRef, state.showToastRef]);
 
     const actions = useTtsPlaybackActions({
         currentMasterAudioBlobUrlRef,
@@ -174,13 +177,13 @@ export function useTtsPlayback(params: UseTtsPlaybackParams): UseTtsPlaybackResu
         setTtsError,
         setTtsIsMiniPlayerVisible,
         setTtsProgress,
-        setTtsStatusMessage,
         ttsAutoPlayNextRef,
         ttsCadenceTimerRef,
         ttsCurrentChunkIndexRef,
         ttsPendingRequestsRef,
         setTtsQueueAndRef,
         setTtsStatusAndRef,
+        showToastRef: state.showToastRef,
         clearTtsWatchdog,
         changeTtsVoiceFnRef,
         speakChunkWithSpeechSynthesisFnRef,
@@ -297,7 +300,6 @@ export function useTtsPlayback(params: UseTtsPlaybackParams): UseTtsPlaybackResu
         isTtsBusyOrPlaying,
         isAnyAudioPlaying,
         ttsProgress,
-        ttsStatusMessage,
         ttsActiveDevice,
         ttsError,
         setTtsError,

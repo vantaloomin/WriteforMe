@@ -19,6 +19,7 @@ import { migrateLegacyStoryToUnifiedMemory, type LegacyMigratableStory } from '@
 import { EmbeddingService, VectorStore, hybridSearchCanon } from '@/services/rag';
 import { usePipelineStore, useUiStore } from '@/stores';
 import type { Story, UnifiedStoryMemory } from '@/types';
+import { problemInWords } from '@/utils';
 import { useDirectivePlanEditors } from './useDirectivePlanEditors';
 import { useDirectiveWorkspaceState } from './useDirectiveWorkspaceState';
 import { useEditorialHarnessState } from './useEditorialHarnessState';
@@ -172,7 +173,7 @@ export function usePipelineDomain(params: UsePipelineDomainParams) {
                 }))
             );
         } catch (e) {
-            showToast(`The search did not work: ${(e as Error).message}`, 'error');
+            showToast(`The search did not work: ${problemInWords(e)}`, 'error');
         } finally {
             setRagTestLoading(false);
         }

@@ -11,6 +11,7 @@ import { DEFAULT_SERVICE_URLS, migrateAudioDramaSettings, type AudioDramaSetting
 import {
     getVoiceReferenceTextForCharacter,
     RAIN_SENTENCE,
+    recordingProblem,
     type MasterVoiceRecordLike,
     type VoiceCastMember
 } from '@/domain/audio';
@@ -27,6 +28,7 @@ import {
 } from '@/services/audio';
 import { fetchWithTimeout } from '@/services/http';
 import type { CastMember } from '@/types';
+import { runAudioJob, type AudioJobHandle } from './audioJob';
 import type { AudioStoryRecord, ToastOptionsLike } from './voiceManagementTypes';
 
 export interface UseVoiceTestAuditionParams {
@@ -39,6 +41,7 @@ export interface UseVoiceTestAuditionParams {
     initTtsEngineRef: MutableRefObject<(forceDevice?: string | null) => Promise<boolean>>;
     isAuditioningVoiceRef: MutableRefObject<boolean>;
     auditionSessionIdRef: MutableRefObject<number>;
+    stopMakingVoiceRef: MutableRefObject<() => void>;
     voiceInvalidationPromiseRef: MutableRefObject<Promise<void>>;
     auditionAudioRef: MutableRefObject<HTMLAudioElement | null>;
     auditionBlobUrlRef: MutableRefObject<string | null>;
@@ -72,6 +75,7 @@ export function useVoiceTestAudition({
     initTtsEngineRef,
     isAuditioningVoiceRef,
     auditionSessionIdRef,
+    stopMakingVoiceRef,
     voiceInvalidationPromiseRef,
     auditionAudioRef,
     auditionBlobUrlRef,
@@ -132,7 +136,6 @@ export function useVoiceTestAudition({
             if (backend === 'system') {
                 setIsAuditioningVoice(true);
                 setAuditioningTarget(charName);
-                showToastRef.current(`Auditioning ${charName} via System Voice...`, 'info');
                 if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
                     try {
                         window.speechSynthesis.cancel();
@@ -190,16 +193,20 @@ export function useVoiceTestAudition({
 
             setIsAuditioningVoice(true);
             setAuditioningTarget(charName);
-            showToastRef.current(
-                forceRecalibrate
-                    ? `Recalibrating Master Voice for ${charName} via ${backend.toUpperCase()}...`
-                    : `Auditioning ${charName} master voice via ${backend.toUpperCase()}...`,
-                'info'
-            );
-
             let auditionUrl: string | null = null;
-            let wasFreshCalibration = false;
-            let calibratedSigHash = '';
+            /** Making a voice takes a while: the header says so, and its Stop ends the sample too. */
+            const makeVoice = async (
+                work: (job: AudioJobHandle) => Promise<void>
+            ): Promise<boolean> => {
+                const isDone = await runAudioJob(`Making the voice of ${charName}`, async (job) => {
+                    stopMakingVoiceRef.current = job.stop;
+                    await work(job);
+                });
+                stopMakingVoiceRef.current = () => {};
+                if (isDone && auditionSessionIdRef.current === myAuditionSession) return true;
+                if (auditionSessionIdRef.current === myAuditionSession) stopAllAudioPlayback();
+                return false;
+            };
             try {
                 if (
                     backend === 'hybrid' ||
@@ -225,47 +232,43 @@ export function useVoiceTestAudition({
                               targetUrl
                           );
                     if (!masterRec) {
-                        if (isAudioCppQueueBusy()) {
-                            showToastRef.current(
-                                `Studio GPU is busy rendering scene audio — ${charName} audition is queued next...`,
-                                'info',
-                                { durationMs: 6000 }
-                            );
-                        }
-                        masterRec = await enqueueAudioCppTask(async () => {
-                            if (auditionSessionIdRef.current !== myAuditionSession) return null;
-                            const latestStory = storyRef.current || activeStory;
-                            const latestCast: VoiceCastMember[] =
-                                Array.isArray(latestStory?.cast) && latestStory.cast.length > 0
-                                    ? latestStory.cast
-                                    : Array.isArray(latestStory?.characters)
-                                      ? latestStory.characters
-                                      : [];
-                            const latestChar =
-                                (passedCharObj?.id
-                                    ? latestCast.find((c) => c && c.id === passedCharObj.id)
-                                    : null) ||
-                                resolveCharacter(
-                                    charName,
-                                    latestCast as unknown as CastMember[]
-                                ) ||
-                                freshCharObj;
-                            await activateAudioCppWave(targetUrl, 1, undefined, 30000);
-                            return await ensureSpeakerMasterVoice(
-                                (latestChar as VoiceCastMember | null) || charName,
-                                latestStory,
-                                { ...effectiveSettings, forceRecalibrate },
-                                targetUrl,
-                                null
-                            );
+                        const isMade = await makeVoice(async (job) => {
+                            if (isAudioCppQueueBusy())
+                                job.say('Waiting for the scene that is being recorded');
+                            masterRec = await enqueueAudioCppTask(async () => {
+                                if (job.signal.aborted) return null;
+                                job.say('');
+                                const latestStory = storyRef.current || activeStory;
+                                const latestCast: VoiceCastMember[] =
+                                    Array.isArray(latestStory?.cast) && latestStory.cast.length > 0
+                                        ? latestStory.cast
+                                        : Array.isArray(latestStory?.characters)
+                                          ? latestStory.characters
+                                          : [];
+                                const latestChar =
+                                    (passedCharObj?.id
+                                        ? latestCast.find((c) => c && c.id === passedCharObj.id)
+                                        : null) ||
+                                    resolveCharacter(
+                                        charName,
+                                        latestCast as unknown as CastMember[]
+                                    ) ||
+                                    freshCharObj;
+                                await activateAudioCppWave(targetUrl, 1, job.signal, 30000);
+                                return await ensureSpeakerMasterVoice(
+                                    (latestChar as VoiceCastMember | null) || charName,
+                                    latestStory,
+                                    { ...effectiveSettings, forceRecalibrate },
+                                    targetUrl,
+                                    job.signal
+                                );
+                            });
                         });
+                        if (!isMade) return;
                     }
-                    if (auditionSessionIdRef.current !== myAuditionSession) return;
 
                     const masterVoice = masterRec as MasterVoiceRecord | null;
-                    wasFreshCalibration = Boolean(masterVoice?._freshAudioBlob);
-                    calibratedSigHash = masterVoice?.signatureHash || '';
-                    if (wasFreshCalibration) {
+                    if (masterVoice?._freshAudioBlob) {
                         void invalidateSpeakerVoiceCache(
                             charName,
                             storyRef.current || activeStory,
@@ -298,21 +301,29 @@ export function useVoiceTestAudition({
 
                 if (!auditionUrl) {
                     const { apiKey, openRouterKey } = getLlmKeysRef.current();
-                    auditionUrl = await synthesizeAudioDramaChunk({
-                        chunk: {
-                            speaker: charName,
-                            speakerObj: (freshCharObj as VoiceCastMember | null) || undefined,
-                            emotion: 'warm and expressive',
-                            spokenText: goldStandardRefText
-                        },
-                        backend,
-                        story: activeStory,
-                        settings: effAudioSettings,
-                        mainApiKey: apiKey,
-                        mainOpenRouterKey: openRouterKey,
-                        kokoroWorkerRef: ttsWorkerRef
+                    const isMade = await makeVoice(async (job) => {
+                        auditionUrl = await synthesizeAudioDramaChunk({
+                            chunk: {
+                                speaker: charName,
+                                speakerObj: (freshCharObj as VoiceCastMember | null) || undefined,
+                                emotion: 'warm and expressive',
+                                spokenText: goldStandardRefText
+                            },
+                            backend,
+                            story: activeStory,
+                            settings: effAudioSettings,
+                            mainApiKey: apiKey,
+                            mainOpenRouterKey: openRouterKey,
+                            kokoroWorkerRef: ttsWorkerRef,
+                            signal: job.signal
+                        });
                     });
+                    if (!isMade) {
+                        if (auditionUrl) URL.revokeObjectURL(auditionUrl);
+                        return;
+                    }
                 }
+                if (!auditionUrl) throw new Error('The recording is empty');
 
                 if (auditionSessionIdRef.current !== myAuditionSession) {
                     if (auditionUrl) {
@@ -355,18 +366,9 @@ export function useVoiceTestAudition({
                     auditionAudioRef.current = null;
                     setIsAuditioningVoice(false);
                     setAuditioningTarget(null);
-                    showToastRef.current('Audio playback failed for test audition', 'warning');
+                    showToastRef.current(`The voice of ${charName} did not play`, 'warning');
                 };
                 await aud.play();
-                if (auditionSessionIdRef.current === myAuditionSession) {
-                    const sigNote = calibratedSigHash ? ` (Sig: ${calibratedSigHash})` : '';
-                    showToastRef.current(
-                        wasFreshCalibration
-                            ? `Calibrated & saved Master Voice for ${charName}${sigNote}`
-                            : `Playing saved Master Voice for ${charName}${sigNote}`,
-                        'success'
-                    );
-                }
             } catch (err) {
                 if (auditionUrl) {
                     try {
@@ -380,8 +382,11 @@ export function useVoiceTestAudition({
                     auditionBlobUrlRef.current = null;
                     setIsAuditioningVoice(false);
                     setAuditioningTarget(null);
-                    const message = err instanceof Error ? err.message : String(err);
-                    showToastRef.current(`Audition failed: ${message}`, 'error');
+                    const problem = recordingProblem(err, backend);
+                    showToastRef.current(
+                        `The voice of ${charName} could not be made: ${problem}`,
+                        'error'
+                    );
                 }
             }
         },

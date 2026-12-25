@@ -38,6 +38,7 @@ import { syncCanonEmbeddings } from '@/services/rag';
 import { storyStore, updateStoryRecordById } from '@/services/storage';
 import { useUiStore } from '@/stores';
 import type { Story, UnifiedStoryMemory } from '@/types';
+import { problemInWords } from '@/utils';
 import type { UseAudioDomainResult } from './useAudioDomain';
 import { useAutopilotLoop } from './useContinuousAutopilot';
 import type { UseGenerationStatusResult } from './useGenerationStatus';
@@ -340,7 +341,7 @@ export function useOrchestrationDomain(params: UseOrchestrationDomainParams) {
             await syncStoryCanon(storyRef.current || story, { clearStory: true, compilePrimer: true, forcePrimerWhenEmpty: true });
             showToast('The search covers every fact again', 'success');
         } catch (err) {
-            showToast(`The search could not be rebuilt: ${err instanceof Error ? err.message : String(err)}`, 'error');
+            showToast(`The search could not be rebuilt: ${problemInWords(err)}`, 'error');
         } finally {
             setIsRebuildingRag(false);
         }
@@ -444,7 +445,7 @@ export function useOrchestrationDomain(params: UseOrchestrationDomainParams) {
             setStory(updated as Story);
             showToast('The memory of this scene is up to date', 'success');
         } catch (err) {
-            showToast(`The memory of this scene was not updated: ${err instanceof Error ? err.message : String(err)}`, 'error');
+            showToast(`The memory of this scene was not updated: ${problemInWords(err)}`, 'error');
         }
     };
 

@@ -8,7 +8,8 @@ import {
     DEFAULT_AUDIO_DRAMA_SETTINGS,
     DEFAULT_SERVICE_URLS,
     STORAGE_KEYS,
-    TTS_PIPELINE_TIERS
+    TTS_PIPELINE_TIERS,
+    voicesName
 } from '@/config';
 import { getDeviceCapabilityTier, isMobileDevice } from '@/services/browser';
 import {
@@ -41,23 +42,14 @@ export const createResolveLiveTtsTier = (shared: TtsPlaybackSharedState): Resolv
                           ? 3
                           : 4;
 
-        const TIER_NAMES: Record<number, string> = {
-            4: 'Drama-3',
-            3: 'Drama-3 Per-Line',
-            2: 'Breeze 2',
-            1: 'Kokoro',
-            0: 'Device Voice'
-        };
         const desiredTier = tier;
         let demotedFrom: number | null = null;
-        let demotedFromLabel: string | null = null;
 
         if (
             typeof sessionTtsTierCapRef.current === 'number' &&
             sessionTtsTierCapRef.current < tier
         ) {
             demotedFrom = desiredTier;
-            demotedFromLabel = TIER_NAMES[desiredTier] || 'Selected Engine';
             tier = sessionTtsTierCapRef.current;
         }
 
@@ -71,7 +63,6 @@ export const createResolveLiveTtsTier = (shared: TtsPlaybackSharedState): Resolv
 
             if (isMobileDevice() && isLocalhost) {
                 demotedFrom = demotedFrom ?? desiredTier;
-                demotedFromLabel = demotedFromLabel || TIER_NAMES[desiredTier];
                 tier = 1;
                 sessionTtsTierCapRef.current = 1;
             } else {
@@ -126,19 +117,16 @@ export const createResolveLiveTtsTier = (shared: TtsPlaybackSharedState): Resolv
 
                 if (!probe.ok) {
                     demotedFrom = demotedFrom ?? desiredTier;
-                    demotedFromLabel = demotedFromLabel || TIER_NAMES[desiredTier];
                     tier = 1;
                     sessionTtsTierCapRef.current = 1;
                 } else if (Array.isArray(probe.availableWaves)) {
                     if (tier >= 3 && !probe.availableWaves.includes(2)) {
                         demotedFrom = demotedFrom ?? tier;
-                        demotedFromLabel = demotedFromLabel || TIER_NAMES[tier] || 'Drama-3';
                         tier = probe.availableWaves.includes(1) ? 2 : 1;
                         sessionTtsTierCapRef.current = tier;
                     }
                     if (tier === 2 && !probe.availableWaves.includes(1)) {
                         demotedFrom = demotedFrom ?? 2;
-                        demotedFromLabel = demotedFromLabel || 'Breeze 2';
                         tier = 1;
                         sessionTtsTierCapRef.current = 1;
                     }
@@ -153,7 +141,6 @@ export const createResolveLiveTtsTier = (shared: TtsPlaybackSharedState): Resolv
                 window.localStorage.getItem(STORAGE_KEYS.kokoroOptIn) === 'true';
             if (!hasOptedIn) {
                 demotedFrom = demotedFrom ?? desiredTier;
-                demotedFromLabel = demotedFromLabel || TIER_NAMES[tier];
                 tier = 0;
             }
         }
@@ -176,9 +163,8 @@ export const createResolveLiveTtsTier = (shared: TtsPlaybackSharedState): Resolv
         return {
             tier,
             backend: tierObj.id,
-            engineLabel: TIER_NAMES[tier] || 'Audio Engine',
-            demotedFrom,
-            demotedFromLabel
+            engineLabel: voicesName(tier),
+            demotedFrom
         };
     };
 

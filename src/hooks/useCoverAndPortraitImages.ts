@@ -9,6 +9,7 @@ import type { ChangeEvent } from 'react';
 import { DEFAULT_IMAGE_STYLES, appendImageStylePrompt } from '@/config';
 import { cleanImagePrompt, coverReferenceCast } from '@/services/images';
 import type { CastMember } from '@/types';
+import { problemInWords } from '@/utils';
 import type { UseCoverAndPortraitImagesParams } from './useStoryImagesTypes';
 
 export function useCoverAndPortraitImages({
@@ -83,8 +84,7 @@ BEGIN GENERATING IMAGE PROMPT`;
             showToast('Cover ready');
         } catch (err) {
             console.error(err);
-            const msg = err instanceof Error ? err.message : String(err);
-            showToast(`The cover could not be drawn: ${msg}`, 'error', { durationMs: 0 });
+            showToast(`The cover could not be drawn: ${problemInWords(err)}`, 'error', { durationMs: 0 });
         } finally {
             setLoadingCover(false);
         }
@@ -123,8 +123,7 @@ BEGIN GENERATING IMAGE PROMPT`;
                     showToast(successMessage, 'success');
                 }
             } catch (err) {
-                const msg = err instanceof Error ? err.message : String(err);
-                showToast(errorPrefix + msg, 'error');
+                showToast(errorPrefix + problemInWords(err), 'error');
             } finally {
                 portraitOperations.current.delete(key);
                 if (portraitStoryId.current === activeId) {
@@ -246,8 +245,7 @@ Create a waist-up, three-quarter view portrait prompt with an expression that fi
                     showToast('Cover removed');
                 } catch (err) {
                     console.error(err);
-                    const msg = err instanceof Error ? err.message : String(err);
-                    showToast(`The cover could not be removed: ${msg}`, 'error');
+                    showToast(`The cover could not be removed: ${problemInWords(err)}`, 'error');
                 }
             }
         });
@@ -272,8 +270,7 @@ Create a waist-up, three-quarter view portrait prompt with an expression that fi
                     showToast('Cover saved');
                     event.target.value = '';
                 } catch (err) {
-                    const msg = err instanceof Error ? err.message : String(err);
-                    showToast(`The cover could not be saved: ${msg}`, 'error', { durationMs: 0 });
+                    showToast(`The cover could not be saved: ${problemInWords(err)}`, 'error', { durationMs: 0 });
                 }
             };
             reader.onerror = () => {

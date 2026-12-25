@@ -30,6 +30,7 @@ import {
 } from '@/services/llm';
 import { beginCloudActivity } from '@/services/vram';
 import { formatElapsed } from '@/utils/elapsed';
+import { problemInWords } from '@/utils/plainError';
 import {
     CLI_BRIDGE_DEFAULT_URLS,
     isCliBridgeProvider,
@@ -386,16 +387,15 @@ export async function dispatchAI(
                 const durationMs = Math.round(performance.now() - startTime);
                 const resolvedTimeoutMs = options.timeout || 0;
                 const tries = attempt === 1 ? '' : ` in ${attempt} tries`;
+                const problem = problemInWords(error);
                 const finalMsg = isClientTimeout
                     ? resolvedTimeoutMs > 0
                         ? `The model did not answer within ${formatElapsed(resolvedTimeoutMs)}${tries}. A longer “${MODEL_TIMEOUT_LABEL}” in Settings may help.`
-                        : `The call was cut off: ${errMsg}`
-                    : isPermanentError
-                      ? errMsg
-                      : `No answer${tries}: ${errMsg}`;
+                        : `The call was cut off: ${problem}`
+                    : `No answer${tries}: ${problem}`;
                 console.error(`[AI Call - "${logName}"] Final Failure: ${finalMsg}`);
                 if (isPermanentError) {
-                    callbacks.showToast?.(errMsg, 'error');
+                    callbacks.showToast?.(`The model did not answer: ${problem}`, 'error');
                 }
                 patchPromptLogFinalFailure({
                     finalMsg,

@@ -65,9 +65,6 @@ export function useAudioProduction(params: UseAudioProductionParams): UseAudioPr
     getLlmKeysRef.current = getLlmKeys;
     const continuousAutopilotRef = useRef(continuousAutopilot);
     continuousAutopilotRef.current = continuousAutopilot;
-    const warnNoMusic = useCallback((reason: string) => {
-        showToastRef.current(`Exporting without background music. ${reason}`, 'warning');
-    }, []);
 
     const storyId = story?.id ?? '';
 
@@ -239,7 +236,6 @@ export function useAudioProduction(params: UseAudioProductionParams): UseAudioPr
         audioDramaSettingsRef,
         isStoredSceneAudioFresh,
         generateAndStoreSceneAudio,
-        warnNoMusic,
         showToastRef,
         setIsExportingSceneAudio,
         setIsRegeneratingSceneAudio
@@ -256,7 +252,6 @@ export function useAudioProduction(params: UseAudioProductionParams): UseAudioPr
         getSceneProseText,
         generateAndStoreSceneAudio,
         showToastRef,
-        warnNoMusic,
         setIsExportingSequenceAudio,
         audioDramaSettingsRef,
         refreshAvailableSceneAudioRef
@@ -282,7 +277,6 @@ export function useAudioProduction(params: UseAudioProductionParams): UseAudioPr
         storyAudioSummary,
         requestConfirm,
         showToastRef,
-        warnNoMusic,
         setIsExportingStoryAudio,
         audioDramaSettingsRef,
         stopTtsPlaybackRef,

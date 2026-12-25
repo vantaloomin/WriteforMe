@@ -8,11 +8,11 @@ import { withScenesAddedMeanwhile } from '@/domain/story';
 import { isLocalProvider } from '@/types';
 import { isModelStop } from '@/services/llm';
 import { storyStore } from '@/services/storage';
+import { problemInWords } from '@/utils';
 import {
     asArray,
     asRecord,
     asString,
-    extractErrorMessage,
     type PipelineRuntimeContext,
     type PipelineStory
 } from './context';
@@ -141,7 +141,7 @@ export async function planSequenceForAutopilotStep(
         console.error('Autopilot scene planning error:', err);
         ctx.logPipelineError(
             `Scene Agent (Sequence ${seqIdx + 1})`,
-            extractErrorMessage(err)
+            problemInWords(err)
         );
         return stopAutopilotOnError(ctx, `while planning Sequence ${seqIdx + 1}`, err);
     }

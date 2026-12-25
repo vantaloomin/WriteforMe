@@ -20,12 +20,12 @@ import {
 } from '@/domain/story';
 import { isModelStop, throwIfModelStopped } from '@/services/llm';
 import type { Story } from '@/types';
+import { problemInWords } from '@/utils';
 import {
     asArray,
     asOptionalRecord,
     asRecord,
     asString,
-    extractErrorMessage,
     type PipelineRuntimeContext,
     type PipelineStory
 } from './context';
@@ -329,7 +329,7 @@ export async function executeDirectivePlan(
                     if (cascadeInstructions) results[i].pendingCascade = cascadeInstructions;
                     break;
                 }
-                const message = extractErrorMessage(err);
+                const message = problemInWords(err);
                 console.error(`Requested change ${i + 1} failed:`, err);
                 results[i] = {
                     status: 'failed',

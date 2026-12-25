@@ -13,6 +13,7 @@ import {
     resumeModelCalls,
     stopModelCalls
 } from '@/services/llm';
+import { useAudioStore } from '@/stores/useAudioStore';
 
 describe('describeRunningWork', () => {
     it('names the part of the story, then what is happening to it', () => {
@@ -73,6 +74,22 @@ describe('useRunningWork', () => {
         act(() => root.unmount());
         resumeModelCalls();
         vi.useRealTimers();
+    });
+
+    it('names a recording that was started by its own button when nothing else runs', () => {
+        const stop = vi.fn();
+        const audioJob = { title: 'Recording scene 1.2', detail: 'Line 3 of 40', stop };
+        render({});
+        act(() => useAudioStore.getState().setAudioJob(audioJob));
+        expect(result).toMatchObject({ isRunning: true, title: 'Recording scene 1.2', detail: 'Line 3 of 40' });
+        act(() => result.stop());
+        expect(stop).toHaveBeenCalledTimes(1);
+        expect(modelCallsStopped()).toBe(false);
+        render({ loading: true, loadingStep: 'Writing the text' });
+        expect(result.title).toBe('Writing the text');
+        act(() => useAudioStore.getState().setAudioJob(null));
+        render({});
+        expect(result.isRunning).toBe(false);
     });
 
     it('stops a step that was started by its own button, then lets calls through again', () => {
@@ -142,7 +159,7 @@ describe('the notice at the end of a step', () => {
     it('says once that a step failed, and nothing after a Stop', () => {
         reportStepFailure(ctx, 'Scene not written', new Error('The key was refused'));
         expect(showToast).toHaveBeenCalledOnce();
-        expect(showToast.mock.calls[0][0]).toContain('Scene not written: The key was refused');
+        expect(showToast.mock.calls[0][0]).toContain('Scene not written: the key was refused');
         expect(showToast.mock.calls[0][2]).toEqual({ durationMs: 0 });
         reportStepFailure(ctx, 'Scene not written', new ModelStopError());
         expect(showToast).toHaveBeenCalledOnce();

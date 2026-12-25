@@ -24,12 +24,11 @@ import {
 import { getSurgicalPromptForMode, PROMPTS } from '@/prompts';
 import { storyStore } from '@/services/storage';
 import type { Story } from '@/types';
-import { escapeXml } from '@/utils';
+import { escapeXml, problemInWords } from '@/utils';
 import {
     asOptionalRecord,
     asRecord,
     asString,
-    extractErrorMessage,
     type PipelineRuntimeContext,
     type PipelineStory
 } from './context';
@@ -296,7 +295,7 @@ export async function handleRunManualSlopClean(
             ctx.showToast('Nothing was changed: no rewrite fitted the text', 'info');
         }
     } catch (err) {
-        ctx.showToast(`The text was not fixed: ${extractErrorMessage(err)}`, 'error');
+        ctx.showToast(`The text was not fixed: ${problemInWords(err)}`, 'error');
     } finally {
         ctx.setIsRunningManualSlopClean?.(false);
     }

@@ -166,7 +166,7 @@ describe('useStoryTransfer', () => {
         exportMocks.exportStoryEpub.mockRejectedValueOnce('zip broke');
         await h.api().handleExportEpub();
         expect(h.toasts.map(([m, v]) => [m, v])).toEqual([
-            ['Could not load the EPUB library (offline).', 'error'],
+            ['Could not load the EPUB library (offline)', 'error'],
             ['Nothing was exported: zip broke', 'error']
         ]);
     });
@@ -246,7 +246,7 @@ describe('useStoryTransfer', () => {
         exportMocks.parseStoryImportFile.mockRejectedValueOnce(new Error('Invalid file format.'));
         const event = fileEvent();
         await h.api().handleImport(event);
-        expect(h.toasts.map(([m, v]) => [m, v])).toEqual([['Invalid file format.', 'error']]);
+        expect(h.toasts.map(([m, v]) => [m, v])).toEqual([['Invalid file format', 'error']]);
         expect(h.calls).toEqual([]);
         expect(h.storyRef.current.id).toBe('open');
         expect(event.target.value).toBe('');

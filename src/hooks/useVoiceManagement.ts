@@ -17,7 +17,7 @@ import {
 } from '@/config';
 import { fetchWithTimeout } from '@/services/http';
 import { audioStore, studioCacheStore, storyStore } from '@/services/storage';
-import { safeLocalStorageSet } from '@/utils';
+import { problemInWords, safeLocalStorageSet } from '@/utils';
 import { collectSpeakerAliases, getWindowStores } from './speakerAliasResolver';
 import { useVoiceAuditionState } from './voiceAuditionState';
 import { useVoiceCacheInvalidation } from './voiceCacheInvalidation';
@@ -143,6 +143,7 @@ export function useVoiceManagement(
         auditionAudioRef,
         auditionBlobUrlRef,
         auditionSessionIdRef,
+        stopMakingVoiceRef,
         voiceInvalidationPromiseRef,
         stopAuditionPlayback,
         stopAllAudioPlayback
@@ -171,6 +172,7 @@ export function useVoiceManagement(
         initTtsEngineRef,
         isAuditioningVoiceRef,
         auditionSessionIdRef,
+        stopMakingVoiceRef,
         voiceInvalidationPromiseRef,
         auditionAudioRef,
         auditionBlobUrlRef,
@@ -201,10 +203,10 @@ export function useVoiceManagement(
         const rawStoryId = String(activeStory?.id || activeStory?.title || 'story');
         const cleanStoryId = rawStoryId.replace(/[^a-zA-Z0-9_-]/g, '_');
         void requestConfirm({
-            title: 'Reset All Voice & Audio Caches?',
+            title: 'Delete all voices and audio of this story?',
             message:
-                'This clears all calibrated Master Voice WAVs on the Audio Studio Bridge, cached voice metadata, Studio segment renders, and saved scene/sequence MP3s for the active story. Next audition or render will calibrate fresh voices.',
-            confirmLabel: 'Reset All Audio Caches',
+                'Every recorded scene goes, and so do the voices made for the cast. New voices are made with the next recording, and they can sound different.',
+            confirmLabel: 'Delete voices and audio',
             danger: true,
             onConfirm: async () => {
                 stopAllAudioPlayback();
@@ -264,16 +266,9 @@ export function useVoiceManagement(
                             storyStore.saveStory(bumped.id, bumped).catch(() => {});
                         }
                     }
-                    showToastRef.current(
-                        'Cleared all Master Voices, Studio renders, and saved scene audio for this story.',
-                        'success'
-                    );
+                    showToastRef.current('The voices and the audio of this story are deleted', 'success');
                 } catch (err) {
-                    const message = err instanceof Error ? err.message : String(err);
-                    showToastRef.current(
-                        `Failed clearing all voice/audio caches: ${message}`,
-                        'error'
-                    );
+                    showToastRef.current(`Not all of the audio could be deleted: ${problemInWords(err)}`, 'error');
                 }
             }
         });

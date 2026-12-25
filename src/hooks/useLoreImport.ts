@@ -24,7 +24,7 @@ import {
 import { extractTextFromFile, lorebookIn } from '@/services/documents';
 import { storyStore } from '@/services/storage';
 import type { CanonEntry, UnifiedStoryMemory } from '@/types';
-import { safeLocalStorageSet } from '@/utils';
+import { problemInWords, safeLocalStorageSet } from '@/utils';
 
 export const DRAFT_LORE_FILES_STORAGE_KEY = STORAGE_KEYS.draftLoreFiles;
 /** Larger drafts are kept in memory only; localStorage quotas are small. */
@@ -73,8 +73,6 @@ export interface UseLoreImportResult {
 
 const isInputEvent = (value: FilesInput): value is FileInputEvent =>
     Boolean(value && typeof value === 'object' && 'target' in value && value.target);
-const errorMessage = (err: unknown): string => (err instanceof Error ? err.message : String(err));
-
 function readStoredDraft(): ImportedLoreFile[] {
     try {
         const raw = localStorage.getItem(DRAFT_LORE_FILES_STORAGE_KEY);
@@ -179,7 +177,7 @@ export function useLoreImport<TStory extends LoreStory = LoreStory>({
             const report = describeLoreFileImport(loaded.length, failedNames);
             showToast(report.message, report.variant);
         } catch (err) {
-            showToast(`The document could not be read: ${errorMessage(err)}`, 'error');
+            showToast(`The document could not be read: ${problemInWords(err)}`, 'error');
         } finally {
             if (importVersion === loreImportVersionRef.current) setImportingLore(false);
         }
@@ -216,7 +214,7 @@ export function useLoreImport<TStory extends LoreStory = LoreStory>({
                     leftOut += book?.skipped ?? 0;
                 } catch (err) {
                     console.error(`Failed to read ${filename}:`, err);
-                    unread.push(`${filename}: ${errorMessage(err)}`);
+                    unread.push(`${filename}: ${problemInWords(err)}`);
                 }
             }
             if (facts.length === 0) {
@@ -244,7 +242,7 @@ export function useLoreImport<TStory extends LoreStory = LoreStory>({
             showToast([added, ...unread].join(' '), unread.length > 0 ? 'warn' : 'success');
         } catch (err) {
             console.error('Failed to import facts about the world:', err);
-            showToast(`The import did not work: ${errorMessage(err)}`, 'error');
+            showToast(`The import did not work: ${problemInWords(err)}`, 'error');
         } finally {
             setLoading(false);
         }

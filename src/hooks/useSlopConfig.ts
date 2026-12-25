@@ -19,7 +19,7 @@ import {
     withImportedSlopPack
 } from '@/domain/slop';
 import type { SlopConfig, SlopPack } from '@/types';
-import { safeLocalStorageSet } from '@/utils';
+import { problemInWords, safeLocalStorageSet } from '@/utils';
 
 export const SLOP_CONFIG_STORAGE_KEY = STORAGE_KEYS.slopConfigV1;
 export const BANNED_PHRASES_STORAGE_KEY = STORAGE_KEYS.bannedPhrases;
@@ -159,7 +159,7 @@ export function useSlopConfig({ showToast }: UseSlopConfigParams): UseSlopConfig
                 'success'
             );
         } catch (err) {
-            showToast(`The file could not be read: ${(err as Error).message}`, 'error');
+            showToast(`The file could not be read: ${problemInWords(err)}`, 'error');
         }
     };
 
@@ -177,7 +177,7 @@ export function useSlopConfig({ showToast }: UseSlopConfigParams): UseSlopConfig
             setTimeout(() => URL.revokeObjectURL(url), 1000);
             showToast('Phrase lists saved', 'success');
         } catch (err) {
-            showToast(`The lists could not be saved: ${(err as Error).message}`, 'error');
+            showToast(`The lists could not be saved: ${problemInWords(err)}`, 'error');
         }
     };
 

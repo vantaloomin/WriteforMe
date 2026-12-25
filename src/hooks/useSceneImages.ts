@@ -14,6 +14,7 @@ import {
 } from '@/domain/story';
 import { cleanImagePrompt, sceneReferenceCast } from '@/services/images';
 import type { SceneBlueprint } from '@/types';
+import { problemInWords } from '@/utils';
 import type { UseSceneImagesParams } from './useStoryImagesTypes';
 
 export function useSceneImages({
@@ -47,8 +48,7 @@ export function useSceneImages({
                         showToast('Illustration deleted');
                     } catch (err) {
                         console.error(err);
-                        const msg = err instanceof Error ? err.message : String(err);
-                        showToast(`The illustration could not be deleted: ${msg}`, 'error');
+                        showToast(`The illustration could not be deleted: ${problemInWords(err)}`, 'error');
                     }
                 }
             }),
@@ -161,8 +161,7 @@ BEGIN GENERATING IMAGE PROMPT`;
                 showToast(`Illustration ready: ${sceneTitle}`);
             } catch (err) {
                 console.error(err);
-                const msg = err instanceof Error ? err.message : String(err);
-                showToast(`The illustration could not be drawn: ${msg}`, 'error', { durationMs: 0 });
+                showToast(`The illustration could not be drawn: ${problemInWords(err)}`, 'error', { durationMs: 0 });
             } finally {
                 setLoadingImages((prev) => ({ ...prev, [sceneKey]: false }));
             }

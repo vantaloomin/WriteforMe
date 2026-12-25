@@ -42,6 +42,9 @@ export interface UseVoiceProfileEditorsParams {
     ) => AudioStoryRecord | null;
 }
 
+const NOT_A_SEED = 'The seed is a whole number above 0';
+const NOTHING_TO_READ = 'The sample needs some text';
+
 /** Seed/profile/reference-text editor callbacks; dependency arrays verbatim. */
 export function useVoiceProfileEditors({
     story,
@@ -55,7 +58,7 @@ export function useVoiceProfileEditors({
             const charName =
                 typeof char === 'object' && char !== null ? char.name || 'Character' : String(char);
             const newSeed = Math.floor(Math.random() * 900000) + 100000;
-            const updated = commitVoiceEditUpdate(charName, (prev) => {
+            commitVoiceEditUpdate(charName, (prev) => {
                 const hasCast = Array.isArray(prev.cast) && prev.cast.length > 0;
                 const baseList = hasCast
                     ? prev.cast || []
@@ -70,9 +73,6 @@ export function useVoiceProfileEditors({
                     ? { ...prev, cast: newCast }
                     : { ...prev, cast: newCast, characters: newCast };
             });
-            if (updated) {
-                showToastRef.current(`Re-rolled voice seed for ${charName}: #${newSeed}`, 'info');
-            }
         },
         [commitVoiceEditUpdate]
     );
@@ -84,7 +84,6 @@ export function useVoiceProfileEditors({
             narrator_voice_seed: newSeed,
             user_edited: { ...(prev.user_edited || {}), narrator_voice_seed: true }
         }));
-        showToastRef.current(`Re-rolled Narrator voice seed: #${newSeed}`, 'info');
     }, [commitVoiceEditUpdate]);
 
     const handleEditNarratorVoiceProfile = useCallback(() => {
@@ -93,7 +92,7 @@ export function useVoiceProfileEditors({
             storyRef.current || story
         );
         openEditModal(
-            'Narrator Voice Profile (Breeze 2 Instruct Prompt)',
+            'How the narrator sounds',
             currentProfile,
             (newValue) => {
                 const cleaned = cleanCharacterNameFromVoiceProfile(String(newValue || '').trim(), [
@@ -106,7 +105,6 @@ export function useVoiceProfileEditors({
                     narrator_vocal_cadence: cleaned,
                     user_edited: { ...(prev.user_edited || {}), narrator_vocal_cadence: true }
                 }));
-                showToastRef.current('Updated Narrator voice profile', 'success');
             },
             'narrator_vocal_cadence'
         );
@@ -115,12 +113,12 @@ export function useVoiceProfileEditors({
     const handleEditNarratorSeed = useCallback(() => {
         const currentSeed = getDeterministicVoiceSeed('Narrator', storyRef.current || story);
         openEditModal(
-            'Narrator Deterministic Voice Seed (Integer)',
+            'Voice seed of the narrator',
             String(currentSeed),
             (newValue) => {
                 const parsed = parseInt(String(newValue || '').replace(/[^0-9]/g, ''), 10);
                 if (!Number.isFinite(parsed) || parsed <= 0) {
-                    showToastRef.current('Please enter a valid positive integer seed', 'warning');
+                    showToastRef.current(NOT_A_SEED, 'warning');
                     return;
                 }
                 commitVoiceEditUpdate('Narrator', (prev) => ({
@@ -128,7 +126,6 @@ export function useVoiceProfileEditors({
                     narrator_voice_seed: parsed,
                     user_edited: { ...(prev.user_edited || {}), narrator_voice_seed: true }
                 }));
-                showToastRef.current(`Updated Narrator voice seed: #${parsed}`, 'success');
             },
             'narrator_voice_seed'
         );
@@ -146,7 +143,7 @@ export function useVoiceProfileEditors({
             );
             const charKey = `cast.${charName}.vocal_cadence`;
             openEditModal(
-                `Voice Profile for ${charName} (Breeze 2 Instruct Prompt)`,
+                `How ${charName} sounds`,
                 currentProfile,
                 (newValue) => {
                     const cleaned = cleanCharacterNameFromVoiceProfile(
@@ -172,7 +169,6 @@ export function useVoiceProfileEditors({
                             )
                         };
                     });
-                    showToastRef.current(`Updated voice profile for ${charName}`, 'success');
                 },
                 charKey
             );
@@ -189,15 +185,12 @@ export function useVoiceProfileEditors({
             const currentSeed = getDeterministicVoiceSeed(charName, storyRef.current || story);
             const charKey = `cast.${charName}.voice_seed`;
             openEditModal(
-                `Deterministic Voice Seed for ${charName} (Integer)`,
+                `Voice seed of ${charName}`,
                 String(currentSeed),
                 (newValue) => {
                     const parsed = parseInt(String(newValue || '').replace(/[^0-9]/g, ''), 10);
                     if (!Number.isFinite(parsed) || parsed <= 0) {
-                        showToastRef.current(
-                            'Please enter a valid positive integer seed',
-                            'warning'
-                        );
+                        showToastRef.current(NOT_A_SEED, 'warning');
                         return;
                     }
                     commitVoiceEditUpdate(charName, (prev) => {
@@ -221,7 +214,6 @@ export function useVoiceProfileEditors({
                             }
                         };
                     });
-                    showToastRef.current(`Updated voice seed for ${charName}: #${parsed}`, 'success');
                 },
                 charKey
             );
@@ -235,12 +227,12 @@ export function useVoiceProfileEditors({
             storyRef.current || story
         );
         openEditModal(
-            'Narrator Voice Reference Transcript (TTS Anchor)',
+            'What the narrator reads in the sample',
             currentRef,
             (newValue) => {
                 const cleaned = sanitizeVoiceReferenceText(String(newValue || '').trim());
                 if (!cleaned) {
-                    showToastRef.current('Reference text cannot be empty', 'warning');
+                    showToastRef.current(NOTHING_TO_READ, 'warning');
                     return;
                 }
                 commitVoiceEditUpdate('Narrator', (prev) => ({
@@ -248,7 +240,6 @@ export function useVoiceProfileEditors({
                     narrator_reference_text: cleaned,
                     user_edited: { ...(prev.user_edited || {}), narrator_reference_text: true }
                 }));
-                showToastRef.current('Updated Narrator voice reference transcript', 'success');
             },
             'narrator_reference_text'
         );
@@ -265,10 +256,6 @@ export function useVoiceProfileEditors({
             }
             return next;
         });
-        showToastRef.current(
-            'Reset Narrator reference transcript to default (~17s passage)',
-            'info'
-        );
     }, [commitVoiceEditUpdate]);
 
     const handleEditCharacterReferenceText = useCallback(
@@ -280,12 +267,12 @@ export function useVoiceProfileEditors({
             const currentRef = getVoiceReferenceTextForCharacter(char, storyRef.current || story);
             const charKey = `cast.${charName}.reference_text`;
             openEditModal(
-                `Voice Reference Transcript for ${charName} (TTS Anchor)`,
+                `What ${charName} reads in the sample`,
                 currentRef,
                 (newValue) => {
                     const cleaned = sanitizeVoiceReferenceText(String(newValue || '').trim());
                     if (!cleaned) {
-                        showToastRef.current('Reference text cannot be empty', 'warning');
+                        showToastRef.current(NOTHING_TO_READ, 'warning');
                         return;
                     }
                     commitVoiceEditUpdate(charName, (prev) => {
@@ -306,10 +293,6 @@ export function useVoiceProfileEditors({
                             )
                         };
                     });
-                    showToastRef.current(
-                        `Updated voice reference transcript for ${charName}`,
-                        'success'
-                    );
                 },
                 charKey
             );
@@ -323,7 +306,6 @@ export function useVoiceProfileEditors({
                 typeof char === 'object' && char !== null
                     ? char.name || 'Character'
                     : String(char);
-            let hasExtractedInterview = false;
             commitVoiceEditUpdate(charName, (prev) => {
                 const newCast = [...(prev.cast || [])];
                 const idx = findCastIndexForChar(newCast, char);
@@ -332,7 +314,6 @@ export function useVoiceProfileEditors({
                 const detailsRec = target.details as Record<string, unknown> | undefined;
                 const interviewSrc = String(detailsRec?.deep_profile || '');
                 const autoExtracted = extractPersonalizedReferenceTextFromInterview(interviewSrc);
-                hasExtractedInterview = Boolean(autoExtracted);
                 if (autoExtracted) {
                     target.reference_text = autoExtracted;
                 } else {
@@ -349,12 +330,6 @@ export function useVoiceProfileEditors({
                     user_edited: nextUserEdited
                 };
             });
-            showToastRef.current(
-                hasExtractedInterview
-                    ? `Reset ${charName}'s reference transcript to interview excerpt`
-                    : `Reset ${charName}'s reference transcript to default (~17s passage)`,
-                'info'
-            );
         },
         [commitVoiceEditUpdate]
     );

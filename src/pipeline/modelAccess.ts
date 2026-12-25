@@ -30,13 +30,9 @@ export function serviceMissingKey(): string {
     return first ? PROVIDER_NAMES[first] : '';
 }
 
-const KEY_REJECTED = /\b401\b|authorization failed|api key is missing/i;
-const OUT_OF_CREDIT = /\b402\b|insufficient credits|out of credits|credit balance is too low/i;
+/** A rejected or missing key, or an empty account. */
+const FIXED_IN_SETTINGS =
+    /\b40[12]\b|authorization failed|api key is missing|insufficient credits|out of credits|credit balance is too low/i;
 
-/** What to tell the author when a call failed for a reason only Settings can fix, or ''. */
-export function accessProblem(error: unknown): string {
-    const message = extractErrorMessage(error);
-    if (KEY_REJECTED.test(message)) return 'the API key was not accepted';
-    if (OUT_OF_CREDIT.test(message)) return 'the account is out of credit';
-    return '';
-}
+/** Whether a call failed for a reason that only Settings can fix. */
+export const isAccessProblem = (error: unknown): boolean => FIXED_IN_SETTINGS.test(extractErrorMessage(error));

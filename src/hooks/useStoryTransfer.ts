@@ -17,6 +17,7 @@ import {
     summarizeImportedStory
 } from '@/services/export';
 import { audioStore, imageStore, storyStore } from '@/services/storage';
+import { problemInWords } from '@/utils';
 
 type ToastVariant = 'success' | 'error' | 'info' | 'warning';
 type TransferStory = Record<string, unknown>;
@@ -61,8 +62,6 @@ export interface UseStoryTransferResult {
     handleImport: (event: ChangeEvent<HTMLInputElement>) => Promise<void>;
 }
 
-const errorMessage = (err: unknown): string => (err instanceof Error ? err.message : String(err));
-
 const sceneWords = (count: number): string => (count === 1 ? '1 scene' : `${count} scenes`);
 
 export function useStoryTransfer<TStory extends TransferStory = TransferStory>({
@@ -86,7 +85,7 @@ export function useStoryTransfer<TStory extends TransferStory = TransferStory>({
         try {
             exportStoryJson(story);
         } catch (err) {
-            showToast('Nothing was exported: ' + errorMessage(err), 'error');
+            showToast('Nothing was exported: ' + problemInWords(err), 'error');
         }
     };
 
@@ -100,7 +99,7 @@ export function useStoryTransfer<TStory extends TransferStory = TransferStory>({
             showToast(`Script saved: ${sceneWords(result.sceneCount)}`, 'success');
         } catch (err) {
             console.error('Audio drama export error:', err);
-            showToast('Nothing was exported: ' + errorMessage(err), 'error');
+            showToast('Nothing was exported: ' + problemInWords(err), 'error');
         }
     };
 
@@ -110,7 +109,7 @@ export function useStoryTransfer<TStory extends TransferStory = TransferStory>({
             if (result.sceneCount === 0) showToast('No scene is written yet', 'info');
             else showToast(`Text saved: ${sceneWords(result.sceneCount)}`, 'success');
         } catch (err) {
-            showToast('Nothing was exported: ' + errorMessage(err), 'error');
+            showToast('Nothing was exported: ' + problemInWords(err), 'error');
         }
     };
 
@@ -120,7 +119,7 @@ export function useStoryTransfer<TStory extends TransferStory = TransferStory>({
             if (result.sceneCount === 0) showToast('No scene is written yet', 'info');
             else showToast('Choose “Save as PDF” in the print window', 'info');
         } catch (err) {
-            showToast('Nothing was printed: ' + errorMessage(err), 'error');
+            showToast('Nothing was printed: ' + problemInWords(err), 'error');
         }
     };
 
@@ -128,13 +127,13 @@ export function useStoryTransfer<TStory extends TransferStory = TransferStory>({
         try {
             await exportStoryEpub(story as ExportableStory, { imageStore, audioStore, appendix });
         } catch (e) {
-            const msg = errorMessage(e);
+            const msg = problemInWords(e);
             if (msg.startsWith('Could not load the EPUB library')) {
                 showToast(msg, 'error');
                 return;
             }
             console.error(e);
-            showToast('Nothing was exported: ' + msg, 'error');
+            showToast(`Nothing was exported: ${msg}`, 'error');
         }
     };
 
@@ -205,7 +204,7 @@ export function useStoryTransfer<TStory extends TransferStory = TransferStory>({
                 }
             });
         } catch (error) {
-            showToast(errorMessage(error), 'error');
+            showToast(problemInWords(error), 'error');
         } finally {
             // Let the same file be chosen again.
             event.target.value = '';

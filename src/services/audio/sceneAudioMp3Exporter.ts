@@ -67,7 +67,7 @@ export async function exportSceneAudioMp3({
     const proseText = sceneAudioText(story, Number(seqIdx), Number(sceneIdx));
 
     if (!proseText.trim()) {
-        throw new Error('No drafted prose or script found for this scene.');
+        throw new Error('The scene has no text to read');
     }
 
     const runSettings: Partial<AudioDramaSettings> & Record<string, unknown> = {

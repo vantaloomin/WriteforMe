@@ -6,7 +6,8 @@
  */
 
 import { isModelStop } from '@/services/llm';
-import { extractErrorMessage, type PipelineRuntimeContext } from './context';
+import { problemInWords } from '@/utils';
+import type { PipelineRuntimeContext } from './context';
 
 export function reportStepDone(ctx: PipelineRuntimeContext, message: string, goTo: string): void {
     ctx.showToast(message, 'success', { goTo });
@@ -21,5 +22,5 @@ export function reportStepDoneElsewhere(ctx: PipelineRuntimeContext, message: st
 export function reportStepFailure(ctx: PipelineRuntimeContext, what: string, error: unknown): void {
     if (isModelStop(error)) return;
     console.error(`${what}:`, error);
-    ctx.showToast(`${what}: ${extractErrorMessage(error)}`, 'error', { durationMs: 0 });
+    ctx.showToast(`${what}: ${problemInWords(error)}`, 'error', { durationMs: 0 });
 }

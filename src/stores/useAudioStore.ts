@@ -13,7 +13,15 @@ export interface TtsPlayingSceneCoord {
     title?: string;
 }
 
+/** A recording or an MP3 that the author started with its own button: see `hooks/audioJob`. */
+export interface AudioJob {
+    title: string;
+    detail: string;
+    stop: () => void;
+}
+
 export interface AudioStoreState {
+    audioJob: AudioJob | null;
     ttsStatus: string;
     ttsQueue: Array<Record<string, unknown>>;
     ttsCurrentChunkIndex: number;
@@ -36,6 +44,7 @@ export interface AudioStoreState {
 }
 
 export interface AudioStoreActions {
+    setAudioJob: (job: AudioJob | null) => void;
     setTtsStatus: (status: string) => void;
     setTtsQueue: (
         nextOrUpdater:
@@ -64,6 +73,7 @@ export interface AudioStoreActions {
 export type AudioStore = AudioStoreState & AudioStoreActions;
 
 export const useAudioStore = create<AudioStore>((set) => ({
+    audioJob: null,
     ttsStatus: 'idle',
     ttsQueue: [],
     ttsCurrentChunkIndex: 0,
@@ -84,6 +94,7 @@ export const useAudioStore = create<AudioStore>((set) => ({
     ttsResolvedSource: null,
     isFollowingAudio: true,
 
+    setAudioJob: (job) => set({ audioJob: job }),
     setTtsStatus: (status) => set({ ttsStatus: status }),
     setTtsQueue: (nextOrUpdater) =>
         set((state) => ({

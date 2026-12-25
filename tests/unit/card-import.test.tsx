@@ -295,7 +295,7 @@ describe('in the app', () => {
         await act(async () => {
             await api.handlePostGenLoreImport(new File(['not a book'], 'x.lorebook'));
         });
-        expect(toasts.at(-1)?.[0]).toBe('x.lorebook: This file is not valid JSON, so it cannot be read.');
+        expect(toasts.at(-1)?.[0]).toBe('x.lorebook: this file is not valid JSON, so it cannot be read');
         expect(toasts.at(-1)?.[1]).toBe('error');
     });
 

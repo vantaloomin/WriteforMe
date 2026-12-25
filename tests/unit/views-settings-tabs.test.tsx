@@ -366,7 +366,7 @@ describe('Phase 5G: SettingsView across all 5 tabs', () => {
         );
         expect(tierButtons.length).toBe(5);
         expect(tierButtons.filter((b) => b.getAttribute('aria-checked') === 'true').length).toBe(1);
-        expect(container.textContent).toContain('Drama-3 Per-Line');
+        expect(container.textContent).toContain('Drama-3 line by line');
         expect(container.textContent).toContain('Nora Vale');
         act(() => {
             findButton('Audition Voice').click();

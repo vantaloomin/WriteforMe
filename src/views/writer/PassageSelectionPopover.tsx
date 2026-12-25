@@ -10,6 +10,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { PASSAGE_MIN_CHARS, locatePassage, passageDiff } from '@/domain/editing';
 import type { PassageRewriteRequest, PassageRewriteResult } from '@/pipeline/passageRewritePipeline';
+import { problemInWords } from '@/utils';
 import { landedChange, landedRanges, setPassageMark, spanRanges, type LandedChange } from './passageMarks';
 import { PassageRewriteForm, quietButton } from './PassageRewriteForm';
 import type { Stage } from './writerTypes';
@@ -291,7 +292,7 @@ export const PassageSelectionPopover: React.FC<PassageSelectionPopoverProps> = (
         try {
             result = await onRewrite({ seqIdx, sceneIdx, text, start: target.start, end: target.end, instruction });
         } catch (err) {
-            result = { ok: false, problem: err instanceof Error ? err.message : String(err) };
+            result = { ok: false, problem: problemInWords(err) };
         }
         if (mine !== run.current) return;
         setStage(
