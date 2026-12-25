@@ -13,6 +13,13 @@ import { VIEW_LABELS } from '@/config';
 
 export const LOG_TABS = ['all', 'calls', 'errors', 'validations', 'audio'] as const;
 export type LogTab = (typeof LOG_TABS)[number];
+export const LOG_TAB_LABELS: Record<string, string> = {
+    all: 'All',
+    calls: 'Calls',
+    errors: 'Failed',
+    validations: 'Checks',
+    audio: 'Audio'
+} satisfies Record<LogTab, string>;
 
 export interface LogTabEntry {
     status?: string;
@@ -142,13 +149,13 @@ export function LogsHeader({
                             key={tab}
                             onClick={() => setLogFilter(tab)}
                             aria-pressed={logFilter === tab}
-                            className={`min-h-11 sm:min-h-8 px-2 sm:px-3 rounded-lg font-bold capitalize whitespace-nowrap shrink-0 transition-colors cursor-pointer flex items-center gap-1.5 ${
+                            className={`min-h-11 sm:min-h-8 px-2 sm:px-3 rounded-lg font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer flex items-center gap-1.5 ${
                                 logFilter === tab
                                     ? 'bg-btn text-btn-ink'
                                     : 'text-ink-600 hover:text-ink-900 hover:bg-lift'
                             }`}
                         >
-                            {tab}
+                            {LOG_TAB_LABELS[tab]}
                             {tab === 'errors' && errors > 0 && (
                                 <span className="text-xs tabular-nums font-bold bg-rose-600 text-white px-1.5 rounded-full">
                                     {errors > 99 ? '99+' : errors}

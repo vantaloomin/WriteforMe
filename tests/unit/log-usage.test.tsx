@@ -19,7 +19,6 @@ import {
 } from '@/domain/story';
 import { STORAGE_KEYS } from '@/config';
 import { withLogCost } from '@/services/llm';
-import { LogCacheTokens } from '@/views/logs/LogCallFigures';
 import { LogUsage } from '@/views/logs/LogUsage';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -109,11 +108,11 @@ describe('formatting', () => {
         expect(formatShare(0)).toBe('0%');
     });
 
-    it('lists cache reads and writes in the exported dossier', () => {
+    it('lists cache reads and writes in the exported text', () => {
         const text = formatVerboseLogEntry(claude());
-        expect(text).toContain('Read From Cache:        6,000');
-        expect(text).toContain('Written To Cache:       1,000');
-        expect(formatVerboseLogEntry(claude({ cachedTokens: 0, cacheWriteTokens: null }))).not.toContain('Cache:');
+        expect(text).toMatch(/Read from cache: +6,000 tokens \(60%\)/);
+        expect(text).toMatch(/Written to cache: +1,000 tokens \(10%\)/);
+        expect(formatVerboseLogEntry(claude({ cachedTokens: 0, cacheWriteTokens: null }))).not.toContain('cache:');
     });
 });
 
@@ -216,26 +215,6 @@ describe('log usage views', () => {
     });
     const text = (testId: string): string | undefined =>
         container.querySelector(`[data-testid="${testId}"]`)?.textContent ?? undefined;
-
-    it('shows cache read and cache write as separate figures on a call', () => {
-        act(() => root.render(<LogCacheTokens entry={claude()} />));
-        expect(text('log-entry-cache-read')).toBe('Cache read: 6,000 (60%)');
-        expect(text('log-entry-cache-write')).toBe('Cache write: 1,000 (10%)');
-        act(() => root.render(<LogCacheTokens entry={claude({ cachedTokens: 0, cacheWriteTokens: null })} />));
-        expect(container.textContent).toBe('');
-
-        act(() =>
-            root.render(
-                <LogCacheTokens
-                    entry={{ provider: 'basalt', promptTokens: 8000, cachedTokens: 6000, cacheWriteTokens: 0 }}
-                />
-            )
-        );
-        expect(text('log-entry-cache-read')).toBe('Cache read: 6,000 (75%)');
-        expect(container.querySelector('[data-testid="log-entry-cache-read"]')?.getAttribute('title')).toMatch(
-            /local KV cache/i
-        );
-    });
 
     const toggle = (): void => click('[data-testid="log-usage-toggle"]');
     const click = (selector: string): void => {

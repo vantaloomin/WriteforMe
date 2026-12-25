@@ -142,7 +142,7 @@ describe('a model call that is stopped', () => {
         expect(isModelStop(err)).toBe(true);
         expect(fetchMock.mock.calls.filter(([url]) => !String(url).includes('/endpoints')).length).toBe(1);
         expect(showToast).not.toHaveBeenCalled();
-        expect(logs[0]?.validationSummary).toBe('Stopped by you before the model finished.');
+        expect(logs[0]?.validationSummary).toBe('You stopped it before the model finished. Nothing from it was kept.');
 
         // While the step unwinds, nothing new reaches a model.
         const callsBefore = fetchMock.mock.calls.length;

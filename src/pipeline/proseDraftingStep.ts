@@ -184,7 +184,7 @@ ${
                 agentType: 'writing',
                 isAudioDrama: isAudioDramaStory,
                 writing_mode: asString(storyToUse.writing_mode),
-                logName: 'Writing Agent (Agentic Loop)',
+                logName: 'Writing Agent',
                 modelRole: activeRole,
                 onPromptLog: ctx.setPromptLog as
                     | ((updater: (prev: Record<string, unknown>[]) => Record<string, unknown>[]) => void)

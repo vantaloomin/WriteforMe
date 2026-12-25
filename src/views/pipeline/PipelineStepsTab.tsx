@@ -13,7 +13,7 @@ export interface PipelineStepsTabProps {
     runningStepId: number | null;
     /** The newest call first. */
     promptLog: PipelinePromptLogEntry[];
-    openLogDetailModal: (kind: string, entry: PipelinePromptLogEntry) => void;
+    openLogDetailModal: (entry: PipelinePromptLogEntry) => void;
 }
 
 const ROW = 'w-full px-4 sm:px-5 py-3 flex items-start gap-3 text-left text-sm';
@@ -57,7 +57,7 @@ export function PipelineStepsTab({ runningStepId, promptLog, openLogDetailModal 
                     <button
                         type="button"
                         title="See what it did last"
-                        onClick={() => openLogDetailModal('verbose', lastCall)}
+                        onClick={() => openLogDetailModal(lastCall)}
                         className={`${ROW} hover:bg-wash transition-colors cursor-pointer`}
                     >
                         {content}

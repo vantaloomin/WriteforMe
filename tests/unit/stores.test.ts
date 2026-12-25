@@ -184,9 +184,9 @@ describe('Phase 5C: Typed Zustand 5 stores and storage hydration', () => {
 
         const logs = usePipelineStore.getState().promptLog;
         expect(logs).toHaveLength(7);
-        expect(logs[0].function).toBe('[Audio Drama ERROR] Rendering Cue');
+        expect(logs[0].function).toBe('Rendering Cue');
         expect(logs[0].status).toBe('error');
-        expect(logs[1].function).toBe('[Audio Drama] Casting Voices');
+        expect(logs[1].function).toBe('Casting Voices');
         expect(logs[1].status).toBe('success');
         expect(logs[1].durationSec).toBe(4.5);
         expect(logs[2].status).toBe('running');

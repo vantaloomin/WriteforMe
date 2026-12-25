@@ -110,8 +110,7 @@ describe('views/logs and reader metrics', () => {
                 responseTokens: 300,
                 modelUsed: 'gemini-2.5-pro',
                 prompt: 'Draft scene 1',
-                response: 'The sea wall glistened.',
-                validationSummary: 'Passed length and structure checks'
+                response: 'The sea wall glistened.'
             },
             {
                 id: 'e2',
@@ -148,15 +147,13 @@ describe('views/logs and reader metrics', () => {
         expect(usagePart('input')).toBe('500');
         expect(usagePart('thinking')).toBe('120');
         expect(usagePart('output')).toBe('180');
-        expect(container.textContent).toContain('ECONNREFUSED');
-
-        const dossierBtn = Array.from(container.querySelectorAll('button')).find((b) =>
-            b.textContent?.includes('Full Dossier')
-        );
-        act(() => {
-            dossierBtn?.click();
-        });
-        expect(openLogDetailModal).toHaveBeenCalledWith('verbose', sampleLogs[0]);
+        // A row says what ran and what it used, and the reason when it failed; not what was sent.
+        const rows = Array.from(container.querySelectorAll('[data-testid="log-entries"] li'));
+        expect(rows[0].textContent).toBe('Writing Agent10:00:01 AM800 tokens');
+        expect(rows[1].textContent).toContain('Failed');
+        expect(rows[1].textContent).toContain('Bridge offline');
+        act(() => rows[0].querySelector('button')?.click());
+        expect(openLogDetailModal).toHaveBeenCalledWith(sampleLogs[0], sampleLogs);
 
         const exportBtn = Array.from(container.querySelectorAll('button')).find((b) =>
             b.textContent?.trim() === 'Export'
@@ -167,7 +164,7 @@ describe('views/logs and reader metrics', () => {
         expect(container.textContent).toContain('Text (.txt)');
 
         const errorsTab = Array.from(container.querySelectorAll('button')).find((b) =>
-            b.textContent?.trim().startsWith('errors')
+            b.textContent?.trim().startsWith('Failed') && b.hasAttribute('aria-pressed')
         );
         act(() => {
             errorsTab?.click();
@@ -175,9 +172,9 @@ describe('views/logs and reader metrics', () => {
         expect(setLogFilter).toHaveBeenCalledWith('errors');
         const tabNames = Array.from(container.querySelectorAll('button[aria-pressed]'))
             .map((b) => b.textContent?.replace(/\d+\+?$/, '').trim())
-            .filter((name) => ['all', 'calls', 'errors', 'validations', 'delays', 'audio'].includes(name || ''));
-        expect(tabNames).not.toContain('delays');
-        expect(tabNames.slice(0, 2)).toEqual(['all', 'calls']);
+            .filter((name) => ['All', 'Calls', 'Failed', 'Checks', 'Delays', 'Audio'].includes(name || ''));
+        expect(tabNames).not.toContain('Delays');
+        expect(tabNames.slice(0, 2)).toEqual(['All', 'Calls']);
 
         // Re-render filtered to errors
         renderIntoRoot(
@@ -190,8 +187,9 @@ describe('views/logs and reader metrics', () => {
                 showToast={showToast}
             />
         );
-        expect(container.textContent).toContain('Audio Drama TTS');
-        expect(container.textContent).not.toContain('Passed length and structure checks');
+        const listed = container.querySelector('[data-testid="log-entries"]')?.textContent;
+        expect(listed).toContain('Audio Drama TTS');
+        expect(listed).not.toContain('Writing Agent');
 
         const clearBtn = container.querySelector('button[title="Clear log"]') as HTMLButtonElement | null;
         act(() => {

@@ -5,7 +5,8 @@ write, cache read, thinking and output, and a table of the pipeline steps that u
 (`src/views/logs/LogUsage.tsx`, sums in `src/domain/story/usageSummary.ts`). It starts closed,
 as the totals line and the bar; a click on that line opens the legend and the table, and the
 choice is remembered. Each finished
-model call shows what it cost, and its cache read and cache write counts when it has any. `≈ $0.076` is an estimate (tokens times a list price); a bare `$0.0041` is
+model call shows what it cost; how much of its prompt came from the cache is under Details in its
+window. `≈ $0.076` is an estimate (tokens times a list price); a bare `$0.0041` is
 the charge the provider reported. Local providers (KoboldCPP, the Claude Code and Codex
 bridges) and free models show nothing. A cloud model nobody has a price for says "no price" on
 its chip, and the totals line counts the calls that the cost leaves out ("+ 12 calls without
@@ -36,7 +37,7 @@ the selection has no tokens (local images or audio), the totals line counts call
 Only the totals line, the bar and its legend follow the selection (`72.2K tokens in 6 of 14
 calls`). The chips and the rows always list everything with their own full figures, so a pick
 never hides another pick. "Clear filters" sits under the totals line whenever a filter is on,
-open or closed. While a filter is on, entries that are not model calls (delays, validations)
+open or closed. While a filter is on, entries that are not model calls (pauses, checks)
 are hidden. The token types in the legend are not filters: nearly every call has input and
 output, so they would not narrow anything.
 
@@ -55,10 +56,12 @@ step with no cost stays last in both directions. `sortSteps()` and `nextStepSort
 
 `src/views/logs/LogsHeader.tsx` holds the title, the actions on the whole log and the tabs.
 Clear is the leftmost action and asks once on the button itself ("Clear all 25 entries?")
-before it empties the log. The tabs are All, Calls, Errors, Validations and Audio; the last three appear only when the log
-has entries of their kind. All five fit one row at 390px. There is no Delays tab: a wait
-between retries only means something beside the call that caused it, and it is still listed
-under All. Only Errors carries a count, capped at "99+".
+before it empties the log. The tabs are All, Calls, Failed, Checks and Audio; the last three
+appear only when the log has entries of their kind. All five fit one row at 390px. There is no
+tab for pauses: a wait between retries only means something beside the call that caused it, and it
+is still listed under All. Only Failed carries a count, capped at "99+".
+
+What the list and the window of one entry show is in [LOG_ENTRIES.md](LOG_ENTRIES.md).
 
 ## Calls logged before costs were kept
 

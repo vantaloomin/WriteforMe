@@ -19,7 +19,7 @@ import { publishAppGlobal } from '@/compat/windowBridge';
 import { layoutWidthPx } from '@/config';
 import { isAudioDramaScriptText } from '@/domain/audio';
 import { scanTextForSlop } from '@/domain/slop';
-import { capLog, OLDER_CALLS_ID } from '@/domain/story';
+import { capLog, OLDER_CALLS_ID, settleInterruptedCalls } from '@/domain/story';
 import { logStore } from '@/services/storage';
 import { usePipelineStore, useSceneWritingStore, useSettingsStore, useUiStore } from '@/stores';
 import type { PipelineLogEntry } from '@/stores';
@@ -222,7 +222,7 @@ export function useShellDomain(params: UseShellDomainParams) {
                     }
                 }
 
-                const nextSaved = Array.isArray(savedLogs) ? savedLogs : [];
+                const nextSaved = settleInterruptedCalls(Array.isArray(savedLogs) ? savedLogs : []);
                 const currentState = usePipelineStore.getState();
                 if (currentState.promptLogStoryId === targetId && currentState.promptLog.length > 0) {
                     const existingIds = new Set(nextSaved.map(l => l.id));
@@ -274,8 +274,8 @@ export function useShellDomain(params: UseShellDomainParams) {
     openEditModalRef.current = shellModals.openEditModal;
     const openEditModalStable = useCallback<UseShellModalsResult['openEditModal']>((title, value, onConfirm) => openEditModalRef.current(title, value, onConfirm), []);
 
-    // Prompt-log detail dialog (Phase 6E-3).
-    const logDetail = useLogDetailModal({ promptLog: handOff(promptLog) });
+    // The window of one entry of the Author's Log.
+    const logDetailModal = useLogDetailModal({ promptLog: handOff(promptLog) });
 
     return {
         isInspectorMode,
@@ -305,7 +305,7 @@ export function useShellDomain(params: UseShellDomainParams) {
         ...audioFollow,
         ...shellModals,
         openEditModalRef, openEditModalStable,
-        ...logDetail
+        ...logDetailModal
     };
 }
 

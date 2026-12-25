@@ -89,7 +89,7 @@ export function buildPendingPromptLogEntry(input: PendingPromptLogInput): Prompt
         reasoningText: '',
         response: '',
         responseSnippet: '',
-        validationSummary: `Dispatched to ${currentModelToUse} [${targetProvider} / ${activeRole}]. Waiting for response...`
+        validationSummary: ''
     };
     return logEntry;
 }
@@ -189,8 +189,7 @@ export function patchPromptLogOnSuccess(input: SuccessLogPatchInput): void {
                             (entry.parameters?.thinking as LlmThinkingConfig) ||
                             {})
                     }
-                },
-                validationSummary: `Valid response received in ${durationSec}s (${durationMs}ms)`
+                }
             };
         })
     );
@@ -258,10 +257,7 @@ export function recordResponseSuccess(input: ResponseLogInput): void {
                             (entry.parameters?.thinking as LlmThinkingConfig) ||
                             {})
                     }
-                },
-                validationSummary:
-                    entry.validationSummary ||
-                    `Valid response received (${respStr.length} chars) in ${durationSec}s`
+                }
             };
         })
     );
@@ -287,8 +283,8 @@ export function patchPromptLogStopped(input: StoppedLogPatchInput): void {
                       durationSec: (durationMs / 1000).toFixed(2),
                       durationMs,
                       attempts: attempt,
-                      validationSummary: 'Stopped by you before the model finished.',
-                      actionTaken: 'Call cancelled. Nothing from it was kept.'
+                      isStopped: true,
+                      validationSummary: 'You stopped it before the model finished. Nothing from it was kept.'
                   }
                 : entry
         )
@@ -388,12 +384,12 @@ export function patchPromptLogFinalFailure(input: FinalFailureLogPatchInput): vo
                 errorDetails: String(errObj?.stack || errObj?.message || error || finalMsg),
                 attempts: attempt,
                 actionTaken: isCreditsError
-                    ? `OpenRouter credits depleted. Refill credits at ${CLOUD_API_URLS.openRouterCreditsPage} to continue.`
+                    ? `Add credits at ${CLOUD_API_URLS.openRouterCreditsPage} to go on.`
                     : isAuthError
-                      ? 'API key invalid or missing. Update API key in Settings.'
+                      ? 'Check the API key in Settings.'
                       : isNotFoundError
-                        ? 'Model ID invalid or deprecated on provider. Select another model in Settings.'
-                        : 'API request failed after retries. Check API provider settings, credits/quota, and network connection.',
+                        ? 'Pick another model in Settings.'
+                        : 'Check the service in Settings, your credits with it, and your connection.',
                 finalSystemPrompt,
                 parameters: {
                     ...(entry.parameters || {}),
