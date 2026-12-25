@@ -14,7 +14,7 @@ The scene picked in the studio does not count. A caller that wants one scene pas
 
 `saveReadingProgress` ignores a chapter without text, so it never becomes the saved place or gets a tick in the contents.
 
-The contents open at the chapter being read. On a phone each row and each listen button is a thumb high.
+The contents open at the chapter being read, with the last search cleared. While they are open, page keys do nothing and Escape closes them. On a phone each row and each listen button is a thumb high.
 
 ## Where the text stops
 

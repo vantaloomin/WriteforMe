@@ -9,7 +9,7 @@ import { useDialogFocus } from '@/hooks/useDialogFocus';
 import { UnsavedQuestion } from './UnsavedQuestion';
 
 const TEXT =
-    '[grid-area:1/1] min-w-0 min-h-0 p-4 border font-sans text-sm leading-relaxed whitespace-pre-wrap break-words';
+    '[grid-area:1/1] min-w-0 p-4 border font-sans text-sm leading-relaxed whitespace-pre-wrap break-words';
 
 export interface EditModalProps {
     isOpen: boolean;
@@ -50,7 +50,7 @@ export function EditModal({ isOpen, title, value = '', onConfirm, onCancel }: Ed
     return (
         <>
             <div
-                className="fixed inset-0 z-[60] flex items-center justify-center bg-stone-950/75 p-4"
+                className="fixed inset-0 z-[60] flex items-start justify-center bg-stone-950/75 px-4 pt-[7.5vh]"
                 // Pressed, not clicked: selecting text and letting go outside the box is not closing it.
                 onMouseDown={(e) => {
                     if (e.target === e.currentTarget) {
@@ -80,14 +80,14 @@ export function EditModal({ isOpen, title, value = '', onConfirm, onCancel }: Ed
                         </button>
                     </div>
                     {/* The copy under the box gives it the height of its text, up to that of the dialog. */}
-                    <div className="flex-1 min-h-0 p-4 overflow-hidden grid grid-rows-[minmax(8rem,1fr)] bg-surface">
-                        <div aria-hidden="true" className={`field-copy ${TEXT} invisible border-transparent overflow-hidden`}>
+                    <div className="flex-1 min-h-0 p-4 overflow-hidden grid grid-rows-[minmax(0,1fr)] bg-surface">
+                        <div aria-hidden="true" className={`field-copy ${TEXT} min-h-32 invisible border-transparent overflow-hidden`}>
                             {`${localValue}\n`}
                         </div>
                         <textarea
                             data-autofocus
                             aria-labelledby={titleId}
-                            className={`${TEXT} w-full h-full bg-inset text-ink-900 rounded-xl border-edge-strong focus:border-gold focus:ring-1 focus:ring-gold outline-none resize-none`}
+                            className={`${TEXT} min-h-0 w-full h-full bg-inset text-ink-900 rounded-xl border-edge-strong focus:border-gold focus:ring-1 focus:ring-gold outline-none resize-none`}
                             value={localValue}
                             onChange={(e) => setLocalValue(e.target.value)}
                         />

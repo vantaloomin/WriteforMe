@@ -283,6 +283,10 @@ export function useReaderController({
         if (view !== 'reader') return;
 
         const handleKeyDown = (e: KeyboardEvent): void => {
+            if (isTocOpen && e.key === 'Escape') {
+                setIsTocOpen(false);
+                return;
+            }
             const targetEl = e.target as HTMLElement | null;
             if (
                 targetEl &&
@@ -292,6 +296,8 @@ export function useReaderController({
             ) {
                 return;
             }
+            // The contents lie over the page: only their own key works.
+            if (isTocOpen && e.key.toLowerCase() !== 't') return;
             // Space presses the button that has the focus.
             if (e.key === ' ' && targetEl?.closest?.('button, a, [role="button"]')) return;
 
@@ -317,8 +323,7 @@ export function useReaderController({
                 e.preventDefault();
                 turnReaderPage(-1);
             } else if (e.key === 'Escape') {
-                if (isTocOpen) setIsTocOpen(false);
-                else if (isAppearanceOpen) setIsAppearanceOpen(false);
+                if (isAppearanceOpen) setIsAppearanceOpen(false);
                 else setView('writer');
             } else if (e.key === 't' || e.key === 'T') {
                 setIsTocOpen((prev) => !prev);
