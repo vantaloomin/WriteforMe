@@ -39,7 +39,7 @@ export function DashboardAreaView(props: DashboardAreaViewProps) {
         storyAudioSummary
     } = props.audioDomain;
     const {
-        generateStoryArc, handleExportAudioDramaTxt, handleExportEpub, handleExportMarkdown, handleExportPdf,
+        finishCreation, generateStoryArc, handleExportAudioDramaTxt, handleExportEpub, handleExportMarkdown, handleExportPdf,
         handleResetStoryStage, initStory, rebuildStorySoFar, retroactivelyInjectClue,
         startNextBook
     } = props.orchestrationDomain;
@@ -83,6 +83,7 @@ export function DashboardAreaView(props: DashboardAreaViewProps) {
             handleToggleAudioAutopilot={handleToggleAudioAutopilot}
             handleResetStoryStage={handleResetStoryStage}
             initStory={handOff(initStory)}
+            finishCreation={finishCreation}
             generateStoryArc={handOff(generateStoryArc)}
             rebuildStorySoFar={rebuildStorySoFar}
             startNextBook={startNextBook}

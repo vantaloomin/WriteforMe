@@ -65,6 +65,7 @@ export * from './logEntryView';
 export * from './outlineExpansion';
 export * from './restorePoints';
 export * from './contentDial';
+export * from './creation';
 export * from './relationshipEdits';
 export * from './relationshipGraph';
 export * from './narration';

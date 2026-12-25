@@ -5,7 +5,8 @@
  */
 
 import { VIEW_LABELS } from '@/config';
-import { proseEntryText, sceneNumber, sequenceTitle, storyActCount, storySequenceCount } from '@/domain/story';
+import { isCreationUnfinished, proseEntryText, sceneNumber, sequenceTitle, storyActCount, storySequenceCount } from '@/domain/story';
+import type { Story } from '@/types';
 import { asArray, asOptionalRecord, asRecord, asString, type PipelineStory } from './context';
 import { sequenceNeedsPlanning } from './sceneFill';
 
@@ -45,7 +46,8 @@ export function nextAutopilotWork(story: PipelineStory, wantsCheck: boolean): Au
             asArray(story.acts).length > 0 ||
             sequences.length > 0
     );
-    if (!hasBible) return { kind: 'bible' };
+    // A creation that was stopped is finished first: its world and interviews are read by all that follows.
+    if (!hasBible || isCreationUnfinished(story as Partial<Story>)) return { kind: 'bible' };
     if (!story.core_thematic_argument) return { kind: 'arc' };
     if (sequences.length === 0) {
         return { kind: asArray(story.acts).length >= storyActCount(story) ? 'sequences' : 'acts' };

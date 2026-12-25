@@ -18,7 +18,7 @@ import type { PipelineRuntimeContext } from '@/pipeline';
 import {
     distillLore as orchestrateDistillLore,
     retroactivelyInjectClue as orchestrateRetroactivelyInjectClue, generateCharacterProfile as orchestrateGenerateCharacterProfile,
-    runAgentWithEscalation as orchestrateRunAgentWithEscalation, initStory as orchestrateInitStory,
+    runAgentWithEscalation as orchestrateRunAgentWithEscalation, initStory as orchestrateInitStory, finishCreation as orchestrateFinishCreation,
     startNextBook as orchestrateStartNextBook, generateStoryArc as orchestrateGenerateStoryArc,
     generateActsAndSequences as orchestrateGenerateActsAndSequences, generateSequences as orchestrateGenerateSequences,
     generateScenes as orchestrateGenerateScenes, fillEmptyScenes as orchestrateFillEmptyScenes,
@@ -311,6 +311,7 @@ export function useOrchestrationDomain(params: UseOrchestrationDomainParams) {
     // TIER 1.1: STORY ARC PLANNER & TIER 1.2: STORY ARC REVIEWER
     // Associated Prompts: PROMPTS.storyArc, PROMPTS.arcReview
     // ============================================================================
+    const finishCreation = () => void orchestrateFinishCreation(getPipelineCtx());
     const generateStoryArc = (currentStory: CtxArgs<typeof orchestrateGenerateStoryArc>[0] = story, isAutopilot: CtxArgs<typeof orchestrateGenerateStoryArc>[1] = false) => orchestrateGenerateStoryArc(getPipelineCtx(), currentStory, isAutopilot);
     const fillEmptyScenes = () => orchestrateFillEmptyScenes(getPipelineCtx());
     const generateActsAndSequences = (currentStory: CtxArgs<typeof orchestrateGenerateActsAndSequences>[0] = story, isAutopilot: CtxArgs<typeof orchestrateGenerateActsAndSequences>[1] = false) => orchestrateGenerateActsAndSequences(getPipelineCtx(), currentStory, isAutopilot);
@@ -455,7 +456,7 @@ export function useOrchestrationDomain(params: UseOrchestrationDomainParams) {
         distillLore, retroactivelyInjectClue, handleFixDirectiveReview, handleRunManualSlopClean,
         handleRewritePassage, handleBuildWorld, executeDirectivePlan, revertDirectivePlan, runDirectivePlanner,
         runAutonomousEditorialHarness, executeSingleHarnessTransaction, revertHarnessTransaction,
-        revertAllHarnessTransactions, runAgentWithEscalation, initStory, startNextBook,
+        revertAllHarnessTransactions, runAgentWithEscalation, initStory, finishCreation, startNextBook,
         generateStoryArc, fillEmptyScenes, generateActsAndSequences,
         syncStoryCanon, rebuildRagIndex, handleResetStoryStage,
         handleDeleteStory, handleExport, handleExportAudioDramaTxt, handleExportEpub,

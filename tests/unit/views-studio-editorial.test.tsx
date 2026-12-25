@@ -101,6 +101,7 @@ describe('Overview', () => {
                 handleToggleAudioAutopilot={vi.fn()}
                 handleResetStoryStage={vi.fn()}
                 initStory={vi.fn()}
+                finishCreation={vi.fn()}
                 generateStoryArc={vi.fn()}
                 retroactivelyInjectClue={vi.fn()}
                 openEditModal={vi.fn()}

@@ -8,18 +8,20 @@
 
 import {
     formOf,
+    isCreationUnfinished,
     measureNovelLength,
     normalizeSequences
 } from '@/domain/story';
 import { isModelStop } from '@/services/llm';
 import { storyStore } from '@/services/storage';
-import { type Sequence } from '@/types';
+import type { Sequence, Story } from '@/types';
 import { generateActsAndSequences, generateSequences, generateStoryArc } from './arcAndActs';
 import { timeScene } from './autopilotForecast';
 import { autopilotCapPause, autopilotCheckpointPause } from './autopilotLimits';
 import { coolDown, endAutopilotRun, stopAutopilotOnError } from './autopilotPause';
 import { isStoryChecked, nextAutopilotWork, scenesOf } from './autopilotNextWork';
 import { planSequenceForAutopilotStep, prefetchScenesForSequence } from './autopilotSceneWeaving';
+import { finishCreation } from './completeCreation';
 import {
     asArray,
     asRecord,
@@ -88,7 +90,9 @@ function outlineStep(
             where: 'while building the cast and world',
             run: async () => {
                 ctx.setLoadingStep('Creating the cast and world');
-                const built = await initStory(ctx, true, { existingStory: story });
+                const built = isCreationUnfinished(story as Partial<Story>)
+                    ? await finishCreation(ctx, true)
+                    : await initStory(ctx, true, { existingStory: story });
                 if (!built) throw new Error('nothing came back');
             }
         };

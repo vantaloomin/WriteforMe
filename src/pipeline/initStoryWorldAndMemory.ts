@@ -22,6 +22,7 @@ import { applySeriesAfterArc } from './seriesPipeline';
 import { isSeriesStory, keepSeriesVaultEntries } from '@/domain/series';
 import { formOf, formatLoreForPrompt, parseStoryArcXml } from '@/domain/story';
 import { PROMPTS } from '@/prompts';
+import { isModelStop } from '@/services/llm';
 import { syncCanonEmbeddings } from '@/services/rag';
 import type { CanonEntry, CastMember, LoreItem, Story, UnifiedStoryMemory } from '@/types';
 import {
@@ -165,6 +166,8 @@ export async function runInitStoryArc(args: {
         }
         storyArcGenerated = true;
     } catch (arcErr) {
+        // A stop ends the creation here, to go on with later. A failure leaves the rest to be finished.
+        if (isModelStop(arcErr)) throw arcErr;
         console.warn(
             '[initStory] Story Arc Agent failed, but Story Bible was preserved:',
             arcErr
@@ -306,6 +309,7 @@ export async function finalizeInitStoryWorld(args: {
             relinkWorldOnlyCanonEntries(prevMem);
             return {
                 ...prev,
+                unfinished_creation: undefined,
                 lore: finalLore,
                 memory: prevMem,
                 world_primer: primer || prev.world_primer || null,

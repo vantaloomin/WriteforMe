@@ -3,30 +3,24 @@
  * Small pieces of view state the shell hands to more than one view.
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
 import { STORAGE_KEYS } from '@/config';
-import { safeLocalStorageSet } from '@/utils';
+import { useSettingsStore } from '@/stores';
 
 type Setter<T> = Dispatch<SetStateAction<T>>;
-
-export const NARRATIVE_LENSES_STORAGE_KEY = STORAGE_KEYS.enableNarrativeLensesV2;
-/** Older builds read this key; it is still written so a downgrade keeps the preference. */
-export const NARRATIVE_LENSES_LEGACY_STORAGE_KEY = STORAGE_KEYS.enableNarrativeLenses;
 
 /**
  * Master toggle for Narrative Lenses. On by default, so narrative styles shape scene drafting
  * unless the user turned them off.
  */
 export function useNarrativeLensesToggle(): [boolean, Setter<boolean>] {
-    const [enabled, setEnabled] = useState(() => {
-        const stored = localStorage.getItem(NARRATIVE_LENSES_STORAGE_KEY);
-        return stored !== null ? stored === 'true' : true;
-    });
-    useEffect(() => {
-        safeLocalStorageSet(NARRATIVE_LENSES_STORAGE_KEY, enabled);
-        safeLocalStorageSet(NARRATIVE_LENSES_LEGACY_STORAGE_KEY, enabled);
-    }, [enabled]);
+    const enabled = useSettingsStore((state) => state.enableNarrativeLenses);
+    const setEnabled = useCallback<Setter<boolean>>((next) => {
+        const { enableNarrativeLenses, updateSetting } = useSettingsStore.getState();
+        const value = typeof next === 'function' ? next(enableNarrativeLenses) : next;
+        updateSetting('enableNarrativeLenses', value, STORAGE_KEYS.enableNarrativeLensesV2);
+    }, []);
     return [enabled, setEnabled];
 }
 

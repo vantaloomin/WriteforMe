@@ -54,28 +54,26 @@ afterEach(() => {
     host.remove();
 });
 
-const arcSection = (loading = false, initializingStoryId: string | null = null, generateStoryArc = vi.fn()) => (
+const arcSection = (loading = false, generateStoryArc = vi.fn()) => (
     <StoryArcSection
         story={story}
         setStory={setStory}
         openEditModal={openEditModal}
         loading={loading}
-        initializingStoryId={initializingStoryId}
         generateStoryArc={generateStoryArc}
         requestConfirm={(question) => asked.push(question)}
     />
 );
 
 describe('story arc', () => {
-    it('offers only to plan it while there is none, and says when it comes by itself', () => {
+    it('offers only to plan it while there is none, and not while a step runs', () => {
         const generate = vi.fn();
-        show(arcSection(false, null, generate));
+        show(arcSection(false, generate));
         press('Plan the story arc');
         expect(generate).toHaveBeenCalledOnce();
 
-        show(arcSection(true, 's1'));
-        expect(host.querySelectorAll('button')).toHaveLength(0);
-        expect(host.textContent).toContain('Waiting for the cast');
+        show(arcSection(true));
+        expect(host.querySelector('button')!.disabled).toBe(true);
     });
 
     it('edits every part under its own name', () => {
@@ -92,7 +90,7 @@ describe('story arc', () => {
 it('asks before the arc is planned again, saying what goes', () => {
     const generate = vi.fn();
     story.core_thematic_argument = 'Silence costs';
-    show(arcSection(false, null, generate));
+    show(arcSection(false, generate));
     press('Plan the arc again');
     expect(generate).not.toHaveBeenCalled();
     expect(asked[0].message).toContain('threads, character arcs and secrets');

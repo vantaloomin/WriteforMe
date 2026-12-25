@@ -3,12 +3,14 @@
  * Picks the narrative lens a scene is written through, in the scene reader.
  */
 
-import { groupNarrativeModesForSelect, lensLabel, resolveNarrativeModeId } from '@/config';
+import { useRef } from 'react';
+import { STORAGE_KEYS, groupNarrativeModesForSelect, lensLabel, resolveNarrativeModeId } from '@/config';
+import { useSettingsStore } from '@/stores';
 
 export interface SceneLensSelectProps {
     value?: string;
     modes: Record<string, unknown>;
-    /** False while lenses are switched off for generation: the choice is kept but marked. */
+    /** False while lenses are switched off for generation: the choice is kept, and they can be turned on here. */
     enabled?: boolean;
     onChange: (mode: string) => void;
 }
@@ -19,6 +21,8 @@ export function SceneLensSelect({
     enabled = true,
     onChange
 }: SceneLensSelectProps) {
+    const selectRef = useRef<HTMLSelectElement>(null);
+    const updateSetting = useSettingsStore((state) => state.updateSetting);
     const resolvedLens = resolveNarrativeModeId(value || 'BASELINE_NEUTRAL', modes);
     const activeModeMeta = modes[resolvedLens] as { context?: string } | undefined;
     const { grouped, uncategorized, hasCategories } = groupNarrativeModesForSelect(modes);
@@ -27,6 +31,7 @@ export function SceneLensSelect({
     return (
         <>
             <select
+                ref={selectRef}
                 value={resolvedLens}
                 title={activeModeMeta?.context || undefined}
                 aria-label="Lens"
@@ -66,7 +71,17 @@ export function SceneLensSelect({
                 )}
             </select>
             {!enabled && resolvedLens !== 'BASELINE_NEUTRAL' && (
-                <span className="text-xs text-ink-500">Lenses are switched off</span>
+                <button
+                    type="button"
+                    onClick={() => {
+                        updateSetting('enableNarrativeLenses', true, STORAGE_KEYS.enableNarrativeLensesV2);
+                        // The button goes away once they are on.
+                        selectRef.current?.focus();
+                    }}
+                    className="min-h-11 md:min-h-0 text-xs font-semibold text-gold-ink hover:underline cursor-pointer"
+                >
+                    Turn on lenses for all scenes
+                </button>
             )}
         </>
     );

@@ -15,6 +15,7 @@ import {
     TONE_LABELS
 } from '@/config/storyFieldLabels';
 import {
+    isArcPlanned,
     lengthPlanSentence,
     narrationSummary,
     parseStructuredGenre,
@@ -38,14 +39,10 @@ export function StoryArcSection({
     setStory,
     openEditModal,
     loading,
-    initializingStoryId,
     generateStoryArc,
     requestConfirm
-}: SectionProps & Pick<DashboardViewProps, 'loading' | 'initializingStoryId' | 'generateStoryArc' | 'requestConfirm'>) {
-    const isPlanned = Boolean(
-        story.core_thematic_argument || story.starting_value_state || story.character_arcs?.length
-    );
-    const isStarting = initializingStoryId === story.id;
+}: SectionProps & Pick<DashboardViewProps, 'loading' | 'generateStoryArc' | 'requestConfirm'>) {
+    const isPlanned = isArcPlanned(story);
     const plan = () => {
         if (!isPlanned) return void generateStoryArc();
         requestConfirm({
@@ -73,22 +70,18 @@ export function StoryArcSection({
                     ))}
                 </div>
             )}
-            {isStarting && !isPlanned ? (
-                <p className="text-sm text-ink-500">Waiting for the cast</p>
-            ) : (
-                <button
-                    type="button"
-                    onClick={plan}
-                    disabled={loading}
-                    className={`min-h-11 md:min-h-0 px-4 py-2 rounded-xl text-xs font-bold transition-colors disabled:opacity-50 ${
-                        isPlanned
-                            ? 'border border-edge-strong bg-surface hover:bg-wash text-ink-800'
-                            : 'bg-btn hover:bg-btn-hover text-btn-ink'
-                    }`}
-                >
-                    {isPlanned ? 'Plan the arc again' : 'Plan the story arc'}
-                </button>
-            )}
+            <button
+                type="button"
+                onClick={plan}
+                disabled={loading}
+                className={`min-h-11 md:min-h-0 px-4 py-2 rounded-xl text-xs font-bold transition-colors disabled:opacity-50 ${
+                    isPlanned
+                        ? 'border border-edge-strong bg-surface hover:bg-wash text-ink-800'
+                        : 'bg-btn hover:bg-btn-hover text-btn-ink'
+                }`}
+            >
+                {isPlanned ? 'Plan the arc again' : 'Plan the story arc'}
+            </button>
         </FoldedSection>
     );
 }

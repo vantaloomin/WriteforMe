@@ -11,7 +11,7 @@ import {
     extractCandidatePlaceNames as domainExtractCandidatePlaceNames
 } from '@/domain/slop';
 import { extractRelationship } from '@/domain/story';
-import type { CastMember, SlopConfig, Story } from '@/types';
+import type { CastMember, Story } from '@/types';
 import { decodeXmlEntities, extractAllTags, extractTag, extractTagList } from '@/utils';
 import {
     asRecord,
@@ -173,7 +173,6 @@ export async function auditTier01Entities(args: {
     startingCast: Array<CastMember & Record<string, unknown>>;
     auditedStatusQuo: string;
     relationships: Record<string, RelationshipEntry>;
-    slopConfig: SlopConfig | null;
 }> {
     const {
         ctx,
@@ -280,8 +279,7 @@ export async function auditTier01Entities(args: {
     return {
         startingCast: nextCast,
         auditedStatusQuo,
-        relationships: nextRelsOut,
-        slopConfig
+        relationships: nextRelsOut
     };
 }
 

@@ -56,6 +56,7 @@ export function DashboardView({
     handleToggleAudioAutopilot,
     handleResetStoryStage,
     initStory,
+    finishCreation,
     generateStoryArc,
     rebuildStorySoFar,
     startNextBook,
@@ -131,8 +132,10 @@ export function DashboardView({
                     <DashboardInitializationBanner
                         story={story}
                         loading={loading}
+                        continuousAutopilot={continuousAutopilot}
                         initializingStoryId={initializingStoryId}
                         initStory={initStory}
+                        finishCreation={finishCreation}
                     />
 
                     <DashboardStorySoFar
@@ -150,7 +153,6 @@ export function DashboardView({
                         story={story}
                         setStory={setStory}
                         loading={loading}
-                        initializingStoryId={initializingStoryId}
                         generateStoryArc={generateStoryArc}
                         requestConfirm={requestConfirm}
                         openEditModal={openEditModal}
