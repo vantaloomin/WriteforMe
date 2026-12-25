@@ -16,7 +16,15 @@ const BEATS = [
         power_shift: 'Nora',
         epistemic_boundaries: { hidden: 'x' }
     },
-    { reactor: '—', reaction: '—', anchor: '—', description: 'The lamp goes out.' }
+    { number: 2, beat_type: 'DRAMATIC', action: '', reaction: '', tactic: '', valence: 0 },
+    {
+        reactor: '—',
+        reaction: '—',
+        anchor: '—',
+        tactic: 'Stall',
+        participants: 'Ida',
+        description: 'The lamp goes out.'
+    }
 ];
 
 describe('the beats of an older plan', () => {
@@ -31,9 +39,10 @@ describe('the beats of an older plan', () => {
         host.remove();
     });
 
-    it('read as who, what and what came of it', () => {
+    it('read as who, what and what came of it, without the ones never filled in', () => {
         expect(sceneBeats(BEATS)).toEqual([
             {
+                index: 0,
                 heading: 'Nora and Tomas',
                 text: 'She turns the ledger round.',
                 notes: [
@@ -42,7 +51,15 @@ describe('the beats of an older plan', () => {
                     { label: 'Who gains', text: 'Nora' }
                 ]
             },
-            { heading: '', text: 'The lamp goes out.', notes: [] }
+            {
+                index: 2,
+                heading: '',
+                text: 'The lamp goes out.',
+                notes: [
+                    { label: 'Also there', text: 'Ida' },
+                    { label: 'Tactic', text: 'Stall' }
+                ]
+            }
         ]);
         expect(sceneBeats(undefined)).toEqual([]);
     });
@@ -54,7 +71,7 @@ describe('the beats of an older plan', () => {
                 root.render(
                     <SceneBeats
                         beats={beats}
-                        pictureOf={(index) => (index === 1 ? 'data:image/png;base64,x' : undefined)}
+                        pictureOf={(index) => (index === 2 ? 'data:image/png;base64,x' : undefined)}
                         onDeletePicture={onDeletePicture}
                     />
                 )
@@ -62,9 +79,9 @@ describe('the beats of an older plan', () => {
         draw(BEATS);
         expect(host.textContent).toContain('She turns the ledger round.');
         const buttons = [...host.querySelectorAll('button')];
-        expect(buttons.map((button) => button.title)).toEqual(['Delete the illustration']);
+        expect(buttons.map((button) => button.title)).toEqual(['Delete the illustration of beat 2']);
         act(() => buttons[0].click());
-        expect(onDeletePicture).toHaveBeenCalledWith(1);
+        expect(onDeletePicture).toHaveBeenCalledWith(2);
         draw([]);
         expect(host.textContent).toBe('');
     });

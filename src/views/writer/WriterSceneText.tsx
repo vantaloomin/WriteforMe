@@ -82,7 +82,12 @@ export function WriterSceneText(props: WriterSceneTextProps) {
     const { placeRef, notePress } = useKeepsPlace(hasText);
 
     const tools = (
-        <div className="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-6 py-3 text-xs">
+        <div
+            className={`flex flex-wrap items-center justify-between gap-2 px-4 sm:px-6 py-3 text-xs ${
+                // Done stays in reach from anywhere in a long scene, right under the row of pages.
+                editor.isEditing ? 'sticky top-[3.75rem] md:top-7 z-10 bg-surface' : ''
+            }`}
+        >
             <div className="min-w-0">
                 <SceneWritingStatus sceneKey={writerBeatKey} text="Rewriting this scene" />
                 <span role="status" className="text-ink-500 empty:hidden">
@@ -141,7 +146,7 @@ export function WriterSceneText(props: WriterSceneTextProps) {
                 <div className="min-h-[55vh]">
                     {tools}
                     <SlopAuditDrawer {...props} />
-                    <div className="max-w-3xl mx-auto px-5 pt-3 pb-8 space-y-6">
+                    <div className="max-w-3xl mx-auto px-5 pt-3 pb-8 flex flex-col gap-6">
                         <SecretLeakBanner
                             story={story}
                             proseEntry={prose as Record<string, unknown> | null}
@@ -160,7 +165,7 @@ export function WriterSceneText(props: WriterSceneTextProps) {
                             <button
                                 type="button"
                                 onClick={() => props.openCritiqueModal('Scene', String(prose.critique || ''))}
-                                className="min-h-11 md:min-h-0 text-xs bg-blush-tint border border-blush-edge text-blush-700 hover:bg-blush-tint-strong px-3 py-1 rounded-full font-bold transition-colors flex items-center gap-1.5 cursor-pointer"
+                                className="self-start min-h-11 md:min-h-0 text-xs bg-blush-tint border border-blush-edge text-blush-700 hover:bg-blush-tint-strong px-3 py-1 rounded-full font-bold transition-colors flex items-center gap-1.5 cursor-pointer"
                             >
                                 <AlertTriangle size={12} aria-hidden="true" /> The reviewer still objects
                             </button>

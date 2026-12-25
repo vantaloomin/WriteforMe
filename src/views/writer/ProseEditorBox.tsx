@@ -10,9 +10,12 @@ import { PassageRewriteBar } from './PassageRewriteBar';
 import { SelectionEcho } from './SelectionEcho';
 import type { WriterViewProps } from './writerTypes';
 
-/** SelectionEcho lies under the box with the same classes so their lines agree. */
+/**
+ * The size and lines of `.prose p`, so the text stays where it was read. SelectionEcho lies under
+ * the box with the same classes so their lines agree.
+ */
 const BOX_CLASS =
-    'w-full font-serif text-[1.125rem] leading-[1.85] text-ink-900 bg-surface/90 border-l-2 border-gold-edge pl-6 pr-4 py-4 rounded-r-xl border-y border-r border-edge-soft shadow-inner';
+    'w-full font-serif text-[1.0625rem] leading-[1.9] text-ink-900 bg-surface border border-edge-strong rounded-xl px-[0.9375rem] py-[0.6875rem]';
 
 export interface ProseEditorBoxProps
     extends Pick<
@@ -38,7 +41,7 @@ export function ProseEditorBox({
     const [isRewriting, setIsRewriting] = useState(false);
     const { draft, setDraft } = editor;
     return (
-        <div className="space-y-4 max-w-3xl mx-auto animate-fade-in py-2">
+        <div className="-mx-4 -mt-3 space-y-4 animate-fade-in">
             <div className="relative">
                 <SelectionEcho boxRef={boxRef} text={draft} className={BOX_CLASS} />
                 <textarea

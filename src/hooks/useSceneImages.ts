@@ -6,15 +6,18 @@
 
 import { useCallback } from 'react';
 import { DEFAULT_IMAGE_STYLES, appendImageStylePrompt } from '@/config';
-import { formatSceneSummary, getSceneActiveCast, type ActiveCastMember } from '@/domain/story';
+import {
+    formatSceneSummary,
+    getSceneActiveCast,
+    proseEntryText,
+    type ActiveCastMember
+} from '@/domain/story';
 import { cleanImagePrompt, sceneReferenceCast } from '@/services/images';
 import type { SceneBlueprint } from '@/types';
 import type { UseSceneImagesParams } from './useStoryImagesTypes';
 
 export function useSceneImages({
     story,
-    selectedSequence,
-    selectedScene,
     storyId,
     callAI,
     callImageAPI,
@@ -31,7 +34,7 @@ export function useSceneImages({
         (stored: string, shown: string) =>
             requestConfirm({
                 title: 'Delete the illustration?',
-                message: 'It also goes from the exported book.',
+                message: 'This cannot be undone. The exported book loses it too.',
                 confirmLabel: 'Delete',
                 danger: true,
                 onConfirm: async () => {
@@ -62,19 +65,7 @@ export function useSceneImages({
     };
 
     const generateSceneImage = useCallback(
-        async (seqIdx?: number | null, sceneIdx?: number | null) => {
-            const seq =
-                seqIdx !== undefined && seqIdx !== null
-                    ? seqIdx
-                    : selectedSequence !== null
-                      ? selectedSequence
-                      : 0;
-            const s =
-                sceneIdx !== undefined && sceneIdx !== null
-                    ? sceneIdx
-                    : selectedScene !== null
-                      ? selectedScene
-                      : 0;
+        async (seq: number, s: number) => {
             const sId = `${seq}-${s}`;
 
             if (!storyId) {
@@ -82,12 +73,9 @@ export function useSceneImages({
                 return;
             }
 
-            const proseMap = (story?.prose || {}) as Record<
-                string,
-                { final?: string; draft?: string } | undefined
-            >;
-            const sceneProse = proseMap[sId];
-            const proseText = String(sceneProse?.final || sceneProse?.draft || '').trim();
+            const proseText = proseEntryText(
+                (story?.prose as Record<string, unknown> | undefined)?.[sId]
+            ).trim();
             if (!proseText) {
                 showToast('Write the scene first, then illustrate it', 'error', { goTo: 'writer' });
                 return;
@@ -186,8 +174,6 @@ BEGIN GENERATING IMAGE PROMPT`;
             customImageStyles,
             imageStore,
             raiseAlert,
-            selectedScene,
-            selectedSequence,
             showToast,
             story?.cast,
             story?.imageStyle,

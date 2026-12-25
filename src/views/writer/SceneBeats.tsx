@@ -21,14 +21,18 @@ export function SceneBeats({ beats, pictureOf, onDeletePicture }: SceneBeatsProp
             <PlanEntries
                 noun="beat"
                 entries={entries}
-                below={(index) => (
-                    <SceneIllustration
-                        src={pictureOf(index)}
-                        alt={`Beat ${index + 1}`}
-                        isSmall
-                        onDelete={() => onDeletePicture(index)}
-                    />
-                )}
+                below={(place) => {
+                    const { index, text } = entries[place];
+                    return (
+                        <SceneIllustration
+                            src={pictureOf(index)}
+                            alt={text}
+                            name={`the illustration of beat ${place + 1}`}
+                            isSmall
+                            onDelete={() => onDeletePicture(index)}
+                        />
+                    );
+                }}
             />
         </PlanFold>
     );

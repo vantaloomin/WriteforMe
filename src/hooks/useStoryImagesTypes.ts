@@ -126,7 +126,7 @@ export interface UseStoryImagesResult {
     deleteCoverImage: () => Promise<void>;
     handleCoverUpload: (event: ChangeEvent<HTMLInputElement>) => void;
     deleteBeatImage: (seqIdx: number, sceneIdx: number, beatIdx: number) => void;
-    generateSceneImage: (seqIdx?: number | null, sceneIdx?: number | null) => Promise<void>;
+    generateSceneImage: (seqIdx: number, sceneIdx: number) => Promise<void>;
     deleteSceneImage: (seqIdx: number, sceneIdx: number) => void;
 }
 
@@ -171,8 +171,6 @@ export interface UseCoverAndPortraitImagesParams {
 
 export interface UseSceneImagesParams {
     story: Record<string, unknown> | null | undefined;
-    selectedSequence: number | null;
-    selectedScene: number | null;
     storyId: string | undefined;
     callAI: (
         prompt: string,

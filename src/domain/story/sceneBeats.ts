@@ -18,11 +18,19 @@ function turningPoint({ beat_structure: structure, pivot }: BeatItem): string {
     return said(pivot) || said(structure);
 }
 
-export function sceneBeats(stored: unknown): PlanEntry[] {
+export interface SceneBeat extends PlanEntry {
+    /** Its place among all that are stored, which its picture is filed under. */
+    index: number;
+}
+
+/** Leaves out a beat that was added and never filled in. */
+export function sceneBeats(stored: unknown): SceneBeat[] {
     const beats = Array.isArray(stored) ? (stored as BeatItem[]) : [];
-    return beats.map((beat) => {
+    const entries = beats.map((beat, index) => {
+        const others = said(beat.participants);
         const reaction = said(beat.reaction) || said(beat.char_B_reaction);
         return {
+            index,
             heading: [said(beat.initiator), said(beat.reactor)].filter(Boolean).join(' and '),
             text:
                 said(beat.action) ||
@@ -31,6 +39,8 @@ export function sceneBeats(stored: unknown): PlanEntry[] {
                 (reaction ? '' : said(beat.description) || said(beat.action_description)),
             notes: [
                 ...note('Reaction', reaction),
+                ...note('Also there', others === 'None' ? '' : others),
+                ...note('Tactic', said(beat.tactic)),
                 ...note('What must happen', said(beat.anchor)),
                 ...note('Turning point', turningPoint(beat)),
                 ...note('What changes', said(beat.emotional_shift)),
@@ -38,4 +48,5 @@ export function sceneBeats(stored: unknown): PlanEntry[] {
             ]
         };
     });
+    return entries.filter(({ heading, text, notes }) => heading || text || notes.length > 0);
 }

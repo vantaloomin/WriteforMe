@@ -10,7 +10,6 @@ import {
     EditButton,
     EditModal,
     EditorialSubNav,
-    HumanStructuredValue,
     ICON_REGISTRY,
     Icon,
     InterventionModal,
@@ -107,7 +106,7 @@ describe('components & hooks Phase 4A', () => {
         expect(consoleErrorSpy).not.toHaveBeenCalled();
     });
 
-    it('renders EditButton, BufferedTextarea (debounced/blur flush), HumanStructuredValue, and ToastNotification', () => {
+    it('renders EditButton, BufferedTextarea (debounced/blur flush) and ToastNotification', () => {
         vi.useFakeTimers();
         const onEditClick = vi.fn();
         const onTextareaSave = vi.fn();
@@ -117,13 +116,6 @@ describe('components & hooks Phase 4A', () => {
             <div>
                 <EditButton title="Chapter Title" value="Ch 1" onSave={onEditClick} />
                 <BufferedTextarea value="initial" onSave={onTextareaSave} debounceMs={200} />
-                <HumanStructuredValue
-                    value={{
-                        subtext_vector: 'Hidden longing',
-                        tags: ['noir', 'harbor'],
-                        active: true
-                    }}
-                />
                 <ToastNotification
                     toast={{ type: 'success', message: 'Scene saved cleanly' }}
                     onDismiss={onToastDismiss}
@@ -154,8 +146,6 @@ describe('components & hooks Phase 4A', () => {
         });
         expect(onTextareaSave).toHaveBeenCalledWith('updated prose');
 
-        expect(container.textContent).toContain('subtext vector'.replace(' ', '') ? 'Subtext' : '');
-        expect(container.textContent).toContain('Hidden longing');
         expect(container.textContent).toContain('Scene saved cleanly');
 
         const dismissBtn = container.querySelector('button[title="Dismiss"]');

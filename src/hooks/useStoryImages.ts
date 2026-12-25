@@ -262,8 +262,6 @@ export function useStoryImages({
 
     const { deleteBeatImage, generateSceneImage, deleteSceneImage } = useSceneImages({
             story,
-            selectedSequence,
-            selectedScene,
             storyId,
             callAI,
             callImageAPI,

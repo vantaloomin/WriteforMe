@@ -1,6 +1,6 @@
 # OpenAI images (GPT Image)
 
-Settings, Image Generation offers **OpenAI (GPT Image)** as an Image API Provider next to Gemini, OpenRouter and ComfyUI. Covers, scene art and beat art then come from OpenAI's `POST /v1/images/generations`.
+Settings, Image Generation offers **OpenAI (GPT Image)** as an Image API Provider next to Gemini, OpenRouter and ComfyUI. Covers and scene art then come from OpenAI's `POST /v1/images/generations`.
 
 - **Key:** the key field under the provider reads **OpenAI API Key** and is required. The app has no OpenAI text provider, so there is no key to fall back on, and the Gemini and OpenRouter keys are never sent to OpenAI. Each image provider saves its own key (`src/hooks/useImageApiKeys.ts`), so the OpenAI key stays put when you switch to Gemini or OpenRouter and back.
 - **Models:** the list is `OPENAI_IMAGE_MODELS` in `src/config/modelPresets.ts`, kept by hand. "Custom / Other Model ID..." takes any id OpenAI adds later. The default is `DEFAULT_IMAGE_MODELS.openai`.

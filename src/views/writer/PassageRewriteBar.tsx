@@ -98,7 +98,7 @@ export const PassageRewriteBar: React.FC<PassageRewriteBarProps> = ({
                     maxLength={600}
                     placeholder="Select a passage, then say how"
                     aria-label="How to rewrite the selected passage"
-                    className="flex-1 min-w-0 px-3 py-1.5 rounded-lg border border-edge-strong bg-surface text-xs text-ink-900 outline-none focus:ring-1 focus:ring-gold-edge"
+                    className="flex-1 min-w-0 min-h-11 md:min-h-0 px-3 py-1.5 rounded-lg border border-edge-strong bg-surface text-xs text-ink-900 outline-none focus:ring-1 focus:ring-gold-edge"
                 />
                 <div className="flex items-center gap-2 shrink-0">
                     <button
