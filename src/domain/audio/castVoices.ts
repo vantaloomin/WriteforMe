@@ -19,7 +19,10 @@ export interface CastVoice {
     speaker: VoiceCastMember | typeof NARRATOR;
     name: string;
     description: string;
-    /** What their profile gives, when the description says something else. Null for the narrator. */
+    /**
+     * What their profile gives, when the description says something else. Null for the narrator, and
+     * for a description the author wrote.
+     */
     descriptionFromProfile: string | null;
     /** The same description, sample and seed always make the same voice. */
     seed: number;
@@ -68,23 +71,22 @@ export function castVoiceOf(
     const name = isNarrator ? NARRATOR : speaker.name || `Character ${(index ?? 0) + 1}`;
     const description = getVoiceDescriptionForCharacter(speaker, story);
     const sample = getVoiceReferenceTextForCharacter(speaker, story);
+    const isWrittenByAuthor = (field: 'vocal_cadence' | 'reference_text') =>
+        !isNarrator &&
+        isCastFieldLocked(story as Parameters<typeof isCastFieldLocked>[0], speaker, field, index);
     return {
         speaker,
         name,
         description,
-        descriptionFromProfile: isNarrator ? null : descriptionFromProfile(speaker, name, story, description),
+        descriptionFromProfile:
+            isNarrator || isWrittenByAuthor('vocal_cadence')
+                ? null
+                : descriptionFromProfile(speaker, name, story, description),
         seed: getDeterministicVoiceSeed(speaker, story),
         sample,
         canResetSample:
             saysTheSame(sample, description) ||
-            (isNarrator
-                ? sample !== RAIN_SENTENCE
-                : isCastFieldLocked(
-                      story as Parameters<typeof isCastFieldLocked>[0],
-                      speaker,
-                      'reference_text',
-                      index
-                  )),
+            (isNarrator ? sample !== RAIN_SENTENCE : isWrittenByAuthor('reference_text')),
         kokoroVoice: kokoroName(description, name)
     };
 }

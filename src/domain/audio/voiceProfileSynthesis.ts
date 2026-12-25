@@ -5,19 +5,26 @@
  */
 
 import { narratorVoiceProfile } from './voiceNarratorProfile';
-import { voiceAge, voiceGender, voiceManners, writtenVoice, type VoiceGender } from './voicePerson';
+import {
+    isWrittenByTheApp,
+    voiceAge,
+    voiceGender,
+    voiceManners,
+    writtenVoice,
+    type VoiceGender
+} from './voicePerson';
 import type { Manner } from './voicePersonWords';
 import {
     AGE_DETAIL_POOLS,
     ANY_ADULT,
+    LIGHT,
     OPEN_DELIVERY,
     OPEN_PACE,
     PITCH_POOLS,
     TIMBRES,
-    USES,
     WORN
 } from './voiceProfilePools';
-import { computeVoiceVarietyHash } from './voiceProfileValidation';
+import { computeVoiceVarietyHash, isValidVoiceDesignProfile } from './voiceProfileValidation';
 import type { AudioStoryLike, VoiceCastMember } from './voiceProfileTypes';
 
 const sentence = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
@@ -68,6 +75,15 @@ export function voiceFitsProfile(description: string, person: VoiceCastMember, n
     );
 }
 
+/** Whether the app should write the voice of somebody nobody has heard yet, now that more is known. */
+export function isVoiceOutdated(person: VoiceCastMember, name: string): boolean {
+    const voice = String(person.vocal_cadence || '');
+    return (
+        !isValidVoiceDesignProfile(voice) ||
+        (isWrittenByTheApp(voice) && !voiceFitsProfile(voice, person, name))
+    );
+}
+
 /** Writes the voice that fits what the story says about a cast member, or about its narrator. */
 export function synthesizeVoiceDesignProfile(
     charObj: VoiceCastMember | null | undefined,
@@ -94,25 +110,18 @@ export function synthesizeVoiceDesignProfile(
     const pitch =
         (age.category !== 'child' && toldPitch(aboutVoice, gender)) ||
         pick(PITCH_POOLS[gender][age.category], 2);
-    const timbres =
-        age.category === 'middle-aged' || age.category === 'elderly'
-            ? TIMBRES
-            : TIMBRES.filter((timbre) => !WORN.test(timbre));
+    const isYoung = age.category !== 'middle-aged' && age.category !== 'elderly';
+    const isLow = /\b(?:baritone|bass|low|contralto)\b/i.test(pitch);
+    const timbres = TIMBRES.filter(
+        (timbre) => !(isYoung && WORN.test(timbre)) && !(isLow && LIGHT.test(timbre))
+    );
     const timbre = (isGrown && toldTimbre(aboutVoice)) || pick(timbres, 7);
 
     const [manner, second] = voiceManners(charObj);
     const delivery = manner ? deliveryOf(manner, second) : pick(OPEN_DELIVERY, 5);
     const pace = manner ? manner.pace : pick(OPEN_PACE, 3);
-    const use = pick(USES, 1);
 
     const who = sentence(withArticle(`${age.category} ${gender} voice`));
-    const pitched = /^high-pitched\b/i.test(pitch) ? pitch.replace(/^high-pitched/i, 'high pitch') : pitch;
-    switch ((hash + slot) % 3) {
-        case 0:
-            return `${who}, ${ageDetail}, ${timbre}, in ${withArticle(pitched)}. ${sentence(pace)}, ${delivery} delivery. Suitable for ${use}.`;
-        case 1:
-            return `${who}, ${ageDetail}, with ${withArticle(pitched)}, ${timbre}. ${sentence(delivery)} delivery at ${withArticle(pace)}. Suitable for ${use}.`;
-        default:
-            return `${who}, ${ageDetail}, ${timbre}, with ${withArticle(pitched)}. ${sentence(pace)} and ${withArticle(delivery)} delivery. Suitable for ${use}.`;
-    }
+    const pitched = withArticle(pitch.replace(/^high-pitched/i, 'high pitch'));
+    return `${who}, ${ageDetail}, in ${pitched}, ${timbre}. ${sentence(pace)}, ${delivery} delivery.`;
 }

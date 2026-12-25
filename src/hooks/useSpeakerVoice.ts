@@ -31,7 +31,7 @@ export interface UseSpeakerVoiceResult {
     changes: {
         onEditDescription: () => void;
         /** Shows the voice the profile gives, to save or leave. Null when it is the one they have. */
-        onWriteFromProfile: (() => void) | null;
+        onMatchProfile: (() => void) | null;
         onEditSample: () => void;
         onResetSample: () => void;
         onEditSeed: () => void;
@@ -59,7 +59,7 @@ export function useSpeakerVoice(voice: CastVoice, actions: VoiceActions): UseSpe
                 member
                     ? actions.handleEditCharacterVoiceProfile(member)
                     : actions.handleEditNarratorVoiceProfile(),
-            onWriteFromProfile:
+            onMatchProfile:
                 member && suggestion
                     ? () => actions.handleEditCharacterVoiceProfile(member, suggestion)
                     : null,

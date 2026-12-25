@@ -1,7 +1,8 @@
 # How a character sounds
 
 Every cast member has a description of their voice, such as "A young adult male voice, mid-thirties,
-clear, in a warm baritone pitch. Measured pace with pauses, reserved and steady delivery." The audio
+in a warm baritone pitch, crisp and articulate. Measured pace with pauses, reserved and steady
+delivery." The audio
 engines make or pick a voice by it, with the seed and the sample (`docs/READER_AUDIO.md`). It is
 stored as `vocal_cadence` and shown as **Sounds like** on the Voice tab of the character and in
 Settings > Audio.
@@ -9,8 +10,8 @@ Settings > Audio.
 ## Where it comes from
 
 `synthesizeVoiceDesignProfile` (`src/domain/audio/voiceProfileSynthesis.ts`) writes it when the
-concept and cast are made, and again after the character's interview. No model is asked. A voice the
-author wrote is never written over.
+concept and cast are made, and again after the character's interview, before anybody has heard them. No
+model is asked. A voice the author wrote is never written over.
 
 `voicePerson.ts` reads the profile for what the voice has to fit:
 
@@ -24,9 +25,9 @@ Three rules keep it honest:
 
 - **What is not told stays open.** Without an age the voice is a grown person's, neither young nor
   old. Without a manner the delivery is natural. The part in the dilemma gives nobody a manner.
-- **Others in the text do not count.** Ages before a noun that belongs to the person ("her
-  nine-year-old son"), spoken lines in the interview, and wishes, which change from scene to scene,
-  are not read for it.
+- **Others in the text do not count.** "A widow with a daughter of twelve" is not twelve, and "a
+  lawyer who fights a ruthless developer" is not ruthless. Spoken lines in the interview are not read
+  for who the speaker is, nor are wishes for their manner: those change from scene to scene.
 - **A voice the app wrote is not a source.** Otherwise one guess would be a fact to the next.
 
 Pitch and timbre are free, unless the profile names them. They follow from the name and the place in
@@ -38,9 +39,9 @@ and how it is said.
 ## When the profile and the voice disagree
 
 A stored voice does not change by itself, because recorded scenes have it. When it says another
-age, gender or manner than the profile (`voiceFitsProfile`), **Write from the profile** stands beside
-Sounds like. It opens the description the profile gives, to save or to leave. After a change, recorded
-scenes with the old voice are marked as old.
+age, gender or manner than the profile (`voiceFitsProfile`), **Match the profile** stands beside
+Sounds like. It opens the new description, to save or to leave. After a change, recorded scenes with
+the old voice are marked as old. A voice the author wrote is theirs, so nothing is offered there.
 
 The narrator has no profile. The genre decides (`voiceNarratorProfile.ts`) until the author does.
 

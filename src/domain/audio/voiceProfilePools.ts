@@ -86,8 +86,9 @@ export const TIMBRES = [
     'velvety and close',
     'gravelly and rugged'
 ];
-/** The timbres of `TIMBRES` that take years to get. */
+/** The timbres of `TIMBRES` that take years to get, and those that a low voice does not have. */
 export const WORN = /\b(?:weathered|hoarse|gravelly|dark)\b/;
+export const LIGHT = /\b(?:airy|breathiness)\b/;
 
 /** For somebody the story gives no manner: a voice that claims nothing about them. */
 export const OPEN_DELIVERY = [
@@ -97,10 +98,3 @@ export const OPEN_DELIVERY = [
     'relaxed and natural'
 ];
 export const OPEN_PACE = ['moderate pace', 'measured, moderate pace', 'easy, moderate pace'];
-
-export const USES = [
-    'character dialogue in an audiobook',
-    'a full-cast audio drama',
-    'dramatic audiobook dialogue',
-    'character-driven audio drama'
-];

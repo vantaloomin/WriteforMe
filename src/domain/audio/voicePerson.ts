@@ -35,9 +35,11 @@ export interface VoiceAge {
 
 const text = (value: unknown): string => (typeof value === 'string' ? value : value ? String(value) : '');
 
-/** "A middle-aged male voice, ..." is how `synthesizeVoiceDesignProfile` opens: the app wrote that. */
-const WRITTEN_BY_THE_APP =
-    /^\s*An?\s+(?:child|teenager|young adult|middle-aged|elderly)\s+(?:male|female|neutral)\s+voice\b/i;
+/** "A middle-aged male voice, ..." is how `synthesizeVoiceDesignProfile` opens. */
+export const isWrittenByTheApp = (voice: string): boolean =>
+    /^\s*An?\s+(?:child|teenager|young adult|middle-aged|elderly)\s+(?:male|female|neutral)\s+voice\b/i.test(
+        voice
+    ) || isLegacyBoilerplateVoiceProfile(voice);
 
 /**
  * What a sheet or the author wrote about how they sound. A voice the app wrote is left out, or the
@@ -45,7 +47,7 @@ const WRITTEN_BY_THE_APP =
  */
 export function writtenVoice(person: VoiceCastMember | null | undefined): string {
     const voice = text(person?.vocal_cadence);
-    return WRITTEN_BY_THE_APP.test(voice) || isLegacyBoilerplateVoiceProfile(voice) ? '' : voice;
+    return isWrittenByTheApp(voice) ? '' : voice;
 }
 
 const summaryOf = (person: VoiceCastMember | null | undefined) => text(person?.summary);
@@ -63,18 +65,24 @@ function interviewNarration(person: VoiceCastMember | null | undefined): string 
         .join('\n');
 }
 
-const firstSentence = (passage: string): string =>
-    (passage.trim().match(/^(?:\b(?:Mrs?|Ms|Dr|St|Capt|Prof)\.|[^.!?\n])+/i) || [''])[0];
+const sentencesOf = (passage: string): string[] =>
+    (passage.match(/(?:\b(?:Mrs?|Ms|Dr|St|Capt|Prof)\.|[^.!?\n•])+/gi) || []).map((part) =>
+        part.replace(/^[\s-]+/, '')
+    );
 
 /**
  * The words a passage opens with to say who somebody is: "Ned's brother, about twenty-seven" gives
- * "brother". Whoever stands before the 's is somebody else.
+ * "brother". Whoever stands before the 's is somebody else, and so is the one who acts in "Her
+ * husband left her".
  */
 function whoTheyAre(passage: string): string {
-    return firstSentence(passage)
-        .split(/[,;:(]|\b(?:who|whose|whom|with|that|and|of|to|for|from|in|on|at|by|is|was)\b/i)[0]
-        .replace(/^.*['’]s\s+/, '')
-        .trim();
+    const [, noun = '', after = ''] =
+        (sentencesOf(passage)[0] || '').match(
+            /^(.*?)(?=([,;:(]|\b(?:who|whose|whom|with|that|and|of|to|for|from|in|on|at|by|is|was)\b|$))/i
+        ) || [];
+    const owner = noun.match(/^(?:his|her|their)\s+|^.*['’]s\s+/i);
+    if (!owner) return noun.trim();
+    return /^(?:who|whose|and|[^\w]|$)/i.test(after) ? noun.slice(owner[0].length).trim() : '';
 }
 
 /** A name is a description only where it starts like one: "Man in the muffler", not "Stephen King". */
@@ -83,18 +91,13 @@ const describedInName = (name: string): string =>
         ? whoTheyAre(name)
         : name.split(/\s+/)[0];
 
-/** What the backstory says they are now. What they were, and what others are, tells nothing here. */
-function presentIn(history: string, name: string): string {
-    const subject = [
-        'he',
-        'she',
-        'they',
-        ...name.split(/\s+/).filter((part) => /^\p{L}{2,}$/u.test(part))
-    ].join('|');
-    const statements = history.matchAll(
-        new RegExp(`(?:^|[.!?•\\n-]\\s*)(?:${subject})\\s+((?:is|are)\\s+[^.!?\\n]*)`, 'gi')
-    );
-    return [...statements].map((statement) => statement[1]).join('\n');
+/** "Ned is a lamplighter", "She is forty-one": what a passage says they are now, from the "is" on. */
+function statementsAbout(passage: string, name: string): string[] {
+    const subject = ['he', 'she', 'they', ...name.split(/\s+/).filter((part) => /^\p{L}{2,}$/u.test(part))];
+    const opening = new RegExp(`^(?:${subject.join('|')})\\s+(?=(?:is|are|turns)\\s)`, 'i');
+    return sentencesOf(passage)
+        .filter((sentence) => opening.test(sentence))
+        .map((sentence) => sentence.replace(opening, ''));
 }
 
 const wholeWords = (alternatives: string) =>
@@ -218,42 +221,38 @@ function ageOfDecade(part: string, decade: string): VoiceAge {
     return ageOf(tens * 10 + within) as VoiceAge;
 }
 
-/** "Mother of three", "captain of thirty": the number counts others. */
+/** "Mother of three", "youngest of five": the number counts others. */
 const COUNTED =
-    /^(?:mother|father|parent|guardian|crew|band|group|team|gang|leader|head|captain|staff|company|party|fleet|army|class|family|household|council|village|regiment|one|out|number|house|age)$/i;
+    /^(?:youngest|eldest|oldest|middle|first|last|best|worst|any|none|mother|father|parent|guardian|crew|band|group|team|gang|leader|head|captain|staff|company|party|fleet|army|class|family|household|council|village|regiment|one|out|number|house|age)$/i;
 
-const DECADE = `(?:(early|mid|middle|late)[- ](?:to[- ]late[- ])?)?(${DECADES.join('|')}|[2-9]0['’]?s)\\b`;
+const DECADE = `(?:(early|mid|middle|late)[- ](?:to[- ]late[- ])?)?(${DECADES.join('|')}|[2-9]0['’]?s)\\b(?!,?\\s+(?:he|she|they)\\b)`;
 
-/** An age said about the person in a description of them. */
-function ageIn(passage: string): VoiceAge | null {
-    const opening = firstSentence(passage);
-    const decade =
-        passage.match(new RegExp(`\\b(?:his|her|their|my)\\s+${DECADE}`, 'i')) ||
-        opening.match(new RegExp(`(?<!\\bthe\\s)\\b(?=early|mid|late)${DECADE}`, 'i'));
+/**
+ * An age in a clause about them. What comes after "with" or "who" can be somebody else's: "a widow
+ * with a daughter of twelve".
+ */
+function ageIn(clause: string): VoiceAge | null {
+    const own = clause
+        .split(/\b(?:with|who|whose|whom|that|and\s+(?:his|her|their))\b/i)[0]
+        .replace(/\b(?:to|for|from)\b[^,;]*/gi, '');
+    const decade = own.match(
+        new RegExp(`(?:\\b(?:his|her|their)\\s+|(?<!\\bthe\\s)\\b(?=early|mid|late))${DECADE}`, 'i')
+    );
     if (decade) return ageOfDecade(decade[1] || '', decade[2]);
 
-    const olds = passage.matchAll(
-        new RegExp(
-            `\\b(${NUMBER})(?:[- ]years?[- ]old\\b|\\s+years\\s+of\\s+age\\b)(?!\\s+(?:feud|case|murder|secret|debt|grudge|mystery|house|building|car|truck|boat|ship|whisk\\w*|bottle|scar|wound|law|war|company|marriage))`,
-            'gi'
-        )
+    const old = own.match(
+        new RegExp(`\\b(${NUMBER})(?:[- ]years?[- ]old\\b|\\s+years\\s+of\\s+age\\b)`, 'i')
     );
-    for (const found of olds) {
-        const before = passage.slice(0, found.index);
-        // "her nine-year-old son" is about the son, unless the whole passage starts with it.
-        const isSomebodyElse =
-            /(?:\b(?:his|her|their|my|its|with|has|had|raising|to|for|of)(?:\s+an?)?|['’]s)\s+$/i.test(
-                before
-            ) && !/^\S+(?:\s\S+)?['’]s\s+$/.test(before);
-        const age = isSomebodyElse ? null : ageOf(toNumber(found[1]));
-        if (age) return age;
+    // "The keeper of an eleven-year-old secret" is not eleven. "Ned's eight-year-old nephew" is eight.
+    if (old && !/\b(?:of|has|had|keeps|his|her|their)(?:\s+an?)?\s+$/i.test(own.slice(0, old.index))) {
+        return ageOf(toNumber(old[1]));
     }
-    const ofAge = opening.match(new RegExp(`\\b([\\w-]+)\\s+of\\s+${ABOUT}(${NUMBER})${AGE_ENDS}`, 'i'));
-    const statement =
-        passage.match(new RegExp(`\\b(?:aged|is|turns|turned)\\s+${ABOUT}(${NUMBER})${AGE_ENDS}`, 'i')) ||
-        opening.match(new RegExp(`(?:^|[,;(])\\s*${ABOUT}(${NUMBER})${AGE_ENDS}`, 'i')) ||
+    const ofAge = own.match(new RegExp(`\\b([\\w-]+)\\s+of\\s+${ABOUT}(${NUMBER})${AGE_ENDS}`, 'i'));
+    const stated =
+        own.match(new RegExp(`\\b(?:aged|is|turns)\\s+${ABOUT}(${NUMBER})${AGE_ENDS}`, 'i')) ||
+        own.match(new RegExp(`(?:^|[,;(])\\s*${ABOUT}(${NUMBER})${AGE_ENDS}`, 'i')) ||
         (ofAge && !COUNTED.test(ofAge[1]) ? [ofAge[0], ofAge[2]] : null);
-    return statement ? ageOf(toNumber(statement[1])) : null;
+    return stated ? ageOf(toNumber(stated[1])) : null;
 }
 
 export function voiceAge(person: VoiceCastMember | null | undefined, name: string): VoiceAge | null {
@@ -265,11 +264,19 @@ export function voiceAge(person: VoiceCastMember | null | undefined, name: strin
         if (age) return age;
     }
 
-    const present = presentIn(text(person?.details?.history), name);
+    const present = statementsAbout(text(person?.details?.history), name);
     const role = text(person?.role);
     const written = writtenVoice(person);
-    for (const passage of [written, summaryOf(person), text(person?.appearance), role, present]) {
-        const age = ageIn(passage);
+    const clauses = [
+        ...sentencesOf(written),
+        ...[summaryOf(person), text(person?.appearance), role].flatMap((passage) => [
+            ...sentencesOf(passage).slice(0, 1),
+            ...statementsAbout(passage, name)
+        ]),
+        ...present
+    ];
+    for (const clause of clauses) {
+        const age = ageIn(clause);
         if (age) return age;
     }
     const inTheirWords = text(person?.details?.deep_profile).match(
@@ -284,9 +291,7 @@ export function voiceAge(person: VoiceCastMember | null | undefined, name: strin
         role,
         text(person?.archetype),
         whoTheyAre(summaryOf(person)),
-        ...present
-            .split('\n')
-            .map((statement) => statement.split(/\b(?:who|whose|that|of|with|to|and)\b/i)[0])
+        ...present.map((statement) => statement.split(/\b(?:who|whose|that|of|with|to|and)\b/i)[0].trim())
     ]
         .join('\n')
         .replace(
@@ -304,6 +309,22 @@ export function voiceAge(person: VoiceCastMember | null | undefined, name: strin
 
 const NOT =
     /\b(?:not|never|no|nor|hardly|isn['’]t|doesn['’]t|cannot|can['’]t|without|less|anything\s+but|far\s+from)\s+(?:\w+\s+){0,2}$/i;
+const PEOPLE = `men|women|people|parents|folk|neighbou?rs|crowds?|clients|customers|patients|children|others|landlord|boss|master|employer|partner|${MALE_NOUN}|${FEMALE_NOUN}`;
+const IS_ABOUT_OTHERS = new RegExp(`^\\s+(?:${PEOPLE})\\b`, 'i');
+/** The word before "a ruthless developer". After these, the ruthless one is the person themselves. */
+const LEADS_BACK_TO_THEM =
+    /^(?:is|was|are|be|being|been|remains|became|becomes|as|than|like|with|has|had|have|having|hides|behind|beneath|under|and|but|or|yet)$/i;
+
+/** "Who fights a ruthless developer", "her cruel father": the word describes somebody else. */
+function describesAnother(before: string, after: string): boolean {
+    const thing = before.match(/(?:([\w'’]+)\s+)?\b(a|an|the|his|her|their|some|two)\s+(?:[\w-]+\s+)?$/i);
+    if (!thing)
+        return /^\s+(?:men|women|people|parents|folk|neighbou?rs|crowds?|clients|customers|others)\b/i.test(
+            after
+        );
+    if (/^(?:his|her|their)$/i.test(thing[2])) return IS_ABOUT_OTHERS.test(after);
+    return Boolean(thing[1]) && !LEADS_BACK_TO_THEM.test(thing[1]);
+}
 
 /**
  * How they talk, the plainest trait first. Only what the story says about their character counts:
@@ -323,7 +344,9 @@ export function voiceManners(person: VoiceCastMember | null | undefined): Manner
         let weight = 0;
         for (const [passage, worth] of passages) {
             for (const hit of passage.matchAll(manner.words)) {
-                if (!NOT.test(passage.slice(0, hit.index))) weight += worth;
+                const before = passage.slice(0, hit.index);
+                const after = passage.slice(hit.index + hit[0].length);
+                if (!NOT.test(before) && !describesAnother(before, after)) weight += worth;
             }
         }
         return { manner, weight };

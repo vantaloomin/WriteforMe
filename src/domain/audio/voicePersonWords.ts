@@ -5,9 +5,9 @@
  */
 
 export const MALE_NOUN =
-    'man|gentleman|boy|schoolboy|lad|father|dad|brother|son|husband|widower|uncle|nephew|grandfather|grandpa|granddad|grandson|king|prince|duke|earl|baron|lord|priest|monk|friar|waiter|actor|wizard|chairman|foreman|fisherman|policeman|doorman|barman|salesman|businessman|clergyman|nobleman|watchman|postman|milkman|craftsman|spokesman|councilman|congressman|alderman|huntsman|boatman|ferryman|coachman|cabman|footman|henchman|hangman|gunman|handyman|repairman|seaman|swordsman|tradesman|yeoman';
+    '(?:step|grand|god|half-)?(?:father|brother|son)|dad|man|gentleman|boy|schoolboy|boyfriend|fiancé|fiance|bridegroom|lad|husband|widower|uncle|nephew|grandpa|granddad|king|prince|duke|earl|baron|lord|priest|monk|friar|waiter|actor|wizard|chairman|foreman|fisherman|policeman|doorman|barman|salesman|businessman|clergyman|nobleman|watchman|postman|milkman|craftsman|spokesman|councilman|congressman|alderman|huntsman|boatman|ferryman|coachman|cabman|footman|henchman|hangman|gunman|handyman|repairman|seaman|swordsman|tradesman|yeoman';
 export const FEMALE_NOUN =
-    '\\w*woman|lady|landlady|girl|schoolgirl|lass|mother|mum|mom|sister|daughter|wife|widow|aunt|niece|grandmother|grandma|granny|granddaughter|queen|princess|duchess|countess|baroness|matron|nun|abbess|maid|barmaid|housemaid|waitress|actress|hostess|seamstress|governess|midwife|priestess|sorceress|witch|heiress|headmistress|mistress';
+    '(?:step|grand|god|half-)?(?:mother|sister|daughter)|mum|mom|\\w*woman|lady|landlady|girl|schoolgirl|girlfriend|fiancée|fiancee|bride|lass|wife|widow|aunt|niece|grandma|granny|queen|princess|duchess|countess|baroness|matron|nun|abbess|maid|barmaid|housemaid|waitress|actress|hostess|seamstress|governess|midwife|priestess|sorceress|witch|heiress|headmistress|mistress';
 
 export const MALE_TITLE = 'mr|sir|lord|father|brother|uncle|king|prince|duke|baron|don|señor|monsieur|herr';
 export const FEMALE_TITLE =
@@ -32,7 +32,7 @@ export const SETTLED =
 export const OLD =
     /^old\b|\b(?:elderly|ancient|aged|pensioner|retired|wrinkled|white-haired|gr[ae]y-haired|grandfather|grandmother|grandpa|grandma|granddad|granny|gran|crone|patriarch|matriarch|old\s+(?:man|woman|lady|sailor|soldier|hand|friend\s+of\s+the\s+family)|(?:village|tribal|clan|church)\s+elder)\b/i;
 export const SMALL_CHILD =
-    /\b(?:child(?!\s+of)|toddler|(?:just|only|still)\s+a\s+kid|(?:little|small|young)\s+(?:boy|girl|lad|lass|kid))\b/i;
+    /\bchild$|\b(?:toddler|(?:just|only|still)\s+a\s+kid|(?:little|small|young)\s+(?:boy|girl|lad|lass|kid))\b/im;
 export const TEENAGER =
     /\b(?:teen|teenager|teenaged?|adolescent|youth|youngster|schoolboy|schoolgirl|high\s+school\s+(?:student|pupil|senior|junior)|(?:apprentice|errand|stable|cabin|paper|street|choir|altar)\s+(?:boy|girl|lad))\b/i;
 export const YOUNG_ADULT =

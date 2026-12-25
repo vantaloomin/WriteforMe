@@ -207,12 +207,18 @@ describe('the voice their profile gives', () => {
         const written = 'A middle-aged female voice, early forties, clear, in a medium pitch.';
         editors.handleEditCharacterVoiceProfile('Maren Vance', written);
         const [title, value, save] = openEditModal.mock.calls[0];
-        expect([title, value]).toEqual(['How Maren Vance sounds', written]);
+        expect([title, value]).toEqual(['New voice for Maren Vance', written]);
         expect(commitVoiceEditUpdate).not.toHaveBeenCalled();
         save(value);
         expect(commitVoiceEditUpdate.mock.results[0].value).toMatchObject({
             cast: [{ name: 'Maren Vance', vocal_cadence: written }, { name: 'Tomas Kell' }]
         });
+        // Taken as offered it stays the app's. With the author's own words in it, it is theirs.
+        const locks = (call: number) =>
+            (commitVoiceEditUpdate.mock.results[call].value as AudioStoryRecord).user_edited;
+        expect(locks(0)).toBeUndefined();
+        save(`${written} She lisps.`);
+        expect(locks(1)).toEqual({ 'cast:c1:vocal_cadence': true });
         act(() => root.unmount());
     });
 });

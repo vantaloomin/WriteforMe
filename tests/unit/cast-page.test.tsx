@@ -138,7 +138,7 @@ describe('the Cast page', () => {
         open({ audio });
         page.click('Open Ned Garrity');
         page.click('Voice', page.reader()!);
-        page.click('Write from the profile', page.reader()!);
+        page.click('Match the profile of Ned Garrity', page.reader()!);
         const [who, voice] = vi.mocked(audio.handleEditCharacterVoiceProfile).mock.calls[0];
         expect(who).toMatchObject({ id: 'c1' });
         expect(voice).toMatch(/^A young adult male voice, mid-thirties, /);
@@ -149,7 +149,7 @@ describe('the Cast page', () => {
         page.click('Open Ned Garrity');
         page.click('Voice', page.reader()!);
         expect(panel()).toContain(voice);
-        expect(panel()).not.toContain('Write from the profile');
+        expect(panel()).not.toContain('Match the profile');
     });
 
     it('has no voice to show where the voice of the device reads everyone', () => {

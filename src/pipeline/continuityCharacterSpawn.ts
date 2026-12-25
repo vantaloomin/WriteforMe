@@ -9,6 +9,7 @@ import {
     extractPersonalizedReferenceTextFromInterview,
     getDeterministicVoiceSeed,
     isValidVoiceDesignProfile,
+    isVoiceOutdated,
     spokenSample,
     synthesizeVoiceDesignProfile,
     type AudioStoryLike,
@@ -340,7 +341,7 @@ export async function getCharacterDetails(
     if (!isCastFieldLocked(currentStory, target, 'vocal_cadence')) {
         if (isValidVoiceDesignProfile(cleanedInterviewCadence)) {
             target.vocal_cadence = cleanedInterviewCadence;
-        } else if (!isValidVoiceDesignProfile(asString(target.vocal_cadence))) {
+        } else if (isVoiceOutdated(target as VoiceCastMember, char.name)) {
             target.vocal_cadence = synthesizeVoiceDesignProfile(
                 target as VoiceCastMember,
                 char.name,

@@ -3,6 +3,7 @@ import {
     castVoiceOf,
     hasGenderRegisterContradiction,
     isValidVoiceDesignProfile,
+    isVoiceOutdated,
     synthesizeVoiceDesignProfile,
     type VoiceCastMember
 } from '@/domain/audio';
@@ -32,7 +33,9 @@ describe('How old a voice is', () => {
         ['A quiet man, mid-50s, who mends nets.', 'middle-aged, mid-fifties'],
         ['Aged nine, she runs messages.', 'child, 9 years old'],
         ['Her cousin, a girl of sixteen, steals bread.', 'teenager, 16 years old'],
-        ["Ned's eight-year-old nephew.", 'child, 8 years old']
+        ["Ned's eight-year-old nephew.", 'child, 8 years old'],
+        ['Robin keeps the lock. She is forty-one, and tired of it.', 'middle-aged, early forties'],
+        ['A small child.', 'child, ']
     ])('is read from "%s"', (summary, expected) => {
         expect(age(summary)).toBe(expected);
     });
@@ -43,7 +46,12 @@ describe('How old a voice is', () => {
         'She lives with her nine-year-old son.',
         'He keeps an eleven-year-old secret.',
         'He sang through the thirties and never left.',
-        'An only child who hated school.'
+        'An only child who hated school.',
+        'An heiress with a daughter of twelve.',
+        'An heiress who cares for a father in his eighties.',
+        'The youngest of five, spoiled and quick to laugh.',
+        'A child psychologist with a drinking problem.',
+        'In his twenties he sailed. Now he mends nets.'
     ])('is not made up from "%s"', (summary) => {
         expect(age(summary)).toBeNull();
     });
@@ -109,6 +117,13 @@ describe('Whose voice it is', () => {
         ).toBe('male');
     });
 
+    it('knows who belongs to somebody from who acts on them', () => {
+        const left = 'Her husband left her with two children and a bakery.';
+        expect(gender('Clara', { summary: left })).toBe('female');
+        expect(gender('Robin', { summary: "Tom's girlfriend, a nurse." })).toBe('female');
+        expect(gender('Robin', { summary: "Violet's stepfather" })).toBe('male');
+    });
+
     it('reads titles and people without a name', () => {
         expect(gender('Mr. Barnes')).toBe('male');
         expect(gender('Old Mrs. Hatch')).toBe('female');
@@ -140,6 +155,13 @@ describe('How somebody talks', () => {
         expect(manners({ core_desire: 'To find someone kind.', corner_role: 'THE_CHALLENGER' })).toBe('');
     });
 
+    it('is not read from the people they deal with', () => {
+        expect(manners('A lawyer who fights a ruthless developer.')).toBe('');
+        expect(manners('Her cruel father sent her away. She cooks for impatient customers.')).toBe('');
+        expect(manners('A lawyer with a cruel streak, an impatient man.')).toBe('fiery hard');
+        expect(manners('She hides a gentle heart.')).toBe('warm');
+    });
+
     it('joins only two that can be spoken together', () => {
         expect(manners('Reserved, with a wit that nobody expects.')).toBe('spare');
     });
@@ -159,7 +181,7 @@ describe('The written voice', () => {
         const voice = synthesizeVoiceDesignProfile(ned, ned.name, { cast: [ned] });
         expect(voice).toMatch(/^A young adult male voice, mid-thirties, /);
         expect(voice).toMatch(/reserved and steady delivery/i);
-        expect(voice).not.toMatch(/cheerful|rapid|broadcast|meditation|commercial/);
+        expect(voice).not.toMatch(/cheerful|rapid|broadcast|meditation|commercial|suitable/);
         expect(isValidVoiceDesignProfile(voice)).toBe(true);
     });
 
@@ -179,6 +201,16 @@ describe('The written voice', () => {
         }
     });
 
+    it('is written again after the interview when that tells something else', () => {
+        const mara: Person = { name: 'Mara', summary: 'A pilot.' };
+        const early = { ...mara, vocal_cadence: synthesizeVoiceDesignProfile(mara, 'Mara') };
+        expect(isVoiceOutdated(early, 'Mara')).toBe(false);
+        const heard = { ...early, details: { deep_profile: '"I\'m fifty-one, and I still fly."' } };
+        expect(isVoiceOutdated(heard, 'Mara')).toBe(true);
+        const own = { ...heard, vocal_cadence: 'A gravelly woman, thirty, slow.' };
+        expect(isVoiceOutdated(own, 'Mara')).toBe(false);
+    });
+
     it('is offered when the one they have says something else', () => {
         const story = { cast: [ned] };
         const offered = castVoiceOf(ned, story, 0).descriptionFromProfile;
@@ -188,6 +220,9 @@ describe('The written voice', () => {
         // Another place in the cast gives another pitch, which is no reason to offer it again.
         const later = [{ name: 'A' }, { name: 'B' }, rewritten];
         expect(castVoiceOf(rewritten, { cast: later }, 2).descriptionFromProfile).toBeNull();
+        // What the author wrote is theirs, whatever the profile says.
+        const own = { ...story, user_edited: { 'cast:ned:vocal_cadence': true } };
+        expect(castVoiceOf(ned, own, 0).descriptionFromProfile).toBeNull();
         expect(castVoiceOf('Narrator', story).descriptionFromProfile).toBeNull();
     });
 });
