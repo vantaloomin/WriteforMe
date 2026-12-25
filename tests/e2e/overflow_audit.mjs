@@ -60,8 +60,12 @@ function openFirstScene() {
 
 /** Runs in the page: opens the first sequence's page from the Outline, by the button on its card. */
 async function openFirstSequence() {
+    const painted = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     window.setView('structure');
-    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    await painted();
+    // The Outline keeps the act that was looked at last.
+    document.querySelector('main .act-node-btn')?.click();
+    await painted();
     const card = document.querySelector('main button[aria-label^="Sequence 1:"]')?.closest('.border-l-4');
     const button = [...(card?.querySelectorAll('button') || [])].find((b) => b.textContent.trim() === 'Scenes');
     if (!button) throw new Error('No sequence to open on the Outline');
